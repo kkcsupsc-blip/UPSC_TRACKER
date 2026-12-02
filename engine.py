@@ -593,11 +593,13 @@ def sunday_test(day, kd):
 # ── Simulation / plan ───────────────────────────────────────────────────────
 
 class _Item:
-    __slots__ = ("kind", "topic_id", "subject_id", "stream", "stage", "due", "minutes", "repair_id", "title")
+    __slots__ = ("kind", "topic_id", "subject_id", "stream", "stage", "due", "minutes", "repair_id", "title", "projected")
 
-    def __init__(self, kind, topic_id, subject_id, stream, stage, due, minutes, repair_id=None, title=""):
+    def __init__(self, kind, topic_id, subject_id, stream, stage, due, minutes, repair_id=None, title="", projected=False):
         self.kind, self.topic_id, self.subject_id, self.stream = kind, topic_id, subject_id, stream
         self.stage, self.due, self.minutes, self.repair_id, self.title = stage, due, minutes, repair_id, title
+        # True for work that exists only in the forecast (a topic you have not actually learned yet).
+        self.projected = projected
 
     def priority(self):
         if self.kind == "repair":
@@ -689,7 +691,8 @@ def build_plan(data, today=None, until=None):
             return  # maintenance after the lock is covered by sheet sweeps
         if due > kd["prelims"]:
             return
-        pending.append(_Item("stage", item.topic_id, item.subject_id, item.stream, nxt, due, stage_minutes(nxt, topic_hours)))
+        pending.append(_Item("stage", item.topic_id, item.subject_id, item.stream, nxt, due, stage_minutes(nxt, topic_hours),
+                             projected=item.projected))
 
     def place(item, lane, minutes, plan):
         plan["items"].append(_render_item(index, item, lane, minutes, today, off))
@@ -768,20 +771,26 @@ def build_plan(data, today=None, until=None):
                         current = active[target] = {"topic": topic, "subject": subject,
                                                     "remaining": pace[subject["id"]] * 60}
                     spend = min(learn_left, current["remaining"])
-                    current["remaining"] -= spend
+                    if not is_today:
+                        # Today's slot is only a plan: remaining time shrinks with time you actually log,
+                        # so a started topic stays on the calendar until you finish it.
+                        current["remaining"] -= spend
                     learn_left -= spend
                     topic, subject = current["topic"], current["subject"]
-                    plan["items"].append({"lane": "learn", "type": "learning", "topicId": topic["id"],
-                                          "topicName": topic["name"], "subjectId": subject["id"],
-                                          "subjectName": subject["name"], "stream": target,
-                                          "minutes": int(round(spend)),
-                                          "title": f"Learn: {topic['name']}",
-                                          "remainingMinutes": int(round(current["remaining"])) if is_today else None})
+                    if spend >= 1:
+                        plan["items"].append({"lane": "learn", "type": "learning", "topicId": topic["id"],
+                                              "topicName": topic["name"], "subjectId": subject["id"],
+                                              "subjectName": subject["name"], "stream": target,
+                                              "minutes": int(round(spend)),
+                                              "title": f"Learn: {topic['name']}",
+                                              "projected": topic.get("status") != "learning",
+                                              "remainingMinutes": int(round(max(0, current["remaining"] - spend))) if is_today else None})
                     if current["remaining"] <= 0.5:
                         if is_today:
                             break  # never auto-finish real topics; the user finishes them
                         sid = subject["id"]
-                        pending.append(_Item("stage", topic["id"], sid, target, "R1", add_days(day, 1), stage_minutes("R1", pace[sid])))
+                        pending.append(_Item("stage", topic["id"], sid, target, "R1", add_days(day, 1), stage_minutes("R1", pace[sid]),
+                                             projected=True))
                         remaining_topics[sid] -= 1
                         if remaining_topics[sid] <= 0:
                             finish[sid] = day
@@ -833,7 +842,7 @@ def build_plan(data, today=None, until=None):
 
 def _render_item(index, item, lane, minutes, today, off):
     subject, topic = index.get(item.topic_id, (None, None))
-    base = {"lane": lane, "minutes": int(minutes), "topicId": item.topic_id,
+    base = {"lane": lane, "minutes": int(minutes), "topicId": item.topic_id, "projected": item.projected,
             "topicName": topic["name"] if topic else None,
             "subjectId": subject["id"] if subject else item.subject_id,
             "subjectName": subject["name"] if subject else None, "stream": item.stream, "due": item.due,

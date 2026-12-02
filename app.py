@@ -503,7 +503,7 @@ def api_dashboard():
         "today": day, "phase": engine.phase_of(day, kd), "keyDates": kd,
         "examDatesProvisional": settings.get("examDatesProvisional", True),
         "countdown": {name: (engine.d(kd[name]) - engine.d(day)).days for name in ("prelims", "mains", "lock", "cutoff", "mainsGate")},
-        "todayPlan": plan["days"][day], "projection": plan["projection"], "answers": engine.answers_by_paper(data),
+        "todayPlan": real_view(plan["days"][day]), "projection": plan["projection"], "answers": engine.answers_by_paper(data),
         "health": health, "subjects": [{k: s[k] for k in ("id", "name", "stream", "color", "health", "learned")} | {"topics": len(s["topics"])} for s in subjects],
         "active": active_topics(data), "milestones": upcoming, "nextUp": next_up,
         "openRepairs": sum(1 for r in data.get("repairs", []) if not r.get("done")),
@@ -528,7 +528,7 @@ def api_today():
     for note in data.get("caNotes", []):
         for topic_id in note.get("topicIds", []):
             ca_counts[topic_id] = ca_counts.get(topic_id, 0) + 1
-    today_plan = plan["days"][day]
+    today_plan = real_view(plan["days"][day])
     for item in today_plan["items"] + today_plan.get("overdue", []):
         if item.get("topicId"):
             item["caCount"] = ca_counts.get(item["topicId"], 0)
@@ -536,8 +536,33 @@ def api_today():
                     "ca": plan["projection"]["ca"],
                     "repairsDone": len(repairs_done), "keyDates": plan["keyDates"],
                     "week": [{"date": k, "mode": v["mode"], "budget": v["budget"],
-                              "items": len([i for i in v["items"] if i["type"] in ("retrieval", "repair", "learning", "start")])}
+                              "items": len([i for i in v["items"] if i["type"] in ("retrieval", "repair", "learning", "start")
+                                            and not i.get("projected")])}
                              for k, v in list(plan["days"].items())[1:8]]})
+
+
+def real_view(plan_day, suggestions=True):
+    """Calendar/Today show only topics you actually started; forecast work becomes empty slots.
+
+    The forecast still drives the Roadmap and the gates — it just isn't presented as scheduled work.
+    """
+    view = dict(plan_day)
+    items, slots = [], {}
+    for item in plan_day.get("items", []):
+        suggestion = item.get("type") == "start" and not suggestions
+        if not item.get("projected") and not suggestion:
+            items.append(item)
+        elif item.get("type") in ("learning", "start"):
+            slot = slots.setdefault(item["stream"], {"lane": "learn", "type": "slot", "stream": item["stream"], "minutes": 0,
+                                                     "title": f"{engine.STREAM_LABELS[item['stream']]} learning slot",
+                                                     "steps": ["Start a topic in this stream and it will show here"]})
+            slot["minutes"] += item["minutes"]
+    # Empty slots go after any real learning (or, without any, before the non-revision blocks).
+    learning = [i for i, item in enumerate(items) if item.get("lane") == "learn"]
+    learn_at = learning[-1] + 1 if learning else next((i for i, item in enumerate(items) if item.get("lane") != "rev"), len(items))
+    items[learn_at:learn_at] = list(slots.values())
+    view["items"] = items
+    return view
 
 
 def _actual_day(data, day):
@@ -585,10 +610,12 @@ def api_calendar(year, month):
         else:
             info = plan["days"].get(cursor) if plan else None
             if info:
+                info = real_view(info, suggestions=False)
                 tasks = [i for i in info["items"] if i["type"] in ("retrieval", "repair")]
                 days.append({"date": cursor, "past": False, "mode": info["mode"], "phase": info["phase"]["name"],
                              "budget": info["budget"], "retrievals": len(tasks),
-                             "learning": [i["topicName"] for i in info["items"] if i["type"] in ("learning", "start")][:2],
+                             "learning": [i["topicName"] if i["type"] != "slot" else i["title"]
+                                          for i in info["items"] if i["type"] in ("learning", "start", "slot")][:2],
                              "test": next((i["title"] for i in info["items"] if i["lane"] in ("test", "mock")), None),
                              "guard": any(info.get("guard", {}).values())})
         cursor = engine.add_days(cursor, 1)
@@ -604,7 +631,8 @@ def api_calendar_day(day):
     if day < today():
         return jsonify(_actual_day(data, day))
     plan = plan_for(data, today(), until=day)
-    return jsonify(plan["days"].get(day) or {"date": day, "items": [], "mode": "beyond"})
+    found = plan["days"].get(day)
+    return jsonify(real_view(found, suggestions=False) if found else {"date": day, "items": [], "mode": "beyond"})
 
 
 @app.route("/api/roadmap")
