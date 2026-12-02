@@ -154,6 +154,21 @@ class ApiTests(unittest.TestCase):
         self.assertTrue(any(i["lane"] == "ca" for i in self.call("get", "/api/today")["plan"]["items"]))
         self.call("put", "/api/settings", {"caGateSubjects": ["nope"]}, status=400)
 
+    def test_calendar_shows_only_started_topics(self):
+        calendar = self.call("get", "/api/calendar/2026/12")
+        future = [day for day in calendar["days"] if not day["past"] and day.get("mode") == "normal"]
+        self.assertTrue(future)
+        self.assertTrue(all(day["retrievals"] == 0 for day in future))
+        self.assertTrue(all(all(name.endswith("learning slot") for name in day["learning"]) for day in future))
+        detail = self.call("get", "/api/calendar/day/2026-12-08")
+        self.assertFalse(any(i.get("projected") for i in detail["items"]))
+        self.assertTrue(any(i["type"] == "slot" for i in detail["items"]))
+        self.call("post", "/api/topics/polity-1-1/start")
+        tuesday = self.call("get", "/api/calendar/day/2026-12-08")
+        names = [i.get("topicName") for i in tuesday["items"] if i["type"] == "learning"]
+        self.assertIn("Historical Background of the Constitution", names)
+        self.assertTrue(all(i["minutes"] > 0 for i in tuesday["items"]))
+
     def test_ca_notes_tag_topics(self):
         self.call("post", "/api/ca", {"text": "SC judgment on governor's assent", "topicIds": ["polity-1-1"]})
         detail = self.call("get", "/api/topics/polity-1-1")
