@@ -157,7 +157,7 @@ A weekday example if you work or attend college:
 ## 6. Every day, step by step
 
 1. Open **Today**.
-2. **Revision block:** for each item press **Do it** — a timer starts — follow the steps shown (open your note), then come back and record the score (§8). The minutes are filled in from the timer; type them only if you did the revision before pressing Do it. You can close the window meanwhile; the timer keeps running (and restarts if left for over 3 hours).
+2. **Revision block:** for each item press **Do it** — a timer starts — follow the steps shown (open your note), then come back and record what you practised: prelims questions (attempted / correct / wrong) and/or a Mains answer (question, marks, your analysis) (§8). The minutes are filled in from the timer; type them only if you did the revision before pressing Do it. You can close the window meanwhile; the timer keeps running (and restarts if left for over 3 hours).
 3. **Learning block:** press **Start** on today's stream topic (or **Resume**). The stopwatch keeps running even if you close the browser. Press **Pause** when you stop. When the topic is complete, press **Finish** (§7).
 4. **Current affairs** (once open): read the UPSC Key; paste useful links onto their topics (§12).
 5. **Repairs** (if listed): fix the gap in your notes, then press **Done**.
@@ -211,32 +211,44 @@ Today shows these steps on the learning item.
 
 ### 8.1 The stages
 
-| Stage | When | What exactly to do | How to score |
+| Stage | When | What exactly to do | What you record |
 | --- | --- | --- | --- |
-| **R1** | Day 1 | Collapse your OneNote page to its headings and recall what's under each; expand and check. Solve the topic's PYQs (5–10 Prelims; read the Mains ones and note each directive — *discuss, critically examine, analyse*). **PYQ check:** how many could your notes answer? Add anything missing from the book. | Points recalled + PYQ check |
-| **R3** | Day 3 | Recall only the points you missed in R1 | Points |
-| **R7** | Day 7 | **Timed Mains answer** to a Mains PYQ, without looking — 150 words in 7 min or 250 in 11. Self-review with the rubric. Then the **Mains check** (§8.3). Prelims-only topics: 15 mixed MCQs | Answer rubric + Mains check |
-| **R15** | Day 15 | Explain the topic aloud in 2 minutes as if teaching. Add one current-affairs example to your notes (from the topic's news links). Sociology II: link it to a Paper I thinker | Stuck / mostly fluent / fluent |
-| **R30** | Day 30 | Cold recall from the headings. Mains topics: a second timed answer on a different PYQ (and the Mains check again if it wasn't complete) | Points |
-| **M1, M2, …** | ~Day 60, Day 120, then about every 90 days | Alternating: recall from the headings (or 10 MCQs) one time, a timed answer the next | Points or rubric |
+| **R1** | Day 1 | Collapse your OneNote page to its headings and recall what's under each; expand and check. Solve the topic's PYQs (5–10 Prelims; read the Mains ones and note each directive — *discuss, critically examine, analyse*). Anything a PYQ asked that your notes don't have — add it from the book | Prelims: attempted · correct · wrong |
+| **R3** | Day 3 | Recall only the points you missed in R1 | Nothing needed (just Save) |
+| **R7** | Day 7 | **Timed Mains answer** to a Mains PYQ, without looking — 150 words in 7 min or 250 in 11. Mark it and note what was missing. Then the **Mains check** (§8.3). Prelims-only topics: 15 mixed MCQs | Mains: question · marks / out of · your analysis |
+| **R15** | Day 15 | Explain the topic aloud in 2 minutes as if teaching. Add one current-affairs example to your notes (from the topic's news links). Sociology II: link it to a Paper I thinker | Nothing needed |
+| **R30** | Day 30 | Cold recall from the headings; 10 PYQs/MCQs. Mains topics: a second timed answer on a different PYQ (and the Mains check again if it wasn't complete) | Prelims and/or Mains |
+| **M1, M2, …** | ~Day 60, Day 120, then about every 90 days | Alternating: recall + 10 PYQs/MCQs one time, a timed answer the next | Prelims or Mains |
 
-The minutes shown come from your **actual** learning time for that topic (e.g. a 2-hour Polity topic: R1 ≈ 20 min; an 8-hour Sociology topic: R1 ≈ 45 min, R30 ≈ 35 min).
+The minutes are timed from when you press **Do it**. The plan's estimate comes from your **actual** learning time for that topic (a 2-hour Polity topic: R1 ≈ 20 min; an 8-hour Sociology topic: R1 ≈ 45 min).
 
-### 8.2 How to score honestly
+### 8.2 Recording practice — prelims and Mains
 
-- **Points recalled:** under each heading, count the points you got right **without peeking**, out of the total on the page. 18 of 20 = 90%.
-- **PYQ check (R1):** of the PYQs you tried, how many could your notes answer? This is how you know whether your notes are good. **Below 70%** creates a 15-minute task: add the missing points from the book. Each subject shows your average (*notes cover N% of PYQs*) — watch it improve over your first ~10 topics.
-- **Answer rubric (0–2 each, total 10):**
+There are no ratings. You record only what you actually practised:
 
-| Criterion | 0 | 1 | 2 |
-| --- | --- | --- | --- |
-| Addresses the directive | answered a different question | partly | exactly what was asked |
-| Structure | no intro/conclusion | weak | clear intro – body – conclusion |
-| Dimensions | one angle | two or three | four or more relevant angles |
-| Evidence | none | one example | data, judgments, reports, examples |
-| Limits | far over words/time | slightly over | within both |
+- **Prelims questions (PYQs / MCQs):** how many you **attempted**, how many were **correct**, how many **wrong** (the rest count as left blank). The dialog shows your accuracy and your **UPSC net score**: +2 for each correct, −⅔ for each wrong, as a % of the maximum.
+- **Mains answer:** paste the **question**, enter your **marks** and **out of** (10 for 150 words, 15 for 250), and write **your analysis** — what was good, what was missing. Realistic UPSC answers score about 30–50%.
 
-- **Self-rating:** only when you cannot measure. Feelings overrate memory — prefer counts.
+**Log practice any time.** Weekend PYQs, a test section, an extra answer: open the topic (or press **+ Practice** on its row) → **Log practice**. It updates your grip and history but does not move the revision dates.
+
+**Your grip on a topic** is built from these entries, with recent practice counting more (a set from six weeks ago counts about half as much as today's). Each topic shows:
+
+| | Strong | Good | Shaky / developing | Weak |
+| --- | --- | --- | --- | --- |
+| **Prelims grip** (UPSC net score) | 70%+ | 50–69% | 35–49% | below 35% |
+| **Mains** (recent marks) | 50%+ | 40–49% | 25–39% | below 25% |
+
+…plus a trend of your last sets and answers, and **what to do next**:
+
+- **Weak:** re-read this topic's section in the book and fix your notes before the next set (a task is added automatically).
+- **Shaky:** go through every wrong question and add the trap or missing fact to your notes.
+- **Good:** keep the schedule; do 10–15 new questions at the next revision.
+- **Strong:** move to mixed or test-series questions that combine this topic with others.
+- **Many wrong answers** (over 30% of those you answered): slow down and leave true guesses blank — wrong answers cost ⅓.
+- **Many left blank** (over 30%): practise 50-50 elimination.
+- **Volume:** the questions you're expected to have done grow with each revision — about 10 by R1, 20 by R7, 35 by R30, then +10 per long-term revision. The topic shows your count against that target.
+
+Each subject shows its average prelims grip and Mains marks, and Mains answers are counted per paper on the Dashboard and Roadmap.
 
 ### 8.3 The Mains check — "have you made sure?"
 
@@ -251,35 +263,40 @@ On R7 (and later answer stages until it is complete), after writing your answer,
 
 **All ticked → the topic is Mains-ready ✓** (shown on the topic, per subject, and on the Roadmap). Anything unticked becomes a short task listing exactly what is missing, and the check comes back at the topic's next answer.
 
-### 8.4 What your score does
+### 8.4 How your results set the next revision
 
-| Score | Next gap |
+| Result at a revision | Next gap |
 | --- | --- |
-| 85% or more (rubric 8–10) | **1.5× longer** |
-| 70–84% (rubric 6–7) | normal |
-| 50–69% (rubric 4–5) | **0.6× shorter**, topic turns amber |
-| below 50% (rubric 0–3) | **Reset:** Recovery 1 in 3 days, Recovery 2 in 7 days, then the failed stage again — and a 15-minute repair task is created. **A second failure on the same topic** makes that task *re-read the topic's section in the book, then fix your notes* — the one time the book is re-read |
+| Prelims net 70%+ or Mains 50%+ (strong) | **1.5× longer** |
+| Prelims net 50–69% or Mains 40–49% (good) | normal |
+| Prelims net 35–49% or Mains 25–39% (shaky) | **0.6× shorter**, topic turns amber |
+| Prelims net below 35% or Mains below 25% (weak) | **Restart:** Recovery 1 in 3 days, Recovery 2 in 7 days, then the failed stage again — and a 15-minute fix-it task. **A second failure on the same topic** makes that task *re-read the topic's section in the book, then fix your notes* — the one time the book is re-read |
+| Nothing recorded (e.g. R3, R15) | normal |
+
+If you record both prelims and Mains at one revision, both count. Many wrong answers with an otherwise fine result add a task: review each wrong question and add the trap to your notes.
 
 Lateness rules:
 
 - More than **3 days late:** the gap is not extended, even with a high score.
-- More than **14 days late:** you need 70% or more, otherwise it resets.
+- More than **14 days late:** a shaky or weak result restarts the topic.
 - **Off days never count** as late.
 
 ### 8.5 Worked example
 
 Polity · *Preamble of the Constitution*, learned Monday 7 Dec 2026:
 
-| Done | Stage | Score | Result | Next |
+| Done | Stage | What you logged | Result | Next |
 | --- | --- | --- | --- | --- |
-| 8 Dec | R1 | 90% | gap 2 × 1.5 = 3 days | R3 on 11 Dec |
-| 11 Dec | R3 | 75% | normal (4 days) | R7 on 15 Dec |
-| 15 Dec | R7 | rubric 6/10 | normal (8 days) | R15 on 23 Dec |
-| 23 Dec | R15 | fluent | extended (15 × 1.5 ≈ 22 days) | R30 on 14 Jan |
-| 14 Jan | R30 | 80% | normal (30 days) | M1 on 13 Feb |
-| 13 Feb | M1 | 90% | extended (60 × 1.5 = 90 days) | M2 on 14 May |
+| 8 Dec | R1 | Prelims 10 attempted, 8 correct, 1 wrong → net 76.7% (strong) | gap 2 × 1.5 = 3 days | R3 on 11 Dec |
+| 11 Dec | R3 | nothing (recalled the misses) | normal (4 days) | R7 on 15 Dec |
+| 15 Dec | R7 | Mains 4.5 / 10 = 45% (good), analysis: "missed Kesavananda" | normal (8 days) | R15 on 23 Dec |
+| 23 Dec | R15 | nothing (explained aloud) | normal (15 days) | R30 on 7 Jan |
+| 7 Jan | R30 | Prelims 10 / 6 correct / 3 wrong → net 50% (good) · Mains 6 / 10 = 60% (strong) | normal (30 days) | M1 on 6 Feb |
+| 6 Feb | M1 | Prelims 12 / 11 correct / 1 wrong → net 88.9% (strong) | extended (60 × 1.5 = 90 days) | M2 on 7 May |
 
-Had R7 scored 3/10 on 15 Dec: Recovery 1 on 18 Dec, Recovery 2 on 25 Dec, R7 again on 1 Jan — plus a repair due 17 Dec.
+Weekend of 19 Dec you also did 15 Preamble PYQs from a test book and logged them with **+ Practice** (11 correct, 3 wrong): your grip updates, the dates above don't move.
+
+Had R7 scored 2 / 10 (20%, weak) on 15 Dec: Recovery 1 on 18 Dec, Recovery 2 on 25 Dec, R7 again on 1 Jan — plus a fix-it task due 17 Dec.
 
 ### 8.6 Mistakes in recording
 
@@ -596,5 +613,6 @@ Dates must stay in order: start < phase 1 end < Mains-ready gate < cutoff < Hard
 | **Learning cutoff** | Last day to learn a new topic |
 | **Hard Lock** | Start of the free month before Prelims — no new learning |
 | **Sweep** | A rapid closed-book pass over a subject's OneNote pages |
-| **PYQ check** | At R1: how many of the topic's PYQs your notes could answer |
+| **Grip** | How well you know a topic, from your recent prelims results (UPSC net score) and Mains marks |
+| **UPSC net score** | +2 per correct, −⅔ per wrong, as a % of the maximum for the questions attempted |
 | **Mains check / Mains-ready ✓** | The confirmation that a topic's notes have everything a Mains answer needs |

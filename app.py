@@ -379,8 +379,7 @@ def topic_view(data, subject, topic, hours, off, repairs_by_topic, day):
         "health": engine.topic_health(topic, day, off, open_repairs), "openRepairs": open_repairs,
         "noteUrl": topic.get("noteUrl"), "mainsReady": topic.get("mainsReady"),
         "mainsRelevant": engine.mains_relevant(topic),
-        "pyqCoverage": next((round(100 * r["pyqCovered"] / r["pyqTried"]) for r in reversed(topic.get("retrievals", []))
-                             if r.get("pyqTried")), None),
+        "grip": engine.practice_summary(topic, day),
         "prerequisiteIds": topic.get("prerequisiteIds", []),
     }
     if state:
@@ -389,6 +388,10 @@ def topic_view(data, subject, topic, hours, off, repairs_by_topic, day):
         view.update({"next": {"stage": state["stage"], "due": state["due"], "label": task["label"]},
                      "lastRetrieval": last, "staleDays": (engine.d(day) - engine.d(last)).days if last else None})
     return view
+
+
+def _average(values):
+    return round(sum(values) / len(values), 1) if values else None
 
 
 def subjects_view(data, day):
@@ -408,9 +411,8 @@ def subjects_view(data, day):
             "paper": subject.get("paper"), "targetDate": subject.get("targetDate"), "mainsGate": subject.get("mainsGate", True),
             "guideHours": round(engine.guide_hours(subject), 2), "resources": subject.get("resources", []),
             "topics": topics, "health": health, "learned": sum(1 for t in topics if t["status"] == "learned"),
-            "pyqCoverage": (round(sum(t["pyqCoverage"] for t in topics if t["pyqCoverage"] is not None)
-                                  / max(1, sum(1 for t in topics if t["pyqCoverage"] is not None)))
-                            if any(t["pyqCoverage"] is not None for t in topics) else None),
+            "prelimsGrip": _average([t["grip"]["prelims"]["grip"] for t in topics if t["grip"]["prelims"]]),
+            "mainsAverage": _average([t["grip"]["mains"]["recent"] for t in topics if t["grip"]["mains"]]),
             "mainsReady": sum(1 for t in topics if t["mainsReady"]),
             "mainsTopics": sum(1 for t in topics if t["mainsRelevant"]),
         })
@@ -700,6 +702,7 @@ def api_topic(topic_id):
         "repairs": repairs,
         "caNotes": [n for n in data.get("caNotes", []) if topic_id in n.get("topicIds", [])],
         "mainsCheckItems": [{"key": key, "label": label} for key, label in engine.MAINS_CHECK],
+        "practiceEntries": sorted(reversed(topic.get("practice", [])), key=lambda e: e.get("date", ""), reverse=True),
         "logs": sorted([l for l in data.get("studyLogs", []) if l.get("topicId") == topic_id and l.get("kind", "learning") == "learning"],
                        key=lambda l: l.get("date", ""), reverse=True)[:40],
     })
@@ -910,9 +913,16 @@ def api_retrieval(topic_id):
         raise ApiError("Finish learning the topic before revising it", 409)
     payload = body()
     try:
-        score, score_type = engine.normalize_score(payload)
-    except (TypeError, ValueError) as error:
+        prelims, mains = engine.validate_practice(payload)
+    except ValueError as error:
         raise ApiError(str(error)) from None
+    score, score_type = engine.practice_score(prelims, mains), "practice"
+    if score is None:
+        legacy = any(payload.get(k) not in (None, "") for k in ("percent", "correct", "rubric", "rating"))
+        try:
+            score, score_type = engine.normalize_score(payload) if legacy else (75.0, "done")
+        except (TypeError, ValueError) as error:
+            raise ApiError(str(error)) from None
     minutes = number(payload.get("minutes", 0) or 0, "Minutes", 0, 600)
     day = valid_date(payload.get("date") or today())
     if day < topic["completionDate"]:
@@ -924,12 +934,9 @@ def api_retrieval(topic_id):
               "scoreType": score_type, "answer": bool(task["answer"]), "paper": subject.get("paper") if task["answer"] else None,
               "note": str(payload.get("note", ""))[:500], "seq": len(topic.get("retrievals", []))}
     follow_ups = []
-    if task.get("pyqCheck") and payload.get("pyqTried") not in (None, ""):
-        tried = int(number(payload["pyqTried"], "PYQs tried", 1, 200))
-        covered = int(number(payload.get("pyqCovered", 0) or 0, "PYQs your notes answered", 0, tried))
-        record.update({"pyqTried": tried, "pyqCovered": covered})
-        if covered / tried < 0.7:
-            follow_ups.append(("concept", f"Notes answered {covered} of {tried} PYQs — add the missing points from the book"))
+    record["practiceIds"] = [entry["id"] for entry in add_practice(topic, day, prelims, mains, record["id"])]
+    if prelims and prelims["correct"] + prelims["wrong"] and prelims["wrong"] / (prelims["correct"] + prelims["wrong"]) > 0.3 and score >= 50:
+        follow_ups.append(("misreading", f"{prelims['wrong']} wrong of {prelims['attempted']} — review each wrong question and add the trap to your notes"))
     if task.get("mainsCheck") and isinstance(payload.get("mainsCheck"), list):
         ticked = [key for key in engine.MAINS_CHECK_KEYS if key in payload["mainsCheck"]]
         record["mainsCheck"] = ticked
@@ -956,9 +963,68 @@ def api_retrieval(topic_id):
         data["repairs"].append(repair)
     save_data(data)
     outcome = new_state["history"][-1].get("outcome")
-    return jsonify({"ok": True, "stage": state["stage"], "score": score, "outcome": outcome,
+    return jsonify({"ok": True, "stage": state["stage"], "score": score, "scoreType": score_type, "outcome": outcome,
                     "next": {"stage": new_state["stage"], "due": new_state["due"]}, "repairCreated": bool(repair),
-                    "repairs": [note for _, note in follow_ups], "mainsReady": bool(record.get("setMainsReady"))})
+                    "repairs": [note for _, note in follow_ups], "mainsReady": bool(record.get("setMainsReady")),
+                    "practice": engine.practice_summary(topic, day)})
+
+
+def add_practice(topic, day, prelims, mains, retrieval_id=None):
+    """Store a prelims set and/or a mains answer on the topic."""
+    added = []
+    for kind, block in (("prelims", prelims), ("mains", mains)):
+        if block:
+            entry = {"id": new_id(), "date": day, "kind": kind, **block}
+            if retrieval_id:
+                entry["retrievalId"] = retrieval_id
+            topic.setdefault("practice", []).append(entry)
+            added.append(entry)
+    return added
+
+
+@app.route("/api/topics/<topic_id>/practice", methods=["POST"])
+def api_add_practice(topic_id):
+    """Log practice any time (e.g. weekend PYQs or an answer) — updates the grip, not the revision schedule."""
+    data = load_data()
+    subject, topic = get_topic(data, topic_id)
+    payload = body()
+    try:
+        prelims, mains = engine.validate_practice(payload)
+    except ValueError as error:
+        raise ApiError(str(error)) from None
+    if not prelims and not mains:
+        raise ApiError("Enter prelims questions (attempted / correct / wrong) or a Mains answer with its marks")
+    day = valid_date(payload.get("date") or today())
+    entries = add_practice(topic, day, prelims, mains)
+    minutes = number(payload.get("minutes", 0) or 0, "Minutes", 0, 600)
+    if minutes:
+        data["studyLogs"].append({"id": new_id(), "topicId": topic_id, "date": day, "hours": round(minutes / 60, 4),
+                                  "kind": "retrieval", "source": entries[0]["id"]})
+    notes = []
+    if prelims and engine.prelims_net(**prelims) < 35:
+        notes.append(("concept", f"Weak practice ({prelims['correct']}/{prelims['attempted']} correct) — re-read the topic's section and fix your notes"))
+    if mains and 100 * mains["marks"] / mains["maxMarks"] < 25:
+        notes.append(("structure", "Low Mains marks — rebuild the answer from your notes: directive, structure, four angles, two examples"))
+    for category, note in notes:
+        data["repairs"].append({"id": new_id(), "topicId": topic_id, "subjectId": subject["id"], "category": category,
+                                "note": note, "created": day, "due": engine.add_days(day, 2), "done": False,
+                                "source": entries[0]["id"]})
+    save_data(data)
+    return jsonify({"ok": True, "practice": engine.practice_summary(topic, today()), "repairs": [n for _, n in notes]})
+
+
+@app.route("/api/topics/<topic_id>/practice/<entry_id>", methods=["DELETE"])
+def api_delete_practice(topic_id, entry_id):
+    data = load_data()
+    _, topic = get_topic(data, topic_id)
+    before = len(topic.get("practice", []))
+    topic["practice"] = [e for e in topic.get("practice", []) if e.get("id") != entry_id]
+    if len(topic["practice"]) == before:
+        raise ApiError("Entry not found", 404)
+    data["studyLogs"] = [l for l in data["studyLogs"] if l.get("source") != entry_id]
+    data["repairs"] = [r for r in data["repairs"] if r.get("source") != entry_id]
+    save_data(data)
+    return jsonify({"ok": True})
 
 
 @app.route("/api/topics/<topic_id>/retrieval/last", methods=["DELETE"])
@@ -970,6 +1036,7 @@ def api_undo_retrieval(topic_id):
     record = topic["retrievals"].pop()
     if record.get("setMainsReady"):
         topic["mainsReady"] = None
+    topic["practice"] = [e for e in topic.get("practice", []) if e.get("retrievalId") != record.get("id")]
     data["studyLogs"] = [l for l in data["studyLogs"] if l.get("source") != record.get("id")]
     data["repairs"] = [r for r in data["repairs"] if r.get("source") != record.get("id")]
     save_data(data)

@@ -328,7 +328,8 @@ function drawSubjects() {
                 <span>${fmtHours(used)} of ${s.budgetHours}h budget</span><span>guide ≈ ${fmtHours(s.guideHours)}/topic</span>
                 ${s.paper ? `<span>${PAPER[s.paper] || esc(s.paper)}</span>` : ''}${s.targetDate ? `<span>target ${fmtDate(s.targetDate, false)}</span>` : ''}
                 ${s.mainsGate ? '' : '<span class="muted">outside Mains-ready gate</span>'}
-                ${s.pyqCoverage !== null && s.pyqCoverage !== undefined ? `<span title="Average share of PYQs your notes could answer at R1" style="color:${s.pyqCoverage >= 70 ? 'var(--green)' : 'var(--yellow)'}">notes cover ${s.pyqCoverage}% of PYQs</span>` : ''}
+                ${s.prelimsGrip !== null && s.prelimsGrip !== undefined ? `<span title="Average prelims grip (UPSC net score) of topics with practice" style="color:${s.prelimsGrip >= 50 ? 'var(--green)' : 'var(--yellow)'}">prelims grip ${s.prelimsGrip}%</span>` : ''}
+                ${s.mainsAverage !== null && s.mainsAverage !== undefined ? `<span title="Average recent Mains marks" style="color:${s.mainsAverage >= 40 ? 'var(--green)' : 'var(--yellow)'}">mains ${s.mainsAverage}%</span>` : ''}
                 ${s.mainsTopics ? `<span>Mains-ready ${s.mainsReady}/${s.mainsTopics}</span>` : ''}</div>
               <div class="bar${over ? ' over' : ''}" style="margin-top:6px;max-width:320px"><span style="width:${Math.min(100, s.budgetHours ? 100 * used / s.budgetHours : 0)}%"></span></div></div>
             <div>${healthBar(s.health)}</div>
@@ -362,8 +363,8 @@ function topicRow(t, s, today) {
   else if (t.next && t.next.due <= today) action = `<button class="btn btn-sm btn-primary" data-action="retrieval" data-id="${esc(t.id)}">${esc(t.next.stage)}</button>`;
   return `<tr><td><span class="dot ${t.health}"></span></td>
     <td><span class="topic-name" data-action="detail" data-id="${esc(t.id)}">${t.code ? `<span class="muted small">${esc(t.code)}</span> ` : ''}${esc(t.name)}</span>${t.examType !== 'both' ? ` <span class="muted small">(${esc(t.examType)})</span>` : ''}</td>
-    <td><span class="status ${esc(t.status)}">${esc(t.status.replace('-', ' '))}</span></td>
-    <td class="hide-sm">${t.hours ? fmtHours(t.hours) : '—'}</td><td>${next}</td><td>${action}</td></tr>`;
+    <td><span class="status ${esc(t.status)}">${esc(t.status.replace('-', ' '))}</span>${t.grip && t.grip.prelims ? ` <span class="small" style="color:${BAND_COLOR[t.grip.prelims.band]}" title="Prelims grip">${t.grip.prelims.grip}%</span>` : ''}</td>
+    <td class="hide-sm">${t.hours ? fmtHours(t.hours) : '—'}</td><td>${next}</td><td class="row-actions">${action}${t.status !== 'not-started' ? `<button class="btn btn-sm" data-action="log-practice" data-id="${esc(t.id)}" title="Log practice">+ Practice</button>` : ''}</td></tr>`;
 }
 $('#topic-search').addEventListener('input', drawSubjects);
 $('#topic-filter').addEventListener('change', drawSubjects);
@@ -382,9 +383,13 @@ async function openTopic(id) {
   }
   if (t.status === 'learned') actions.push(`<button class="btn btn-primary btn-sm" data-action="retrieval" data-id="${esc(t.id)}" data-minutes="${t.nextMinutes || ''}">Record ${esc(t.next?.stage || 'retrieval')}</button>`);
   if (t.history.length) actions.push(`<button class="btn btn-sm" data-action="undo-retrieval" data-id="${esc(t.id)}">Undo last retrieval</button>`);
-  const history = t.history.length ? `<div class="table-wrap"><table class="history"><thead><tr><th>Stage</th><th>Due</th><th>Done</th><th>Late</th><th>Score</th><th>Result</th></tr></thead><tbody>
+  const byId = Object.fromEntries((t.practiceEntries || []).map(e => [e.id, e]));
+  const logged = h => (h.practiceIds || []).map(id => byId[id]).filter(Boolean).map(e => e.kind === 'prelims'
+    ? `Prelims ${e.correct}/${e.attempted}` : `Mains ${e.marks}/${e.maxMarks}`).join(' · ') || (h.scoreType === 'done' ? 'recalled notes' : h.score ?? '—');
+  const outcomeText = { extended: 'strong · gap extended', normal: 'normal gap', shortened: 'shaky · comes back sooner', reset: 'weak · restarted', recovery: 'recovery' };
+  const history = t.history.length ? `<div class="table-wrap"><table class="history"><thead><tr><th>Stage</th><th>Due</th><th>Done</th><th>Late</th><th>What you logged</th><th>Result</th></tr></thead><tbody>
     ${t.history.map(h => `<tr><td>${esc(h.stage)}</td><td>${fmtDate(h.due, false)}</td><td>${fmtDate(h.date, false)}</td><td>${h.late ? h.late + 'd' : '—'}</td>
-      <td>${h.score ?? '—'}${h.answer ? ' ✎' : ''}</td><td>${esc(h.outcome || '')}${h.gap ? ` · +${h.gap}d` : ''}</td></tr>`).join('')}</tbody></table></div>` : '<div class="muted small">No retrievals yet.</div>';
+      <td>${esc(String(logged(h)))}</td><td>${esc(outcomeText[h.outcome] || h.outcome || '')}${h.gap ? ` · next in ${h.gap}d` : ''}</td></tr>`).join('')}</tbody></table></div>` : '<div class="muted small">No revisions yet.</div>';
   openModal(`<div class="modal-title">${esc(t.name)}</div>
     <div class="row small" style="margin-bottom:10px"><span class="mode-tag stream-${esc(t.subjectStream)}">${esc(t.subjectName)}</span>
       <span class="status ${esc(t.status)}">${esc(t.status)}</span><span class="dot ${esc(t.health)}"></span>
@@ -397,12 +402,13 @@ async function openTopic(id) {
     ${t.next ? `<div class="card" style="padding:12px"><div class="spread"><b>Next: ${esc(t.task.label)}</b><span class="small">${fmtDate(t.next.due)} · ~${fmtMins(t.nextMinutes)}</span></div>
       <ul class="item-steps">${t.task.steps.map(s => `<li>${esc(s)}</li>`).join('')}</ul></div>` : ''}
     <div class="row" style="margin:10px 0">${actions.join('')}</div>
-    <div class="card-title" style="margin:14px 0 6px">Retrieval history</div>${history}
+    ${practiceSection(t)}
+    <div class="card-title" style="margin:14px 0 6px">Revision history</div>${history}
     <div class="card-title" style="margin:14px 0 6px">Learning log</div>
     ${t.logs.length ? `<div class="table-wrap"><table class="history"><tbody>${t.logs.map(l => `<tr><td>${fmtDate(l.date)}</td><td>${fmtHours(l.hours)}</td><td class="muted">${esc(l.source || '')}</td>
       <td><button class="btn btn-sm" data-action="delete-log" data-id="${esc(t.id)}" data-log="${esc(l.id)}" aria-label="Delete entry">×</button></td></tr>`).join('')}</tbody></table></div>` : '<div class="muted small">No learning time yet.</div>'}
     <div class="card-title" style="margin:14px 0 6px">Notes (OneNote page)</div>
-    <div class="small">${t.sheet.front ? '✓ Notes written' : '○ Notes not written yet'}${t.pyqCoverage !== null && t.pyqCoverage !== undefined ? ` · notes answered <b>${t.pyqCoverage}%</b> of PYQs` : ''}${t.mainsRelevant ? (t.mainsReady ? ` · <span style="color:var(--green)">Mains-ready ✓ (${fmtDate(t.mainsReady)})</span>` : ' · Mains check pending') : ''}</div>
+    <div class="small">${t.sheet.front ? '✓ Notes written' : '○ Notes not written yet'}${t.mainsRelevant ? (t.mainsReady ? ` · <span style="color:var(--green)">Mains-ready ✓ (${fmtDate(t.mainsReady)})</span>` : ' · Mains check pending') : ''}</div>
     <form class="row" data-form="note-link" data-id="${esc(t.id)}" style="margin-top:6px">
       <input class="form-input" name="noteUrl" value="${esc(t.noteUrl || '')}" placeholder="OneNote page link (right-click the page → Copy link to page)" style="flex:3">
       <button class="btn btn-sm">Save link</button>${t.noteUrl ? `<a class="btn btn-sm btn-primary" href="${esc(t.noteUrl)}" target="_blank" rel="noopener">Open note</a>` : ''}</form>
@@ -428,22 +434,68 @@ async function openTopic(id) {
     <div class="modal-actions"><button class="btn" data-action="close">Close</button></div>`, true);
 }
 
-// ── Retrieval scoring ───────────────────────────────────────────────────────
-const RUBRIC = [
-  ['Addresses the directive', ['answered a different question', 'partly what was asked', 'exactly what was asked']],
-  ['Structure (intro · body · conclusion)', ['no intro / conclusion', 'weak', 'clear intro → body → conclusion']],
-  ['Dimensions (angles) covered', ['one angle', 'two or three', 'four or more']],
-  ['Evidence (examples · data · judgments)', ['none', 'one example', 'data, judgments, reports, examples']],
-  ['Within word & time limit', ['far over', 'slightly over', 'within both']],
-];
+// ── Practice: prelims questions + Mains answers (revisions and "Log practice") ─
+const BAND_COLOR = { strong: 'var(--green)', good: 'var(--teal)', shaky: 'var(--yellow)', developing: 'var(--yellow)', weak: 'var(--red)' };
+function practiceFields(t, suggest) {
+  const showPrelims = suggest === 'prelims' || suggest === 'both' || !suggest;
+  const showMains = t.mainsRelevant && (suggest === 'mains' || suggest === 'both');
+  const prelims = `<details class="practice-block"${showPrelims ? ' open' : ''}><summary>Prelims questions (PYQs / MCQs)</summary>
+      <div class="form-grid" style="margin-top:8px">
+        <div class="form-group"><label class="form-label">Attempted</label><input class="form-input" name="pAttempted" type="number" min="0" max="500" inputmode="numeric"></div>
+        <div class="form-group"><label class="form-label">Correct</label><input class="form-input" name="pCorrect" type="number" min="0" max="500" inputmode="numeric"></div>
+        <div class="form-group"><label class="form-label">Wrong</label><input class="form-input" name="pWrong" type="number" min="0" max="500" inputmode="numeric"></div></div>
+      <div class="small" data-prelims-result style="margin-top:6px"></div></details>`;
+  const mains = t.mainsRelevant ? `<details class="practice-block"${showMains ? ' open' : ''}><summary>Mains answer</summary>
+      <div class="form-group" style="margin-top:8px"><label class="form-label">Question</label><textarea class="form-input" name="mQuestion" rows="2" placeholder="Paste the question"></textarea></div>
+      <div class="form-grid">
+        <div class="form-group"><label class="form-label">Marks</label><input class="form-input" name="mMarks" type="number" min="0" max="250" step="0.5"></div>
+        <div class="form-group"><label class="form-label">Out of</label><select class="form-input" name="mMax"><option>10</option><option>15</option><option>20</option><option>125</option><option>250</option></select></div></div>
+      <div class="form-group"><label class="form-label">Your analysis</label><textarea class="form-input" name="mComment" rows="2" placeholder="What was good, what was missing"></textarea></div>
+      <div class="small" data-mains-result></div></details>` : '';
+  return prelims + mains;
+}
+function practicePayload(f) {
+  const payload = {};
+  if (f.pAttempted !== '' || f.pCorrect !== '' || f.pWrong !== '') payload.prelims = { attempted: f.pAttempted, correct: f.pCorrect || 0, wrong: f.pWrong || 0 };
+  if ((f.mQuestion || '').trim() || f.mMarks !== undefined && f.mMarks !== '') payload.mains = { question: f.mQuestion, marks: f.mMarks, maxMarks: f.mMax || 10, comment: f.mComment };
+  return payload;
+}
+function prelimsNet(a, c, w) { return a > 0 ? Math.round(1000 * (2 * c - (2 / 3) * w) / (2 * a)) / 10 : 0; }
+document.addEventListener('input', event => {
+  const form = event.target.closest('form[data-form=retrieval], form[data-form=practice]');
+  if (!form) return;
+  const out = $('[data-prelims-result]', form);
+  if (out) {
+    const a = Number(form.elements.pAttempted.value), c = Number(form.elements.pCorrect.value || 0), w = Number(form.elements.pWrong.value || 0);
+    if (!a) out.textContent = '';
+    else if (c + w > a) out.innerHTML = '<span style="color:var(--red)">Correct + wrong can\'t be more than attempted</span>';
+    else {
+      const net = prelimsNet(a, c, w), band = net >= 70 ? 'strong' : net >= 50 ? 'good' : net >= 35 ? 'shaky' : 'weak';
+      const acc = c + w ? Math.round(100 * c / (c + w)) : 0;
+      out.innerHTML = `Accuracy <b>${acc}%</b> · UPSC net score <b>${net}%</b> (+2 / −⅔) · ${a - c - w} left blank · <b style="color:${BAND_COLOR[band]}">${band}</b>`;
+    }
+  }
+  const mout = $('[data-mains-result]', form);
+  if (mout && form.elements.mMarks) {
+    const m = Number(form.elements.mMarks.value), max = Number(form.elements.mMax.value || 10);
+    if (form.elements.mMarks.value === '') mout.textContent = '';
+    else if (m > max) mout.innerHTML = '<span style="color:var(--red)">Marks can\'t be more than the maximum</span>';
+    else {
+      const pct = Math.round(100 * m / max), band = pct >= 50 ? 'strong' : pct >= 40 ? 'good' : pct >= 25 ? 'developing' : 'weak';
+      mout.innerHTML = `${m} / ${max} = <b>${pct}%</b> · <b style="color:${BAND_COLOR[band]}">${band}</b> <span class="muted">(UPSC answers usually score 30–50%)</span>`;
+    }
+  }
+});
+document.addEventListener('change', event => {
+  if (event.target.matches('select[name=mMax]')) event.target.dispatchEvent(new Event('input', { bubbles: true }));
+});
+
 async function openRetrieval(id, minutes) {
   // Start the timer, or restart a stale one (opened earlier and never finished).
   if (!revisionTimers[id] || Date.now() - revisionTimers[id] > 3 * 3600000) { revisionTimers[id] = Date.now(); saveRevisionTimers(); }
   let t;
   try { t = await api(`/api/topics/${encodeURIComponent(id)}`); } catch (e) { toast(e.message, 'warning'); return; }
   if (!t.next) { toast('This topic has nothing due', 'warning'); return; }
-  const type = t.task.scoreType;
-  const mode = type === 'rubric' ? 'rubric' : type === 'self' ? 'rating' : 'count';
   openModal(`<div class="modal-title">${esc(t.task.label)}</div>
     <div class="muted small" style="margin-bottom:8px">${esc(t.subjectName)} · ${esc(t.name)} · due ${fmtDate(t.next.due)}</div>
     <ul class="item-steps" style="margin-bottom:12px">${t.task.steps.map(s => `<li>${esc(s)}</li>`).join('')}</ul>
@@ -453,62 +505,54 @@ async function openRetrieval(id, minutes) {
           <span class="muted small">plan: about ${esc(minutes || t.nextMinutes || '?')} min</span></div>
         <div class="muted small" style="margin-top:4px">Do the revision now (open your note), then come back and save — the minutes are filled in from this timer. Close this window anytime; the timer keeps running.</div></div>
       <div class="form-group"><label class="form-label">Minutes (leave empty to use the timer)</label><input class="form-input" name="minutes" type="number" min="1" max="600" placeholder="from timer" data-nofocus></div>
-      <div class="score-tabs">
-        <button type="button" class="btn btn-sm${mode === 'count' ? ' active' : ''}" data-score-mode="count">Points / MCQs</button>
-        <button type="button" class="btn btn-sm${mode === 'rubric' ? ' active' : ''}" data-score-mode="rubric">Answer rubric</button>
-        <button type="button" class="btn btn-sm${mode === 'rating' ? ' active' : ''}" data-score-mode="rating">Self-rating</button>
-      </div>
-      <div data-score-panel="count" class="${mode === 'count' ? '' : 'hidden'}"><div class="form-grid">
-        <div class="form-group"><label class="form-label">Correct</label><input class="form-input" name="correct" type="number" min="0"></div>
-        <div class="form-group"><label class="form-label">Out of</label><input class="form-input" name="total" type="number" min="1"></div></div>
-        <div class="muted small" style="margin-top:6px">Count the points under your headings (or the MCQs) you got right without peeking.</div></div>
-      <div data-score-panel="rubric" class="${mode === 'rubric' ? '' : 'hidden'}">
-        <div class="muted small" style="margin-bottom:6px">Mark your answer on each point: 0 = missing, 1 = partly, 2 = fully. Total out of 10.</div>
-        ${RUBRIC.map(([label, levels], i) => `<div class="rubric-row"><span>${label}</span>
-          <select class="form-input rubric-select" name="rub${i}">${levels.map((text, score) => `<option value="${score}"${score === 1 ? ' selected' : ''}>${score} · ${esc(text)}</option>`).join('')}</select></div>`).join('')}
-        <div class="small" style="margin-top:6px">Total: <b data-rubric-total>5</b> / 10 <span class="muted">· 8+ extends the gap · 6–7 normal · 4–5 sooner · 0–3 resets</span></div></div>
-      <div data-score-panel="rating" class="${mode === 'rating' ? '' : 'hidden'}">
-        <div class="muted small" style="margin-bottom:6px">Fallback only — measured scores are more reliable than feelings.</div>
-        <div class="row">${['hard', 'okay', 'easy'].map(r => `<label class="check"><input type="radio" name="rating" value="${r}"${r === 'okay' ? ' checked' : ''}> ${type === 'self' ? { hard: 'Stuck', okay: 'Mostly fluent', easy: 'Fluent' }[r] : r}</label>`).join('')}</div></div>
-      ${t.task.pyqCheck ? `<div class="form-label" style="margin-top:12px">PYQ check — are your notes good?</div>
-        <div class="form-grid"><div class="form-group"><label class="form-label">PYQs you tried</label><input class="form-input" name="pyqTried" type="number" min="1" max="200"></div>
-          <div class="form-group"><label class="form-label">…your notes could answer</label><input class="form-input" name="pyqCovered" type="number" min="0" max="200"></div></div>
-        <div class="small" data-pyq-result style="margin-top:4px"></div>
-        <div class="muted small" style="margin-top:4px">Count a PYQ if its answer is somewhere in your notes — even if you got it wrong just now. This measures your notes, not you. Below 70% adds a 15-min task to fill the gaps from the book.</div>` : ''}
+      <div class="form-label" style="margin-bottom:6px">What you practised</div>
+      ${practiceFields(t, t.task.practice)}
+      <div class="muted small" style="margin:6px 0 4px">Your results set when this topic comes back. Nothing to record (e.g. just recalled your notes)? Save anyway — it keeps the normal gap.</div>
       ${t.task.mainsCheck ? `<div class="form-label" style="margin-top:14px">Mains check — have you made sure?</div>
         ${t.mainsCheckItems.map(item => `<label class="check"><input type="checkbox" name="mc-${esc(item.key)}"><span>${esc(item.label)}</span></label>`).join('')}
         <div class="muted small">All ticked → this topic is <b>Mains-ready ✓</b>. Anything unticked becomes a short task, and the check comes back at the next answer.</div>` : ''}
-      <input type="hidden" name="mode" value="${mode}">
-      <div class="form-group" style="margin-top:10px"><label class="form-label">Note (optional)</label><input class="form-input" name="note" maxlength="500"></div>
       <div class="modal-actions"><button type="button" class="btn" data-action="close">Cancel</button><button class="btn btn-primary">Save</button></div>
     </form>`);
 }
-document.addEventListener('input', event => {
-  const form = event.target.closest('form[data-form=retrieval]');
-  if (!form) return;
-  const total = $('[data-rubric-total]', form);
-  if (total) total.textContent = $$('select[name^="rub"]', form).reduce((n, el) => n + Number(el.value || 0), 0);
-  const result = $('[data-pyq-result]', form);
-  if (result) {
-    const tried = Number(form.elements.pyqTried?.value), covered = Number(form.elements.pyqCovered?.value);
-    if (!tried || form.elements.pyqCovered.value === '') { result.textContent = ''; return; }
-    if (covered > tried) { result.innerHTML = '<span style="color:var(--red)">Can\'t be more than the PYQs you tried</span>'; return; }
-    const pct = Math.round(100 * covered / tried);
-    result.innerHTML = pct >= 70 ? `${covered} of ${tried} = <b>${pct}%</b> <span style="color:var(--green)">✓ your notes cover it</span>`
-      : `${covered} of ${tried} = <b>${pct}%</b> <span style="color:var(--yellow)">— a task to fill the gaps will be added</span>`;
-  }
-});
-document.addEventListener('change', event => {
-  if (event.target.matches('select[name^="rub"]')) event.target.dispatchEvent(new Event('input', { bubbles: true }));
-});
-document.addEventListener('click', event => {
-  const tab = event.target.closest('[data-score-mode]');
-  if (!tab) return;
-  const form = tab.closest('form');
-  $$('[data-score-mode]', form).forEach(b => b.classList.toggle('active', b === tab));
-  $$('[data-score-panel]', form).forEach(p => p.classList.toggle('hidden', p.dataset.scorePanel !== tab.dataset.scoreMode));
-  form.elements.mode.value = tab.dataset.scoreMode;
-});
+
+async function openPractice(id) {
+  let t;
+  try { t = await api(`/api/topics/${encodeURIComponent(id)}`); } catch (e) { toast(e.message, 'warning'); return; }
+  openModal(`<div class="modal-title">Log practice</div>
+    <div class="muted small" style="margin-bottom:10px">${esc(t.subjectName)} · ${esc(t.name)} — any time you practise this topic (weekend PYQs, a test section, an answer). It updates your grip; it doesn't move the revision dates.</div>
+    <form data-form="practice" data-id="${esc(t.id)}">
+      <div class="form-grid"><div class="form-group"><label class="form-label">Date</label><input class="form-input" name="date" type="date" value="${localISO()}" data-nofocus></div>
+        <div class="form-group"><label class="form-label">Minutes (optional)</label><input class="form-input" name="minutes" type="number" min="0" max="600" data-nofocus></div></div>
+      ${practiceFields(t, t.mainsRelevant ? 'both' : 'prelims')}
+      <div class="modal-actions"><button type="button" class="btn" data-action="close">Cancel</button><button class="btn btn-primary">Save</button></div>
+    </form>`);
+}
+
+function practiceSection(t) {
+  const p = t.grip?.prelims, m = t.grip?.mains;
+  const bar = (value, color) => `<span class="trend-bar" title="${value}%"><span style="height:${Math.max(4, Math.min(100, value))}%;background:${color}"></span></span>`;
+  const prelims = p ? `<div class="practice-card">
+      <div class="spread"><b>Prelims grip</b><span class="chip" style="color:${BAND_COLOR[p.band]}">${p.grip}% · ${p.band}</span></div>
+      <div class="small muted" style="margin:4px 0">${p.attempted} questions in ${p.sets} set(s) · ${p.correct} correct · ${p.wrong} wrong · ${p.skipped} blank · accuracy ${p.accuracy ?? '—'}%${p.target ? ` · target ${p.target} by this stage` : ''}</div>
+      <div class="trend">${p.trend.map(x => bar(Math.max(0, x.net), BAND_COLOR[x.net >= 70 ? 'strong' : x.net >= 50 ? 'good' : x.net >= 35 ? 'shaky' : 'weak'])).join('')}</div>
+      <ul class="item-steps">${p.advice.map(a => `<li>${esc(a)}</li>`).join('')}</ul></div>`
+    : '<div class="muted small">No prelims questions logged yet.</div>';
+  const mains = t.mainsRelevant ? (m ? `<div class="practice-card">
+      <div class="spread"><b>Mains answers</b><span class="chip" style="color:${BAND_COLOR[m.band]}">${m.recent}% recent · ${m.band}</span></div>
+      <div class="small muted" style="margin:4px 0">${m.answers} answer(s) · average ${m.average}%${m.change !== null ? ` · ${m.change >= 0 ? '+' : ''}${m.change} points since the first` : ''}</div>
+      <div class="trend">${m.trend.map(x => bar(x.percent * 2, BAND_COLOR[x.percent >= 50 ? 'strong' : x.percent >= 40 ? 'good' : x.percent >= 25 ? 'developing' : 'weak'])).join('')}</div>
+      <ul class="item-steps">${m.advice.map(a => `<li>${esc(a)}</li>`).join('')}</ul></div>`
+    : '<div class="muted small">No Mains answers logged yet.</div>') : '';
+  const entries = (t.practiceEntries || []).slice(0, 12).map(e => `<div class="spread small practice-entry">
+      <span>${fmtDate(e.date, false)} · ${e.kind === 'prelims'
+        ? `Prelims ${e.correct}/${e.attempted} correct, ${e.wrong} wrong (net ${prelimsNet(e.attempted, e.correct, e.wrong)}%)`
+        : `Mains ${e.marks}/${e.maxMarks}${e.question ? ` — ${esc(e.question.slice(0, 90))}${e.question.length > 90 ? '…' : ''}` : ''}${e.comment ? `<div class="muted">${esc(e.comment)}</div>` : ''}`}</span>
+      <button class="btn btn-sm" data-action="delete-practice" data-id="${esc(t.id)}" data-entry="${esc(e.id)}" aria-label="Delete entry">×</button></div>`).join('');
+  return `<div class="card-title" style="margin:14px 0 6px">Practice</div>
+    <div class="grid-2" style="gap:10px">${prelims}${mains}</div>
+    <button class="btn btn-sm btn-primary" style="margin-top:8px" data-action="log-practice" data-id="${esc(t.id)}">+ Log practice</button>
+    ${entries ? `<div style="margin-top:10px">${entries}</div>` : ''}`;
+}
 
 // ── Roadmap ─────────────────────────────────────────────────────────────────
 RENDER.roadmap = async () => {
@@ -939,6 +983,8 @@ const ACTIONS = {
     <div class="muted small">Only for study not timed with the stopwatch.</div>
     <div class="modal-actions"><button type="button" class="btn" data-action="close">Cancel</button><button class="btn btn-primary">Log</button></div></form>`),
   retrieval: el => openRetrieval(el.dataset.id, el.dataset.minutes),
+  'log-practice': el => openPractice(el.dataset.id),
+  'delete-practice': async el => { if (confirm('Delete this practice entry?') && await act(api(`/api/topics/${encodeURIComponent(el.dataset.id)}/practice/${encodeURIComponent(el.dataset.entry)}`, 'DELETE'), 'Entry deleted')) { openTopic(el.dataset.id); refresh(); } },
   'undo-retrieval': async el => { if (confirm('Undo the last retrieval for this topic?') && await act(api(`/api/topics/${encodeURIComponent(el.dataset.id)}/retrieval/last`, 'DELETE'), 'Undone')) { openTopic(el.dataset.id); refresh(); } },
   'reset-topic': async el => { if (confirm('Reset this topic to not started? Its logs, retrievals and repairs are removed.') && await act(api(`/api/topics/${encodeURIComponent(el.dataset.id)}/reset`, 'POST'), 'Topic reset')) { closeModal(); refresh(); } },
   'delete-topic': async el => { if (confirm('Delete this topic permanently?') && await act(api(`/api/topics/${encodeURIComponent(el.dataset.id)}`, 'DELETE'), 'Topic deleted')) { closeModal(); refresh(); } },
@@ -1010,22 +1056,25 @@ function parseResources(text) {
 
 const FORMS = {
   retrieval: async (form, f) => {
-    const payload = { minutes: f.minutes || revisionElapsedMinutes(form.dataset.id), note: f.note || '' };
-    if (f.mode === 'count') {
-      if (f.correct === '' || f.total === '') { toast('Enter correct and total', 'warning'); return; }
-      Object.assign(payload, { correct: f.correct, total: f.total });
-    } else if (f.mode === 'rubric') payload.rubric = [0, 1, 2, 3, 4].reduce((n, i) => n + Number(f[`rub${i}`] || 0), 0);
-    else payload.rating = f.rating || 'okay';
-    if (f.pyqTried) Object.assign(payload, { pyqTried: f.pyqTried, pyqCovered: f.pyqCovered || 0 });
+    const payload = { minutes: f.minutes || revisionElapsedMinutes(form.dataset.id), ...practicePayload(f) };
     if ($('[name^="mc-"]', form)) payload.mainsCheck = Object.keys(f).filter(k => k.startsWith('mc-') && f[k]).map(k => k.slice(3));
     const result = await act(api(`/api/topics/${encodeURIComponent(form.dataset.id)}/retrieval`, 'POST', payload));
     if (!result) return;
-    const message = result.outcome === 'reset' ? `Score ${result.score}% — reset to recovery in 3 days; repair added` :
-      `${result.stage} saved (${result.score}%). Next ${result.next.stage} on ${fmtDate(result.next.due)}${result.outcome === 'extended' ? ' — gap extended' : result.outcome === 'shortened' ? ' — gap shortened' : ''}`;
+    const message = result.outcome === 'reset' ? `Weak result — this topic comes back in 3 days, and a fix-it task was added` :
+      `${result.stage} saved. Next ${result.next.stage} on ${fmtDate(result.next.due)}${result.outcome === 'extended' ? ' — strong result, gap extended' : result.outcome === 'shortened' ? ' — shaky result, comes back sooner' : ''}`;
     toast(message, result.outcome === 'reset' ? 'warning' : 'success');
     delete revisionTimers[form.dataset.id]; saveRevisionTimers();
     if (result.mainsReady) toast('Mains-ready ✓ — this topic passed the Mains check');
     (result.repairs || []).filter(note => !note.startsWith('Score ')).forEach(note => toast(note, 'warning'));
+    closeModal(); refresh();
+  },
+  practice: async (form, f) => {
+    const payload = { date: f.date, minutes: f.minutes || 0, ...practicePayload(f) };
+    const result = await act(api(`/api/topics/${encodeURIComponent(form.dataset.id)}/practice`, 'POST', payload));
+    if (!result) return;
+    const p = result.practice.prelims, m = result.practice.mains;
+    toast(['Practice saved', p ? `prelims grip ${p.grip}% (${p.band})` : '', m ? `mains ${m.recent}% (${m.band})` : ''].filter(Boolean).join(' · '));
+    (result.repairs || []).forEach(note => toast(note, 'warning'));
     closeModal(); refresh();
   },
   finish: async (form, f) => {

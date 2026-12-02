@@ -86,7 +86,9 @@ class LifecycleTests(unittest.TestCase):
         both = {"examType": "both"}
         prelims_only = {"examType": "prelims"}
         self.assertTrue(engine.stage_task(both, {}, "R7")["answer"])
-        self.assertEqual(engine.stage_task(prelims_only, {}, "R7")["scoreType"], "mcq")
+        self.assertEqual(engine.stage_task(prelims_only, {}, "R7")["practice"], "prelims")
+        self.assertEqual(engine.stage_task(both, {}, "R7")["practice"], "mains")
+        self.assertEqual(engine.stage_task(both, {}, "R30")["practice"], "both")
         self.assertTrue(engine.stage_task(both, {}, "M2")["answer"])
         self.assertFalse(engine.stage_task(both, {}, "M1")["answer"])
         self.assertIn("Paper I thinker", " ".join(engine.stage_task({"examType": "mains"}, {"id": "sociology-2"}, "R15")["steps"]))
@@ -110,6 +112,57 @@ class LifecycleTests(unittest.TestCase):
         self.assertEqual(engine.topic_health(green, "2027-01-08", frozenset()), "amber")
         self.assertEqual(engine.topic_health(green, "2027-01-30", frozenset()), "red")
         self.assertEqual(engine.topic_health(green, "2027-01-03", frozenset(), open_repairs=3), "red")
+
+
+class PracticeTests(unittest.TestCase):
+    def test_prelims_net_uses_upsc_marking(self):
+        self.assertEqual(engine.prelims_net(10, 7, 3), 60.0)   # (14 - 2) / 20
+        self.assertEqual(engine.prelims_net(10, 10, 0), 100.0)
+
+    def test_practice_score_drives_the_gap(self):
+        self.assertEqual(engine.practice_score({"attempted": 10, "correct": 9, "wrong": 1}), 88)   # strong
+        self.assertEqual(engine.practice_score({"attempted": 10, "correct": 7, "wrong": 3}), 75)   # good
+        self.assertEqual(engine.practice_score({"attempted": 10, "correct": 3, "wrong": 7}), 40)   # weak -> reset
+        self.assertEqual(engine.practice_score(mains={"marks": 6, "maxMarks": 10}), 88)
+        self.assertEqual(engine.practice_score(mains={"marks": 2, "maxMarks": 10}), 40)
+        self.assertEqual(engine.practice_score({"attempted": 10, "correct": 9, "wrong": 1}, {"marks": 3, "maxMarks": 10}), 74.0)
+        self.assertIsNone(engine.practice_score())
+
+    def test_validate_practice(self):
+        prelims, mains = engine.validate_practice({"prelims": {"attempted": "10", "correct": "6", "wrong": "3"},
+                                                   "mains": {"question": "Discuss…", "marks": "4", "maxMarks": "10"}})
+        self.assertEqual(prelims, {"attempted": 10, "correct": 6, "wrong": 3})
+        self.assertEqual((mains["marks"], mains["maxMarks"]), (4.0, 10.0))
+        self.assertEqual(engine.validate_practice({}), (None, None))
+        for bad in ({"prelims": {"attempted": 5, "correct": 4, "wrong": 3}}, {"prelims": {"correct": 2}},
+                    {"mains": {"question": "x", "marks": 12, "maxMarks": 10}}, {"mains": {"question": "x"}}):
+            with self.assertRaises(ValueError):
+                engine.validate_practice(bad)
+
+    def test_summary_grip_band_advice_and_recency(self):
+        topic = learned_topic(retrievals=[("2027-01-02", 80)])
+        topic["practice"] = [
+            {"id": "a", "date": "2027-01-02", "kind": "prelims", "attempted": 10, "correct": 3, "wrong": 6},
+            {"id": "b", "date": "2027-03-01", "kind": "prelims", "attempted": 10, "correct": 9, "wrong": 1},
+            {"id": "c", "date": "2027-01-10", "kind": "mains", "question": "Q1", "marks": 3, "maxMarks": 10, "comment": ""},
+            {"id": "d", "date": "2027-02-20", "kind": "mains", "question": "Q2", "marks": 5, "maxMarks": 10, "comment": ""},
+        ]
+        summary = engine.practice_summary(topic, "2027-03-02")
+        prelims, mains = summary["prelims"], summary["mains"]
+        self.assertEqual((prelims["attempted"], prelims["correct"], prelims["wrong"], prelims["skipped"]), (20, 12, 7, 1))
+        self.assertGreater(prelims["grip"], prelims["net"])  # the recent strong set counts more
+        self.assertEqual(prelims["band"], "good")
+        self.assertEqual(len(prelims["trend"]), 2)
+        self.assertTrue(any("wrong" in tip.lower() for tip in prelims["advice"]))
+        self.assertEqual(mains["answers"], 2)
+        self.assertEqual(mains["change"], 20.0)
+        self.assertIn(mains["band"], ("good", "strong"))
+
+    def test_mains_entries_count_as_answers(self):
+        data = seed()
+        polity = next(s for s in data["subjects"] if s["id"] == "polity")
+        polity["topics"][0]["practice"] = [{"id": "m", "date": "2027-01-01", "kind": "mains", "marks": 4, "maxMarks": 10}]
+        self.assertEqual(engine.answers_by_paper(data)["answers"]["GS2"], 1)
 
 
 class LaneTests(unittest.TestCase):

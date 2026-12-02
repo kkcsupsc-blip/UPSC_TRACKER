@@ -195,6 +195,8 @@ Within a subject, follow the micro-partition layer order. Existing prerequisites
 
 `L` = your **actual** learning hours for the topic. Stage time scales with it.
 
+> **Revised Dec 2026 — practice instead of ratings:** revisions record what you practised: prelims questions (attempted / correct / wrong → accuracy and UPSC net score) and/or Mains answers (question, marks, your analysis). A recency-weighted grip per topic sets the next gap and gives advice; practice can also be logged any time. The rubric, self-ratings and the notes-coverage count are retired. Details: USER_GUIDE §8.
+
 > **Revised Dec 2026 for OneNote notes:** notes are written in your own format under headings (not Q&A pairs) after self-questioning while reading and a 10-minute blurt; headings are the recall cues. Finish needs only the notes; the Mains part grows at R1 (Mains PYQs + PYQ coverage check), R7 (first answer + a six-item **Mains check** that marks the topic Mains-ready) and R15 (current affairs). A second reset on a topic triggers a targeted re-read. Details: USER_GUIDE §7–8.
 
 ### 4.1 The 2-sided topic sheet
