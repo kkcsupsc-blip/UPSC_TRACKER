@@ -1087,4 +1087,32 @@ def migrate(data):
             before = len(topic)
             _topic_shape(topic)
             changed = changed or len(topic) != before
+    return enforce_single_active(data) or changed
+
+
+def enforce_single_active(data):
+    """One active topic per stream (blueprint §5.6).
+
+    Data from older versions (or an import) can hold several topics 'learning' in one stream.
+    Keep the one with a running stopwatch, else the most logged hours, else the earliest in
+    study order; park the others with a reason so no time or progress is lost.
+    """
+    hours = hours_index(data)
+    changed = False
+    for stream in STREAMS:
+        active = [(position, subject, topic)
+                  for position, (subject, topic) in enumerate(
+                      (s, t) for s in ordered_subjects(data, stream) for t in s.get("topics", []))
+                  if topic.get("status") == "learning"]
+        if len(active) <= 1:
+            continue
+        keep = min(active, key=lambda item: (not item[2].get("timerStartedAt"),
+                                             -round(hours.get(item[2]["id"], 0.0), 1), item[0]))
+        for _, _, topic in active:
+            if topic is keep[2]:
+                continue
+            topic["status"] = "parked"
+            topic["parkedReason"] = (f"Auto-parked: only one active topic per {STREAM_LABELS[stream]} — "
+                                     f"“{keep[2]['name']}” stays active. Finish or park it, then resume this one.")
+            changed = True
     return changed

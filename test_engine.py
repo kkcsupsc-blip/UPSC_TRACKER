@@ -257,5 +257,32 @@ class MigrationTests(unittest.TestCase):
         self.assertEqual(v3["studyLogs"][0]["kind"], "learning")
 
 
+class SingleActiveTests(unittest.TestCase):
+    def test_extra_learning_topics_in_a_stream_are_parked_with_reason(self):
+        data = seed()
+        economy = next(s for s in data["subjects"] if s["id"] == "economy")
+        environment = next(s for s in data["subjects"] if s["id"] == "environment")
+        sociology = next(s for s in data["subjects"] if s["id"] == "sociology-1")
+        for topic in (economy["topics"][0], economy["topics"][1], environment["topics"][0], sociology["topics"][0]):
+            topic["status"] = "learning"
+        data["studyLogs"] = [{"topicId": economy["topics"][1]["id"], "hours": 1.0, "kind": "learning", "date": "2026-12-02"}]
+        self.assertTrue(engine.migrate(data))
+        self.assertEqual(economy["topics"][1]["status"], "learning")  # most logged time stays active
+        self.assertEqual(economy["topics"][0]["status"], "parked")
+        self.assertEqual(environment["topics"][0]["status"], "parked")
+        self.assertIn("one active topic", environment["topics"][0]["parkedReason"])
+        self.assertEqual(sociology["topics"][0]["status"], "learning")  # other stream untouched
+        self.assertFalse(engine.migrate(data))
+
+    def test_running_timer_wins(self):
+        data = seed()
+        economy = next(s for s in data["subjects"] if s["id"] == "economy")
+        economy["topics"][0]["status"] = "learning"
+        economy["topics"][2].update(status="learning", timerStartedAt="2026-12-02T03:00:00+00:00")
+        engine.migrate(data)
+        self.assertEqual(economy["topics"][2]["status"], "learning")
+        self.assertEqual(economy["topics"][0]["status"], "parked")
+
+
 if __name__ == "__main__":
     unittest.main()
