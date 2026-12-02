@@ -1,447 +1,549 @@
-# UPSC Preparation Tracker: Objectives, Stages, and User Guide
+# UPSC 2028 Tracker — Complete Guide
 
-This is the practical handbook for the application as it currently works.
+This is the full manual for the tracker. It explains **what to do every day, every week and in every phase**, how each screen works, and why. The reasoning behind the plan is in the **Strategy** tab (`docs/STRATEGY_2028.md`).
 
-**The objective is to turn your subject strategies into bounded study, useful practice, error repair, and delayed revision. The application organises and records that work; it does not perform the studying or guarantee selection.**
+> **In one sentence:** you study and record honestly; the tracker decides what to revise, when, for how long and how many times, and tells you every week whether your real pace still meets the targets.
 
-## Contents
+---
 
-1. [What The Application Is Trying To Achieve](#1-what-the-application-is-trying-to-achieve)
-2. [Your Starting Dataset](#2-your-starting-dataset)
-3. [Open The Application](#3-open-the-application)
-4. [Understand The Screens](#4-understand-the-screens)
-5. [Understand Progress And Evidence](#5-understand-progress-and-evidence)
-6. [The Topic Stages](#6-the-topic-stages)
-7. [Standard, Compact, And Custom Activities](#7-standard-compact-and-custom-activities)
-8. [First-Time Setup](#8-first-time-setup)
-9. [Study One Topic: Step By Step](#9-study-one-topic-step-by-step)
-10. [Record And Interpret Assessments](#10-record-and-interpret-assessments)
-11. [Repair Errors And Integrate Current Affairs](#11-repair-errors-and-integrate-current-affairs)
-12. [Cumulative And Subject-Level Revision](#12-cumulative-and-subject-level-revision)
-13. [Read The Progress-Driven Calendar](#13-read-the-progress-driven-calendar)
-14. [Daily And Weekly Routine](#14-daily-and-weekly-routine)
-15. [Backups, Resets, And Troubleshooting](#15-backups-resets-and-troubleshooting)
+## 1. What the tracker does for you
 
-## 1. What The Application Is Trying To Achieve
+| Question | Where the answer is |
+| --- | --- |
+| What do I do today, and in what order? | **Today** |
+| Which topic do I learn next in each stream? | **Today**, **Dashboard** |
+| When do I revise each topic, and how? | **Today** (due work), topic details (full history) |
+| Am I on track for the Mains-ready gate and the learning cutoff? | **Dashboard**, **Roadmap** |
+| Is my memory of each topic healthy? | **Dashboard → Memory health**, **Subjects** (coloured dots) |
+| Am I writing enough answers in every paper? | **Dashboard → Answers written**, **Roadmap → writing targets** |
+| What must I fix from my mistakes? | **Tests & Errors → Open repairs**, and repairs on **Today** |
 
-| Objective | What The Application Provides | What You Must Supply |
-| --- | --- | --- |
-| Keep preparation bounded | Subjects, main topics, and bounded source resources | Sensible limits on reading |
-| Make the next action visible | Learning status, Today's Plan, Calendar, and earned revision dates | Honest Start/Pause/Finish and completion updates |
-| Prevent unrealistic planning | Daily capacity limits, priorities, and carry-forward of earned work | Sustainable hours and actual-time records |
-| Separate attendance from performance | Activity completion alongside independent assessment records | Actual scores, timing, and answer feedback |
-| Convert errors into corrective work | Error categories, open repairs, due reminders, and resolution records | The correction and a genuine retest |
-| Maintain knowledge beyond the first reading | Recall stages, cumulative revision, and subject cycles | Closed-book retrieval and mixed practice |
-| Preserve preparation history | Saved progress, assessment history, activity audit records, and JSON export | Regular independent backups |
+Three things the tracker deliberately does **not** do:
 
-**Keep these four questions separate:**
+- It never marks a topic learned or a revision done by itself. Only you do, after the work.
+- It never asks you to guess how long a topic will take. Subjects have **budgets**, and the forecast uses your **real pace**.
+- It never lets overdue work pile up into a red wall. Late work is triaged and moved to the next free slot.
 
-- **Coverage:** Have I studied the required areas?
-- **Activities:** Have I carried out the planned work?
-- **Performance:** Can I answer accurately and within time?
-- **Retention:** Can I still retrieve and apply it after a delay?
+---
 
-A completed activity does not automatically answer the other three questions.
+## 2. Setting it up
 
-## 2. Your Starting Dataset
+### 2.1 Login
 
-The fresh dataset contains **211 main topics from seven subject PDFs**. Subtopics and coverage bullets were not imported as separate topics.
+Your username and password are **not stored in the code**. The server reads them from environment variables:
 
-| Subject | Topics | Initial Exam Type |
-| --- | ---: | --- |
-| Economy | 37 | Both |
-| Environment and Ecology | 21 | Both |
-| Geography | 35 | Both |
-| Modern History | 22 | Both |
-| Polity and Governance | 57 | Both |
-| Sociology Paper I | 18 | Mains Only |
-| Sociology Paper II | 21 | Mains Only |
-| **Total** | **211** | |
+| Variable | What to put |
+| --- | --- |
+| `TRACKER_USERNAME` | your username |
+| `TRACKER_PASSWORD` | your password (or `TRACKER_PASSWORD_HASH` with a werkzeug hash instead) |
+| `FLASK_SECRET_KEY` | optional — any long random text; keeps you logged in across restarts |
+| `GITHUB_TOKEN`, `GITHUB_REPO`, `GITHUB_BRANCH` | optional — saves your data to GitHub so it survives Render redeploys (branch defaults to `data`) |
 
-Topics retain their PDF code, layer, and page reference. Learning duration and topic ROI/priority are **blank until entered**. Starting a topic opens a persistent stopwatch; elapsed time is saved when paused or finished. Untouched topics do not create Calendar sessions or exam scheduling warnings. Existing automatic defaults on untouched topics are cleared once; real progress and explicitly saved estimates are retained.
+There are **no built-in credentials**. You choose your username and password and store them privately on the server; you then log in with exactly what you typed there.
 
-The topic catalogue follows the supplied documents, not an independently verified official syllabus audit. The syllabus-coverage checklist is no longer shown. Subjects or papers without a source document were not invented; separately account for CSAT, Essay, Ethics, and any remaining syllabus areas.
+**On Render (the live website):**
 
-Active progress lives in [data/tracker_data.json](data/tracker_data.json). The untouched clean import copy is [data/upsc_subjects_seed.json](data/upsc_subjects_seed.json). See the [dataset guide](data/SUBJECT_SEED_README.md) for rebuilding details.
+1. Go to render.com → open your tracker service → **Environment**.
+2. Click **Add Environment Variable** and add each of these:
 
-## 3. Open The Application
+| Key | Value |
+| --- | --- |
+| `TRACKER_USERNAME` | your username (your old one is fine) |
+| `TRACKER_PASSWORD` | a **new** password — the old one is visible in the repository's history |
+| `FLASK_SECRET_KEY` | optional: any long random text, so you stay logged in after redeploys |
 
-1. Open **http://127.0.0.1:5002** if the tracker is already running there.
-2. Sign in with your existing credentials.
-3. Open **Subjects** to see the populated dataset. You do not need to import it again.
+3. Keep your existing `GITHUB_TOKEN`, `GITHUB_REPO` and `GITHUB_BRANCH` exactly as they are.
+4. Click **Save Changes**. Render redeploys by itself.
+5. Open the website and log in with the username and password from step 2.
 
-If the server is stopped, open a terminal in the repository folder and run:
+Until steps 2–4 are done, the login page says *login is not configured* — nothing is broken and your data is untouched; add the variables and it works.
+
+**To change your password later:** Render → Environment → edit `TRACKER_PASSWORD` → Save Changes. **Forgot it?** Look it up (or set a new one) in the same place — nobody else can see it.
+
+**On your computer (Windows PowerShell):**
 
 ```powershell
-& .\.venv\Scripts\python.exe -m flask --app app run --host 127.0.0.1 --port 5002 --no-reload
+$env:TRACKER_USERNAME = "your-name"
+$env:TRACKER_PASSWORD = "your-password"
+& .\.venv\Scripts\python.exe app.py
 ```
 
-Leave that terminal running while using the application. This is a **Flask** app, not a Streamlit app.
+Open http://127.0.0.1:5000. Run only one copy of the tracker against the same data file.
 
-**Run only one tracker instance against the same data file.** If another tracker is running on port 5000 or 5002, use that instance or stop it before starting another. The current storage lock coordinates requests within one process, not across multiple servers.
+Five wrong passwords in five minutes lock the login for five minutes.
 
-## 4. Understand The Screens
+### 2.2 Use it on your phone like an app
 
-| Screen | Primary Use |
+Open the website in your phone's browser, then choose **Add to Home Screen** (Chrome: ⋮ menu; Safari: Share button). It opens full-screen with its own icon. On a narrow screen the menu becomes a strip of icons on the left.
+
+### 2.3 Your data is safe
+
+- The first time the new version starts, your old data is converted automatically. Nothing you studied is lost.
+- With GitHub sync on, every change is copied to the `data` branch in the background.
+- **Settings → Download backup** saves everything as one JSON file. Do it every Sunday.
+
+---
+
+## 3. The first day — checklist
+
+1. **Settings → Exam dates.** Enter Prelims and Mains. Leave *Dates are provisional* ticked until UPSC publishes its 2028 calendar (~mid-2027). The tracker derives:
+   - **Hard Lock** = Prelims − 31 days (your free month — no new learning).
+   - **Learning cutoff** = Hard Lock − 30 days (last new topic learned).
+2. **Settings → Study hours.** Weekdays **4**, Saturday/Sunday **8** each (36 h a week).
+3. **Settings → Paper A language.** Your Indian-language paper for Mains.
+4. **Subjects.** Open each stream and check the order and each subject's **budget**. Polity first in GS Core, Sociology Paper I first in Stream 2.
+5. **Tests & Errors.** Take one full **CSAT** paper under exam conditions and record it. Your score decides how much CSAT practice you need (see §11.3).
+6. **Settings → Notifications** (optional). Install the free *ntfy* app, choose a private topic name, enter it, and press *Send test*.
+7. **Settings → Download backup.**
+
+---
+
+## 4. The screens
+
+| Screen | Use it for |
 | --- | --- |
-| Dashboard | Review active learning, earned due work, overdue work, and daily capacity |
-| Subjects | Browse topics; Start/Pause/Resume/Finish learning; optionally set duration and priority |
-| Strategy & Evidence | Configure resources and topic scope; retain Assessment performance, attempts, and repairs; no syllabus-coverage editor |
-| Today's Plan | Work on explicitly started GS/Optional topics, earned revisions, and due repairs |
-| Calendar | Inspect actual study and capacity allocations for started topics and earned revisions; untouched topics stay absent |
-| Analytics | Review recorded activity progress and weekly study/revision reporting |
-| Cumulative Rev | Arrange synthesis batches and subject-level revision cycles |
-| Settings | Configure the planner, hours, exam dates, activity durations, intervals, notifications, and backups |
-| HTML Pages | Open supported uploaded HTML study pages; this is separate from assessment evidence |
-| Help & Logic | Read the application's built-in explanation of its current rules |
+| **Dashboard** | The phase you are in, countdowns, your two active topics, both gates, pace per subject, memory health, answers per paper, upcoming milestones |
+| **Today** | The day's work in blocks: revision, learning, current affairs, Sunday test. Start/pause timers, record scores |
+| **Subjects** | Both streams, budgets, every topic's status, health dot and next revision; add or reorder subjects; open topic details |
+| **Roadmap** | Phase timeline, gates, target vs projected date per subject, capacity check, writing targets, all milestones |
+| **Calendar** | What is planned on future days and what you did on past days; mark days off |
+| **Tests & Errors** | Record any test or mock, list mistakes (each becomes a repair), see answers per paper |
+| **Current Affairs** | Notes tagged to topics — they come back at that topic's next revision |
+| **Settings** | Hours, exam dates, plan structure, notifications, theme, backup/import |
+| **HTML Pages** | Upload and open your micro-partition pages |
+| **Guide** | This manual and the strategy |
 
-## 5. Understand Progress And Evidence
+Keyboard: keys **1–9** switch screens, **Esc** closes a dialog.
 
-### Topic Learning Status
+---
 
-| Status | What It Means | What It Does Not Mean |
-| --- | --- | --- |
-| Not Started | You have not started the topic's learning workflow | You cannot collect links or record a diagnostic |
-| Learning | You explicitly started learning the topic | The app knows you studied merely because days passed |
-| Completed / Revising | You marked the initial learning work complete; revision activities can now be tracked | Every revision is complete or your answers meet a target |
-| Pipeline Complete | All activities in the topic's resolved active pipeline have been marked done | Permanent mastery or exam readiness |
+## 5. Your week
 
-### Three Different Actions
-
-| Action | What It Records |
-| --- | --- |
-| **Log** in the learning lane | Actual initial-learning hours for that topic, not its later activities |
-| **Session hours today** + **Log** beside a stage | Actual partial activity time today, without completing the stage |
-| **Mark Done** / stage completion checkbox | Completion of the **entire activity across all sessions**, not just today's allocation |
-| **Record attempt** in Strategy & Evidence | Counts, score, timing, feedback, and errors from an assessment |
-
-These are three kinds of record: time, completion, and assessment. Learning and stage-session logs are separate; stage hours do not reduce remaining initial learning or inflate its logged total. The frontend records sessions for today; the API also accepts past dates but rejects future study logs. Recording a test does not automatically mark PYQ, MCQ, or MAINS done. Marking an activity done does not invent a test score.
-
-**Completion without a time log is not measured time.** If a stage is marked done today without a same-day stage log, the planner reserves its remaining estimated duration after earlier sessions as **Estimated time used**. This keeps that capacity from being offered again; it creates no actual-time log. A same-day actual stage log replaces that estimate. Read **Logged**, **Estimated time used**, and **Remaining planned** separately.
-
-## 6. The Topic Stages
-
-### Do Not Confuse Layers, Sources, And Activities
-
-| Term | Purpose | Where It Appears |
-| --- | --- | --- |
-| PDF topic layer | Organises related main topics in the source architecture | Topic source notes, codes, and PDF references |
-| Reading tier | Determines which material to use: Foundation, Spine, or targeted Depth | Subject resources in Strategy & Evidence |
-| Topic activity stage | Determines the follow-up work: R1, PYQ, ERA, and the other codes below | Topic Revision Timeline and Today's Plan |
-
-During initial learning, follow the PDF's source protocol: use the required foundation, study the core spine, and add only justified depth. A document's Test tier is carried out through questions/writing and their assessment records; a current-affairs Feed tier can use CA Links. Neither is a separate extra learning status.
-
-Learning happens first. The following codes describe the available follow-up activities.
-
-**This table is an activity reference, not a rigid calendar sequence. Use the dates in the topic's Revision Timeline. Practice may share dates or move around capacity constraints.**
-
-| Code | Objective | Work You Do | What The App Provides |
+| Day | Learning | Revision | Tests & current affairs |
 | --- | --- | --- | --- |
-| **R1** | First retrieval after learning | Close the source, reconstruct the main ideas, then check omissions | A recall appointment, completion record, and Hard/Okay/Easy rating |
-| **PYQ** | Understand how UPSC tests the topic | Attempt relevant previous-year questions and analyse the directive or statement logic | A practice appointment; assessment recording is available separately |
-| **ERA** | Explain and correct PYQ errors | Identify why the answer or argument failed; return to the precise source gap | A separate analysis activity; tagged assessment errors can create repair tasks |
-| **R3** | Retrieve again after a delay | Recall without notes and target weaknesses from the first pass | A second recall appointment and confidence rating |
-| **MN** | Compress useful knowledge | Make concise micro notes from recurring gaps, traps, diagrams, or answer structures | A scheduled note-making activity; create the actual notes in your notebook or study tool |
-| **MCQ** | Test application under time | Attempt an appropriately sized question set | A practice slot; the assessment form records counts, timing, and negative-marked scores |
-| **MCQA** | Repair MCQ reasoning | Separate conceptual, factual, elimination, and timing errors | A separate analysis activity and assessment-linked repair workflow |
-| **R7** | Consolidate and connect | Retrieve the topic, connect neighbouring topics, and test weak areas | A weekend consolidation appointment and confidence rating |
-| **MVA** | Improve Mains content | Select useful arguments, evidence, studies, examples, or diagrams | A value-addition activity; the app does not generate or verify the content |
-| **MAINS** | Produce a relevant answer within time | Write, obtain feedback, and rewrite where needed | A writing slot and separate writing-assessment records |
-| **R30** | Recheck longer-delay retention | Perform another closed-book retrieval and repair remaining gaps | A final activity in the selected topic pipeline; further maintenance can still be needed |
+| Mon | 2 h 45 **GS Core** | 30 min | 45 min newspaper |
+| Tue | 2 h 45 **GS Core** | 30 min | 45 min newspaper |
+| Wed | 2 h 45 **Stream 2** | 30 min | 45 min newspaper |
+| Thu | 2 h 45 **GS Core** | 30 min | 45 min newspaper |
+| Fri | 2 h 45 **Stream 2** | 30 min | 45 min newspaper |
+| Sat | 4 h **GS Core** (alternates with Stream 2 from Sep 2027) | 3 h revision batch | 1 h current-affairs consolidation |
+| Sun | 2 h **Stream 2** | — | 3 h test · 1 h error log · 2 h spillover |
 
-### Timing Rules To Understand
+- **Revision first** every day — retrieval works best when you are fresh.
+- **GS Core** = Polity → Economy → Geography → Environment → Modern History → IR → Ancient/Medieval/Art & Culture → S&T.
+- **Stream 2** = Sociology I → Sociology II → Society/Social Justice → Ethics → Security/Disaster Management → World/Post-Independence History.
+- Both streams prepare **Prelims and Mains together**. The two streams exist so you switch subjects across days (better memory) and so Sociology runs alongside GS.
+- **Sunday spillover (2 h):** finish anything you missed this week. If you missed nothing, it is free time.
+- **Reset week:** every 10th week, weekdays drop to 30 min revision + 45 min newspaper. Weekends stay normal. It shows as `reset` on Today and the Calendar.
 
-- R1, R3, R7, and R30 are stage names, **not promises of exactly Day 1, 3, 7, and 30**.
-- Built-in interval defaults are 1, 5, 14, and 35 days from learning completion. Your Settings may differ.
-- Capacity, minimum gaps, selected stages, completion dates, and confidence ratings affect dates. A stage can be split across several sessions; it need not fit entirely into one day.
-- R3 waits for R1, **not for PYQ or ERA**. Recall need not wait for the whole practice chain.
-- R7 waits for MCQA when active, or MCQ if MCQA is absent, then the next selected fallback. **Weekend consolidation** is enabled by default and can be switched off in the planner.
-- R30 follows the selected recall chain; it is **not gated by MVA or MAINS**. MVA and then writing can begin after initial practice/analysis without waiting for R7 or R30.
-- Recall and practice pools share capacity fairly between GS and Optional according to their learning weights and outstanding demand, with earliest-due work first within each stream. GS file order does not consume the whole pool first.
-- Hard/Okay/Easy ratings adjust relevant later recall offsets. MCQ scores and writing marks do **not** currently drive automatic rescheduling.
-- Completing initial learning releases that stream's learning lane while its follow-up stages continue. An activity checkbox is not an assessment gate.
+A weekday example if you work or attend college:
 
-## 7. Standard, Compact, And Custom Activities
-
-| Exam Type | Standard Count | Compact Count | Main Difference |
-| --- | ---: | ---: | --- |
-| Both | 11 | 8 | Compact removes MN, R7, and MVA from the fallback pipeline |
-| Prelims Only | 9 | 7 | Standard already excludes MVA and MAINS; compact also removes MN and R7 |
-| Mains Only | 9 | 6 | Standard already excludes MCQ and MCQA; compact removes MN, R7, and MVA |
-
-Compact scope does not mean weaker learning is acceptable. It means fewer separately scheduled appointments. Still make necessary notes and perform essential consolidation within your study workflow.
-
-**Stage selection precedence:**
-
-1. A non-empty explicit topic selection in **Customize Active Stages**.
-2. An existing subject-level `defaultStages` selection, if present in the stored data.
-3. The topic's exam-type fallback, filtered by its Standard/Compact scope.
-
-A topic's scope can inherit the subject strategy or override it. A profile such as Geography or Sociology describes the expected outputs; selecting that profile alone does not change the topic's exam type.
-
-To return an explicitly customised topic to inheritance, clear its selections in **Customize Active Stages** and click **Save Stages**. An empty selection means inheritance, not a zero-activity pipeline. Check the resolved timeline afterwards.
-
-## 8. First-Time Setup
-
-### Step 1: Set Honest Capacity
-
-1. Open **Settings**.
-2. Set **Weekday Hours** and **Weekend Hours** to time you can actually sustain.
-3. Review **Activity Durations (Hours)** and the revision intervals.
-4. Save the settings.
-
-An activity duration is a planning estimate, not a score or required study achievement. Recall and note-making durations scale with topic depth; practice/writing slots are time-boxed. Do not lower estimates merely to make the finish date look better.
-
-In **Settings**, configure the planner and click **Save Planner**. The initial settings use **attempt year 2028** and **Auto** phase. Several topics may be started, but only **one stopwatch runs at a time**: starting or resuming another topic automatically pauses and saves the previous session.
-
-- Review each subject's **Learning stream** and the **GS subject queue / Optional subject queue**. Explicit `studyStream` wins; otherwise Sociology profiles (`sociology1`/`sociology2`) or names containing Sociology/Optional classify as Optional, and other subjects as GS. Mains Only does not itself mean Optional.
-- Move subjects up/down to set explicit queues. Without an explicit position, stable fallback order is Economy, Environment, Geography, History, Polity, then Sociology I/II, with name/ID tie-breaks. Topic prerequisites still apply.
-- Review **Phase allocation (%)**. Each row must total 100%, with positive GS and Optional allocations. Integrated defaults are below; Prelims defaults are 35/5/25/30/5 and Mains defaults 10/10/20/55/5 in the same column order. All three rows are configurable.
-
-| Integrated Pool | Default Share | Approximate Hours At 45h/Week |
-| --- | ---: | ---: |
-| GS learning | 40% | 18 |
-| Optional learning | 26.67% | 12 |
-| Recall | 15.56% | 7 |
-| Practice | 11.11% | 5 |
-| Current affairs | 6.66% | 3 |
-
-These shares divide the existing daily budget; they are not extra hours or measured study. Fixed reservations and logged time consume capacity. Idle learning quota can support other learning or follow-ups, subject to the backlog guard.
-
-### Step 2: Set Exam Dates Carefully
-
-1. Enter your own target Prelims and Mains dates; neither the attempt year nor an example date is an official UPSC schedule claim.
-2. Choose a realistic **Pre-Exam Buffer**.
-3. Click **Save Exam Dates**.
-
-With **Phase: Auto**, the planner uses Integrated until the configured Prelims focus window (default **112 days**, including Prelims day), then Mains after Prelims through the configured Mains date, or onward if none is set. Outside those windows it uses Integrated. You can select a phase explicitly. The buffer sets exam-scoped deadlines for earned work, not a hard ban on later work; inspect the Calendar and actual backlog.
-
-### Step 3: Review One Subject Strategy
-
-1. Open **Strategy & Evidence** and select a subject.
-2. Confirm its **Profile** and **Activity pipeline**.
-3. Review the source resources and keep the scope bounded to relevant chapters or sections.
-4. Keep one core spine rather than reading every alternative listed in a PDF.
-5. Give any **Depth** resource a specific gap or question that justifies opening it.
-6. Click **Save resources & settings** when these settings change.
-
-The syllabus-coverage checklist, linked-topic mapping editor, and its Save strategy control have been removed. Assessment performance, attempt history, repairs, resources, and topic strategy remain available.
-
-Use the profile outputs to choose appropriate evidence, not merely identical exercises for every subject:
-
-| Subject Profile | Useful Output |
+| Time | Block |
 | --- | --- |
-| Economy | Explain a mechanism and apply it to a policy or scenario |
-| Polity and Governance | Distinguish rules/exceptions and compare institutions |
-| Environment and Ecology | Explain an ecological mechanism and verify dated facts |
-| Geography | Retrieve locations on a blank map and produce an annotated diagram |
-| Modern History | Reconstruct chronology and explain cause/consequence |
-| Sociology Paper I | Compare thinkers and construct an evaluated theoretical argument |
-| Sociology Paper II | Apply an Indian study and connect it to Paper I theory |
+| 6:15 – 6:45 | Revision (whatever Today lists) |
+| 6:45 – 7:30 | Newspaper → Current Affairs notes |
+| 7:00 – 9:45 pm | Learning (one sitting, phone away) |
 
-### Step 4: Review Topic Scope And Dependencies
+---
 
-1. Under **Topic activity scope & prerequisites**, choose a topic.
-2. Set **Activity scope** to Inherit, Standard, or Compact.
-3. Select prerequisite topics only where their completed learning is genuinely necessary.
-4. Click **Save topic strategy**.
+## 6. Every day, step by step
 
-The app rejects circular prerequisites. An unfinished prerequisite blocks starting dependent learning; no dependent learning is started automatically. A related topic is different: it is a useful connection, not a prerequisite. Do not add every conceptual cross-link as a hard dependency.
+1. Open **Today**.
+2. **Revision block:** for each item press **Do it**, follow the steps shown, then record the score (§8).
+3. **Learning block:** press **Start** on today's stream topic (or **Resume**). The stopwatch keeps running even if you close the browser. Press **Pause** when you stop. When the topic is complete, press **Finish** (§7).
+4. **Current affairs:** read the newspaper; save anything useful in **Current Affairs**, tagged to topics (§12).
+5. **Repairs** (if listed): fix the gap on the sheet, then press **Done**.
+6. If something is under **Waiting for a free slot**, it simply didn't fit today. It moves to the next free slot (usually Saturday's 3-hour block). Do one now if you have time.
+7. Ill, travelling, festival? Press **Mark today off**. Nothing is scheduled and nothing counts as late.
 
-## 9. Study One Topic: Step By Step
+---
 
-Use **Indian Monsoon Mechanism & Seasons of India** as an example.
+## 7. Learning a topic
 
-1. **Find it:** Open Subjects, expand Geography, and select the topic.
-2. **Check scope:** Review its source reference, relevant chapters, exam type, and selected activities. Duration and priority may stay blank; use Edit only when choosing to supply them.
-3. **Preview questions:** Inspect representative PYQs to understand what the topic must enable you to do. This is a recommended study method, not an automatically enforced stage.
-4. **Start:** Click **Start**. The persistent stopwatch begins and the topic becomes eligible for Calendar allocation. Unfinished prerequisites still block dependent starts. Starting another topic pauses and saves the previous running stopwatch; it does not finish that topic.
-5. **Learn:** Study the bounded core material. Explain the mechanism, retrieve key relations, and practise the relevant diagram or map outside the app.
-6. **Pause/Resume:** Click **Pause** when stopping study; elapsed time is saved to study logs on the dates it was spent. Click **Resume** to continue. The stopwatch survives refreshes.
-7. **Continue honestly:** Record a session once. Manual learning logs remain available for work not timed in the app; do not manually log the same stopwatch session. Stage-session logs are separate.
-8. **Finish the first pass:** Click **Finish** only when learning is actually complete. This saves remaining stopwatch time and unlocks earned follow-up work. Reaching an optional duration never auto-completes learning.
-9. **Follow revision sessions:** Reopen the topic's Revision Timeline or Today's Plan. Use **Session hours today** + **Log** for partial activity time. Mark an activity done only after **all** its work is finished, including sessions on other days; a small allocation today is not completion of the whole stage.
-10. **Record evidence:** Use Strategy & Evidence for timed questions, recall checks, subject-skill checks, or writing assessments. This is separate from the activity checkbox.
-11. **Repair errors:** Tag relevant errors and complete the correction/retest workflow.
-12. **Recheck later:** Use later recall, mixed tests, and cumulative revision rather than assuming the first successful session is permanent retention.
+### 7.1 Before you start
 
-Completed learning's actual hours influence later revision duration scaling without filling or overwriting the optional duration field. No learning completion or full-course finish date is predicted.
+- Only **one active topic per stream**. If you must switch, **Park** the current one with a reason (it appears on the Dashboard). Unpark it later with **Start**.
+- Look at the topic's **guide** — the subject budget divided by its topics (e.g. Polity 120 h ÷ 57 ≈ 2 h). It is not a deadline; it tells you how deep to go. At 1.5× the guide the tracker asks *still inside bounded sources?*
+- Use only the subject's bounded sources (Subjects → open the subject): **foundation** (NCERT), **spine** (one standard book) and **depth** (only to resolve a specific gap).
 
-To link related topics, open topic details, search by topic or subject name, select a result, and click **Link selected topic**. The selected result and success/failure message are shown. Links work in both directions; unlinking also gives feedback.
+### 7.2 The learning session
 
-Undo an activity if marked accidentally. This reopens an incomplete pipeline where applicable; it does not erase independent assessment evidence or undo work already performed in historical batches.
+1. **Start** the topic.
+2. **Read one bounded unit** of the spine. At every subheading ask *why is this so? how does it work? so what for governance?*
+3. **Close the book and blurt for 10 minutes.** Write everything you remember on a blank sheet: keywords, articles, flowcharts, examples.
+4. **Reopen the book.** Mark what you missed or got wrong in a different colour. Your **blurt %** is roughly the share of the key points you recalled cold.
+5. **Build the 2-sided sheet** (one page per topic), focused on the gaps:
 
-## 10. Record And Interpret Assessments
+| Front — Prelims | Back — Mains |
+| --- | --- |
+| Questions on the left, short answers on the right | The topic's Mains PYQ(s) |
+| Articles, facts, numbers, distinctions, traps | 4–6 dimensions (constitutional, economic, social, ethical, environmental, governance) |
+| *e.g.* "Is the Preamble enforceable in court? → No (non-justiciable)" | 2–3 examples, data points, judgments or committee reports |
+| *e.g.* "Which words did the 42nd Amendment add? → Socialist, Secular, Integrity" | A one-line way forward |
 
-### Record An Attempt
+Prelims-only topics need only the front. Sociology topics are Mains-only: their back side is the important one.
 
-1. Open **Strategy & Evidence** and choose the subject.
-2. Find **Record attempt**.
-3. Choose MCQ, Recall, Writing, or Subject skill.
-4. Choose a specific topic, or **Subject / full paper** for a broader test.
-5. Enter the actual date and minutes. Future assessment dates are rejected.
-6. Choose the question-set type honestly: Diagnostic, Unseen, Mixed, or Repeated.
-7. Complete the fields for that assessment type, add useful notes, and tag error categories.
-8. Click **Record attempt**.
+6. **Finish.** Enter the blurt %, tick the front (and back), and add any hours you studied without the stopwatch. **R1 is due tomorrow.**
 
-| Assessment | What To Enter | How To Interpret It |
+### 7.3 Stopwatch tips
+
+- Starting another topic's timer automatically pauses and saves the running one.
+- Time crossing midnight is split onto the right dates.
+- Studied without the stopwatch? Topic → **Log hours**.
+- Forgot to pause? Pausing after more than 5 hours shows a warning. Open the topic → **Learning log** → delete the wrong entry, then **Log hours** with the real time.
+
+---
+
+## 8. Revising
+
+### 8.1 The stages
+
+| Stage | When | What exactly to do | How to score |
+| --- | --- | --- | --- |
+| **R1** | Day 1 | Cover the answers on the front; answer every question. Prelims topics: 5–10 PYQs. Mains topics: read the Mains PYQs and note the directive (*discuss, critically examine, analyse*) | Items / MCQs |
+| **R3** | Day 3 | Only the items you missed or hesitated on in R1 | Items |
+| **R7** | Day 7 | **Timed Mains answer** from the back of the sheet, without looking — 150 words in 7 min or 250 words in 11 min. Then self-review. (Prelims-only topics: 15 mixed MCQs) | Answer rubric |
+| **R15** | Day 15 | Explain the topic aloud in 2 minutes as if teaching. Add one new current-affairs example to the back. (Sociology II: link it to a Paper I thinker) | Self-rating: stuck / mostly fluent / fluent |
+| **R30** | Day 30 | Cold recall of the whole front. Mains topics: a second timed answer on a different PYQ | Items |
+| **M1, M2, …** | ~Day 60, Day 120, then about every 90 days | Alternating: recall/10 MCQs one time, a timed answer the next | Items or rubric |
+
+The minutes shown come from your **actual** learning time for that topic (e.g. a 2-hour Polity topic: R1 ≈ 20 min; an 8-hour Sociology topic: R1 ≈ 45 min, R30 ≈ 35 min).
+
+### 8.2 How to score honestly
+
+- **Items / MCQs:** count the questions you answered correctly **without peeking**, out of the total. 18 of 20 = 90%.
+- **Answer rubric (0–2 each, total 10):**
+
+| Criterion | 0 | 1 | 2 |
+| --- | --- | --- | --- |
+| Addresses the directive | answered a different question | partly | exactly what was asked |
+| Structure | no intro/conclusion | weak | clear intro – body – conclusion |
+| Dimensions | one angle | two or three | four or more relevant angles |
+| Evidence | none | one example | data, judgments, reports, examples |
+| Limits | far over words/time | slightly over | within both |
+
+- **Self-rating:** only when you cannot measure. Feelings overrate memory — prefer counts.
+
+### 8.3 What your score does
+
+| Score | Next gap |
+| --- | --- |
+| 85% or more (rubric 8–10) | **1.5× longer** |
+| 70–84% (rubric 6–7) | normal |
+| 50–69% (rubric 4–5) | **0.6× shorter**, topic turns amber |
+| below 50% (rubric 0–3) | **Reset:** Recovery 1 in 3 days, Recovery 2 in 7 days, then the failed stage again — and a 15-minute repair task is created |
+
+Lateness rules:
+
+- More than **3 days late:** the gap is not extended, even with a high score.
+- More than **14 days late:** you need 70% or more, otherwise it resets.
+- **Off days never count** as late.
+
+### 8.4 Worked example
+
+Polity · *Preamble of the Constitution*, learned Monday 7 Dec 2026:
+
+| Done | Stage | Score | Result | Next |
+| --- | --- | --- | --- | --- |
+| 8 Dec | R1 | 90% | gap 2 × 1.5 = 3 days | R3 on 11 Dec |
+| 11 Dec | R3 | 75% | normal (4 days) | R7 on 15 Dec |
+| 15 Dec | R7 | rubric 6/10 | normal (8 days) | R15 on 23 Dec |
+| 23 Dec | R15 | fluent | extended (15 × 1.5 ≈ 22 days) | R30 on 14 Jan |
+| 14 Jan | R30 | 80% | normal (30 days) | M1 on 13 Feb |
+| 13 Feb | M1 | 90% | extended (60 × 1.5 = 90 days) | M2 on 14 May |
+
+Had R7 scored 3/10 on 15 Dec: Recovery 1 on 18 Dec, Recovery 2 on 25 Dec, R7 again on 1 Jan — plus a repair due 17 Dec.
+
+### 8.5 Mistakes in recording
+
+Open the topic → **Undo last retrieval**. It also removes the time and any repair it created.
+
+### 8.6 How many times each topic is revised before Prelims
+
+| Learned in | Revisions before the lock | + lock-month sweeps | Total |
+| --- | --- | --- | --- |
+| Dec 2026 – Mar 2027 | ~10 | 2 | ~12 |
+| Apr – Jun 2027 | ~9 | 2 | ~11 |
+| Jul – Sep 2027 | ~8 | 2 | ~10 |
+| Oct – Dec 2027 | ~7 | 2 | ~9 |
+| Jan – Mar 2028 | ~5–6 | 2 | ~7–8 |
+
+---
+
+## 9. Health, repairs and recovery mode
+
+**Health dots** (Subjects, Dashboard):
+
+- 🟢 last score ≥ 75% and on time
+- 🟡 last score 50–74%, or overdue
+- 🔴 last score below 50%, more than 14 days overdue, or 3+ open repairs
+
+**Repairs** are 15-minute fixes: correct the sheet where the mistake came from. They are created automatically by a failed revision or by mistakes you list after a test, and you can add one by hand (**+ Repair**). They appear in the revision block two days later. The topic is retested at its next revision.
+
+**Recovery mode (backlog guard):** if a stream's revision is badly behind — more than one week's revision time overdue, or any R-stage more than 7 days late — new learning in that stream pauses and its learning time clears the backlog first. An orange banner explains it. It switches off by itself once the backlog is cleared. This is part of the plan, not a failure.
+
+Catch-up order: R1 → R3 → R7 → repairs → R15 → R30 → maintenance (oldest first).
+
+---
+
+## 10. Sundays
+
+### 10.1 The 3-hour test changes by phase
+
+| Period | What the Sunday test is |
+| --- | --- |
+| Until Jun 2027 | 90 min Prelims MCQs (current subjects + the topics listed on Today) + 90 min of 3–4 timed answers on this week's topics |
+| Jul – Dec 2027 (4-week cycle) | Week 1: Prelims sectional + 1 h answers · Week 2: **full GS Mains paper** (GS1 → GS2 → GS3 → GS4 in turn) · Week 3: **essay** + Sociology answers · Week 4: **full Sociology paper** or a GS sectional |
+| Jan – Apr 2028 | Full Prelims mocks: monthly in January, fortnightly in February–March, weekly in April; sectionals on other Sundays; answers continue until end of February |
+
+When maintenance revisions fall on a Sunday, the Today screen lists those topics under the test: include them.
+
+### 10.2 The error log (1 hour)
+
+Go through every wrong answer and record it in **Tests & Errors** as one of:
+
+| Category | Meaning | Example |
 | --- | --- | --- |
-| MCQ | Correct, wrong, unattempted, minutes, marks per question, and wrong-answer penalty fraction | Accuracy and net marks are different measures; inspect both |
-| Recall | Correct, wrong/missed, and unattempted retrieval items | Unretrieved items count against retrieval percentage |
-| Writing | Maximum marks, awarded marks if evaluated, minutes, and Unreviewed/Self/External review | The app records your reported evaluation; it does not evaluate or authenticate an external review |
-| Subject skill | A named skill plus correct, wrong/missed, and unattempted items | A record of the check, not an automatic readiness judgement |
+| **concept** | you didn't understand it | confused the Finance Commission with the GST Council |
+| **memory** | you knew it once, forgot it | forgot which amendment added Article 21A |
+| **misreading** | you misread the question | missed "not" in "Which of the following is NOT…" |
+| **structure** | the answer was badly built | no introduction; one-dimensional body |
 
-For example, **15 correct and 5 wrong**, at **2 marks per question** and a **1/3 wrong-answer penalty**, gives **75% attempted-question accuracy** and **26.67 net marks**. Use the marking scheme of the actual paper; not every paper uses the same marks per question.
+Each becomes a repair due in two days. **Never re-read a whole chapter because of three mistakes** — fix the three.
 
-A subject/full-paper attempt remains in that subject's history. It does not automatically update every individual topic's evidence. Select a topic when the results genuinely support a topic-specific assessment.
+---
 
-### Understand Evidence Labels
+## 11. Tests, mocks and CSAT
 
-| Label | Meaning |
+### 11.1 Recording a test
+
+**Tests & Errors → Record a test:** type, date, score and maximum, minutes, number of answers written (leave *auto* for full papers), the paper for sectionals, and the mistakes. Delete a test to remove its repairs too.
+
+### 11.2 Answer counting
+
+Answers are counted per paper (GS1–4, Sociology I/II, Essay) from:
+
+- R7, R30 and alternate maintenance revisions of Mains topics, and
+- tests: a full GS paper adds 20, a Sociology paper 5, an essay 1, sectionals what you enter.
+
+**Mains-ready targets by 31 Dec 2027** (Roadmap): 6 full GS papers, 6 essays, 3 full Sociology papers, about 600 timed answers. Have at least one answer a week reviewed by a mentor, test series or peer from July 2027.
+
+### 11.3 CSAT
+
+CSAT is qualifying at 33%, but failing it ends the attempt. After the diagnostic:
+
+| Diagnostic | Plan |
 | --- | --- |
-| Not assessed | No applicable evidence, or writing has not been evaluated |
-| Diagnostic only | The latest MCQ set is diagnostic or repeated, rather than an unseen/mixed readiness check |
-| Small sample | Too few answered MCQs or recall items to meet the configured sample minimum |
-| Early recall | Recall was recorded too soon after learning completion, or there is no learning completion date |
-| Self-assessed | Writing was rated by you rather than recorded as externally evaluated |
-| Needs practice | The recorded result does not meet the relevant current conditions or target |
-| On target | The relevant latest assessment meets that dimension's configured training conditions |
-| Stale | Previously on-target evidence is older than the configured freshness window |
-| Recorded | A subject-skill check is saved without a readiness threshold |
+| 60% or more | one paper every two weeks from Oct 2027 |
+| 40–60% | 2 h a week from Jun 2027 (use the Sunday spillover) |
+| below 40% | 3–4 h a week from Feb 2027 |
 
-The latest non-voided dated record of each assessment type drives that topic's displayed status. A later weak result can replace an earlier on-target status. Skill checks are grouped into one skill dimension; the display is not a separate mastery score for every named skill.
+In the lock month: two timed CSAT papers a week regardless.
 
-### Default Training Targets
+### 11.4 Language papers (Mains)
 
-| Setting | Built-In Default |
-| --- | ---: |
-| MCQ accuracy | 70% |
-| Minimum MCQ questions answered | 20 |
-| Recall retrieval | 70% |
-| Minimum recall items | 5 |
-| Delay after learning completion for recall | 7 days |
-| Externally reviewed writing | 50% of maximum marks |
-| Freshness window for on-target evidence | 21 days |
+Paper A (your Indian language) and Paper B (English) are qualifying at 25%, but failing either means **your other Mains papers are not evaluated**. Write two practice papers in the second half of 2027 to confirm you are safe, then about 15–20 hours in the Mains sprint.
 
-MCQs also need an Unseen/Mixed set and positive recorded time to become on target. Writing needs positive recorded time and External review. Your configured targets may differ from these defaults.
+---
 
-Change them under **Training targets (not selection cutoffs)** and click **Save training targets**. They are personal practice thresholds, **not UPSC cutoffs, CSAT qualification rules, or guarantees of selection**.
+## 12. Current affairs
 
-Use the history's void action for an invalid or wrongly entered attempt. Voiding retains the underlying record but excludes it from current evidence; its open repair tasks are cancelled. Do not void a genuine weak result just to improve the display.
+1. Read one newspaper for 45 minutes on weekdays.
+2. For anything useful, open **Current Affairs**, write a short note (the fact or data point and why it matters), and **tag the topic(s)** it belongs to.
+3. Tagged notes appear in the topic's details. At the topic's next R15 or maintenance revision, copy the best ones onto the **back** of the sheet.
+4. **Saturday (1 hour):** merge the week's notes into the sheets.
+5. February: Budget and Economic Survey notes go to the Economy topics.
 
-## 11. Repair Errors And Integrate Current Affairs
+Example — note: *"SC (2026): governor cannot sit indefinitely on bills — deemed timelines"*; tags: *Governor*, *Centre-State Relations - Legislative*.
 
-### Resolve A Repair
+---
 
-1. Tag an assessment error: concept, fact, application, elimination, time, structure, evidence, map, or chronology.
-2. Recording that attempt creates an open repair for each selected category.
-3. New repairs receive a reminder date two days after recording. This is a follow-up convention, not a scientifically personalised interval.
-4. Find the task under **Open repairs**. Due tasks are also flagged in Today's Plan through **Review Repairs**.
-5. Revisit the exact gap, then attempt a fresh retrieval or application check.
-6. Enter both **Correction** and **Retest outcome**.
-7. Click **Resolve repair**. If the gap remains, leave the task open until it is meaningfully addressed.
+## 13. Subjects, budgets and pace
 
-Repair dates are reminders. Their hours are **not automatically reserved** in the scheduler, and resolving a repair does not automatically mark a topic stage complete. Allocate time deliberately. Optionally record the retest as another assessment to preserve its results.
+### 13.1 Reading a subject card
 
-### Add Current Affairs Before Starting A Topic
+- **Learned** — topics finished / total.
+- **Budget** — hours used of the subject's budget (bar turns red when over).
+- **Guide** — budget ÷ topics: the depth to aim for per topic.
+- **Target** — when the first pass should be complete.
+- **Health bar** — green / amber / red share of learned topics.
 
-1. Open Subjects and click the topic's **CA Links** button.
-2. Paste the URL, add an optional title, and click **Add**.
-3. The topic stays Not Started. You do not need a free learning slot to save a link.
-4. Later, open and review the article, then mark it read where appropriate.
-5. Turn useful material into an argument, example, factual update, diagram, or question in your study work.
+### 13.2 Why budgets instead of estimates
 
-Current affairs is a continuous topic resource, **not a twelfth revision stage**. A read link is not evidence that its contents are accurate or retained.
+Nobody can know in advance how long a topic will take, and adding up 211 guesses inflates the total. Expert figures like "~2,200 hours is enough" work because each subject gets a **share** and the scope is kept inside it: one standard source, the micro-partition, no extra PDFs. So the tracker never asks for a per-topic estimate. After you finish **3 topics in a subject**, its forecast switches from the budget guide to your **real average**.
 
-## 12. Cumulative And Subject-Level Revision
+### 13.3 Budget burn
 
-Topic stages, cumulative batches, and subject cycles serve different purposes.
+Budget burn = hours used ÷ (topics learned × guide).
 
-| Level | Objective | How To Use It |
+| Burn | Meaning | Action |
 | --- | --- | --- |
-| Topic pipeline | Learn, practise, and revisit a bounded topic | Follow the topic's active activities |
-| Cumulative batch | Integrate and retrieve multiple topics together | Use eligible completed-pipeline topics in synthesis batches and their sessions |
-| Subject cycle | Consolidate and test a larger subject | Review suggested dates, schedule the block, and carry out its stated work |
+| under 100% | inside budget | keep going |
+| 100–110% | slightly deep | check you are only using the spine |
+| over 110% | over budget | tighten sources now; or rebalance budgets between subjects; or add an hour on weekends |
 
-Open **Cumulative Rev** to manage batches and subject cycles. Pipeline-complete topics can enter the pending pool for cumulative work; review the topics selected for a batch rather than treating it as an assessment result.
+The first real check comes after about **10 Polity topics (mid-January 2027)**.
 
-The subject cycles are **Consolidation, Active Recall, Targeted Repair, Rapid Fire, and Final Review**. Their R1-R5 names are a different system from a topic's R1/R3/R7/R30 activities.
+### 13.4 Managing subjects
 
-Subject-cycle suggestions are planning aids, not verified evidence that the previous work has been completed. Confirm prerequisite preparation, available capacity, overlaps, and exam timing before accepting a block. The current exam-relative cycle logic is oriented around Prelims; separately plan optional/Mains-specific final revision.
+- **Edit:** name, stream, budget, Mains paper, target date, Mains-ready gate, colour, bounded sources.
+- **↑ Earlier / ↓ Later:** change the order inside a stream.
+- **+ Topics:** paste new topics, one per line, in study order.
+- **Delete:** removes the subject and all its progress (type DELETE to confirm).
 
-## 13. Read The Progress-Driven Calendar
+### 13.5 Adding the remaining subjects
 
-The predictive Time Estimator has been removed. Today's Plan and Calendar share these rules:
+**Subjects → + Add subject**, then paste the topic list. Suggested setup from the strategy:
 
-1. Untouched topics remain a catalogue, not a pre-filled timetable.
-2. Only explicitly started topics (or topics with actual learning logs) receive learning allocations.
-3. Blank duration means open-ended learning. Daily slots are capacity allocations, not estimates of topic size or claims that study happened.
-4. Only **Finish** completes learning. Follow-up activities become eligible from actual completion; dependent stages wait for their actual prerequisites to be completed.
-5. Unfinished eligible work is carried forward within daily capacity, ordered by priority and existing due-work rules. No predicted learning completion releases a new revision chain.
-6. Logs record actual time; planned slots do not add progress. Pause/Finish saves stopwatch time, including splitting sessions across IST dates.
-7. Manually scheduled cumulative batches and subject cycles remain visible and consume capacity. Actual history, assessments, and repairs are retained.
+| Subject | Stream & position | Budget | Paper | Target | Mains-ready gate |
+| --- | --- | --- | --- | --- | --- |
+| International Relations | GS Core, after Modern History | 40 h | GS 2 | 4 Dec 2027 | yes |
+| Ancient + Medieval + Art & Culture | GS Core, after IR | 90 h | GS 1 | 24 Feb 2028 | no |
+| Science & Technology | GS Core, last | 40 h | GS 3 | 14 Mar 2028 | no |
+| Indian Society + Social Justice | Stream 2, after Sociology II | 35 h | GS 1 | 23 Oct 2027 | yes |
+| Ethics (GS4) | Stream 2, next | 60 h | GS 4 | 19 Dec 2027 | yes |
+| Internal Security + Disaster Mgmt | Stream 2, next | 30 h | GS 3 | 13 Jan 2028 | no |
+| World + Post-Independence History | Stream 2, last | 35 h | GS 1 | 20 Feb 2028 | no |
 
-A blank calendar date is normal until relevant work has been started or earned. Exam countdowns remain, but untouched catalogue topics do not generate false late-activity warnings. Scheduling warnings apply only to eligible work that cannot fit available capacity; they are not predictions of marks or readiness.
+After adding, check **Roadmap → Capacity**: *budgets fit* must stay green.
 
-## 14. Daily And Weekly Routine
+---
 
-### Every Study Day
+## 14. Roadmap and gates
 
-- [ ] Review Today's Plan, overdue work, and due repair reminders.
-- [ ] Choose a realistic amount of work within today's available time.
-- [ ] Perform recall before rereading, where recall is the task.
-- [ ] Complete the chosen learning/practice sessions outside the tracker.
-- [ ] Log learning and partial stage-session hours separately, once each, using actual time.
-- [ ] Mark whole activities done only after every session is finished.
-- [ ] Record meaningful assessment results and error categories.
-- [ ] Save useful current affairs links without letting collection replace study.
+- **Phase timeline** — where you are today on the way to Mains.
+- **Mains-ready gate (31 Dec 2027)** — all subjects marked *Mains-ready gate* learned, plus the writing targets.
+- **Learning cutoff** — every subject learned. Green with slack = fine; red = act now.
+- **Subjects table** — target vs projected date and the pace source (*budget* or *real*).
+- **Capacity** — learning hours available until the cutoff vs remaining budgets; average and peak weekly revision load; how many recovery-mode days are projected.
+- **Milestones** — exam and admin dates. Items marked ~ follow past years; confirm on upsc.gov.in.
 
-### Once A Week
+Projections assume the work before each day is done on time. If you fall behind, the dates move — that is the early warning.
 
-- [ ] Review Analytics and the weekly record of work actually logged.
-- [ ] Inspect evidence quality and recurring errors, not just completed activities.
-- [ ] Review open repairs and stale evidence in Strategy & Evidence.
-- [ ] Review actual learning time and optionally set priorities for started topics.
-- [ ] Check cumulative revision, subject cycles, and mixed practice.
-- [ ] Review earned Calendar work against your real available hours.
-- [ ] Export an independent JSON backup.
+---
 
-**Recommended discipline:** use the tracker briefly to decide and record work. Keep most preparation time for reading, retrieval, questions, writing, feedback, and correction.
+## 15. Calendar and off days
 
-## 15. Backups, Resets, And Troubleshooting
+- **Future days:** mode (`reset`, `off`, `sweep`, `lock`, `mains`), number of revisions, the topic you'll be learning, the Sunday test, and `recovery` days.
+- **Past days:** time logged and what was completed.
+- Click a day for details. **Mark as off day** works for today and the future; the whole plan reflows.
+- Markers show the key dates: foundation start, Mains-ready gate, cutoff, Hard Lock, Prelims, Mains.
 
-### Back Up And Restore
+---
 
-1. Open Settings and click **Export Data (JSON)** to download your current full tracker data.
-2. Keep a dated copy outside the project folder.
-3. Before importing any JSON, export the current data first.
-4. Click **Import Data** and select a JSON file only when you intend to replace the installation's dataset.
+## 16. The phases, from today to the final result
 
-The clean [seed JSON](data/upsc_subjects_seed.json) resets progress; it is not your latest study backup. Do not import it routinely.
+| Phase | Dates | What changes in the tracker | What you focus on |
+| --- | --- | --- | --- |
+| **P0 Setup** | until 6 Dec 2026 | normal plan; you may start early | setup checklist, CSAT diagnostic |
+| **P1 Foundation** | 7 Dec 2026 – 30 Jun 2027 | Sunday: MCQs + answers | Polity → Economy → Geography; Sociology I → II; timed answers from March |
+| **P2 Mains build** | 1 Jul – 31 Dec 2027 | 4-week Sunday cycle; 50:50 streams from September | Geography → Environment → Modern History → IR; Sociology II → Society → Ethics; full papers, essays |
+| **P3 Prelims conversion** | 1 Jan – learning cutoff | mocks become frequent; writing reduces after February | fact-heavy subjects (Ancient/Medieval/Art & Culture, S&T) learned closest to Prelims; Budget 2028 |
+| **P3 Static sweep** | cutoff – Hard Lock | learning time becomes **sheet sweeps** by subject | front sides of all sheets, sectionals, 12-month current affairs |
+| **P4 Lock month** | Hard Lock – Prelims | **no learning**; weekday sweeps; weekend GS mock 9:30 + CSAT 2:30 | sweep 1 all subjects, sweep 2 weak topics first, last days error log + CA; sleep and wake at exam times |
+| **P5 Mains sprint** | day after Prelims – Mains | answer-writing days, weekly mock Mains day, essay and Ethics on Sundays | back sides of all sheets; two full 5-day Mains simulations at the end; DAF-I |
+| **P6 Interview** | after Mains | light days: CA + interview prep | rest 2 weeks; DAF question bank; mock interviews after the Mains result |
 
-The optional GitHub sync is best effort. Local saves and independent exports remain important. Do not assume remote sync is a transactional backup or multi-server coordination system.
+Do not wait for the Prelims result to start the Mains sprint.
 
-### Common Questions
+---
 
-| Question | Answer |
+## 17. Reviews
+
+**Every Sunday (5 minutes):**
+
+1. **Roadmap:** both gates green? any subject late? budget burn under ~110%?
+2. **Dashboard → Memory health:** red topics first.
+3. **Tests & Errors:** clear open repairs.
+4. **Settings → Download backup.**
+
+**First Sunday of the month (15 minutes):**
+
+1. Compare mock scores with the previous month.
+2. Answers per paper — is any paper neglected?
+3. Re-check exam dates and milestones (notification, application window).
+4. Decide one change for the month (e.g. stricter sources for an over-budget subject).
+
+---
+
+## 18. Settings reference
+
+| Setting | Default | Effect |
+| --- | --- | --- |
+| Weekday hours | 4 | weekday budget: 12.5% revision, ~69% learning, ~19% current affairs |
+| Saturday / Sunday hours (each) | 8 | Saturday 50% learning, 37.5% revision, 12.5% CA; Sunday learning, test, error log, buffer |
+| Reset week every N weeks | 10 | 0 turns reset weeks off |
+| Prelims / Mains | your dates | every derived date reflows |
+| Dates are provisional | on | shows a reminder on the Dashboard |
+| Paper A language | — | for your records |
+| Foundation starts | 7 Dec 2026 | start of P1 and of the reset-week count |
+| Phase 1 ends | 30 Jun 2027 | P1 → P2 (Sunday rotation changes) |
+| Mains-ready gate | 31 Dec 2027 | P2 → P3; the gate date |
+| 50:50 split from | 1 Sep 2027 | Saturday alternates between streams |
+| Free days before Prelims | 31 | Hard Lock = Prelims − this |
+| Cutoff before lock | 30 | learning cutoff = Hard Lock − this |
+| Backlog guard (days late) | 7 | recovery mode when an R-stage is this many days late |
+| Notifications | off | ntfy topic for start/finish messages |
+
+Dates must stay in order: start < phase 1 end < Mains-ready gate < cutoff < Hard Lock < Prelims < Mains.
+
+---
+
+## 19. Backups and resets
+
+- **Download backup** — the whole tracker as JSON.
+- **Import backup** — replaces everything with the file (older backups are converted automatically).
+- **Fresh start** — clears all progress (logs, revisions, tests, notes, off days) but keeps subjects, topics, budgets and settings. Type *FRESH START* to confirm. Download a backup first.
+- **Topic → Reset progress** — returns one topic to *not started*.
+
+---
+
+## 20. Troubleshooting and FAQ
+
+**The login page says login is not configured.** Set `TRACKER_USERNAME` and `TRACKER_PASSWORD` on the server (§2.1) and restart/redeploy.
+
+**"One active topic per stream" when I press Start.** Finish or **Park** the active topic in that stream first.
+
+**"Learn the prerequisites first."** The topic depends on another topic you haven't learned.
+
+**I can't press Finish.** You need a blurt %, the front of the sheet, the back for Mains topics, and some learning time (stopwatch or *extra hours*).
+
+**I left the stopwatch running.** Topic → Learning log → delete the wrong entry → Log hours with the real time.
+
+**I recorded the wrong score.** Topic → Undo last retrieval, then record again.
+
+**I missed a whole week.** Mark the days off if you were ill; otherwise just continue. Recovery mode will catch up in the right order and the Roadmap shows the effect on your dates.
+
+**Today shows "Waiting for a free slot".** Today's revision time is full; those items move to the next free slot. Nothing is lost.
+
+**There is no learning on Today.** It's a reset week, an off day, recovery mode for that stream, or past the learning cutoff.
+
+**UPSC published the exam dates.** Settings → Exam dates → enter them and untick *provisional*. Everything reflows.
+
+**I want Environment before Geography.** Subjects → Environment → ↑ Earlier.
+
+**The website on my phone shows old pages.** Pull to refresh; the app updates itself on the next load.
+
+---
+
+## 21. Glossary
+
+| Term | Meaning |
 | --- | --- |
-| Why is the Calendar initially empty? | Untouched topics are not scheduled. Start a topic or finish learning to earn follow-ups. |
-| Can I switch topics without finishing? | Yes. Start/Resume another topic; the previous running stopwatch is automatically paused and logged. Unfinished prerequisites still apply. |
-| Where is the Time Estimator? | It has been removed. Actual stopwatch time, logs, and earned Calendar work replace speculative finish dates. |
-| Why does completion show Estimated time used? | The stage was done today without a same-day actual stage log. Its estimated remaining time reserves capacity; it is not measured study. Log the actual stage time to replace it. |
-| Why did Compact not change this topic? | A non-empty topic or subject stage override takes precedence. Review the resolved active stages. |
-| Why is writing still self-assessed? | You selected Self review. A checkbox or confidence rating is not external evaluation. |
-| Why is my MCQ evidence diagnostic-only? | The latest set is Diagnostic or Repeated. Use an honest Unseen/Mixed assessment for that training check. |
-| Why is recall early-recall? | Check learning completion and the configured delayed-recall threshold. |
-| Why did a subject test not update every topic? | Subject/full-paper scope is not automatically attributed to individual topics. |
-| Can I add links before starting? | Yes. CA Links is independent of learning status and available slots. |
-| Where is syllabus coverage? | Its checklist and topic-mapping editor were removed; Assessment performance and other evidence metrics remain. |
-| Does the app check the PDF facts or score my answers? | No. Source verification and answer evaluation remain your responsibility. |
-| Do I need to enter subtopics? | No. The installed dataset is main-topic level; manage finer detail in your study material. |
-
-### Further Reference
-
-- [Preparation Upgrade](PREPARATION_UPGRADE.md): architecture, storage limits, and technical behaviour.
-- [Subject Seed Guide](data/SUBJECT_SEED_README.md): source counts, fresh-data defaults, and deliberate reset/rebuild commands.
-
-**Working principle: study a bounded topic, retrieve it, apply it, examine the errors, repair them, and verify retention later. Use the application to keep those actions visible and honest.**
+| **Stream** | One of the two parallel learning tracks: GS Core and Stream 2 |
+| **Blurt** | Writing everything you remember right after reading, before checking |
+| **Sheet** | The one-page, 2-sided summary of a topic: Prelims front, Mains back |
+| **Retrieval / revision** | Recalling from memory or testing yourself — never re-reading |
+| **R1 … R30** | The first five revisions, named after their day |
+| **M1, M2, …** | Long-term maintenance revisions until Prelims |
+| **Recovery 1 / 2** | Extra short-gap revisions after a score below 50% |
+| **Repair** | A 15-minute fix of one specific mistake |
+| **Budget / guide** | Hours given to a subject / that budget per topic |
+| **Pace** | Your real average hours per topic (after 3 topics) |
+| **Budget burn** | Hours used compared with hours "earned" by finished topics |
+| **Backlog guard / recovery mode** | Learning pauses in a stream until overdue revision is cleared |
+| **Reset week** | A lighter week every 10 weeks |
+| **Mains-ready gate** | 31 Dec 2027: Mains subjects learned and writing targets met |
+| **Learning cutoff** | Last day to learn a new topic |
+| **Hard Lock** | Start of the free month before Prelims — no new learning |
+| **Sweep** | A rapid closed-book pass over the sheets of a subject |

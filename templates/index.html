@@ -3,715 +3,140 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>UPSC Spaced Repetition Tracker</title>
-<!-- PWA -->
+<title>UPSC 2028 Tracker</title>
 <link rel="manifest" href="/static/manifest.json">
 <meta name="theme-color" content="#d4a017">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="UPSC Tracker">
-<link rel="apple-touch-icon" href="/static/images/icon-192.png">
 <link rel="stylesheet" href="/static/css/style.css?v={{ cache_bust }}">
-<link rel="stylesheet" href="/static/css/preparation.css?v={{ cache_bust }}">
-<link rel="stylesheet" href="/static/css/planner.css?v={{ cache_bust }}">
+<link rel="stylesheet" href="/static/css/tracker.css?v={{ cache_bust }}">
+<script>try { document.documentElement.setAttribute('data-theme', localStorage.getItem('upsc-theme') || 'black-gold'); } catch (e) {}</script>
 </head>
 <body>
 <div class="app">
-  <!-- ===== SIDEBAR ===== -->
   <aside class="sidebar">
     <div class="sidebar-header">
-      <div style="display:flex;align-items:center;gap:10px;margin-bottom:4px;">
-        <style>
-          @keyframes sidebar-emblem-shine {
-            0%   { top:-100%;left:-100%;opacity:0; }
-            10%  { opacity:1; }
-            50%  { top:100%;left:100%;opacity:1; }
-            60%  { opacity:0; }
-            100% { top:100%;left:100%;opacity:0; }
-          }
-          .sidebar-emblem::after {
-            content:''; position:absolute; top:-100%; left:-100%;
-            width:60%; height:200%; z-index:2;
-            background:linear-gradient(115deg, transparent 20%, rgba(255,255,255,0.45) 45%, rgba(255,255,255,0.7) 50%, rgba(255,255,255,0.45) 55%, transparent 80%);
-            transform:rotate(25deg);
-            animation:sidebar-emblem-shine 3s ease-in-out infinite;
-            pointer-events:none;
-          }
-        </style>
-        <div class="sidebar-emblem" style="width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 12px rgba(212,160,23,0.4);flex-shrink:0;position:relative;overflow:hidden;">
-          <img src="/static/images/ashoka-emblem.webp" alt="Ashoka Emblem" style="width:40px;height:40px;object-fit:cover;border-radius:50%;position:relative;z-index:1;">
-        </div>
+      <div class="brand">
+        <div class="sidebar-emblem"><img src="/static/images/ashoka-emblem.webp" alt=""></div>
         <div>
-          <h1 style="font-size:16px;margin:0;"><span style="background:linear-gradient(135deg,#d4a017,#f5d778,#c8942a);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;font-weight:800;">KKCS</span></h1>
-          <p style="font-size:8px;color:#6b7280;letter-spacing:2px;text-transform:uppercase;margin:1px 0 0 0;">Kandukuri Kishore Chandra Sekhar</p>
+          <h1><span class="brand-gold">KKCS</span></h1>
+          <p class="brand-sub">UPSC CSE 2028</p>
         </div>
       </div>
-      <p>Spaced Repetition System</p>
     </div>
-    <nav class="sidebar-nav">
-      <button class="nav-item active" data-page="dashboard" aria-label="Dashboard" title="Dashboard">
-        <span class="nav-icon"></span><span>Dashboard</span>
-      </button>
-      <button class="nav-item" data-page="subjects" aria-label="Subjects" title="Subjects">
-        <span class="nav-icon"></span><span>Subjects</span>
-      </button>
-      <button class="nav-item" data-page="preparation" aria-label="Strategy and Evidence" title="Strategy and Evidence">
-        <span class="nav-icon" aria-hidden="true">&#9776;</span><span>Strategy &amp; Evidence</span>
-      </button>
-      <button class="nav-item" data-page="today" aria-label="Today's Plan" title="Today's Plan">
-        <span class="nav-icon"></span><span>Today's Plan</span>
-      </button>
-      <button class="nav-item" data-page="calendar" aria-label="Calendar" title="Calendar">
-        <span class="nav-icon"></span><span>Calendar</span>
-      </button>
-      <button class="nav-item" data-page="analytics">
-        <span class="nav-icon"></span><span>Analytics</span>
-      </button>
-      <button class="nav-item" data-page="cumulative">
-        <span class="nav-icon"></span><span>Cumulative Rev</span>
-      </button>
-      <button class="nav-item" data-page="settings" aria-label="Settings" title="Settings">
-        <span class="nav-icon"></span><span>Settings</span>
-      </button>
-      <button class="nav-item" data-page="htmlpages">
-        <span class="nav-icon"></span><span>HTML Pages</span>
-      </button>
-      <button class="nav-item" data-page="help">
-        <span class="nav-icon"></span><span>Help &amp; Logic</span>
-      </button>
-
+    <nav class="sidebar-nav" aria-label="Sections">
+      <button class="nav-item active" data-page="dashboard" title="Dashboard"><span class="nav-icon" aria-hidden="true">◎</span><span>Dashboard</span></button>
+      <button class="nav-item" data-page="today" title="Today"><span class="nav-icon" aria-hidden="true">☀</span><span>Today</span></button>
+      <button class="nav-item" data-page="subjects" title="Subjects"><span class="nav-icon" aria-hidden="true">▤</span><span>Subjects</span></button>
+      <button class="nav-item" data-page="roadmap" title="Roadmap"><span class="nav-icon" aria-hidden="true">➚</span><span>Roadmap</span></button>
+      <button class="nav-item" data-page="calendar" title="Calendar"><span class="nav-icon" aria-hidden="true">▦</span><span>Calendar</span></button>
+      <button class="nav-item" data-page="tests" title="Tests and errors"><span class="nav-icon" aria-hidden="true">✎</span><span>Tests &amp; Errors</span></button>
+      <button class="nav-item" data-page="ca" title="Current affairs"><span class="nav-icon" aria-hidden="true">✦</span><span>Current Affairs</span></button>
+      <button class="nav-item" data-page="settings" title="Settings"><span class="nav-icon" aria-hidden="true">⚙</span><span>Settings</span></button>
+      <button class="nav-item" data-page="htmlpages" title="HTML pages"><span class="nav-icon" aria-hidden="true">❐</span><span>HTML Pages</span></button>
+      <button class="nav-item" data-page="help" title="Guide"><span class="nav-icon" aria-hidden="true">?</span><span>Guide</span></button>
     </nav>
-    <div class="sidebar-footer">
-      <span id="target-attempt">Target: UPSC</span>
-    </div>
+    <div class="sidebar-footer"><span id="sidebar-phase">—</span><a href="/logout" class="logout-link">Log out</a></div>
   </aside>
 
-  <!-- ===== MAIN CONTENT ===== -->
-  <div class="main">
-
-    <!-- ===== DASHBOARD ===== -->
-    <div class="page active" id="page-dashboard">
+  <main class="main">
+    <section class="page active" id="page-dashboard">
       <h2 class="page-title">Dashboard</h2>
-      <div class="day-type" id="dash-day-type"></div>
-      <div class="stats-row" id="dash-stats"></div>
-      <div class="card" style="margin-bottom: 16px; border-left: 4px solid var(--accent2);">
-        <div class="card-header"><span class="card-title">Exam Countdown</span></div>
-        <div id="dash-exam-countdown"></div>
-      </div>
-      <div class="card" id="dash-time-budget-card" style="margin-bottom: 16px; border-left: 4px solid var(--cyan);">
-        <div class="card-header"><span class="card-title">⏱️ Today's Time Budget</span></div>
-        <div id="dash-time-budget"></div>
-      </div>
-      <div class="planner-dashboard-grid">
-        <div class="card">
-          <div class="card-header"><span class="card-title">Due Today</span><span class="badge badge-red" id="dash-due-count">0</span></div>
-          <div id="dash-due-list"></div>
-        </div>
-        <div class="card">
-          <div class="card-header"><span class="card-title">Currently Learning</span></div>
-          <div id="dash-learning-list"></div>
-        </div>
-      </div>
-      <div class="card" style="margin-top: 16px;">
-        <div class="card-header"><span class="card-title">⏳ Upcoming (Next 7 Days)</span></div>
-        <div id="dash-upcoming-list"></div>
-      </div>
-      <div class="card" id="dash-cumulative-card" style="margin-top: 16px; display: none; border-left: 4px solid var(--accent);">
-        <div class="card-header"><span class="card-title">🔄 Cumulative Revision Sessions</span></div>
-        <div style="font-size: 11px; color: var(--text2); margin-bottom: 10px;">Planned weekend consolidation sessions for pipeline-complete topics.</div>
-        <div id="dash-cumulative-list"></div>
-      </div>
-    </div>
+      <div id="dash-body"><div class="empty-state">Loading…</div></div>
+    </section>
 
-    <!-- ===== SUBJECTS ===== -->
-    <div class="page" id="page-subjects">
-      <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 20px;">
-        <div>
-          <h2 class="page-title">Subjects & Topics</h2>
-          <p class="page-subtitle">Manage topics, actual learning time, and optional priorities</p>
-        </div>
-        <button class="btn btn-primary" onclick="openModal('add-subject')">+ Add Subject</button>
+    <section class="page" id="page-today">
+      <div class="page-head">
+        <div><h2 class="page-title">Today</h2><p class="page-subtitle" id="today-sub"></p></div>
+        <button class="btn btn-sm" id="today-off-btn">Mark today off</button>
       </div>
-      <div id="subjects-list"></div>
-    </div>
+      <div id="today-body"></div>
+    </section>
 
-    <div class="page" id="page-preparation" role="region" aria-labelledby="preparation-title">
-      <h2 class="page-title" id="preparation-title" tabindex="-1">Strategy &amp; Evidence</h2>
-      <div id="preparation-content" aria-busy="false"></div>
-    </div>
+    <section class="page" id="page-subjects">
+      <div class="page-head">
+        <div><h2 class="page-title">Subjects</h2><p class="page-subtitle">Two streams. One active topic each. Budgets, not guesses.</p></div>
+        <button class="btn btn-primary btn-sm" data-action="add-subject">+ Add subject</button>
+      </div>
+      <div class="filter-row">
+        <input class="form-input" id="topic-search" type="search" placeholder="Search topics…" aria-label="Search topics">
+        <select class="form-input" id="topic-filter" aria-label="Filter topics">
+          <option value="all">All topics</option>
+          <option value="learning">Learning / parked</option>
+          <option value="due">Due or overdue</option>
+          <option value="red">Red health</option>
+          <option value="amber">Amber health</option>
+          <option value="not-started">Not started</option>
+          <option value="learned">Learned</option>
+        </select>
+      </div>
+      <div id="subjects-body"></div>
+    </section>
 
-    <!-- ===== TODAY'S PLAN ===== -->
-    <div class="page" id="page-today">
-      <h2 class="page-title">Today's Plan</h2>
-      <div class="day-type" id="today-day-type"></div>
-      <div id="today-time-blocks"></div>
-    </div>
+    <section class="page" id="page-roadmap">
+      <h2 class="page-title">Roadmap</h2>
+      <p class="page-subtitle">Targets vs. your real pace. Gates turn red the day the projection says so.</p>
+      <div id="roadmap-body"></div>
+    </section>
 
-    <!-- ===== CALENDAR ===== -->
-    <div class="page" id="page-calendar">
-      <h2 class="page-title">Calendar</h2>
-      <p class="page-subtitle">Click any day to view tasks & mark revisions</p>
-      <div class="cal-nav">
-        <button class="btn btn-sm" onclick="calNav(-1)">◀ Prev</button>
-        <span class="cal-nav-month" id="cal-month-label"></span>
-        <button class="btn btn-sm" onclick="calNav(1)">Next ▶</button>
-        <button class="btn btn-sm" onclick="calGoToday()">Today</button>
+    <section class="page" id="page-calendar">
+      <div class="page-head">
+        <h2 class="page-title">Calendar</h2>
+        <div class="cal-nav"><button class="btn btn-sm" data-cal="-1" aria-label="Previous month">‹</button><span id="cal-month" class="cal-nav-month"></span><button class="btn btn-sm" data-cal="1" aria-label="Next month">›</button></div>
       </div>
       <div class="cal-layout">
-        <div class="card" style="flex:1; min-width:0;">
-          <div class="calendar-grid" id="cal-grid"></div>
-        </div>
-        <div class="cal-detail-panel" id="cal-detail-panel">
-          <div class="cal-detail-header">
-            <span class="cal-detail-date" id="cal-detail-date">Select a day</span>
-            <button class="btn btn-sm btn-icon" onclick="closeCalDetail()" title="Close">✕</button>
-          </div>
-          <div class="cal-detail-stats" id="cal-detail-stats"></div>
-          <div class="cal-detail-budget" id="cal-detail-budget"></div>
-          <div class="cal-detail-tasks" id="cal-detail-tasks">
-            <div class="empty-state" style="padding: 40px 0;">
-              <div class="empty-state-icon"></div>
-              <div class="empty-state-text">Click a day on the calendar<br>to see its tasks</div>
-            </div>
-          </div>
-        </div>
+        <div id="cal-grid" class="calendar-grid"></div>
+        <div id="cal-detail" class="card cal-detail-panel"><div class="empty-state-text">Pick a day</div></div>
       </div>
-      <div style="margin-top: 12px; display: flex; gap: 16px; flex-wrap: wrap; font-size: 11px; color: var(--text3);">
-        <span><span class="badge badge-red" style="font-size:10px">R1</span> 1st Revision</span>
-        <span><span class="badge badge-cyan" style="font-size:10px">PYQ</span> PYQ Practice</span>
-        <span><span class="badge badge-pink" style="font-size:10px">ERA</span> Error Analysis</span>
-        <span><span class="badge badge-orange" style="font-size:10px">R3</span> 2nd Revision</span>
-        <span><span class="badge badge-lime" style="font-size:10px">MN</span> Micro Notes</span>
-        <span><span class="badge badge-teal" style="font-size:10px">MCQ</span> MCQ Practice</span>
-        <span><span class="badge badge-indigo" style="font-size:10px">MCQA</span> MCQ Analysis</span>
-        <span><span class="badge badge-yellow" style="font-size:10px">R7</span> 3rd Revision</span>
-        <span><span class="badge badge-emerald" style="font-size:10px">MVA</span> Value Addition</span>
-        <span><span class="badge badge-accent" style="font-size:10px">MAINS</span> Mains Writing</span>
-        <span><span class="badge badge-blue" style="font-size:10px">R30</span> Final Revision</span>
-        <span style="margin-left: auto;">● = has tasks · <span style="color:var(--green)">●</span> = all done · <span style="color:var(--red)">●</span> = overdue</span>
-      </div>
-    </div>
+    </section>
 
-    <!-- ===== ANALYTICS ===== -->
-    <div class="page" id="page-analytics">
-      <h2 class="page-title">Analytics</h2>
-      <p class="page-subtitle">Your progress at a glance</p>
-      <div class="stats-row" id="analytics-stats"></div>
-      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
-        <div class="card">
-          <div class="card-header"><span class="card-title">Subject Progress</span></div>
-          <div id="analytics-subject-progress"></div>
-        </div>
-        <div class="card">
-          <div class="card-header"><span class="card-title">Revision Compliance</span></div>
-          <div id="analytics-revision-stats"></div>
-        </div>
-      </div>
-      <div class="card" style="margin-top: 16px;">
-        <div class="card-header"><span class="card-title">Topic Lifecycle</span></div>
-        <div id="analytics-lifecycle"></div>
-      </div>
-      <div class="card" style="margin-top: 16px; border-left: 4px solid var(--emerald);">
-        <div class="card-header"><span class="card-title">Weekly Review</span></div>
-        <div style="font-size: 11px; color: var(--text2); margin-bottom: 10px;">Study hours by subject, revision compliance, and week-over-week progress. Requires study logging.</div>
-        <div id="analytics-weekly"></div>
-      </div>
-    </div>
+    <section class="page" id="page-tests">
+      <h2 class="page-title">Tests &amp; Errors</h2>
+      <p class="page-subtitle">Every mistake becomes a 15-minute repair. Every answer is counted per paper.</p>
+      <div id="tests-body"></div>
+    </section>
 
-    <!-- ===== CUMULATIVE REVISIONS ===== -->
-    <div class="page" id="page-cumulative">
-      <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 20px;">
-        <div>
-          <h2 class="page-title">Cumulative Revisions</h2>
-          <p class="page-subtitle">Planned weekend consolidation sessions for pipeline-complete topics</p>
-        </div>
-        <button class="btn btn-primary" onclick="forceBatch()" id="force-batch-btn" style="display:none;">Create Batch Now</button>
-      </div>
+    <section class="page" id="page-ca">
+      <h2 class="page-title">Current Affairs</h2>
+      <p class="page-subtitle">Tag each note to a topic — it surfaces at that topic's next R15 / maintenance retrieval.</p>
+      <div id="ca-body"></div>
+    </section>
 
-      <!-- Stats Row -->
-      <div class="stats-row" id="cum-stats"></div>
-
-      <!-- Science Info Card -->
-      <div class="card" style="margin-bottom: 16px; border-left: 4px solid var(--accent);">
-        <div style="display: flex; align-items: flex-start; gap: 12px;">
-          <span style="font-size: 24px;">🧠</span>
-          <div>
-            <div style="font-weight: 600; font-size: 14px; margin-bottom: 6px;">Cumulative Revision Activities</div>
-            <div style="font-size: 12px; color: var(--text2); line-height: 1.7;">
-              <strong>Synthesis Batches</strong> (user-selected pipeline-complete topics for cross-topic integration):<br>
-              • Round 1 (Synthesis): Next weekend — cross-topic connections, big picture<br>
-              • Round 2 (Gap-check): 3 weeks later — identify weak links, fix gaps<br>
-              These rounds supplement per-topic revision; completion does not establish retention or exam readiness.<br><br>
-              <strong>Subject Revision Cycles</strong> (user-controlled, below on this page):<br>
-              • R1 Consolidation → R2 Active Recall → R3 Targeted Repair → R4 Rapid Fire → R5 Final Review<br>
-              R3-R5 anchored to your exam date. You decide when each subject is ready for consolidation.
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Upcoming Weekend Sessions -->
-      <div class="card" id="cum-upcoming-card">
-        <div class="card-header">
-          <span class="card-title">📅 Upcoming Weekend Sessions</span>
-          <span class="badge badge-accent" id="cum-upcoming-count">0</span>
-        </div>
-        <div id="cum-upcoming-list"></div>
-      </div>
-
-      <!-- Pending Topics Pool -->
-      <div class="card" id="cum-pending-card">
-        <div class="card-header">
-          <span class="card-title">⏳ Pending Topics (Waiting for Batch)</span>
-          <span class="badge badge-yellow" id="cum-pending-count">0</span>
-        </div>
-        <div style="font-size: 11px; color: var(--text2); margin-bottom: 10px;">
-          Topics that have completed all revision stages (pipeline-complete). Select topics below to create cross-topic synthesis batches.
-        </div>
-        <div id="cum-pending-list"></div>
-      </div>
-
-      <!-- Sectional Batches -->
-      <div style="margin-top: 16px;">
-        <h3 style="font-size: 16px; font-weight: 700; margin-bottom: 12px;">📦 Sectional Revision Batches</h3>
-        <div id="cum-batches-list"></div>
-      </div>
-
-      <!-- Subject Revision Cycles (5-Cycle System) -->
-      <div style="margin-top: 24px;">
-        <h3 style="font-size: 16px; font-weight: 700; margin-bottom: 6px;">📖 Subject Revision Cycles</h3>
-        <p style="font-size: 12px; color: var(--text2); margin-bottom: 12px;">5-cycle subject-level revision system: R1 Consolidation → R2 Active Recall → R3 Targeted Repair → R4 Rapid Fire → R5 Final Review. R3-R5 are anchored to your exam date.</p>
-        <div id="cum-subject-cycles"></div>
-      </div>
-    </div>
-
-    <!-- ===== SETTINGS ===== -->
-    <div class="page" id="page-settings">
+    <section class="page" id="page-settings">
       <h2 class="page-title">Settings</h2>
-      <p class="page-subtitle">Configure your study schedule and preferences</p>
+      <div id="settings-body"></div>
+    </section>
 
-      <section id="planner-settings" aria-labelledby="planner-settings-title" aria-busy="false">
-        <h3 id="planner-settings-title">Two-Stream Planner</h3>
-        <div id="planner-settings-body"></div>
-      </section>
-
-      <!-- Theme Picker -->
-      <div class="card" style="margin-bottom: 16px;">
-        <div class="card-title" style="margin-bottom: 16px;">🎨 Theme</div>
-        <p style="font-size: 12px; color: var(--text2); margin-bottom: 14px;">Choose a color scheme for your tracker. Changes apply instantly.</p>
-        <div class="theme-picker-card" id="theme-picker"></div>
-      </div>
-
-      <div class="card" style="margin-bottom: 16px;">
-        <div class="card-title" style="margin-bottom: 16px;">Exam Dates</div>
-        <p style="font-size: 12px; color: var(--text2); margin-bottom: 12px;">Set your target exam dates. The tracker uses these for backward planning, milestone calculations, and subject revision cycle scheduling.</p>
-        <div class="form-row">
-          <div class="form-group">
-            <label class="form-label">Prelims Date</label>
-            <input type="date" class="form-input" id="set-exam-prelims">
-          </div>
-          <div class="form-group">
-            <label class="form-label">Mains Date</label>
-            <input type="date" class="form-input" id="set-exam-mains">
-          </div>
-        </div>
-        <div class="form-row" style="margin-top:8px;">
-          <div class="form-group">
-            <label class="form-label">Pre-Exam Buffer (days) <span style="font-weight:400; text-transform:none; font-size:10px; color:var(--text3);">nothing scheduled in last N days</span></label>
-            <input type="number" class="form-input" id="set-exam-buffer" value="10" min="0" max="30" step="1">
-          </div>
-        </div>
-        <button class="btn btn-primary" onclick="saveSettings()" style="margin-top: 8px;">Save Exam Dates</button>
-      </div>
-
+    <section class="page" id="page-htmlpages">
+      <h2 class="page-title">HTML Pages</h2>
+      <p class="page-subtitle">Your micro-partition pages and other study HTML.</p>
       <div class="card">
-        <div class="card-title" style="margin-bottom: 16px;">Time Allocation</div>
-        <div class="form-row">
-          <div class="form-group">
-            <label class="form-label">Weekday Hours</label>
-            <input type="number" class="form-input" id="set-weekday-hrs" value="6" min="1" max="16">
-          </div>
-          <div class="form-group">
-            <label class="form-label">Weekend Hours</label>
-            <input type="number" class="form-input" id="set-weekend-hrs" value="12" min="1" max="16">
-          </div>
-        </div>
-        <div class="form-row">
-          <div class="form-group">
-            <label class="form-label">Weekday Revision Block (minutes)</label>
-            <input type="number" class="form-input" id="set-revision-mins" value="60" min="15" max="180">
-          </div>
-          <div class="form-group">
-            <label class="form-label">Weekend Revision Block (hours)</label>
-            <input type="number" class="form-input" id="set-weekend-rev-hrs" value="3" min="1" max="6">
-          </div>
-        </div>
-        <button class="btn btn-primary" onclick="saveSettings()" style="margin-top: 8px;">Save Settings</button>
+        <input type="file" id="upload-input" accept=".html,.htm" multiple class="form-input">
+        <button class="btn btn-primary btn-sm" id="upload-btn" style="margin-top:10px">Upload</button>
       </div>
-      <div class="card">
-        <div class="card-title" style="margin-bottom: 16px;">⏱️ Activity Durations (Hours)</div>
-        <p style="font-size: 12px; color: var(--text2); margin-bottom: 12px;">How long each activity takes. Used by the smart scheduler to avoid overloading any day.</p>
-        <div style="font-size: 13px; font-weight: 600; color: var(--red); margin: 12px 0 8px;">Revisions</div>
-        <div class="form-row">
-          <div class="form-group">
-            <label class="form-label">R1 — 1st Revision</label>
-            <input type="number" class="form-input" id="set-act-r1" value="1.5" min="0.25" max="4" step="0.25">
-          </div>
-          <div class="form-group">
-            <label class="form-label">R3 — 2nd Revision</label>
-            <input type="number" class="form-input" id="set-act-r3" value="1" min="0.25" max="4" step="0.25">
-          </div>
-        </div>
-        <div class="form-row">
-          <div class="form-group">
-            <label class="form-label">R7 — 3rd Revision</label>
-            <input type="number" class="form-input" id="set-act-r7" value="1.5" min="0.25" max="4" step="0.25">
-          </div>
-          <div class="form-group">
-            <label class="form-label">R30 — Final Revision</label>
-            <input type="number" class="form-input" id="set-act-r30" value="1" min="0.25" max="4" step="0.25">
-          </div>
-        </div>
-        <div style="font-size: 13px; font-weight: 600; color: var(--cyan); margin: 12px 0 8px;">Practice &amp; Analysis</div>
-        <div class="form-row">
-          <div class="form-group">
-            <label class="form-label">PYQ Practice</label>
-            <input type="number" class="form-input" id="set-act-pyq" value="1" min="0.25" max="4" step="0.25">
-          </div>
-          <div class="form-group">
-            <label class="form-label">Error Analysis</label>
-            <input type="number" class="form-input" id="set-act-era" value="1" min="0.25" max="4" step="0.25">
-          </div>
-        </div>
-        <div class="form-row">
-          <div class="form-group">
-            <label class="form-label">Micro Note Making</label>
-            <input type="number" class="form-input" id="set-act-mn" value="1" min="0.25" max="4" step="0.25">
-          </div>
-        </div>
-        <div class="form-row">
-          <div class="form-group">
-            <label class="form-label">MCQ Practice</label>
-            <input type="number" class="form-input" id="set-act-mcq" value="0.5" min="0.25" max="4" step="0.25">
-          </div>
-          <div class="form-group">
-            <label class="form-label">MCQ Analysis</label>
-            <input type="number" class="form-input" id="set-act-mcqa" value="0.5" min="0.25" max="4" step="0.25">
-          </div>
-        </div>
-        <div class="form-row">
-          <div class="form-group">
-            <label class="form-label">Mains Value Addition</label>
-            <input type="number" class="form-input" id="set-act-mva" value="1" min="0.25" max="4" step="0.25">
-          </div>
-          <div class="form-group">
-            <label class="form-label">MAINS Writing</label>
-            <input type="number" class="form-input" id="set-act-mains" value="1.5" min="0.25" max="4" step="0.25">
-          </div>
-        </div>
-        <div style="font-size: 13px; font-weight: 600; color: var(--purple); margin: 12px 0 8px;">Cumulative Revision</div>
-        <div class="form-row">
-          <div class="form-group">
-            <label class="form-label">Sectional Batch (total hrs)</label>
-            <input type="number" class="form-input" id="set-act-sectional" value="12" min="2" max="24" step="1">
-            <span style="font-size:10px; color:var(--text3);">Spread over 1 weekend (Sat+Sun)</span>
-          </div>
-          <div class="form-group">
-            <label class="form-label">Subject Revision (total hrs)</label>
-            <input type="number" class="form-input" id="set-act-subject" value="24" min="6" max="48" step="2">
-            <span style="font-size:10px; color:var(--text3);">Spread over 2 weekends (Sat+Sun × 2)</span>
-          </div>
-        </div>
-        <button class="btn btn-primary" onclick="saveSettings()" style="margin-top: 8px;">Save Activity Durations</button>
-      </div>
-      <div class="card">
-        <div class="card-title" style="margin-bottom: 16px;">Data Management</div>
-        <div class="export-actions">
-          <button class="btn" onclick="exportData()">Export Data (JSON)</button>
-          <button class="btn" onclick="document.getElementById('import-file').click()">Import Data</button>
-          <input type="file" id="import-file" accept=".json" style="display:none" onchange="importData(event)">
-          <button class="btn btn-danger" onclick="clearAllData()">Clear All Data</button>
-        </div>
-      </div>
-      <div class="card">
-        <div class="card-title" style="margin-bottom: 16px;">Spaced Repetition Intervals</div>
-        <p style="font-size: 12px; color: var(--text2); margin-bottom: 12px;">Customize the revision intervals (in days). Default: 1, 5, 14, 35</p>
-        <div class="form-row">
-          <div class="form-group">
-            <label class="form-label">R1 (Days)</label>
-            <input type="number" class="form-input" id="set-r1" value="1" min="1" max="3">
-          </div>
-          <div class="form-group">
-            <label class="form-label">R3 (Days)</label>
-            <input type="number" class="form-input" id="set-r3" value="5" min="3" max="10">
-          </div>
-        </div>
-        <div class="form-row">
-          <div class="form-group">
-            <label class="form-label">R7 (Days)</label>
-            <input type="number" class="form-input" id="set-r7" value="14" min="7" max="21">
-          </div>
-          <div class="form-group">
-            <label class="form-label">R30 (Days)</label>
-            <input type="number" class="form-input" id="set-r30" value="35" min="28" max="60">
-          </div>
-        </div>
-        <button class="btn btn-primary" onclick="saveSettings()" style="margin-top: 8px;">Save Intervals</button>
-      </div>
-      <div class="card">
-        <div class="card-title" style="margin-bottom: 16px;">Push Notifications (ntfy)</div>
-        <p style="font-size: 12px; color: var(--text2); margin-bottom: 12px;">
-          Get instant push notifications on your phone for every action!
-          <a href="https://ntfy.sh" target="_blank" style="color: var(--accent2);">ntfy.sh</a> is free & open-source.
-        </p>
-        <div style="background: var(--bg); border-radius: 8px; padding: 12px; margin-bottom: 14px; font-size: 12px; color: var(--text2); line-height: 1.6;">
-          <strong style="color: var(--text1);">Quick Setup (2 min):</strong><br>
-          1. Install <strong>ntfy</strong> app on your phone
-          (<a href="https://play.google.com/store/apps/details?id=io.heckel.ntfy" target="_blank" style="color: var(--accent2);">Android</a> / 
-          <a href="https://apps.apple.com/app/ntfy/id1625396347" target="_blank" style="color: var(--accent2);">iOS</a>)<br>
-          2. Set a <strong>global topic</strong> below for general notifications<br>
-          3. For each subject, click the notification button on the Subjects page to set a <strong>unique channel</strong><br>
-          4. Subscribe to each channel in the ntfy app on your phone<br><br>
-          <strong style="color: var(--accent2);">Example setup:</strong><br>
-          <code style="background:var(--bg3);padding:2px 6px;border-radius:3px;">upsc-global</code> → Settings, imports, clears<br>
-          <code style="background:var(--bg3);padding:2px 6px;border-radius:3px;">upsc-polity</code> → All Polity notifications<br>
-          <code style="background:var(--bg3);padding:2px 6px;border-radius:3px;">upsc-history</code> → All History notifications<br>
-          If a subject has no channel set, it uses the global one.
-        </div>
-        <div class="form-row">
-          <div class="form-group">
-            <label class="form-label">Enable Notifications</label>
-            <select class="form-select" id="set-ntfy-enabled">
-              <option value="false">Disabled</option>
-              <option value="true">Enabled</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label class="form-label">Global ntfy Topic (fallback)</label>
-            <input type="text" class="form-input" id="set-ntfy-topic" placeholder="e.g., upsc-global">
-          </div>
-        </div>
-        <div class="form-row">
-          <div class="form-group">
-            <label class="form-label">ntfy Server</label>
-            <input type="text" class="form-input" id="set-ntfy-server" value="https://ntfy.sh" placeholder="https://ntfy.sh">
-          </div>
-          <div class="form-group" style="display:flex; align-items:flex-end;">
-            <button class="btn btn-primary" onclick="testNtfy()" style="white-space:nowrap;">Send Test Notification</button>
-          </div>
-        </div>
-        <div id="ntfy-status" style="font-size: 12px; margin-top: 8px; color: var(--text3);"></div>
-        <button class="btn btn-primary" onclick="saveSettings()" style="margin-top: 12px;">Save Notification Settings</button>
-      </div>
-    </div>
+      <div id="uploads-body"></div>
+    </section>
 
-    <!-- ===== HTML PAGES ===== -->
-    <div class="page" id="page-htmlpages">
-      <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 20px;">
-        <div>
-          <h2 class="page-title">HTML Pages</h2>
-          <p class="page-subtitle">Upload HTML files and share viewable links</p>
-        </div>
-        <button class="btn btn-primary" onclick="document.getElementById('html-upload-input').click()">+ Upload HTML</button>
-        <input type="file" id="html-upload-input" accept=".html,.htm" multiple style="display:none" onchange="uploadHtmlFiles(event)">
+    <section class="page" id="page-help">
+      <div class="page-head">
+        <h2 class="page-title">Guide</h2>
+        <div class="row"><div class="score-tabs" id="doc-tabs" style="margin:0"></div>
+          <input class="form-input" id="doc-search" type="search" placeholder="Search the guide…" aria-label="Search the guide" style="width:220px"></div>
       </div>
-      <div class="card" id="html-upload-area" style="border: 2px dashed var(--border); text-align: center; padding: 40px 20px; cursor: pointer; transition: border-color .2s;" onclick="document.getElementById('html-upload-input').click()">
-        <div style="font-size: 36px; margin-bottom: 8px;">📁</div>
-        <div style="font-size: 14px; color: var(--text2);">Click or drag & drop HTML files here</div>
-        <div style="font-size: 11px; color: var(--text3); margin-top: 4px;">Only .html / .htm files accepted</div>
+      <div class="doc-layout">
+        <nav class="doc-toc card" id="doc-toc" aria-label="Contents"></nav>
+        <article class="doc card" id="doc-body"><div class="muted">Loading…</div></article>
       </div>
-      <div id="html-files-list" style="margin-top: 16px;"></div>
-    </div>
-
-    <!-- ===== HELP & LOGIC ===== -->
-    <div class="page" id="page-help">
-      <div style="margin-bottom: 20px;">
-        <h2 class="page-title">Help &amp; Scheduling Logic</h2>
-        <p class="page-subtitle">Plan bounded work, record actual activity, and review assessment evidence separately</p>
-      </div>
-        <div style="font-size:13px; color:var(--text2); line-height:1.8;">
-          <section style="margin-bottom:20px;">
-            <h3 style="font-size:15px; color:var(--text); margin-bottom:6px;">Activity Scope and Overrides</h3>
-            Standard scope has <strong>11 revision activities for Both</strong> and <strong>9 for Prelims Only or Mains Only</strong>, before overrides.
-            Compact scope filters the activity list. Subject defaults and explicit topic stages can change the resolved list;
-            explicit stage selections take precedence over the preset. Review the topic's plan rather than assuming a fixed count.
-            Subject profiles describe practice outputs; they do not automatically switch exam modes.
-            <strong>Pipeline completion means the selected activities were marked done, not mastery or exam readiness.</strong>
-          </section>
-          <section style="margin-bottom:20px;">
-            <h3 style="font-size:15px; color:var(--text); margin-bottom:6px;">Bounded Sources</h3>
-            In Strategy &amp; Evidence, choose a subject profile and bounded foundation, spine, or depth resources.
-            Record chapters or scope, and use depth reading for a named gap or question.
-            Syllabus mapping is not part of this screen. Assessment Performance and evidence remain independent of resources.
-            No PDFs are imported automatically, and source facts are not validated by the tracker.
-          </section>
-          <section style="margin-bottom:20px;">
-            <h3 style="font-size:15px; color:var(--text); margin-bottom:6px;">Explicit Learning Timers and Actual Logs</h3>
-            Start or Resume the stopwatch when studying; Pause saves elapsed time, and Finish ends learning and earns revision activities.
-            The timer survives refreshes. Manual logs are for sessions not already timed. No learning duration or finish date is invented.
-            Completing a revision or logging hours does not by itself establish recall, accuracy, or writing quality.
-          </section>
-          <section style="margin-bottom:20px;">
-            <h3 style="font-size:15px; color:var(--text); margin-bottom:6px;">Earned Activities and Priority Carry</h3>
-            Calendar shows started learning, logged history, and earned activities, not future hypothetical starts. Empty dates stay clear.
-            Unfinished earned work remains pending with priority carry; actual completion and session history are retained.
-            Activity durations and available budgets organise due work, not predictive course finish dates.
-          </section>
-          <section style="margin-bottom:20px;">
-            <h3 style="font-size:15px; color:var(--text); margin-bottom:6px;">Assessment Evidence and Training Goals</h3>
-            Record MCQ attempts, writing, delayed recall, and subject-skill checks separately from activity completion.
-            Externally evaluated writing is distinct from self-assessed or unreviewed work.
-            Diagnostic or repeated MCQ sets are diagnostic-only; sample size, timing, delayed recall, and evidence age affect the displayed status.
-            Previously on-target evidence can become stale. Subject-skill checks are records, not automatic readiness ratings.
-            Training goals are configurable personal practice targets, not official cutoffs or guarantees of exam performance.
-          </section>
-          <section style="margin-bottom:20px;">
-            <h3 style="font-size:15px; color:var(--text); margin-bottom:6px;">Error Repairs</h3>
-            Tagged assessment errors create repair items for follow-up. Record the correction and retest outcome when resolving an item.
-            A repair due date is a reminder, not automatically reserved study time; fit the work into your available budget.
-            Repair records do not provide fully adaptive rescheduling of the study plan.
-          </section>
-          <section style="margin-bottom:20px;">
-            <h3 style="font-size:15px; color:var(--text); margin-bottom:6px;">Current Affairs Links Before Starting</h3>
-            Use a topic's <strong>CA Links</strong> action to attach and review relevant current-affairs sources even before starting learning.
-            Check source dates and factual claims yourself. Links are references, not an extra fixed revision stage or proof of readiness.
-          </section>
-        </div>
-    </div>
-
-  </div>
+    </section>
+  </main>
 </div>
 
-<!-- ===== MODAL: ADD SUBJECT ===== -->
-<div class="modal-overlay" id="modal-add-subject">
-  <div class="modal">
-    <div class="modal-title">Add New Subject</div>
-    <div class="form-group">
-      <label class="form-label">Subject Name</label>
-      <input type="text" class="form-input" id="subj-name" placeholder="e.g., Polity">
-    </div>
-    <div class="form-group">
-      <label class="form-label">ROI Priority</label>
-      <select class="form-select" id="subj-roi">
-        <option value="" selected>Not set (optional)</option>
-        <option value="very-high">Very High ROI</option>
-        <option value="high">High ROI</option>
-        <option value="medium">Medium ROI</option>
-        <option value="low">Low ROI</option>
-      </select>
-    </div>
-    <div class="form-group">
-      <label class="form-label">Color Tag</label>
-      <select class="form-select" id="subj-color">
-        <option value="#6366f1">Purple</option>
-        <option value="#3b82f6">Blue</option>
-        <option value="#22c55e">Green</option>
-        <option value="#eab308">Yellow</option>
-        <option value="#f97316">Orange</option>
-        <option value="#ef4444">Red</option>
-        <option value="#06b6d4">Cyan</option>
-        <option value="#ec4899">Pink</option>
-      </select>
-    </div>
-    <div class="form-group">
-      <label class="form-label">ntfy Channel (Optional)</label>
-      <input type="text" class="form-input" id="subj-ntfy-topic" placeholder="e.g., upsc-polity">
-      <div style="font-size: 11px; color: var(--text3); margin-top: 4px;">Unique ntfy topic for this subject. Subscribe to it in the ntfy app. If empty, uses the global channel.</div>
-    </div>
-    <div class="form-group">
-      <label class="form-label">Notes (Optional)</label>
-      <textarea class="form-input" id="subj-notes" rows="2" placeholder="Key resources, strategy, important areas..."></textarea>
-    </div>
-    <details style="margin-bottom:12px;">
-      <summary style="font-size:12px; font-weight:600; cursor:pointer; color:var(--text2);">Default Revision Stages (for all topics in this subject)</summary>
-      <div style="display:flex; flex-wrap:wrap; gap:6px; margin-top:8px;" id="subj-default-stages">
-        <label style="display:flex; align-items:center; gap:4px; font-size:11px; padding:3px 6px; background:var(--bg); border-radius:4px; cursor:pointer;"><input type="checkbox" value="R1" checked> R1</label>
-        <label style="display:flex; align-items:center; gap:4px; font-size:11px; padding:3px 6px; background:var(--bg); border-radius:4px; cursor:pointer;"><input type="checkbox" value="PYQ" checked> PYQ</label>
-        <label style="display:flex; align-items:center; gap:4px; font-size:11px; padding:3px 6px; background:var(--bg); border-radius:4px; cursor:pointer;"><input type="checkbox" value="ERA" checked> ERA</label>
-        <label style="display:flex; align-items:center; gap:4px; font-size:11px; padding:3px 6px; background:var(--bg); border-radius:4px; cursor:pointer;"><input type="checkbox" value="R3" checked> R3</label>
-        <label style="display:flex; align-items:center; gap:4px; font-size:11px; padding:3px 6px; background:var(--bg); border-radius:4px; cursor:pointer;"><input type="checkbox" value="MN" checked> MN</label>
-        <label style="display:flex; align-items:center; gap:4px; font-size:11px; padding:3px 6px; background:var(--bg); border-radius:4px; cursor:pointer;"><input type="checkbox" value="MCQ" checked> MCQ</label>
-        <label style="display:flex; align-items:center; gap:4px; font-size:11px; padding:3px 6px; background:var(--bg); border-radius:4px; cursor:pointer;"><input type="checkbox" value="MCQA" checked> MCQA</label>
-        <label style="display:flex; align-items:center; gap:4px; font-size:11px; padding:3px 6px; background:var(--bg); border-radius:4px; cursor:pointer;"><input type="checkbox" value="R7" checked> R7</label>
-        <label style="display:flex; align-items:center; gap:4px; font-size:11px; padding:3px 6px; background:var(--bg); border-radius:4px; cursor:pointer;"><input type="checkbox" value="MVA" checked> MVA</label>
-        <label style="display:flex; align-items:center; gap:4px; font-size:11px; padding:3px 6px; background:var(--bg); border-radius:4px; cursor:pointer;"><input type="checkbox" value="MAINS" checked> MAINS</label>
-        <label style="display:flex; align-items:center; gap:4px; font-size:11px; padding:3px 6px; background:var(--bg); border-radius:4px; cursor:pointer;"><input type="checkbox" value="R30" checked> R30</label>
-      </div>
-      <div style="font-size:10px; color:var(--text3); margin-top:4px;">Uncheck stages that topics in this subject don't need. Individual topics can still override.</div>
-    </details>
-    <div class="modal-actions">
-      <button class="btn" onclick="closeModal('add-subject')">Cancel</button>
-      <button class="btn btn-primary" onclick="addSubject()">Add Subject</button>
-    </div>
-  </div>
-</div>
-
-<!-- ===== MODAL: ADD TOPIC ===== -->
-<div class="modal-overlay" id="modal-add-topic">
-  <div class="modal">
-    <div class="modal-title">Add Micro-Topic</div>
-    <input type="hidden" id="topic-subj-id">
-    <div class="form-group">
-      <label class="form-label">Topic Name</label>
-      <input type="text" class="form-input" id="topic-name" placeholder="e.g., Parliament - Money Bills">
-    </div>
-    <div class="form-group">
-      <label class="form-label">Learning Hours (optional, your estimate)</label>
-      <input type="number" class="form-input" id="topic-days" placeholder="Not set" min="0.5" max="100" step="0.5">
-    </div>
-    <div class="form-group">
-      <label class="form-label">ROI Priority</label>
-      <select class="form-select" id="topic-roi">
-        <option value="" selected>Not set (optional)</option>
-        <option value="very-high">Very High ROI (Learn First)</option>
-        <option value="high">High ROI</option>
-        <option value="medium">Medium ROI</option>
-        <option value="low">Low ROI (Learn Later)</option>
-      </select>
-    </div>
-    <div class="form-group">
-      <label class="form-label">Exam Type</label>
-      <select class="form-select" id="topic-exam-type">
-        <option value="both">Both (Prelims + Mains): standard 11, before overrides</option>
-        <option value="prelims">Prelims Only: standard 9, skip MVA &amp; MAINS</option>
-        <option value="mains">Mains Only: standard 9, skip MCQ &amp; MCQA</option>
-      </select>
-    </div>
-    <div class="form-group">
-      <label class="form-label">Notes (Optional)</label>
-      <textarea class="form-input" id="topic-notes" rows="2" placeholder="Key areas, sources..."></textarea>
-    </div>
-    <div class="modal-actions">
-      <button class="btn" onclick="closeModal('add-topic')">Cancel</button>
-      <button class="btn btn-primary" onclick="addTopic()">Add Topic</button>
-    </div>
-  </div>
-</div>
-
-<!-- ===== MODAL: TOPIC DETAIL ===== -->
-<div class="modal-overlay" id="modal-topic-detail">
-  <div class="modal" style="width: 560px;">
-    <div class="modal-title" id="detail-title"></div>
-    <div id="detail-content"></div>
-    <div class="modal-actions">
-      <button class="btn" onclick="closeModal('topic-detail')">Close</button>
-    </div>
-  </div>
-</div>
-
-<!-- ===== TOAST CONTAINER ===== -->
-<div class="toast-container" id="toast-container"></div>
-
-<!-- ===== FLOATING THEME BUTTON ===== -->
-<button class="theme-fab" onclick="cycleTheme()" title="Switch Theme">🎨</button>
-
-<script src="/static/js/planner.js?v={{ cache_bust }}"></script>
+<div class="modal-overlay" id="modal" role="dialog" aria-modal="true"><div class="modal" id="modal-box"></div></div>
+<div class="toast-container" id="toasts" aria-live="polite"></div>
 <script src="/static/js/app.js?v={{ cache_bust }}"></script>
-<script src="/static/js/preparation.js?v={{ cache_bust }}"></script>
 <script>
-if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('/sw.js').then(r => console.log('SW registered, scope:', r.scope));
-}
+if ('serviceWorker' in navigator) { navigator.serviceWorker.register('/sw.js').catch(() => {}); }
 </script>
 </body>
 </html>
