@@ -377,7 +377,7 @@ def topic_view(data, subject, topic, hours, off, repairs_by_topic, day):
         "retrievals": len(topic.get("retrievals", [])),
         "answers": sum(1 for r in topic.get("retrievals", []) if r.get("answer")),
         "health": engine.topic_health(topic, day, off, open_repairs), "openRepairs": open_repairs,
-        "noteUrl": topic.get("noteUrl"), "mainsReady": topic.get("mainsReady"),
+        "noteUrl": topic.get("noteUrl"), "mainsReady": topic.get("mainsReady"), "mainsLast": engine.mains_ticked(topic),
         "mainsRelevant": engine.mains_relevant(topic),
         "grip": engine.practice_summary(topic, day),
         "prerequisiteIds": topic.get("prerequisiteIds", []),
@@ -533,7 +533,8 @@ def api_today():
         for record in topic.get("retrievals", []):
             if record.get("date") == day:
                 done_today.append({"topicId": topic["id"], "topicName": topic["name"], "subjectName": subject["name"],
-                                   "stage": record.get("stage"), "score": record.get("score"), "minutes": record.get("minutes")})
+                                   "stage": record.get("stage"), "score": record.get("score"), "minutes": record.get("minutes"),
+                                   "detail": retrieval_summary(topic, record)})
     repairs_done = [r for r in data.get("repairs", []) if r.get("done") and r.get("doneDate") == day]
     ca_counts = {}
     for note in data.get("caNotes", []):
@@ -546,6 +547,7 @@ def api_today():
             owner = engine.find_topic(data, item["topicId"])[1]
             item["noteUrl"] = owner.get("noteUrl") if owner else None
     return jsonify({"today": day, "plan": today_plan, "active": active_topics(data), "doneToday": done_today,
+                    "doneItems": _actual_day(data, day)["items"],
                     "ca": plan["projection"]["ca"],
                     "repairsDone": len(repairs_done), "keyDates": plan["keyDates"],
                     "week": [{"date": k, "mode": v["mode"], "budget": v["budget"],
@@ -578,15 +580,60 @@ def real_view(plan_day, suggestions=True):
     return view
 
 
+def practice_text(entries):
+    parts = []
+    for entry in entries:
+        if entry.get("kind") == "prelims":
+            parts.append(f"Prelims {entry.get('correct', 0)}/{entry.get('attempted', 0)} (net {engine.prelims_net(entry.get('attempted', 0), entry.get('correct', 0), entry.get('wrong', 0)):g}%)")
+        else:
+            parts.append(f"Mains {entry.get('marks', 0):g}/{entry.get('maxMarks', 10):g}")
+    return " · ".join(parts)
+
+
+def retrieval_summary(topic, record):
+    """What a revision recorded, in words: practice results, or 'recalled notes'."""
+    by_id = {entry["id"]: entry for entry in topic.get("practice", []) if entry.get("id")}
+    text = practice_text([by_id[i] for i in record.get("practiceIds", []) if i in by_id])
+    if not text:
+        text = "recalled notes" if record.get("scoreType") == "done" else f"score {record.get('score', 0):g}%"
+    if isinstance(record.get("mainsCheck"), list):
+        text += f" · Mains check {len(record['mainsCheck'])}/{len(engine.MAINS_CHECK)}"
+    return text
+
+
 def _actual_day(data, day):
+    """Everything completed on a day: revisions (with what was logged), learning, practice, repairs, tests."""
     items = []
+    off = frozenset(data.get("offDays", []))
     for subject, topic in engine.all_topics(data):
-        for record in topic.get("retrievals", []):
-            if record.get("date") == day:
-                items.append({"type": "done-retrieval", "title": f"{record.get('stage')} · {topic['name']}",
-                              "subjectName": subject["name"], "minutes": record.get("minutes", 0), "score": record.get("score")})
+        records = [r for r in topic.get("retrievals", []) if r.get("date") == day]
+        if records:
+            state = engine.lifecycle(topic, off)
+            due_of = {h.get("id"): h for h in (state["history"] if state else [])}
+            for record in records:
+                entry = due_of.get(record.get("id"), {})
+                due = entry.get("due")
+                timing = ""
+                if due and due > day:
+                    early = (engine.d(due) - engine.d(day)).days
+                    timing = f"due {due} — done {early} day{'s' if early != 1 else ''} early"
+                elif entry.get("late"):
+                    timing = f"{entry['late']} day{'s' if entry['late'] != 1 else ''} late"
+                items.append({"type": "done-retrieval", "title": f"✓ {entry.get('stage') or record.get('stage')} · {topic['name']}",
+                              "topicId": topic["id"], "subjectName": subject["name"], "minutes": record.get("minutes", 0),
+                              "detail": retrieval_summary(topic, record), "timing": timing, "due": due})
+        loose = [e for e in topic.get("practice", []) if e.get("date") == day and not e.get("retrievalId")]
+        if loose:
+            items.append({"type": "done-practice", "title": f"✓ Practice · {topic['name']}", "topicId": topic["id"],
+                          "subjectName": subject["name"], "minutes": 0, "detail": practice_text(loose)})
+        for check in topic.get("mainsChecks", []):
+            if check.get("date") == day:
+                items.append({"type": "done-check", "title": f"✓ Mains check · {topic['name']}", "topicId": topic["id"],
+                              "subjectName": subject["name"], "minutes": 0,
+                              "detail": f"{len(check.get('ticked', []))}/{len(engine.MAINS_CHECK)} ticked" + (" — Mains-ready ✓" if check.get("ready") else "")})
         if topic.get("completionDate") == day:
-            items.append({"type": "done-learning", "title": f"Finished learning · {topic['name']}", "subjectName": subject["name"], "minutes": 0})
+            items.append({"type": "done-learning", "title": f"✓ Finished learning · {topic['name']}", "topicId": topic["id"],
+                          "subjectName": subject["name"], "minutes": 0})
     learned = {}
     for log in data.get("studyLogs", []):
         if log.get("date") == day and log.get("kind", "learning") == "learning":
@@ -595,7 +642,12 @@ def _actual_day(data, day):
         subject, topic = engine.find_topic(data, topic_id)
         if topic:
             items.append({"type": "done-log", "title": f"Learning · {topic['name']}", "subjectName": subject["name"],
-                          "minutes": int(round(hours * 60))})
+                          "topicId": topic_id, "minutes": int(round(hours * 60))})
+    for repair in data.get("repairs", []):
+        if repair.get("done") and repair.get("doneDate") == day:
+            owner = engine.find_topic(data, repair.get("topicId"))[1] if repair.get("topicId") else None
+            items.append({"type": "done-repair", "title": f"✓ Repair · {repair.get('note') or repair.get('category', '')}",
+                          "subjectName": owner["name"] if owner else "General", "minutes": 0})
     for test in data.get("tests", []):
         if test.get("date") == day:
             items.append({"type": "done-test", "title": engine.TEST_KINDS.get(test.get("kind"), {}).get("label", "Test"),
@@ -625,7 +677,8 @@ def api_calendar(year, month):
             if info:
                 info = real_view(info, suggestions=False)
                 tasks = [i for i in info["items"] if i["type"] in ("retrieval", "repair")]
-                days.append({"date": cursor, "past": False, "mode": info["mode"], "phase": info["phase"]["name"],
+                done = len(_actual_day(data, cursor)["items"]) if cursor == day else 0
+                days.append({"date": cursor, "past": False, "mode": info["mode"], "phase": info["phase"]["name"], "done": done,
                              "budget": info["budget"], "retrievals": len(tasks),
                              "learning": [i["topicName"] if i["type"] != "slot" else i["title"]
                                           for i in info["items"] if i["type"] in ("learning", "start", "slot")][:2],
@@ -645,7 +698,10 @@ def api_calendar_day(day):
         return jsonify(_actual_day(data, day))
     plan = plan_for(data, today(), until=day)
     found = plan["days"].get(day)
-    return jsonify(real_view(found, suggestions=False) if found else {"date": day, "items": [], "mode": "beyond"})
+    view = real_view(found, suggestions=False) if found else {"date": day, "items": [], "mode": "beyond"}
+    if day == today():
+        view["done"] = _actual_day(data, day)["items"]
+    return jsonify(view)
 
 
 @app.route("/api/roadmap")
@@ -886,7 +942,8 @@ def api_reset(topic_id):
     for key in ("startDate", "completionDate"):
         topic.pop(key, None)
     topic.update({"status": "not-started", "retrievals": [], "blurtPct": None, "parkedReason": None,
-                  "sheet": {"front": False, "back": False}, "learningSeconds": 0})
+                  "sheet": {"front": False, "back": False}, "learningSeconds": 0,
+                  "practice": [], "mainsChecks": [], "mainsReady": None})
     save_data(data)
     return jsonify({"ok": True})
 
@@ -945,7 +1002,7 @@ def api_retrieval(topic_id):
             topic["mainsReady"] = day
             record["setMainsReady"] = True
         else:
-            follow_ups.append(("structure", "Complete the Mains part of your notes: " + "; ".join(missing)))
+            follow_ups.append(("structure", f"{engine.MAINS_REPAIR_PREFIX}: " + "; ".join(missing)))
     topic.setdefault("retrievals", []).append(record)
     if minutes:
         data["studyLogs"].append({"id": new_id(), "topicId": topic_id, "date": day, "hours": round(minutes / 60, 4),
@@ -967,6 +1024,42 @@ def api_retrieval(topic_id):
                     "next": {"stage": new_state["stage"], "due": new_state["due"]}, "repairCreated": bool(repair),
                     "repairs": [note for _, note in follow_ups], "mainsReady": bool(record.get("setMainsReady")),
                     "practice": engine.practice_summary(topic, day)})
+
+
+@app.route("/api/topics/<topic_id>/mains-check", methods=["POST"])
+def api_mains_check(topic_id):
+    """Redo the Mains check any time (e.g. after fixing your notes) — no need to wait for the next answer."""
+    data = load_data()
+    subject, topic = get_topic(data, topic_id)
+    if not engine.mains_relevant(topic):
+        raise ApiError("This topic is Prelims-only — no Mains check")
+    if not engine.is_learned(topic):
+        raise ApiError("Finish learning the topic first")
+    raw = body().get("mainsCheck")
+    if not isinstance(raw, list):
+        raise ApiError("Send the ticked items")
+    day = today()
+    ticked = [key for key in engine.MAINS_CHECK_KEYS if key in raw]
+    missing = [label for key, label in engine.MAINS_CHECK if key not in ticked]
+    check = {"id": new_id(), "date": day, "ticked": ticked, "ready": not missing}
+    topic.setdefault("mainsChecks", []).append(check)
+    open_repairs = [r for r in data["repairs"] if r.get("topicId") == topic_id and not r.get("done") and engine.is_mains_repair(r.get("note"))]
+    if not missing:
+        topic["mainsReady"] = day
+        for repair in open_repairs:
+            repair.update({"done": True, "doneDate": day})
+    else:
+        topic["mainsReady"] = None
+        note = f"{engine.MAINS_REPAIR_PREFIX}: " + "; ".join(missing)
+        if open_repairs:
+            open_repairs[0]["note"] = note
+            for extra in open_repairs[1:]:
+                extra.update({"done": True, "doneDate": day})
+        else:
+            data["repairs"].append({"id": new_id(), "topicId": topic_id, "subjectId": subject["id"], "category": "structure",
+                                    "note": note, "created": day, "due": engine.add_days(day, 2), "done": False, "source": check["id"]})
+    save_data(data)
+    return jsonify({"ok": True, "mainsReady": not missing, "ticked": len(ticked), "total": len(engine.MAINS_CHECK), "missing": missing})
 
 
 def add_practice(topic, day, prelims, mains, retrieval_id=None):
@@ -1474,7 +1567,8 @@ def api_fresh_start():
         for key in ("startDate", "completionDate"):
             topic.pop(key, None)
         topic.update({"status": "not-started", "retrievals": [], "blurtPct": None, "parkedReason": None,
-                      "sheet": {"front": False, "back": False}, "learningSeconds": 0, "timerStartedAt": None})
+                      "sheet": {"front": False, "back": False}, "learningSeconds": 0, "timerStartedAt": None,
+                      "practice": [], "mainsChecks": [], "mainsReady": None})
     data.update({"studyLogs": [], "repairs": [], "tests": [], "caNotes": [], "offDays": [], "caMonthsDone": []})
     save_data(data)
     return jsonify({"ok": True})

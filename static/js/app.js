@@ -178,7 +178,8 @@ function planItem(item, { showDue = false } = {}) {
       <button class="btn btn-sm btn-primary" data-action="retrieval" data-id="${esc(item.topicId)}" data-minutes="${item.minutes}">${timer ? 'Record' : 'Do it'}</button>
       <button class="btn btn-sm" data-action="detail" data-id="${esc(item.topicId)}">Topic</button>`;
   } else if (item.type === 'repair') {
-    actions = `<button class="btn btn-sm btn-success" data-action="repair-done" data-id="${esc(item.repairId)}">Done</button>`;
+    actions = item.mainsCheck && item.topicId ? `<button class="btn btn-sm btn-primary" data-action="mains-check" data-id="${esc(item.topicId)}">Re-check</button>`
+      : `<button class="btn btn-sm btn-success" data-action="repair-done" data-id="${esc(item.repairId)}">Done</button>`;
   } else if (item.type === 'start') {
     actions = `<button class="btn btn-sm btn-primary" data-action="start" data-id="${esc(item.topicId)}">Start</button>`;
   } else if (item.type === 'learning' && item.topicId) {
@@ -295,9 +296,9 @@ RENDER.today = async () => {
     ${plan.overdue.map(i => planItem(i, { showDue: true })).join('')}</div>` : '';
   const caCard = d.ca && d.ca.state !== 'open' && plan.mode !== 'off' ? `<div class="card"><div class="card-title" style="margin-bottom:6px">Current affairs</div>
     <div class="small">${caLine(d.ca)}</div>${d.ca.state === 'catchup' ? '<button class="btn btn-sm" style="margin-top:8px" data-goto="ca">Magazine checklist →</button>' : ''}</div>` : '';
-  const done = d.doneToday.length || d.repairsDone ? `<div class="card"><div class="card-title" style="margin-bottom:8px">Done today</div>
-    ${d.doneToday.map(r => `<div class="spread small" style="margin:4px 0"><span>${esc(r.stage)} · ${esc(r.topicName)}</span><span>${r.score}%</span></div>`).join('')}
-    ${d.repairsDone ? `<div class="small">${d.repairsDone} repair(s)</div>` : ''}</div>` : '';
+  const doneList = (d.doneItems || []).filter(i => i.type !== 'done-log');
+  const done = doneList.length ? `<div class="card"><div class="card-title" style="margin-bottom:8px">Done today</div>
+    ${doneList.map(i => `<div class="small" style="margin:6px 0"><div class="spread"><span>${esc(i.title)}</span><span class="muted">${i.minutes ? fmtMins(i.minutes) : ''}</span></div>${i.detail ? `<div class="muted">${esc(i.detail)}</div>` : ''}</div>`).join('')}</div>` : '';
   const actives = d.active.length ? `<div class="grid-2">${d.active.map(activeCard).join('')}</div>` : '';
   const week = `<div class="card"><div class="card-title" style="margin-bottom:8px">Next 7 days</div><div class="grid-3">${d.week.map(w =>
     `<div class="small"><b>${fmtDate(w.date, false)}</b> <span class="mode-tag mode-${esc(w.mode)}">${esc(w.mode)}</span><div class="muted">${fmtMins(w.budget)} · ${w.items} task${w.items === 1 ? '' : 's'}</div></div>`).join('')}</div></div>`;
@@ -427,12 +428,17 @@ async function openTopic(id) {
     ${t.logs.length ? `<div class="table-wrap"><table class="history"><tbody>${t.logs.map(l => `<tr><td>${fmtDate(l.date)}</td><td>${fmtHours(l.hours)}</td><td class="muted">${esc(l.source || '')}</td>
       <td><button class="btn btn-sm" data-action="delete-log" data-id="${esc(t.id)}" data-log="${esc(l.id)}" aria-label="Delete entry">×</button></td></tr>`).join('')}</tbody></table></div>` : '<div class="muted small">No learning time yet.</div>'}
     <div class="card-title" style="margin:14px 0 6px">Notes (OneNote page)</div>
-    <div class="small">${t.sheet.front ? '✓ Notes written' : '○ Notes not written yet'}${t.mainsRelevant ? (t.mainsReady ? ` · <span style="color:var(--green)">Mains-ready ✓ (${fmtDate(t.mainsReady)})</span>` : ' · Mains check pending') : ''}</div>
+    <div class="spread small"><span>${t.sheet.front ? '✓ Notes written' : '○ Notes not written yet'}${t.mainsRelevant ? (t.mainsReady ? ` · <span style="color:var(--green)">Mains-ready ✓ (${fmtDate(t.mainsReady)})</span>`
+      : ` · Mains check ${t.mainsLast ? `${t.mainsLast.ticked.length}/${t.mainsCheckItems.length} on ${fmtDate(t.mainsLast.date, false)}` : 'pending'}`) : ''}</span>
+      ${t.mainsRelevant && t.status === 'learned' ? `<button class="btn btn-sm${t.mainsReady ? '' : ' btn-primary'}" data-action="mains-check" data-id="${esc(t.id)}">${t.mainsReady ? 'Redo Mains check' : 'Do the Mains check'}</button>` : ''}</div>
     <form class="row" data-form="note-link" data-id="${esc(t.id)}" style="margin-top:6px">
       <input class="form-input" name="noteUrl" value="${esc(t.noteUrl || '')}" placeholder="OneNote page link (right-click the page → Copy link to page)" style="flex:3">
       <button class="btn btn-sm">Save link</button>${t.noteUrl ? `<a class="btn btn-sm btn-primary" href="${esc(t.noteUrl)}" target="_blank" rel="noopener">Open note</a>` : ''}</form>
     <div class="card-title" style="margin:14px 0 6px">Repairs</div>
-    ${t.repairs.length ? t.repairs.map(r => `<div class="spread small" style="margin:4px 0"><span>${r.done ? '✓' : '○'} ${esc(r.category)} · ${esc(r.note)}</span><span class="muted">${fmtDate(r.due, false)}</span></div>`).join('') : '<div class="muted small">None.</div>'}
+    ${t.repairs.length ? t.repairs.map(r => `<div class="spread small" style="margin:4px 0;gap:10px"><span>${r.done ? '✓' : '○'} ${esc(r.category)} · ${esc(r.note)}</span>
+      <span class="row" style="flex-shrink:0"><span class="muted">${r.done ? `done ${fmtDate(r.doneDate || r.due, false)}` : `due ${fmtDate(r.due, false)}`}</span>
+      ${!r.done && isMainsRepair(r.note) ? `<button class="btn btn-sm btn-primary" data-action="mains-check" data-id="${esc(t.id)}">Re-check</button>` : ''}
+      ${!r.done && !isMainsRepair(r.note) ? `<button class="btn btn-sm btn-success" data-action="repair-done" data-id="${esc(r.id)}" data-topic="${esc(t.id)}">Done</button>` : ''}</span></div>`).join('') : '<div class="muted small">None.</div>'}
     <button class="btn btn-sm" style="margin-top:6px" data-action="add-repair" data-id="${esc(t.id)}">+ Repair</button>
     <div class="card-title" style="margin:14px 0 6px">Current-affairs links</div>
     ${t.caNotes.length ? t.caNotes.map(n => `<div class="small" style="margin:4px 0">${fmtDate(n.date, false)} · ${n.url ? `<a href="${esc(n.url)}" target="_blank" rel="noopener">${esc(n.text || n.url)}</a>` : esc(n.text)}</div>`).join('') : '<div class="muted small">None yet.</div>'}
@@ -529,9 +535,28 @@ async function openRetrieval(id, minutes) {
       ${practiceFields(t, t.task.practice)}
       <div class="muted small" style="margin:6px 0 4px">Your results set when this topic comes back. Nothing to record (e.g. just recalled your notes)? Save anyway — it keeps the normal gap.</div>
       ${t.task.mainsCheck ? `<div class="form-label" style="margin-top:14px">Mains check — have you made sure?</div>
-        ${t.mainsCheckItems.map(item => `<label class="check"><input type="checkbox" name="mc-${esc(item.key)}"><span>${esc(item.label)}</span></label>`).join('')}
+        ${mainsCheckList(t)}
         <div class="muted small">All ticked → this topic is <b>Mains-ready ✓</b>. Anything unticked becomes a short task, and the check comes back at the next answer.</div>` : ''}
       <div class="modal-actions"><button type="button" class="btn" data-action="close">Cancel</button><button class="btn btn-primary">Save</button></div>
+    </form>`);
+}
+
+function mainsCheckList(t) {
+  const last = new Set(t.mainsLast?.ticked || []);
+  return t.mainsCheckItems.map(item => `<label class="check"><input type="checkbox" name="mc-${esc(item.key)}"${last.has(item.key) ? ' checked' : ''}><span>${esc(item.label)}</span></label>`).join('')
+    + (t.mainsLast ? `<div class="muted small">Ticks from your last check (${fmtDate(t.mainsLast.date, false)}) are kept — tick the rest once you've fixed them.</div>` : '');
+}
+const isMainsRepair = note => String(note || '').replace(/^Repair: /, '').startsWith('Complete the Mains part');
+async function openMainsCheck(id) {
+  let t;
+  try { t = await api(`/api/topics/${encodeURIComponent(id)}`); } catch (e) { toast(e.message, 'warning'); return; }
+  openModal(`<div class="modal-title">Mains check</div>
+    <div class="muted small" style="margin-bottom:10px">${esc(t.subjectName)} · ${esc(t.name)} — do this whenever you've fixed your notes; no need to wait for the next answer.</div>
+    <form data-form="mains-check" data-id="${esc(t.id)}">
+      <div class="form-label">Have you made sure?</div>
+      ${mainsCheckList(t)}
+      <div class="muted small" style="margin-top:6px">All ticked → <b>Mains-ready ✓</b> and the open Mains task closes. Anything unticked stays as a task.</div>
+      <div class="modal-actions"><button type="button" class="btn" data-action="close">Cancel</button><button class="btn btn-primary">Save check</button></div>
     </form>`);
 }
 
@@ -671,7 +696,7 @@ RENDER.calendar = async () => {
     if (day.past) lines = day.off ? '<div class="cal-line keep">off</div>' : `<div class="cal-line">${day.loggedMinutes ? fmtMins(day.loggedMinutes) + ' logged' : ''}</div><div class="cal-line">${day.count ? day.count + ' done' : ''}</div>`;
     else {
       const mode = day.mode && day.mode !== 'normal' ? `<span class="mode-tag mode-${esc(day.mode)}">${esc(day.mode)}</span>` : '';
-      lines = `${mode}${day.retrievals ? `<div class="cal-line keep">${day.retrievals} retrieval${day.retrievals > 1 ? 's' : ''}</div>` : ''}
+      lines = `${mode}${day.done ? `<div class="cal-line keep" style="color:var(--green)">✓ ${day.done} done</div>` : ''}${day.retrievals ? `<div class="cal-line keep">${day.retrievals} retrieval${day.retrievals > 1 ? 's' : ''}</div>` : ''}
         ${(day.learning || []).map(n => `<div class="cal-line">▸ ${esc(n)}</div>`).join('')}${day.test ? `<div class="cal-line">✎ ${esc(day.test)}</div>` : ''}${day.guard ? '<div class="cal-line" style="color:var(--orange)">recovery</div>' : ''}`;
     }
     cells.push(`<div class="cal-cell${day.date === r.today ? ' today' : ''}${day.past ? ' past' : ''}${day.date === calSelected ? ' selected' : ''}" data-action="cal-day" data-date="${day.date}">
@@ -686,12 +711,14 @@ async function showCalDay(date) {
   let d;
   try { d = await api(`/api/calendar/day/${date}`); } catch (e) { $('#cal-detail').innerHTML = esc(e.message); return; }
   const past = d.mode === 'past';
-  const items = (d.items || []).map(i => past
-    ? `<div class="item"><div class="item-main"><div class="item-title">${esc(i.title)}</div><div class="item-sub">${esc(i.subjectName || '')}${i.score !== undefined && i.score !== null ? ` · ${i.score}${i.maxScore ? ' / ' + i.maxScore : '%'}` : ''}</div></div><span class="mins">${i.minutes ? fmtMins(i.minutes) : ''}</span></div>`
-    : planItem({ ...i, steps: [] })).join('');
+  const doneItem = i => `<div class="item done-item"><div class="item-main"><div class="item-title">${esc(i.title)}</div>
+      <div class="item-sub">${esc(i.subjectName || '')}${i.detail ? ` · ${esc(i.detail)}` : ''}${i.score !== undefined && i.score !== null && i.type === 'done-test' ? ` · ${i.score}${i.maxScore ? ' / ' + i.maxScore : ''}` : ''}${i.timing ? ` · <span class="muted">${esc(i.timing)}</span>` : ''}</div></div>
+      <div class="item-actions"><span class="mins">${i.minutes ? fmtMins(i.minutes) : ''}</span>${i.topicId ? `<button class="btn btn-sm" data-action="detail" data-id="${esc(i.topicId)}">Topic</button>` : ''}</div></div>`;
+  const items = (d.items || []).map(i => past ? doneItem(i) : planItem({ ...i, steps: [] })).join('');
+  const doneHtml = !past && (d.done || []).length ? `<div class="form-label" style="margin:4px 0 6px">Done today</div>${d.done.map(doneItem).join('')}<div class="form-label" style="margin:12px 0 6px">Still to do</div>` : '';
   $('#cal-detail').innerHTML = `<div class="spread"><b>${fmtDate(date)}</b>${past ? '' : `<span class="mode-tag mode-${esc(d.mode)}">${esc(d.mode)}</span>`}</div>
     <div class="muted small" style="margin:4px 0 10px">${past ? `${fmtMins(d.loggedMinutes)} logged` : `${esc(d.phase?.name || '')} · ${fmtMins(d.budget)} planned · future days assume the work before them is done on time`}</div>
-    ${items || '<div class="muted small">Nothing here.</div>'}
+    ${doneHtml}${items || `<div class="muted small">${doneHtml ? 'Nothing left — well done.' : 'Nothing here.'}</div>`}
     ${!past || date === localISO() ? `<button class="btn btn-sm" style="margin-top:10px" data-action="toggle-off" data-date="${date}">${d.mode === 'off' ? 'Undo off day' : 'Mark as off day'}</button>` : ''}`;
 }
 $$('[data-cal]').forEach(btn => btn.addEventListener('click', () => {
@@ -741,7 +768,7 @@ RENDER.tests = async () => {
           <div class="kpis">${Object.entries(r.answers.answers).map(([p, n]) => `<div class="kpi"><span class="big">${n}</span><span class="muted small">${PAPER[p]}${r.answers.fullPapers[p] ? ` · ${r.answers.fullPapers[p]} full` : ''}</span></div>`).join('')}</div></div>
         <div class="card"><div class="card-header"><span class="card-title">Open repairs (${open.length})</span><button class="btn btn-sm" data-action="add-repair">+ Repair</button></div>
           ${open.map(x => `<div class="item"><div class="item-main"><div class="item-title">${esc(x.category)} · ${esc(x.note || '')}</div><div class="item-sub">${esc(names[x.topicId] || 'General')} · due ${fmtDate(x.due, false)}</div></div>
-            <div class="item-actions"><button class="btn btn-sm btn-success" data-action="repair-done" data-id="${esc(x.id)}">Done</button><button class="btn btn-sm" data-action="delete-repair" data-id="${esc(x.id)}">Delete</button></div></div>`).join('') || '<div class="muted small">No open repairs.</div>'}</div>
+            <div class="item-actions">${isMainsRepair(x.note) && x.topicId ? `<button class="btn btn-sm btn-primary" data-action="mains-check" data-id="${esc(x.topicId)}">Re-check</button>` : `<button class="btn btn-sm btn-success" data-action="repair-done" data-id="${esc(x.id)}">Done</button>`}<button class="btn btn-sm" data-action="delete-repair" data-id="${esc(x.id)}">Delete</button></div></div>`).join('') || '<div class="muted small">No open repairs.</div>'}</div>
       </div>
     </div>
     <div class="card"><div class="card-title" style="margin-bottom:8px">History</div><div class="table-wrap"><table><thead><tr><th>Date</th><th>Type</th><th>Score</th><th>Minutes</th><th>Answers</th><th>Mistakes</th><th></th></tr></thead><tbody>
@@ -1034,6 +1061,7 @@ const ACTIONS = {
     <div class="modal-actions"><button type="button" class="btn" data-action="close">Cancel</button><button class="btn btn-primary">Log</button></div></form>`),
   retrieval: el => openRetrieval(el.dataset.id, el.dataset.minutes),
   'log-practice': el => openPractice(el.dataset.id),
+  'mains-check': el => openMainsCheck(el.dataset.id),
   'rev-timer-toggle': el => toggleRevisionTimer(el.dataset.id),
   'rev-timer-reset': el => { if (confirm('Reset this revision timer to 0:00?')) { revisionTimers[el.dataset.id] = { start: Date.now(), acc: 0 }; saveRevisionTimers(); syncRevisionTimerButtons(el.dataset.id); } },
   'delete-practice': async el => { if (confirm('Delete this practice entry?') && await act(api(`/api/topics/${encodeURIComponent(el.dataset.id)}/practice/${encodeURIComponent(el.dataset.entry)}`, 'DELETE'), 'Entry deleted')) { openTopic(el.dataset.id); refresh(); } },
@@ -1041,7 +1069,7 @@ const ACTIONS = {
   'reset-topic': async el => { if (confirm('Reset this topic to not started? Its logs, retrievals and repairs are removed.') && await act(api(`/api/topics/${encodeURIComponent(el.dataset.id)}/reset`, 'POST'), 'Topic reset')) { closeModal(); refresh(); } },
   'delete-topic': async el => { if (confirm('Delete this topic permanently?') && await act(api(`/api/topics/${encodeURIComponent(el.dataset.id)}`, 'DELETE'), 'Topic deleted')) { closeModal(); refresh(); } },
   'remove-link': async el => { if (await act(api(`/api/topics/${encodeURIComponent(el.dataset.id)}`, 'PUT', { removeLink: el.dataset.link }))) openTopic(el.dataset.id); },
-  'repair-done': async el => { if (await act(api(`/api/repairs/${encodeURIComponent(el.dataset.id)}/done`, 'POST', {}), 'Repair done')) refresh(); },
+  'repair-done': async el => { if (await act(api(`/api/repairs/${encodeURIComponent(el.dataset.id)}/done`, 'POST', {}), 'Repair done')) { if (el.dataset.topic) openTopic(el.dataset.topic); refresh(); } },
   'delete-repair': async el => { if (confirm('Delete this repair?') && await act(api(`/api/repairs/${encodeURIComponent(el.dataset.id)}`, 'DELETE'))) refresh(); },
   'add-repair': async el => {
     if (!topicIndex.length) await loadTopicIndex().catch(() => {});
@@ -1118,6 +1146,13 @@ const FORMS = {
     delete revisionTimers[form.dataset.id]; saveRevisionTimers();
     if (result.mainsReady) toast('Mains-ready ✓ — this topic passed the Mains check');
     (result.repairs || []).filter(note => !note.startsWith('Score ')).forEach(note => toast(note, 'warning'));
+    closeModal(); refresh();
+  },
+  'mains-check': async (form, f) => {
+    const ticked = $$('[name^="mc-"]', form).filter(b => b.checked).map(b => b.name.slice(3));
+    const result = await act(api(`/api/topics/${encodeURIComponent(form.dataset.id)}/mains-check`, 'POST', { mainsCheck: ticked }));
+    if (!result) return;
+    toast(result.mainsReady ? 'Mains-ready ✓ — the Mains task is closed' : `Mains check ${result.ticked}/${result.total} — the rest stays as a task`, result.mainsReady ? 'success' : 'warning');
     closeModal(); refresh();
   },
   practice: async (form, f) => {

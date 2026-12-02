@@ -265,6 +265,8 @@ On R7 (and later answer stages until it is complete), after writing your answer,
 
 **All ticked → the topic is Mains-ready ✓** (shown on the topic, per subject, and on the Roadmap). Anything unticked becomes a short task listing exactly what is missing, and the check comes back at the topic's next answer.
 
+**Redo it whenever you're ready.** Once you've fixed your notes, you don't have to wait for the next answer: press **Re-check** on the Mains task (Today, the topic's Repairs, or Tests & Errors), or **Do the Mains check** in the topic's Notes section. Your earlier ticks are kept, so you only tick what you've fixed. All ticked → Mains-ready ✓ and the task closes; otherwise the task updates to list only what's still missing.
+
 ### 8.4 How your results set the next revision
 
 | Result at a revision | Next gap |
@@ -490,7 +492,8 @@ Projections assume the work before each day is done on time. If you fall behind,
 ## 15. Calendar and off days
 
 - **Future days:** mode (`reset`, `off`, `sweep`, `lock`, `mains`), number of revisions, the topic you'll be learning, the Sunday test, and `recovery` days.
-- **Past days:** time logged and what was completed.
+- **Past days and today:** everything you completed stays on the day you did it — each revision with what you logged (e.g. *Prelims 18/20 (net 86.7%) · Mains 6/10*) and whether it was early or late, extra practice, Mains checks, finished topics, repairs and tests. Today shows **Done today** first, then **Still to do**.
+- A revision done early disappears from its original due day (it's done) and shows on the day you did it, e.g. *due 5 Dec — done 3 days early*.
 - Click a day for details. **Mark as off day** works for today and the future; the whole plan reflows.
 - Markers show the key dates: foundation start, Mains-ready gate, cutoff, Hard Lock, Prelims, Mains.
 

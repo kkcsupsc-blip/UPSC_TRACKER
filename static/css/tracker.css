@@ -138,6 +138,8 @@
 
 .rev-chip { font-size: 13px; padding: 2px 8px; border-radius: 999px; background: var(--bg3); white-space: nowrap; }
 
+.done-item { border-left: 3px solid var(--green); }
+
 /* Revision history */
 .history-list { display: flex; flex-direction: column; gap: 8px; }
 .rev-card { background: var(--bg); border: 1px solid var(--bg3); border-radius: 8px; padding: 10px 12px; font-size: 13px; }

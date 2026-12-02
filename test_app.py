@@ -118,6 +118,48 @@ class ApiTests(unittest.TestCase):
         self.call("delete", "/api/topics/polity-1-1/retrieval/last")
         self.assertIsNone(self.call("get", "/api/topics/polity-1-1")["mainsReady"])  # undo reverts it
 
+    def test_mains_check_can_be_redone_any_time(self):
+        self.walk_to_r7()
+        self.call("post", "/api/topics/polity-1-1/retrieval", {"mains": {"question": "Q", "marks": 5, "maxMarks": 10}, "mainsCheck": ["pyqs", "angles", "evidence"]})
+        detail = self.call("get", "/api/topics/polity-1-1")
+        self.assertEqual(detail["mainsLast"]["ticked"], ["pyqs", "angles", "evidence"])
+        self.assertEqual(sum(1 for r in detail["repairs"] if not r["done"]), 1)
+        tracker.app.config["TODAY"] = "2026-12-15"
+        partial = self.call("post", "/api/topics/polity-1-1/mains-check", {"mainsCheck": ["pyqs", "angles", "evidence", "wayforward"]})
+        self.assertFalse(partial["mainsReady"])
+        repairs = [r for r in self.call("get", "/api/topics/polity-1-1")["repairs"] if not r["done"]]
+        self.assertEqual(len(repairs), 1)  # the same task, now listing only what's left
+        self.assertNotIn("way-forward", repairs[0]["note"])
+        done = self.call("post", "/api/topics/polity-1-1/mains-check", {"mainsCheck": ["pyqs", "angles", "evidence", "wayforward", "structure", "updated"]})
+        self.assertTrue(done["mainsReady"])
+        detail = self.call("get", "/api/topics/polity-1-1")
+        self.assertEqual(detail["mainsReady"], "2026-12-15")
+        self.assertFalse(any(not r["done"] for r in detail["repairs"]))
+        day = self.call("get", "/api/calendar/day/2026-12-15")
+        self.assertTrue(any(i["type"] == "done-check" for i in day["done"]))
+
+    def test_reset_clears_practice_and_mains_state(self):
+        self.walk_to_r7()
+        self.call("post", "/api/topics/polity-1-1/retrieval", {"mains": {"question": "Q", "marks": 5, "maxMarks": 10},
+                                                              "mainsCheck": list(tracker.engine.MAINS_CHECK_KEYS)})
+        self.call("post", "/api/topics/polity-1-1/reset")
+        detail = self.call("get", "/api/topics/polity-1-1")
+        self.assertEqual((detail["practiceEntries"], detail["mainsReady"], detail["mainsLast"]), ([], None, None))
+
+    def test_calendar_keeps_done_work(self):
+        self.learn("polity-1-1")
+        tracker.app.config["TODAY"] = "2026-12-08"
+        self.call("post", "/api/topics/polity-1-1/retrieval", {"prelims": {"attempted": 10, "correct": 8, "wrong": 1}})
+        today = self.call("get", "/api/calendar/day/2026-12-08")
+        done = [i for i in today["done"] if i["type"] == "done-retrieval"]
+        self.assertEqual(len(done), 1)
+        self.assertIn("Prelims 8/10", done[0]["detail"])
+        month = self.call("get", "/api/calendar/2026/12")
+        self.assertGreaterEqual(next(d for d in month["days"] if d["date"] == "2026-12-08")["done"], 1)
+        tracker.app.config["TODAY"] = "2026-12-09"
+        past = self.call("get", "/api/calendar/day/2026-12-08")
+        self.assertTrue(any("Prelims 8/10" in (i.get("detail") or "") for i in past["items"]))
+
     def test_second_failure_asks_for_a_reread(self):
         self.learn("polity-1-1")
         tracker.app.config["TODAY"] = "2026-12-08"

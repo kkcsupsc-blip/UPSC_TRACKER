@@ -355,6 +355,21 @@ MAINS_CHECK = (
     ("updated", "I added to my notes everything my answer needed and didn't have"),
 )
 MAINS_CHECK_KEYS = tuple(key for key, _ in MAINS_CHECK)
+MAINS_REPAIR_PREFIX = "Complete the Mains part of your notes"
+
+
+def is_mains_repair(note):
+    return str(note or "").startswith(MAINS_REPAIR_PREFIX)
+
+
+def mains_ticked(topic):
+    """The Mains-check items ticked the last time the check was done (from a revision or on its own)."""
+    events = [(r.get("date", ""), 0, r["mainsCheck"]) for r in topic.get("retrievals", []) if isinstance(r.get("mainsCheck"), list)]
+    events += [(c.get("date", ""), 1, c.get("ticked", [])) for c in topic.get("mainsChecks", [])]
+    if not events:
+        return None
+    date, _, ticked = max(events, key=lambda e: (e[0], e[1]))
+    return {"date": date, "ticked": [key for key in MAINS_CHECK_KEYS if key in ticked]}
 
 # Learning session (L0) — the same for every topic.
 LEARN_STEPS = (
@@ -907,6 +922,7 @@ def _render_item(index, item, lane, minutes, today, off):
             "overdueDays": late_days(item.due, today, off) if item.due < today else 0}
     if item.kind == "repair":
         return {**base, "type": "repair", "repairId": item.repair_id, "title": f"Repair: {item.title}",
+                "mainsCheck": is_mains_repair(item.title),
                 "steps": ["Fix the gap in your notes (10–15 min, from the book if needed)", "It will be retested at the next retrieval"]}
     task = stage_task(topic or {}, subject or {}, item.stage)
     return {**base, "type": "retrieval", "stage": item.stage, "title": task["label"], "steps": task["steps"],
