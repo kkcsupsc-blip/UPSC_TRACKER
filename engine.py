@@ -336,6 +336,7 @@ def lifecycle(topic, off_days=frozenset()):
             state = {"stage": following(stage), "due": add_days(record["date"], gap), "resume": None}
             entry["outcome"] = "extended" if multiplier > 1 else "shortened" if multiplier < 1 else "normal"
             entry["gap"] = gap
+        entry["nextStage"], entry["nextDue"] = state["stage"], state["due"]
         history.append(entry)
     state["history"] = history
     state["mIndex"] = int(state["stage"][1:]) if state["stage"].startswith("M") else 0

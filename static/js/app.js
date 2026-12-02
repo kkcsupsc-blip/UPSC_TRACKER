@@ -383,13 +383,7 @@ async function openTopic(id) {
   }
   if (t.status === 'learned') actions.push(`<button class="btn btn-primary btn-sm" data-action="retrieval" data-id="${esc(t.id)}" data-minutes="${t.nextMinutes || ''}">Record ${esc(t.next?.stage || 'retrieval')}</button>`);
   if (t.history.length) actions.push(`<button class="btn btn-sm" data-action="undo-retrieval" data-id="${esc(t.id)}">Undo last retrieval</button>`);
-  const byId = Object.fromEntries((t.practiceEntries || []).map(e => [e.id, e]));
-  const logged = h => (h.practiceIds || []).map(id => byId[id]).filter(Boolean).map(e => e.kind === 'prelims'
-    ? `Prelims ${e.correct}/${e.attempted}` : `Mains ${e.marks}/${e.maxMarks}`).join(' · ') || (h.scoreType === 'done' ? 'recalled notes' : h.score ?? '—');
-  const outcomeText = { extended: 'strong · gap extended', normal: 'normal gap', shortened: 'shaky · comes back sooner', reset: 'weak · restarted', recovery: 'recovery' };
-  const history = t.history.length ? `<div class="table-wrap"><table class="history"><thead><tr><th>Stage</th><th>Due</th><th>Done</th><th>Late</th><th>What you logged</th><th>Result</th></tr></thead><tbody>
-    ${t.history.map(h => `<tr><td>${esc(h.stage)}</td><td>${fmtDate(h.due, false)}</td><td>${fmtDate(h.date, false)}</td><td>${h.late ? h.late + 'd' : '—'}</td>
-      <td>${esc(String(logged(h)))}</td><td>${esc(outcomeText[h.outcome] || h.outcome || '')}${h.gap ? ` · next in ${h.gap}d` : ''}</td></tr>`).join('')}</tbody></table></div>` : '<div class="muted small">No revisions yet.</div>';
+  const history = t.history.length ? `<div class="history-list">${t.history.slice().reverse().map(h => revisionCard(t, h)).join('')}</div>` : '<div class="muted small">No revisions yet.</div>';
   openModal(`<div class="modal-title">${esc(t.name)}</div>
     <div class="row small" style="margin-bottom:10px"><span class="mode-tag stream-${esc(t.subjectStream)}">${esc(t.subjectName)}</span>
       <span class="status ${esc(t.status)}">${esc(t.status)}</span><span class="dot ${esc(t.health)}"></span>
@@ -526,6 +520,36 @@ async function openPractice(id) {
       ${practiceFields(t, t.mainsRelevant ? 'both' : 'prelims')}
       <div class="modal-actions"><button type="button" class="btn" data-action="close">Cancel</button><button class="btn btn-primary">Save</button></div>
     </form>`);
+}
+
+// One revision in the topic's history: when, how long, what you practised, and what it decided.
+const OUTCOME_TEXT = { extended: 'Strong — gap extended', normal: 'Normal gap', shortened: 'Shaky — comes back sooner', reset: 'Weak — topic restarted', recovery: 'Recovery done' };
+const OUTCOME_COLOR = { extended: 'var(--green)', normal: 'var(--teal)', shortened: 'var(--yellow)', reset: 'var(--red)', recovery: 'var(--teal)' };
+function daysBetween(a, b) { return Math.round((new Date(b + 'T00:00:00') - new Date(a + 'T00:00:00')) / 86400000); }
+function revisionCard(t, h) {
+  const byId = Object.fromEntries((t.practiceEntries || []).map(e => [e.id, e]));
+  const entries = (h.practiceIds || []).map(id => byId[id]).filter(Boolean);
+  const diff = daysBetween(h.due, h.date);
+  const timing = diff === 0 ? 'on the due day' : diff < 0 ? `${-diff} day${diff === -1 ? '' : 's'} early` : h.late ? `<span style="color:var(--yellow)">${h.late} day${h.late === 1 ? '' : 's'} late</span>` : 'on time (off days skipped)';
+  const lines = entries.map(e => {
+    if (e.kind === 'prelims') {
+      const net = prelimsNet(e.attempted, e.correct, e.wrong), band = net >= 70 ? 'strong' : net >= 50 ? 'good' : net >= 35 ? 'shaky' : 'weak';
+      const blank = e.attempted - e.correct - e.wrong;
+      return `<div><b>Prelims</b> ${e.correct}/${e.attempted} correct · ${e.wrong} wrong${blank ? ` · ${blank} blank` : ''} · net ${net}% <span style="color:${BAND_COLOR[band]}">${band}</span></div>`;
+    }
+    const pct = Math.round(100 * e.marks / e.maxMarks), band = pct >= 50 ? 'strong' : pct >= 40 ? 'good' : pct >= 25 ? 'developing' : 'weak';
+    return `<div><b>Mains</b> ${e.marks}/${e.maxMarks} = ${pct}% <span style="color:${BAND_COLOR[band]}">${band}</span>
+      ${e.question ? `<div class="muted">Q: ${esc(e.question)}</div>` : ''}${e.comment ? `<div class="muted">Your analysis: ${esc(e.comment)}</div>` : ''}</div>`;
+  });
+  if (!entries.length) lines.push(`<div class="muted">${h.scoreType === 'done' ? 'Recalled your notes — nothing to record at this stage' : `Score ${h.score ?? '—'}%`}</div>`);
+  if (Array.isArray(h.mainsCheck)) lines.push(`<div>Mains check: ${h.mainsCheck.length}/${(t.mainsCheckItems || []).length || 6} ticked${h.setMainsReady ? ' — <b style="color:var(--green)">Mains-ready ✓</b>' : ''}</div>`);
+  if (h.note) lines.push(`<div class="muted">Note: ${esc(h.note)}</div>`);
+  return `<div class="rev-card">
+    <div class="spread"><span><b>${esc(h.stage)}</b> · done ${fmtDate(h.date, false)} <span class="muted">(due ${fmtDate(h.due, false)}, ${timing})</span></span>
+      <span class="muted">${h.minutes ? `⏱ ${h.minutes} min` : ''}</span></div>
+    <div class="rev-lines">${lines.join('')}</div>
+    <div class="small" style="color:${OUTCOME_COLOR[h.outcome] || 'inherit'}">${esc(OUTCOME_TEXT[h.outcome] || h.outcome || '')}${h.nextStage ? ` → next <b>${esc(h.nextStage)}</b> on ${fmtDate(h.nextDue, false)}${h.gap ? ` (${h.gap}-day gap)` : ''}` : ''}</div>
+  </div>`;
 }
 
 function practiceSection(t) {
