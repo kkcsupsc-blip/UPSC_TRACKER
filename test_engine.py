@@ -119,10 +119,18 @@ class LaneTests(unittest.TestCase):
     def lanes(self, day):
         return engine.day_lanes(self.data, day)
 
-    def test_week_template(self):
-        self.assertEqual(self.lanes("2026-12-07")["lanes"], {"rev": 30, "learn": 165, "ca": 45})
-        self.assertEqual(self.lanes("2026-12-12")["lanes"], {"learn": 240, "rev": 180, "ca": 60})
+    def test_week_template_before_current_affairs_opens(self):
+        # Until Polity + Economy are learned (or the cap date), CA time goes to learning.
+        self.assertEqual(self.lanes("2026-12-07")["lanes"], {"rev": 30, "learn": 210})
+        self.assertEqual(self.lanes("2026-12-12")["lanes"], {"learn": 300, "rev": 180})
         self.assertEqual(self.lanes("2026-12-13")["lanes"], {"learn": 120, "test": 180, "errlog": 60, "buffer": 120})
+
+    def test_week_template_with_current_affairs_open(self):
+        lanes = lambda day, state: engine.day_lanes(self.data, day, ca_state=state)["lanes"]
+        self.assertEqual(lanes("2026-12-07", "open"), {"rev": 30, "learn": 165, "ca": 45})
+        self.assertEqual(lanes("2026-12-12", "open"), {"learn": 240, "rev": 180, "ca": 60})
+        self.assertEqual(lanes("2026-12-12", "catchup"), {"learn": 180, "rev": 180, "ca": 120})
+        self.assertEqual(lanes("2026-12-07", "catchup"), {"rev": 30, "learn": 165, "ca": 45})
 
     def test_streams_by_weekday_and_split_switch(self):
         settings = engine.settings_of(self.data)
@@ -135,7 +143,8 @@ class LaneTests(unittest.TestCase):
     def test_reset_week_lightens_weekdays_only(self):
         # Week 10 from the Monday of the start week (7 Dec 2026) begins 8 Feb 2027.
         self.assertEqual(self.lanes("2027-02-08")["mode"], "reset")
-        self.assertEqual(self.lanes("2027-02-08")["lanes"], {"rev": 30, "ca": 45})
+        self.assertEqual(self.lanes("2027-02-08")["lanes"], {"rev": 75})  # CA not open yet: its time goes to revision
+        self.assertEqual(engine.day_lanes(self.data, "2027-02-08", ca_state="open")["lanes"], {"rev": 30, "ca": 45})
         self.assertEqual(self.lanes("2027-02-13")["mode"], "normal")
 
     def test_off_day_and_phases(self):
@@ -255,6 +264,61 @@ class MigrationTests(unittest.TestCase):
         self.assertEqual(v3["tests"], [])
         self.assertNotIn("completedRevisions", v3)
         self.assertEqual(v3["studyLogs"][0]["kind"], "learning")
+
+
+class CurrentAffairsGateTests(unittest.TestCase):
+    def setUp(self):
+        self.data = seed()
+        self.settings = engine.settings_of(self.data)
+
+    def learn_subject(self, subject_id, day):
+        subject = next(s for s in self.data["subjects"] if s["id"] == subject_id)
+        for topic in subject["topics"]:
+            topic.update(status="learned", completionDate=day)
+
+    def test_locked_until_cap_when_gate_subjects_unfinished(self):
+        status = engine.ca_status(self.data, "2026-12-07")
+        self.assertEqual((status["state"], status["unlockDate"]), ("locked", "2027-07-01"))
+
+    def test_opens_day_after_polity_and_economy_are_learned(self):
+        self.learn_subject("polity", "2027-02-10")
+        self.assertEqual(engine.ca_unlock_date(self.data, self.settings), "2027-07-01")  # economy still pending
+        self.learn_subject("economy", "2027-04-20")
+        self.assertEqual(engine.ca_unlock_date(self.data, self.settings), "2027-04-21")
+        status = engine.ca_status(self.data, "2027-04-21")
+        self.assertEqual(status["state"], "catchup")
+        self.assertEqual(status["backlog"], ["2026-12", "2027-01", "2027-02", "2027-03", "2027-04"])
+
+    def test_ticking_magazines_clears_catch_up(self):
+        self.learn_subject("polity", "2027-02-10")
+        self.learn_subject("economy", "2027-03-15")
+        self.data["caMonthsDone"] = ["2026-12", "2027-01", "2027-02", "2027-03"]
+        self.assertEqual(engine.ca_status(self.data, "2027-03-20")["state"], "open")
+
+    def test_plan_opens_ca_when_projection_finishes_gate_subjects(self):
+        plan = engine.build_plan(self.data, "2026-12-07")
+        unlock = plan["projection"]["ca"]["projectedUnlock"]
+        economy = next(s for s in plan["projection"]["subjects"] if s["id"] == "economy")
+        self.assertEqual(unlock, engine.add_days(economy["projectedDate"], 1))
+        before = plan["days"][engine.add_days(unlock, -3)]
+        self.assertFalse(any(i["lane"] == "ca" for i in before["items"]))
+        saturdays = [day for day, p in plan["days"].items() if day >= unlock and engine.d(day).weekday() == 5][:2]
+        first = plan["days"][saturdays[0]]
+        catchup = next(i for i in first["items"] if i["lane"] == "ca")
+        self.assertTrue(catchup["title"].startswith("Monthly magazine catch-up"))
+        self.assertEqual(catchup["minutes"], 120)
+        weekday = next(day for day, p in plan["days"].items() if day >= unlock and engine.d(day).weekday() < 5
+                       and p["mode"] == "normal")
+        self.assertTrue(any(i["lane"] == "ca" and "UPSC Key" in i["title"] for i in plan["days"][weekday]["items"]))
+
+    def test_locked_period_gives_more_learning_than_open_ca(self):
+        open_data = seed()
+        open_data["settings"]["caCapDate"] = "2026-12-01"
+        early = engine.build_plan(self.data, "2026-12-07")["projection"]["subjects"]
+        late = engine.build_plan(open_data, "2026-12-07")["projection"]["subjects"]
+        polity_locked = next(s for s in early if s["id"] == "polity")["projectedDate"]
+        polity_open = next(s for s in late if s["id"] == "polity")["projectedDate"]
+        self.assertLess(polity_locked, polity_open)
 
 
 class SingleActiveTests(unittest.TestCase):

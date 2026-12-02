@@ -119,14 +119,22 @@ Keyboard: keys **1–9** switch screens, **Esc** closes a dialog.
 
 ## 5. Your week
 
+**Until current affairs opens** (when Polity and Economy are both learned, or 1 Jul 2027 at the latest):
+
+| Day | Learning | Revision | Tests |
+| --- | --- | --- | --- |
+| Mon · Tue · Thu | 3 h 30 **GS Core** | 30 min | — |
+| Wed · Fri | 3 h 30 **Stream 2** | 30 min | — |
+| Sat | 5 h **GS Core** | 3 h revision batch | — |
+| Sun | 2 h **Stream 2** | — | 3 h test · 1 h error log · 2 h spillover |
+
+**After current affairs opens:**
+
 | Day | Learning | Revision | Tests & current affairs |
 | --- | --- | --- | --- |
-| Mon | 2 h 45 **GS Core** | 30 min | 45 min newspaper |
-| Tue | 2 h 45 **GS Core** | 30 min | 45 min newspaper |
-| Wed | 2 h 45 **Stream 2** | 30 min | 45 min newspaper |
-| Thu | 2 h 45 **GS Core** | 30 min | 45 min newspaper |
-| Fri | 2 h 45 **Stream 2** | 30 min | 45 min newspaper |
-| Sat | 4 h **GS Core** (alternates with Stream 2 from Sep 2027) | 3 h revision batch | 1 h current-affairs consolidation |
+| Mon · Tue · Thu | 2 h 45 **GS Core** | 30 min | 45 min UPSC Key |
+| Wed · Fri | 2 h 45 **Stream 2** | 30 min | 45 min UPSC Key |
+| Sat | 4 h **GS Core** (alternates with Stream 2 from Sep 2027) | 3 h revision batch | 1 h consolidation — **2 h monthly-magazine catch-up** (3 h learning) until the skipped months are done |
 | Sun | 2 h **Stream 2** | — | 3 h test · 1 h error log · 2 h spillover |
 
 - **Revision first** every day — retrieval works best when you are fresh.
@@ -134,14 +142,14 @@ Keyboard: keys **1–9** switch screens, **Esc** closes a dialog.
 - **Stream 2** = Sociology I → Sociology II → Society/Social Justice → Ethics → Security/Disaster Management → World/Post-Independence History.
 - Both streams prepare **Prelims and Mains together**. The two streams exist so you switch subjects across days (better memory) and so Sociology runs alongside GS.
 - **Sunday spillover (2 h):** finish anything you missed this week. If you missed nothing, it is free time.
-- **Reset week:** every 10th week, weekdays drop to 30 min revision + 45 min newspaper. Weekends stay normal. It shows as `reset` on Today and the Calendar.
+- **Reset week:** every 10th week, weekdays drop to 75 min of light work (revision, plus UPSC Key once current affairs is open). Weekends stay normal. It shows as `reset` on Today and the Calendar.
 
 A weekday example if you work or attend college:
 
 | Time | Block |
 | --- | --- |
 | 6:15 – 6:45 | Revision (whatever Today lists) |
-| 6:45 – 7:30 | Newspaper → Current Affairs notes |
+| 6:45 – 7:30 | UPSC Key → paste useful links onto topics (once current affairs is open; until then this is learning time) |
 | 7:00 – 9:45 pm | Learning (one sitting, phone away) |
 
 ---
@@ -151,7 +159,7 @@ A weekday example if you work or attend college:
 1. Open **Today**.
 2. **Revision block:** for each item press **Do it**, follow the steps shown, then record the score (§8).
 3. **Learning block:** press **Start** on today's stream topic (or **Resume**). The stopwatch keeps running even if you close the browser. Press **Pause** when you stop. When the topic is complete, press **Finish** (§7).
-4. **Current affairs:** read the newspaper; save anything useful in **Current Affairs**, tagged to topics (§12).
+4. **Current affairs** (once open): read the UPSC Key; paste useful links onto their topics (§12).
 5. **Repairs** (if listed): fix the gap on the sheet, then press **Done**.
 6. If something is under **Waiting for a free slot**, it simply didn't fit today. It moves to the next free slot (usually Saturday's 3-hour block). Do one now if you have time.
 7. Ill, travelling, festival? Press **Mark today off**. Nothing is scheduled and nothing counts as late.
@@ -348,13 +356,32 @@ Paper A (your Indian language) and Paper B (English) are qualifying at 25%, but 
 
 ## 12. Current affairs
 
-1. Read one newspaper for 45 minutes on weekdays.
-2. For anything useful, open **Current Affairs**, write a short note (the fact or data point and why it matters), and **tag the topic(s)** it belongs to.
-3. Tagged notes appear in the topic's details. At the topic's next R15 or maintenance revision, copy the best ones onto the **back** of the sheet.
-4. **Saturday (1 hour):** merge the week's notes into the sheets.
-5. February: Budget and Economic Survey notes go to the Economy topics.
+Your resources: Indian Express **UPSC Essentials** — the daily **UPSC Key** and the **monthly magazine**.
 
-Example — note: *"SC (2026): governor cannot sit indefinitely on bills — deemed timelines"*; tags: *Governor*, *Centre-State Relations - Legislative*.
+### 12.1 Why current affairs waits for Polity and Economy
+
+News only makes sense — and only sticks — when you can attach it to something you have learned. "Governor withholds assent" means little before Articles 200–201; "repo rate held" means little before monetary policy. And the news most likely to be asked in Prelims 2028 comes from roughly the 12–15 months before the exam, not from your first few weeks. So:
+
+1. **Locked:** until **Polity and Economy are both learned**, or **1 Jul 2027** at the latest, there is no current-affairs time. The weekday 45 minutes and Saturday's hour go to learning — about 75 extra learning hours before April 2027 (Polity and Economy finish 3–4 weeks sooner).
+2. **Catch-up:** from the day after the second subject is finished, daily UPSC Key starts, and every Saturday gets a **2-hour magazine slot** for the months you skipped (December onwards). Tick each month on the Current Affairs page when done. At about 3 hours a magazine, five months take roughly 8 Saturdays.
+3. **Open:** once all months are ticked, Saturday goes back to a 1-hour consolidation.
+
+The Dashboard chip and the Current Affairs page show which stage you are in and the projected opening date. Change the gate subjects, the latest date or hours per magazine in **Settings → Current affairs**.
+
+### 12.2 Daily routine (once open)
+
+1. Read the **UPSC Key** for 45 minutes.
+2. For anything useful, attach it to its topic:
+   - from the topic: open the topic → **+ CA link** → paste the link, optionally add what it adds; or
+   - from **Current Affairs**: paste the link, search and add one or more topics, **Save**.
+3. **Saturday (1 hour):** copy the best of the week's links onto the **back** (Mains side) of the sheets.
+4. February: Budget and Economic Survey go to the Economy topics.
+
+### 12.3 It comes back at revision time
+
+Every revision item on **Today** shows 📰 *n* when its topic has news links. Open the topic to see them — at R15 and the maintenance revisions, use them to update the back of the sheet. That way each topic has its current affairs ready when you revise it.
+
+Example — link: the UPSC Key article on the Supreme Court's timeline for governors' assent; topics: *Governor*, *Centre-State Relations - Legislative*; note: *deemed timelines for assent*.
 
 ---
 
@@ -470,7 +497,7 @@ Do not wait for the Prelims result to start the Mains sprint.
 
 | Setting | Default | Effect |
 | --- | --- | --- |
-| Weekday hours | 4 | weekday budget: 12.5% revision, ~69% learning, ~19% current affairs |
+| Weekday hours | 4 | weekday budget: 12.5% revision, ~69% learning, ~19% current affairs (current affairs → learning until it opens) |
 | Saturday / Sunday hours (each) | 8 | Saturday 50% learning, 37.5% revision, 12.5% CA; Sunday learning, test, error log, buffer |
 | Reset week every N weeks | 10 | 0 turns reset weeks off |
 | Prelims / Mains | your dates | every derived date reflows |
@@ -483,6 +510,9 @@ Do not wait for the Prelims result to start the Mains sprint.
 | Free days before Prelims | 31 | Hard Lock = Prelims − this |
 | Cutoff before lock | 30 | learning cutoff = Hard Lock − this |
 | Backlog guard (days late) | 7 | recovery mode when an R-stage is this many days late |
+| Current affairs: gate subjects | Polity, Economy | daily current affairs opens the day after all of these are learned |
+| Current affairs: latest start | 1 Jul 2027 | opens on this date even if the gate subjects are not finished |
+| Hours per monthly magazine | 3 | sizes the Saturday catch-up |
 | Notifications | off | ntfy topic for start/finish messages |
 
 Dates must stay in order: start < phase 1 end < Mains-ready gate < cutoff < Hard Lock < Prelims < Mains.

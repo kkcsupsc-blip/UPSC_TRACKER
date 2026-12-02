@@ -31,6 +31,12 @@ DEFAULT_SETTINGS = {
     "resetEvery": 10,        # every Nth week is a lighter reset week (0 = off)
     "guardDays": 7,          # backlog guard: any R-stage overdue more than this
     "paperALanguage": "",
+    # Current affairs (blueprint §3.4, revised): no CA time until the gate subjects are learned
+    # or the cap date, whichever comes first; their time goes to learning. Then daily CA opens and
+    # the skipped months are covered from monthly magazines.
+    "caGateSubjects": ["polity", "economy"],
+    "caCapDate": "2027-07-01",
+    "caMagazineHours": 3,
     "ntfy": {"enabled": False, "topic": "", "server": "https://ntfy.sh"},
 }
 
@@ -68,6 +74,7 @@ RATING_SCORES = {"hard": 55, "okay": 75, "easy": 88}
 RUBRIC_SCORES = {10: 100, 9: 94, 8: 87, 7: 80, 6: 72, 5: 64, 4: 55, 3: 45, 2: 30, 1: 15, 0: 0}
 ERROR_CATEGORIES = ("concept", "memory", "misreading", "structure")
 
+MONTH_NAMES = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
 LANE_LABELS = {
     "rev": "Revision", "learn": "Learning", "ca": "Current affairs", "test": "Test",
     "errlog": "Error log", "buffer": "Spillover buffer", "sweep": "Sheet sweep",
@@ -398,6 +405,68 @@ def last_retrieval_date(topic):
     return max(dates) if dates else topic.get("completionDate")
 
 
+# ── Current affairs gate ────────────────────────────────────────────────────
+
+def month_of(day):
+    return iso(day)[:7]
+
+
+def months_between(first, last):
+    """Inclusive list of YYYY-MM from the month of `first` to the month of `last`."""
+    year, month = int(first[:4]), int(first[5:7])
+    end = (int(last[:4]), int(last[5:7]))
+    result = []
+    while (year, month) <= end:
+        result.append(f"{year:04d}-{month:02d}")
+        year, month = (year + 1, 1) if month == 12 else (year, month + 1)
+    return result
+
+
+def ca_gate_ids(data, settings):
+    present = {s["id"] for s in data.get("subjects", []) if s.get("topics")}
+    return [sid for sid in settings.get("caGateSubjects", []) if sid in present]
+
+
+def ca_unlock_date(data, settings, finish=None):
+    """Day daily CA opens: the day after the gate subjects are all learned, or the cap date."""
+    cap = settings.get("caCapDate") or settings["startDate"]
+    ids = ca_gate_ids(data, settings)
+    if not ids:
+        return settings["startDate"]
+    dates = []
+    for sid in ids:
+        done = (finish or {}).get(sid)
+        if not done:
+            subject = next(s for s in data["subjects"] if s["id"] == sid)
+            topics = subject.get("topics", [])
+            if topics and all(is_learned(t) for t in topics):
+                done = max(t["completionDate"] for t in topics)
+        if not done:
+            return cap
+        dates.append(done)
+    return min(cap, add_days(max(dates), 1))
+
+
+def ca_backlog(data, settings, unlock):
+    """Monthly magazines to catch up: every month from the start until the CA unlock month."""
+    done = set(data.get("caMonthsDone", []))
+    start = settings["startDate"]
+    return [m for m in months_between(start, unlock) if m not in done] if unlock > start else []
+
+
+def ca_status(data, today=None, settings=None):
+    settings = settings or settings_of(data)
+    today = today or today_ist()
+    unlock = ca_unlock_date(data, settings)
+    backlog = ca_backlog(data, settings, unlock)
+    state = "locked" if today < unlock else "catchup" if backlog else "open"
+    by_id = {s["id"]: s["name"] for s in data.get("subjects", [])}
+    names = [by_id[sid] for sid in ca_gate_ids(data, settings)]
+    return {"state": state, "unlockDate": unlock, "capDate": settings.get("caCapDate"), "gateSubjects": names,
+            "backlog": backlog, "allMonths": months_between(settings["startDate"], unlock) if unlock > settings["startDate"] else [],
+            "doneMonths": sorted(data.get("caMonthsDone", [])), "magazineHours": settings.get("caMagazineHours", 3)}
+
+
 # ── Day lanes ───────────────────────────────────────────────────────────────
 
 def is_reset_week(day, settings):
@@ -429,10 +498,12 @@ def _split(total, shares, fill=True):
     return lanes
 
 
-def day_lanes(data, day, settings=None, kd=None):
+def day_lanes(data, day, settings=None, kd=None, ca_state=None):
     settings = settings or settings_of(data)
     kd = kd or key_dates(settings)
     day = iso(day)
+    if ca_state is None:
+        ca_state = "locked" if day < ca_unlock_date(data, settings) else "open"
     weekday = d(day).weekday()
     weekend = weekday >= 5
     phase = phase_of(day, kd)
@@ -461,15 +532,22 @@ def day_lanes(data, day, settings=None, kd=None):
         return {**base, "mode": "lock", "budget": budget, "lanes": lanes}
     sweep = day >= kd["cutoff"]
     learn_lane = "sweep" if sweep else "learn"
+    locked = ca_state == "locked"
+    base["ca"] = ca_state
     if weekday == 5:
-        shares = {learn_lane: 0.5, "rev": 0.375, "ca": 0.125}
+        if locked:
+            shares = {learn_lane: 0.625, "rev": 0.375}
+        elif ca_state == "catchup":
+            shares = {learn_lane: 0.375, "rev": 0.375, "ca": 0.25}
+        else:
+            shares = {learn_lane: 0.5, "rev": 0.375, "ca": 0.125}
     elif weekday == 6:
         shares = {learn_lane: 0.25, "test": 0.375, "errlog": 0.125, "buffer": 0.25}
     elif is_reset_week(day, settings):
-        lanes = _split(budget, {"rev": 0.125, "ca": 0.1875}, fill=False)
+        lanes = _split(budget, {"rev": 0.3125} if locked else {"rev": 0.125, "ca": 0.1875}, fill=False)
         return {**base, "mode": "reset", "budget": sum(lanes.values()), "lanes": lanes}
     else:
-        shares = {"rev": 0.125, learn_lane: 0.6875, "ca": 0.1875}
+        shares = {"rev": 0.125, learn_lane: 0.875} if locked else {"rev": 0.125, learn_lane: 0.6875, "ca": 0.1875}
     lanes = _split(budget, shares)
     return {**base, "mode": "sweep" if sweep else "normal", "budget": budget, "lanes": lanes,
             "stream": None if sweep else learning_stream(day, settings)}
@@ -592,6 +670,7 @@ def build_plan(data, today=None, until=None):
     remaining_topics = {sid: sum(1 for t in s.get("topics", []) if not is_learned(t)) for sid, s in subjects.items()}
     used_today = _logged_today(data, today)
     days, guard_days = {}, {stream: 0 for stream in STREAMS}
+    ca = {"backlog": None, "unlock": None, "months": []}
     weekly_rev = {}
     sweep_cursor = 0
     sweep_subjects = [s["id"] for s in ordered_subjects(data) if s.get("topics")]
@@ -616,7 +695,13 @@ def build_plan(data, today=None, until=None):
         plan["items"].append(_render_item(index, item, lane, minutes, today, off))
 
     while day <= until:
-        lanes_info = day_lanes(data, day, settings, kd)
+        unlock = ca_unlock_date(data, settings, finish)
+        if day >= unlock and ca["backlog"] is None:
+            ca["unlock"] = unlock
+            ca["months"] = ca_backlog(data, settings, unlock)
+            ca["backlog"] = len(ca["months"]) * float(settings.get("caMagazineHours", 3)) * 60
+        ca_state = "locked" if day < unlock else ("catchup" if ca["backlog"] and ca["backlog"] > 0 else "open")
+        lanes_info = day_lanes(data, day, settings, kd, ca_state)
         lanes = dict(lanes_info["lanes"])
         is_today = day == today
         if is_today:
@@ -725,6 +810,13 @@ def build_plan(data, today=None, until=None):
         plan["overdue"] = [_render_item(index, i, "rev", i.minutes, today, off) for i in due_now if id(i) not in placed] if is_today else []
         plan["backlogCount"] = sum(1 for i in due_now if id(i) not in placed)
 
+        if ca_state == "catchup" and lanes_info["lanes"].get("ca") and d(day).weekday() == 5:
+            per_month = float(settings.get("caMagazineHours", 3)) * 60
+            total = len(ca["months"]) * per_month
+            plan["caMonth"] = ca["months"][min(len(ca["months"]) - 1, int((total - ca["backlog"]) // per_month))] if ca["months"] else None
+            ca["backlog"] -= lanes_info["lanes"]["ca"]
+        if ca_state == "locked":
+            plan["caNote"] = unlock
         _fixed_items(plan, lanes, day, kd, sweep_subjects, sweep_cursor, data)
         if lanes_info["lanes"].get("sweep") and sweep_subjects:
             sweep_cursor += 1
@@ -733,6 +825,9 @@ def build_plan(data, today=None, until=None):
         day = add_days(day, 1)
 
     projection = _projection(data, settings, kd, finish, active, queues, parked, guard_days, weekly_rev, today, pace, hours)
+    projected_unlock = ca["unlock"] or ca_unlock_date(data, settings, finish)
+    months = months_between(settings["startDate"], projected_unlock) if projected_unlock > settings["startDate"] else []
+    projection["ca"] = {**ca_status(data, today, settings), "projectedUnlock": projected_unlock, "projectedMonths": months}
     return {"days": days, "projection": projection, "keyDates": kd, "settings": settings}
 
 
@@ -763,9 +858,18 @@ def _fixed_items(plan, lanes, day, kd, sweep_subjects, sweep_cursor, data):
             lanes[lane] = 0
 
     if lanes.get("ca"):
-        add("ca", "Current affairs consolidation" if weekday == 5 else "Current affairs",
-            ["Merge the week's notes into topic sheets (back side)"] if weekday == 5 else
-            ["One newspaper, mapped to the syllabus", "Tag each note to a topic in the CA log"])
+        if plan.get("caMonth"):
+            year, month = plan["caMonth"].split("-")
+            label = f"{MONTH_NAMES[int(month) - 1]} {year}"
+            add("ca", f"Monthly magazine catch-up: {label}", [
+                f"UPSC Essentials monthly magazine for {label}",
+                "Paste useful items onto their topics (topic → + CA link)",
+                "Tick the month on the Current Affairs page when finished"], caMonth=plan["caMonth"])
+        elif weekday == 5:
+            add("ca", "Current affairs consolidation", ["Merge the week's linked news into the back of topic sheets"])
+        else:
+            add("ca", "Current affairs · UPSC Key", ["Indian Express UPSC Key + the day's news, syllabus-mapped",
+                                                     "Paste useful links onto their topics (topic → + CA link)"])
     if lanes.get("test"):
         test = sunday_test(day, kd)
         maintenance = [i["topicName"] for i in items if i.get("lane") == "test" and i.get("topicName")]
@@ -939,7 +1043,7 @@ OLD_KEYS = ("completedRevisions", "completedPractice", "cumulativeRevisions", "s
 
 def default_data():
     return {"version": DATA_VERSION, "subjects": [], "settings": copy.deepcopy(DEFAULT_SETTINGS),
-            "studyLogs": [], "offDays": [], "repairs": [], "tests": [], "caNotes": []}
+            "studyLogs": [], "offDays": [], "repairs": [], "tests": [], "caNotes": [], "caMonthsDone": []}
 
 
 def _new_id():
@@ -1068,7 +1172,8 @@ def migrate(data):
         for key in OLD_KEYS:
             data.pop(key, None)
         data["version"] = DATA_VERSION
-    for key, empty in (("subjects", []), ("studyLogs", []), ("offDays", []), ("repairs", []), ("tests", []), ("caNotes", [])):
+    for key, empty in (("subjects", []), ("studyLogs", []), ("offDays", []), ("repairs", []), ("tests", []), ("caNotes", []),
+                       ("caMonthsDone", [])):
         if not isinstance(data.get(key), list):
             data[key] = empty
             changed = True
