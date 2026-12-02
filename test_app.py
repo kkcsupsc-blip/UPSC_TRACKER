@@ -31,7 +31,7 @@ class ApiTests(unittest.TestCase):
 
     def learn(self, topic_id, hours=2):
         self.call("post", f"/api/topics/{topic_id}/start")
-        self.call("post", f"/api/topics/{topic_id}/finish", {"blurtPct": 60, "sheetFront": True, "sheetBack": True, "hours": hours})
+        self.call("post", f"/api/topics/{topic_id}/finish", {"blurtPct": 60, "notesWritten": True, "hours": hours})
 
     def test_seed_is_migrated_on_first_load(self):
         dashboard = self.call("get", "/api/dashboard")
@@ -47,12 +47,71 @@ class ApiTests(unittest.TestCase):
         self.call("post", "/api/topics/polity-1-1/park", {"reason": "waiting for book"})
         self.call("post", "/api/topics/polity-1-2/start")
 
-    def test_finish_requires_sheet_and_blurt(self):
+    def test_finish_requires_notes_and_blurt_only(self):
         self.call("post", "/api/topics/polity-1-1/start")
-        self.call("post", "/api/topics/polity-1-1/finish", {"blurtPct": 60, "sheetFront": True, "hours": 2}, status=400)
-        self.call("post", "/api/topics/polity-1-1/finish", {"sheetFront": True, "sheetBack": True, "hours": 2}, status=400)
-        result = self.call("post", "/api/topics/polity-1-1/finish", {"blurtPct": 60, "sheetFront": True, "sheetBack": True, "hours": 2})
-        self.assertEqual(result["nextDue"], "2026-12-08")
+        self.call("post", "/api/topics/polity-1-1/finish", {"blurtPct": 60, "hours": 2}, status=400)  # notes not written
+        self.call("post", "/api/topics/polity-1-1/finish", {"notesWritten": True, "hours": 2}, status=400)  # no blurt %
+        result = self.call("post", "/api/topics/polity-1-1/finish", {"blurtPct": 60, "notesWritten": True, "hours": 2})
+        self.assertEqual(result["nextDue"], "2026-12-08")  # no Mains section needed at finish
+
+    def test_r1_pyq_coverage_below_70_creates_repair(self):
+        self.learn("polity-1-1")
+        tracker.app.config["TODAY"] = "2026-12-08"
+        task = self.call("get", "/api/topics/polity-1-1")["task"]
+        self.assertTrue(task["pyqCheck"])
+        self.call("post", "/api/topics/polity-1-1/retrieval", {"percent": 80, "pyqTried": 3, "pyqCovered": 5}, status=400)
+        result = self.call("post", "/api/topics/polity-1-1/retrieval", {"percent": 90, "pyqTried": 10, "pyqCovered": 5})
+        self.assertIn("Notes answered 5 of 10 PYQs", result["repairs"][0])
+        self.assertEqual(self.call("get", "/api/topics/polity-1-1")["pyqCoverage"], 50)
+
+    def walk_to_r7(self, topic_id="polity-1-1"):
+        self.learn(topic_id)
+        for day in ("2026-12-08", "2026-12-10"):
+            tracker.app.config["TODAY"] = day
+            self.call("post", f"/api/topics/{topic_id}/retrieval", {"percent": 80})
+        tracker.app.config["TODAY"] = "2026-12-14"
+
+    def test_mains_check_marks_topic_ready_or_creates_repair(self):
+        self.walk_to_r7()
+        task = self.call("get", "/api/topics/polity-1-1")["task"]
+        self.assertTrue(task["mainsCheck"])
+        result = self.call("post", "/api/topics/polity-1-1/retrieval", {"rubric": 7, "mainsCheck": ["pyqs", "angles"]})
+        self.assertFalse(result["mainsReady"])
+        self.assertIn("Complete the Mains part of your notes", result["repairs"][0])
+        self.call("delete", "/api/topics/polity-1-1/retrieval/last")
+        result = self.call("post", "/api/topics/polity-1-1/retrieval",
+                           {"rubric": 8, "mainsCheck": ["pyqs", "angles", "evidence", "wayforward", "structure", "updated"]})
+        self.assertTrue(result["mainsReady"])
+        detail = self.call("get", "/api/topics/polity-1-1")
+        self.assertEqual(detail["mainsReady"], "2026-12-14")
+        self.assertFalse(detail["task"].get("mainsCheck"))  # not asked again once ready
+        self.assertEqual(self.call("get", "/api/roadmap")["mainsReady"]["ready"], 1)
+        self.call("delete", "/api/topics/polity-1-1/retrieval/last")
+        self.assertIsNone(self.call("get", "/api/topics/polity-1-1")["mainsReady"])  # undo reverts it
+
+    def test_second_failure_asks_for_a_reread(self):
+        self.learn("polity-1-1")
+        tracker.app.config["TODAY"] = "2026-12-08"
+        first = self.call("post", "/api/topics/polity-1-1/retrieval", {"percent": 30})
+        self.assertIn("fix the gaps in your notes", first["repairs"][0])
+        for day, score in (("2026-12-11", 80), ("2026-12-18", 80)):
+            tracker.app.config["TODAY"] = day
+            self.call("post", "/api/topics/polity-1-1/retrieval", {"percent": score})
+        tracker.app.config["TODAY"] = "2026-12-25"
+        second = self.call("post", "/api/topics/polity-1-1/retrieval", {"percent": 20})
+        self.assertIn("re-read its section in the book", second["repairs"][0])
+
+    def test_note_link_accepts_onenote_and_https(self):
+        self.call("put", "/api/topics/polity-1-1", {"noteUrl": "onenote:https://d.docs.live.net/x/UPSC/Polity.one#Preamble"})
+        self.assertTrue(self.call("get", "/api/topics/polity-1-1")["noteUrl"].startswith("onenote:"))
+        self.call("put", "/api/topics/polity-1-1", {"noteUrl": "javascript:alert(1)"}, status=400)
+        self.call("put", "/api/topics/polity-1-1", {"noteUrl": ""})
+        self.assertIsNone(self.call("get", "/api/topics/polity-1-1")["noteUrl"])
+
+    def test_learning_steps_include_subject_kickoff(self):
+        start = next(i for i in self.call("get", "/api/today")["plan"]["items"] if i["type"] == "start")
+        self.assertTrue(any("kick-off" in step for step in start["steps"]))
+        self.assertTrue(any("blurt" in step for step in start["steps"]))
 
     def test_retrieval_ladder_and_reset_creates_repair(self):
         self.learn("polity-1-1")

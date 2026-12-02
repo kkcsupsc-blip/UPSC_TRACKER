@@ -77,7 +77,7 @@ ERROR_CATEGORIES = ("concept", "memory", "misreading", "structure")
 MONTH_NAMES = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
 LANE_LABELS = {
     "rev": "Revision", "learn": "Learning", "ca": "Current affairs", "test": "Test",
-    "errlog": "Error log", "buffer": "Spillover buffer", "sweep": "Sheet sweep",
+    "errlog": "Error log", "buffer": "Spillover buffer", "sweep": "Note sweep",
     "mock": "Mock exam", "csat": "CSAT", "review": "Post-mortem", "answers": "Answer writing",
     "essay": "Essay", "ethics": "Ethics case studies", "interview": "Interview prep",
 }
@@ -342,47 +342,99 @@ def lifecycle(topic, off_days=frozenset()):
     return state
 
 
+RECALL_STEP = "Collapse your OneNote page to its headings (Alt+Shift+1); recall the points under each heading, then expand and check"
+
+# Mains check (asked on answer stages until every item is confirmed): "have you made sure?"
+MAINS_CHECK = (
+    ("pyqs", "I analysed this topic's Mains PYQs: what each one asks and its directive"),
+    ("angles", "My notes cover the angles those PYQs need (constitutional, social, economic, ethical, governance…)"),
+    ("evidence", "My notes have 2–3 examples, data points, judgments or reports to quote"),
+    ("wayforward", "My notes have a way-forward / conclusion line"),
+    ("structure", "I can frame an intro → body → conclusion answer from my notes without the book"),
+    ("updated", "I added to my notes everything my answer needed and didn't have"),
+)
+MAINS_CHECK_KEYS = tuple(key for key, _ in MAINS_CHECK)
+
+# Learning session (L0) — the same for every topic.
+LEARN_STEPS = (
+    "Read this topic's PYQs first (2–3 min) so you know what UPSC asks",
+    "Read the topic in your spine book, questioning yourself as you go: why? how? so what?",
+    "Close the book and blurt everything you remember for 10 min",
+    "Open the book, see what you missed, then write your OneNote page in your own words, under clear headings",
+)
+KICKOFF_STEPS = (
+    "First topic of this subject — kick-off: read the last 10 years of its PYQs (60–90 min, no solving; notice how questions are built)",
+    "Skim the NCERT (foundation) chapters quickly for the skeleton — no notes yet",
+)
+KICKOFF_EXTRA = {
+    "polity": "Start your classification matrices: constitutional vs statutory bodies; appointment and removal",
+    "sociology-1": "Build the thinker matrix: Marx, Weber, Durkheim, Parsons, Merton, Mead — concepts · method · critique · one Indian application",
+    "sociology-2": "Keep the thinker matrix open: every Indian topic gets at least one thinker lens",
+    "environment": "Start matrices: protected areas × state × species; conventions × year × body",
+    "geography": "Keep the atlas open: every place you meet goes on the map with its neighbours",
+    "economy": "For each topic, name the official source behind it (Economic Survey, Budget, RBI, NPCI)",
+}
+
+
+def learning_steps(subject, first_topic):
+    steps = list(LEARN_STEPS)
+    if first_topic:
+        extra = [KICKOFF_EXTRA[subject["id"]]] if subject.get("id") in KICKOFF_EXTRA else []
+        steps = list(KICKOFF_STEPS) + extra + steps
+    return steps
+
+
 def stage_task(topic, subject, stage):
-    """What to do for a stage, how to score it, and whether it produces an answer."""
+    """What to do for a stage, how to score it, and what extra checks it asks for."""
     mains, prelims = mains_relevant(topic), prelims_relevant(topic)
     sociology2 = subject.get("strategy", {}).get("profile") == "sociology2" or subject.get("id") == "sociology-2"
-    label = stage
+    mains_check = mains and not topic.get("mainsReady")
     if stage == "R1":
-        steps = ["Cover the answers and recall the whole front of the sheet"]
+        steps = [RECALL_STEP]
         if prelims:
             steps.append("Solve 5–10 Prelims PYQs on this topic")
         if mains:
-            steps.append("Read the topic's Mains PYQs and note what each directive asks")
-        return {"label": "R1 · first recall", "steps": steps, "scoreType": "recall", "answer": False}
+            steps.append("Read the topic's Mains PYQs: note what each asks and its directive (discuss / critically examine / analyse)")
+        steps.append("Count how many of those PYQs your notes could answer — anything missing, add it from the book")
+        return {"label": "R1 · first recall + PYQ check", "steps": steps, "scoreType": "recall", "answer": False, "pyqCheck": True}
     if stage == "R3":
-        return {"label": "R3 · missed items", "steps": ["Recall only the items you missed or hesitated on in R1"],
+        return {"label": "R3 · missed points", "steps": ["Recall only the points you missed or hesitated on in R1"],
                 "scoreType": "recall", "answer": False}
     if stage == "R7":
         if mains:
-            return {"label": "R7 · timed answer", "steps": [
-                "Write one timed answer from the back of the sheet without looking (150 words / 7 min or 250 words / 11 min)",
-                "Self-review with the 5-point rubric (directive, structure, dimensions, evidence, limits)"],
-                "scoreType": "rubric", "answer": True}
+            steps = ["Write one timed answer to a Mains PYQ without looking (150 words / 7 min or 250 words / 11 min)",
+                     "Self-review with the 5-point rubric"]
+            if mains_check:
+                steps.append("Mains check: go through the checklist and make sure your notes have everything")
+            return {"label": "R7 · timed answer + Mains check" if mains_check else "R7 · timed answer", "steps": steps,
+                    "scoreType": "rubric", "answer": True, "mainsCheck": mains_check}
         return {"label": "R7 · mixed MCQs", "steps": ["Solve 15 mixed MCQs including an older subject"],
                 "scoreType": "mcq", "answer": False}
     if stage == "R15":
-        steps = ["Explain the topic aloud in 2 minutes (Feynman)", "Add one current-affairs example to the back of the sheet"]
+        steps = ["Explain the topic aloud in 2 minutes (Feynman) — where you stumble is the gap",
+                 "Add one current-affairs example to your notes (see the topic's news links)"]
         if sociology2:
             steps.append("Link this Paper II topic to a Paper I thinker")
         return {"label": "R15 · explain + update", "steps": steps, "scoreType": "self", "answer": False}
     if stage == "R30":
-        steps = ["Cold recall of the whole front of the sheet"]
+        steps = [f"Cold recall: {RECALL_STEP[0].lower()}{RECALL_STEP[1:]}"]
         if mains:
             steps.append("Write a second timed answer on a different PYQ")
-        return {"label": "R30 · cold recall", "steps": steps, "scoreType": "recall", "answer": mains}
+            if mains_check:
+                steps.append("Mains check: make sure your notes have everything")
+        return {"label": "R30 · cold recall", "steps": steps, "scoreType": "recall", "answer": mains,
+                "mainsCheck": mains_check}
     if stage in ("RC1", "RC2"):
-        return {"label": f"Recovery {stage[-1]}", "steps": ["Recall the sheet closed-book", "Fix every gap on the sheet"],
+        return {"label": f"Recovery {stage[-1]}", "steps": [RECALL_STEP, "Fix every gap in your notes"],
                 "scoreType": "recall", "answer": False}
     index = int(stage[1:])
     if mains and index % 2 == 0:
-        return {"label": f"M{index} · timed answer", "steps": ["Write one timed answer from memory; self-review with the rubric"],
-                "scoreType": "rubric", "answer": True}
-    return {"label": f"M{index} · maintenance recall", "steps": ["Recall the front of the sheet, or solve 10 MCQs on the topic"],
+        steps = ["Write one timed answer from memory; self-review with the rubric"]
+        if mains_check:
+            steps.append("Mains check: make sure your notes have everything")
+        return {"label": f"M{index} · timed answer", "steps": steps, "scoreType": "rubric", "answer": True,
+                "mainsCheck": mains_check}
+    return {"label": f"M{index} · maintenance recall", "steps": [RECALL_STEP + " — or solve 10 MCQs on the topic"],
             "scoreType": "recall", "answer": False}
 
 
@@ -688,7 +740,7 @@ def build_plan(data, today=None, until=None):
             gap = min(gap, MAINTENANCE_CAP)
         due = add_days(done_day, gap)
         if nxt.startswith("M") and due >= kd["lock"]:
-            return  # maintenance after the lock is covered by sheet sweeps
+            return  # maintenance after the lock is covered by note sweeps
         if due > kd["prelims"]:
             return
         pending.append(_Item("stage", item.topic_id, item.subject_id, item.stream, nxt, due, stage_minutes(nxt, topic_hours),
@@ -764,7 +816,8 @@ def build_plan(data, today=None, until=None):
                             plan["items"].append({"lane": "learn", "type": "start", "topicId": topic["id"],
                                                   "topicName": topic["name"], "subjectId": subject["id"],
                                                   "subjectName": subject["name"], "stream": target, "minutes": learn_left,
-                                                  "title": f"{'Resume parked' if resume else 'Start next'}: {topic['name']}"})
+                                                  "title": f"{'Resume parked' if resume else 'Start next'}: {topic['name']}",
+                                                  "steps": learning_steps(subject, not any(is_learned(t) for t in subject.get("topics", [])))})
                             learn_left = 0
                             break
                         topic, subject = queues[target].pop(0)
@@ -783,6 +836,7 @@ def build_plan(data, today=None, until=None):
                                               "subjectName": subject["name"], "stream": target,
                                               "minutes": int(round(spend)),
                                               "title": f"Learn: {topic['name']}",
+                                              "steps": learning_steps(subject, not any(is_learned(t) for t in subject.get("topics", []))),
                                               "projected": topic.get("status") != "learning",
                                               "remainingMinutes": int(round(max(0, current["remaining"] - spend))) if is_today else None})
                     if current["remaining"] <= 0.5:
@@ -849,7 +903,7 @@ def _render_item(index, item, lane, minutes, today, off):
             "overdueDays": late_days(item.due, today, off) if item.due < today else 0}
     if item.kind == "repair":
         return {**base, "type": "repair", "repairId": item.repair_id, "title": f"Repair: {item.title}",
-                "steps": ["Fix the gap on the sheet (10–15 min)", "It will be retested at the next retrieval"]}
+                "steps": ["Fix the gap in your notes (10–15 min, from the book if needed)", "It will be retested at the next retrieval"]}
     task = stage_task(topic or {}, subject or {}, item.stage)
     return {**base, "type": "retrieval", "stage": item.stage, "title": task["label"], "steps": task["steps"],
             "scoreType": task["scoreType"], "answer": task["answer"]}
@@ -875,7 +929,7 @@ def _fixed_items(plan, lanes, day, kd, sweep_subjects, sweep_cursor, data):
                 "Paste useful items onto their topics (topic → + CA link)",
                 "Tick the month on the Current Affairs page when finished"], caMonth=plan["caMonth"])
         elif weekday == 5:
-            add("ca", "Current affairs consolidation", ["Merge the week's linked news into the back of topic sheets"])
+            add("ca", "Current affairs consolidation", ["Add the best of the week's linked news to your topic notes"])
         else:
             add("ca", "Current affairs · UPSC Key", ["Indian Express UPSC Key + the day's news, syllabus-mapped",
                                                      "Paste useful links onto their topics (topic → + CA link)"])
@@ -890,8 +944,8 @@ def _fixed_items(plan, lanes, day, kd, sweep_subjects, sweep_cursor, data):
     if lanes.get("sweep") and sweep_subjects:
         subject_id = sweep_subjects[sweep_cursor % len(sweep_subjects)]
         subject = next((s for s in data.get("subjects", []) if s["id"] == subject_id), {"name": subject_id})
-        side = "back (Mains)" if mode == "mains" else "front (Prelims)"
-        add("sweep", f"Sheet sweep: {subject['name']}", [f"Rapid closed-book pass over every {side} side", "Weak topics first; log gaps"],
+        side = "Mains points" if mode == "mains" else "Prelims points"
+        add("sweep", f"Note sweep: {subject['name']}", [f"Rapid closed-book pass over the {side} of every topic page", "Weak topics first; log gaps"],
             subjectId=subject_id)
     if lanes.get("mock"):
         add("mock", "Full Mains mock day" if mode == "mains" else "Full Prelims GS mock (9:30)",
@@ -1091,6 +1145,8 @@ def _topic_shape(topic):
     topic.setdefault("blurtPct", None)
     topic.setdefault("retrievals", [])
     topic.setdefault("parkedReason", None)
+    topic.setdefault("noteUrl", None)
+    topic.setdefault("mainsReady", None)
     for key in ("links", "relatedTopicIds", "prerequisiteIds"):
         topic.setdefault(key, [])
     topic.setdefault("learningSeconds", 0)

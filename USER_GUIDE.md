@@ -160,7 +160,7 @@ A weekday example if you work or attend college:
 2. **Revision block:** for each item press **Do it**, follow the steps shown, then record the score (§8).
 3. **Learning block:** press **Start** on today's stream topic (or **Resume**). The stopwatch keeps running even if you close the browser. Press **Pause** when you stop. When the topic is complete, press **Finish** (§7).
 4. **Current affairs** (once open): read the UPSC Key; paste useful links onto their topics (§12).
-5. **Repairs** (if listed): fix the gap on the sheet, then press **Done**.
+5. **Repairs** (if listed): fix the gap in your notes, then press **Done**.
 6. If something is under **Waiting for a free slot**, it simply didn't fit today. It moves to the next free slot (usually Saturday's 3-hour block). Do one now if you have time.
 7. Ill, travelling, festival? Press **Mark today off**. Nothing is scheduled and nothing counts as late.
 
@@ -176,22 +176,27 @@ A weekday example if you work or attend college:
 
 ### 7.2 The learning session
 
+Today shows these steps on the learning item.
+
+**Subject kick-off (only for the first topic of a subject):**
+
+- Read the last 10 years of that subject's PYQs — 60–90 minutes, no solving, just notice how questions are built.
+- Skim the NCERT (foundation) chapters fast for the skeleton. No notes yet.
+- Subject extras: Polity — start the classification matrices (constitutional vs statutory bodies, appointment and removal); Sociology I — the thinker matrix (Marx, Weber, Durkheim, Parsons, Merton, Mead: concepts · method · critique · one Indian application); Environment — protected areas × state × species, conventions × year × body; Geography — keep the atlas open.
+
+**Every topic:**
+
 1. **Start** the topic.
-2. **Read one bounded unit** of the spine. At every subheading ask *why is this so? how does it work? so what for governance?*
-3. **Close the book and blurt for 10 minutes.** Write everything you remember on a blank sheet: keywords, articles, flowcharts, examples.
-4. **Reopen the book.** Mark what you missed or got wrong in a different colour. Your **blurt %** is roughly the share of the key points you recalled cold.
-5. **Build the 2-sided sheet** (one page per topic), focused on the gaps:
+2. **Read the topic's PYQs first** (2–3 minutes) so you know what UPSC asks about it.
+3. **Read the topic** in your spine book, **questioning yourself as you go**: *why is this so? how does it work? so what for governance?* These questions are in your head — they are how you understand, not something you write down. **Don't write in OneNote while reading**; at most a rough page of keywords and page numbers.
+4. **Close the book and blurt for 10 minutes**: write everything you remember on a blank page.
+5. **Reopen the book** and see what you missed. Your **blurt %** is roughly the share of the key points you got (6 of 10 = 60).
+6. **Write your OneNote page** for the topic — in your own words, in your own format, **under clear headings**, filling the gaps the blurt showed. Keep it revisable in about 15–20 minutes.
+7. **Finish.** Enter the blurt %, tick *notes written*, and add any hours studied without the stopwatch. **R1 is due tomorrow.**
 
-| Front — Prelims | Back — Mains |
-| --- | --- |
-| Questions on the left, short answers on the right | The topic's Mains PYQ(s) |
-| Articles, facts, numbers, distinctions, traps | 4–6 dimensions (constitutional, economic, social, ethical, environmental, governance) |
-| *e.g.* "Is the Preamble enforceable in court? → No (non-justiciable)" | 2–3 examples, data points, judgments or committee reports |
-| *e.g.* "Which words did the 42nd Amendment add? → Socialist, Secular, Integrity" | A one-line way forward |
+**Your OneNote page:** one page per topic, a section per subject. The **headings are your recall prompts**: in OneNote desktop, **Alt+Shift+1** collapses the page to its headings — you recall what is under each one, then expand to check. Link the page to its topic (topic → *OneNote page link*; in OneNote right-click the page → *Copy link to page*), and every revision item gets an **Open note** button.
 
-Prelims-only topics need only the front. Sociology topics are Mains-only: their back side is the important one.
-
-6. **Finish.** Enter the blurt %, tick the front (and back), and add any hours you studied without the stopwatch. **R1 is due tomorrow.**
+**The Mains part of your notes grows over the revisions**, not on day 0: at R1 you read the Mains PYQs, at R7 you write your first answer and do the **Mains check**, at R15 you add current affairs.
 
 ### 7.3 Stopwatch tips
 
@@ -208,18 +213,19 @@ Prelims-only topics need only the front. Sociology topics are Mains-only: their 
 
 | Stage | When | What exactly to do | How to score |
 | --- | --- | --- | --- |
-| **R1** | Day 1 | Cover the answers on the front; answer every question. Prelims topics: 5–10 PYQs. Mains topics: read the Mains PYQs and note the directive (*discuss, critically examine, analyse*) | Items / MCQs |
-| **R3** | Day 3 | Only the items you missed or hesitated on in R1 | Items |
-| **R7** | Day 7 | **Timed Mains answer** from the back of the sheet, without looking — 150 words in 7 min or 250 words in 11 min. Then self-review. (Prelims-only topics: 15 mixed MCQs) | Answer rubric |
-| **R15** | Day 15 | Explain the topic aloud in 2 minutes as if teaching. Add one new current-affairs example to the back. (Sociology II: link it to a Paper I thinker) | Self-rating: stuck / mostly fluent / fluent |
-| **R30** | Day 30 | Cold recall of the whole front. Mains topics: a second timed answer on a different PYQ | Items |
-| **M1, M2, …** | ~Day 60, Day 120, then about every 90 days | Alternating: recall/10 MCQs one time, a timed answer the next | Items or rubric |
+| **R1** | Day 1 | Collapse your OneNote page to its headings and recall what's under each; expand and check. Solve the topic's PYQs (5–10 Prelims; read the Mains ones and note each directive — *discuss, critically examine, analyse*). **PYQ check:** how many could your notes answer? Add anything missing from the book. | Points recalled + PYQ check |
+| **R3** | Day 3 | Recall only the points you missed in R1 | Points |
+| **R7** | Day 7 | **Timed Mains answer** to a Mains PYQ, without looking — 150 words in 7 min or 250 in 11. Self-review with the rubric. Then the **Mains check** (§8.3). Prelims-only topics: 15 mixed MCQs | Answer rubric + Mains check |
+| **R15** | Day 15 | Explain the topic aloud in 2 minutes as if teaching. Add one current-affairs example to your notes (from the topic's news links). Sociology II: link it to a Paper I thinker | Stuck / mostly fluent / fluent |
+| **R30** | Day 30 | Cold recall from the headings. Mains topics: a second timed answer on a different PYQ (and the Mains check again if it wasn't complete) | Points |
+| **M1, M2, …** | ~Day 60, Day 120, then about every 90 days | Alternating: recall from the headings (or 10 MCQs) one time, a timed answer the next | Points or rubric |
 
 The minutes shown come from your **actual** learning time for that topic (e.g. a 2-hour Polity topic: R1 ≈ 20 min; an 8-hour Sociology topic: R1 ≈ 45 min, R30 ≈ 35 min).
 
 ### 8.2 How to score honestly
 
-- **Items / MCQs:** count the questions you answered correctly **without peeking**, out of the total. 18 of 20 = 90%.
+- **Points recalled:** under each heading, count the points you got right **without peeking**, out of the total on the page. 18 of 20 = 90%.
+- **PYQ check (R1):** of the PYQs you tried, how many could your notes answer? This is how you know whether your notes are good. **Below 70%** creates a 15-minute task: add the missing points from the book. Each subject shows your average (*notes cover N% of PYQs*) — watch it improve over your first ~10 topics.
 - **Answer rubric (0–2 each, total 10):**
 
 | Criterion | 0 | 1 | 2 |
@@ -232,14 +238,27 @@ The minutes shown come from your **actual** learning time for that topic (e.g. a
 
 - **Self-rating:** only when you cannot measure. Feelings overrate memory — prefer counts.
 
-### 8.3 What your score does
+### 8.3 The Mains check — "have you made sure?"
+
+On R7 (and later answer stages until it is complete), after writing your answer, the tracker asks you to confirm each of these:
+
+1. I analysed this topic's Mains PYQs: what each one asks and its directive.
+2. My notes cover the angles those PYQs need (constitutional, social, economic, ethical, governance…).
+3. My notes have 2–3 examples, data points, judgments or reports to quote.
+4. My notes have a way-forward / conclusion line.
+5. I can frame an intro → body → conclusion answer from my notes without the book.
+6. I added to my notes everything my answer needed and didn't have.
+
+**All ticked → the topic is Mains-ready ✓** (shown on the topic, per subject, and on the Roadmap). Anything unticked becomes a short task listing exactly what is missing, and the check comes back at the topic's next answer.
+
+### 8.4 What your score does
 
 | Score | Next gap |
 | --- | --- |
 | 85% or more (rubric 8–10) | **1.5× longer** |
 | 70–84% (rubric 6–7) | normal |
 | 50–69% (rubric 4–5) | **0.6× shorter**, topic turns amber |
-| below 50% (rubric 0–3) | **Reset:** Recovery 1 in 3 days, Recovery 2 in 7 days, then the failed stage again — and a 15-minute repair task is created |
+| below 50% (rubric 0–3) | **Reset:** Recovery 1 in 3 days, Recovery 2 in 7 days, then the failed stage again — and a 15-minute repair task is created. **A second failure on the same topic** makes that task *re-read the topic's section in the book, then fix your notes* — the one time the book is re-read |
 
 Lateness rules:
 
@@ -247,7 +266,7 @@ Lateness rules:
 - More than **14 days late:** you need 70% or more, otherwise it resets.
 - **Off days never count** as late.
 
-### 8.4 Worked example
+### 8.5 Worked example
 
 Polity · *Preamble of the Constitution*, learned Monday 7 Dec 2026:
 
@@ -262,11 +281,11 @@ Polity · *Preamble of the Constitution*, learned Monday 7 Dec 2026:
 
 Had R7 scored 3/10 on 15 Dec: Recovery 1 on 18 Dec, Recovery 2 on 25 Dec, R7 again on 1 Jan — plus a repair due 17 Dec.
 
-### 8.5 Mistakes in recording
+### 8.6 Mistakes in recording
 
 Open the topic → **Undo last retrieval**. It also removes the time and any repair it created.
 
-### 8.6 How many times each topic is revised before Prelims
+### 8.7 How many times each topic is revised before Prelims
 
 | Learned in | Revisions before the lock | + lock-month sweeps | Total |
 | --- | --- | --- | --- |
@@ -286,7 +305,7 @@ Open the topic → **Undo last retrieval**. It also removes the time and any rep
 - 🟡 last score 50–74%, or overdue
 - 🔴 last score below 50%, more than 14 days overdue, or 3+ open repairs
 
-**Repairs** are 15-minute fixes: correct the sheet where the mistake came from. They are created automatically by a failed revision or by mistakes you list after a test, and you can add one by hand (**+ Repair**). They appear in the revision block two days later. The topic is retested at its next revision.
+**Repairs** are 15-minute fixes: correct your notes where the mistake came from (from the book if needed). They are created automatically by a failed revision or by mistakes you list after a test, and you can add one by hand (**+ Repair**). They appear in the revision block two days later. The topic is retested at its next revision.
 
 **Recovery mode (backlog guard):** if a stream's revision is badly behind — more than one week's revision time overdue, or any R-stage more than 7 days late — new learning in that stream pauses and its learning time clears the backlog first. An orange banner explains it. It switches off by itself once the backlog is cleared. This is part of the plan, not a failure.
 
@@ -374,12 +393,12 @@ The Dashboard chip and the Current Affairs page show which stage you are in and 
 2. For anything useful, attach it to its topic:
    - from the topic: open the topic → **+ CA link** → paste the link, optionally add what it adds; or
    - from **Current Affairs**: paste the link, search and add one or more topics, **Save**.
-3. **Saturday (1 hour):** copy the best of the week's links onto the **back** (Mains side) of the sheets.
+3. **Saturday (1 hour):** add the best of the week's links to the Mains points of your notes.
 4. February: Budget and Economic Survey go to the Economy topics.
 
 ### 12.3 It comes back at revision time
 
-Every revision item on **Today** shows 📰 *n* when its topic has news links. Open the topic to see them — at R15 and the maintenance revisions, use them to update the back of the sheet. That way each topic has its current affairs ready when you revise it.
+Every revision item on **Today** shows 📰 *n* when its topic has news links. Open the topic to see them — at R15 and the maintenance revisions, use them to update your notes. That way each topic has its current affairs ready when you revise it.
 
 Example — link: the UPSC Key article on the Supreme Court's timeline for governors' assent; topics: *Governor*, *Centre-State Relations - Legislative*; note: *deemed timelines for assent*.
 
@@ -466,9 +485,9 @@ Projections assume the work before each day is done on time. If you fall behind,
 | **P1 Foundation** | 7 Dec 2026 – 30 Jun 2027 | Sunday: MCQs + answers | Polity → Economy → Geography; Sociology I → II; timed answers from March |
 | **P2 Mains build** | 1 Jul – 31 Dec 2027 | 4-week Sunday cycle; 50:50 streams from September | Geography → Environment → Modern History → IR; Sociology II → Society → Ethics; full papers, essays |
 | **P3 Prelims conversion** | 1 Jan – learning cutoff | mocks become frequent; writing reduces after February | fact-heavy subjects (Ancient/Medieval/Art & Culture, S&T) learned closest to Prelims; Budget 2028 |
-| **P3 Static sweep** | cutoff – Hard Lock | learning time becomes **sheet sweeps** by subject | front sides of all sheets, sectionals, 12-month current affairs |
+| **P3 Static sweep** | cutoff – Hard Lock | learning time becomes **note sweeps** by subject | Prelims points of all your notes, sectionals, 12-month current affairs |
 | **P4 Lock month** | Hard Lock – Prelims | **no learning**; weekday sweeps; weekend GS mock 9:30 + CSAT 2:30 | sweep 1 all subjects, sweep 2 weak topics first, last days error log + CA; sleep and wake at exam times |
-| **P5 Mains sprint** | day after Prelims – Mains | answer-writing days, weekly mock Mains day, essay and Ethics on Sundays | back sides of all sheets; two full 5-day Mains simulations at the end; DAF-I |
+| **P5 Mains sprint** | day after Prelims – Mains | answer-writing days, weekly mock Mains day, essay and Ethics on Sundays | the Mains points of all your notes; two full 5-day Mains simulations at the end; DAF-I |
 | **P6 Interview** | after Mains | light days: CA + interview prep | rest 2 weeks; DAF question bank; mock interviews after the Mains result |
 
 Do not wait for the Prelims result to start the Mains sprint.
@@ -536,7 +555,7 @@ Dates must stay in order: start < phase 1 end < Mains-ready gate < cutoff < Hard
 
 **"Learn the prerequisites first."** The topic depends on another topic you haven't learned.
 
-**I can't press Finish.** You need a blurt %, the front of the sheet, the back for Mains topics, and some learning time (stopwatch or *extra hours*).
+**I can't press Finish.** You need a blurt %, the *notes written* tick, and some learning time (stopwatch or *extra hours*).
 
 **I left the stopwatch running.** Topic → Learning log → delete the wrong entry → Log hours with the real time.
 
@@ -562,7 +581,7 @@ Dates must stay in order: start < phase 1 end < Mains-ready gate < cutoff < Hard
 | --- | --- |
 | **Stream** | One of the two parallel learning tracks: GS Core and Stream 2 |
 | **Blurt** | Writing everything you remember right after reading, before checking |
-| **Sheet** | The one-page, 2-sided summary of a topic: Prelims front, Mains back |
+| **Notes (OneNote page)** | Your page for a topic, in your own words under headings; the headings are your recall prompts |
 | **Retrieval / revision** | Recalling from memory or testing yourself — never re-reading |
 | **R1 … R30** | The first five revisions, named after their day |
 | **M1, M2, …** | Long-term maintenance revisions until Prelims |
@@ -576,4 +595,6 @@ Dates must stay in order: start < phase 1 end < Mains-ready gate < cutoff < Hard
 | **Mains-ready gate** | 31 Dec 2027: Mains subjects learned and writing targets met |
 | **Learning cutoff** | Last day to learn a new topic |
 | **Hard Lock** | Start of the free month before Prelims — no new learning |
-| **Sweep** | A rapid closed-book pass over the sheets of a subject |
+| **Sweep** | A rapid closed-book pass over a subject's OneNote pages |
+| **PYQ check** | At R1: how many of the topic's PYQs your notes could answer |
+| **Mains check / Mains-ready ✓** | The confirmation that a topic's notes have everything a Mains answer needs |

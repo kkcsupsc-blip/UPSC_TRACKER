@@ -377,6 +377,10 @@ def topic_view(data, subject, topic, hours, off, repairs_by_topic, day):
         "retrievals": len(topic.get("retrievals", [])),
         "answers": sum(1 for r in topic.get("retrievals", []) if r.get("answer")),
         "health": engine.topic_health(topic, day, off, open_repairs), "openRepairs": open_repairs,
+        "noteUrl": topic.get("noteUrl"), "mainsReady": topic.get("mainsReady"),
+        "mainsRelevant": engine.mains_relevant(topic),
+        "pyqCoverage": next((round(100 * r["pyqCovered"] / r["pyqTried"]) for r in reversed(topic.get("retrievals", []))
+                             if r.get("pyqTried")), None),
         "prerequisiteIds": topic.get("prerequisiteIds", []),
     }
     if state:
@@ -404,6 +408,11 @@ def subjects_view(data, day):
             "paper": subject.get("paper"), "targetDate": subject.get("targetDate"), "mainsGate": subject.get("mainsGate", True),
             "guideHours": round(engine.guide_hours(subject), 2), "resources": subject.get("resources", []),
             "topics": topics, "health": health, "learned": sum(1 for t in topics if t["status"] == "learned"),
+            "pyqCoverage": (round(sum(t["pyqCoverage"] for t in topics if t["pyqCoverage"] is not None)
+                                  / max(1, sum(1 for t in topics if t["pyqCoverage"] is not None)))
+                            if any(t["pyqCoverage"] is not None for t in topics) else None),
+            "mainsReady": sum(1 for t in topics if t["mainsReady"]),
+            "mainsTopics": sum(1 for t in topics if t["mainsRelevant"]),
         })
     return result
 
@@ -532,6 +541,8 @@ def api_today():
     for item in today_plan["items"] + today_plan.get("overdue", []):
         if item.get("topicId"):
             item["caCount"] = ca_counts.get(item["topicId"], 0)
+            owner = engine.find_topic(data, item["topicId"])[1]
+            item["noteUrl"] = owner.get("noteUrl") if owner else None
     return jsonify({"today": day, "plan": today_plan, "active": active_topics(data), "doneToday": done_today,
                     "ca": plan["projection"]["ca"],
                     "repairsDone": len(repairs_done), "keyDates": plan["keyDates"],
@@ -651,7 +662,10 @@ def api_roadmap():
         {"id": "P5", "name": "Mains sprint", "from": engine.add_days(kd["prelims"], 1), "to": kd["mains"]},
         {"id": "P6", "name": "Interview", "from": engine.add_days(kd["mains"], 1), "to": None},
     ]
-    return jsonify({"today": day, "keyDates": kd, "phase": engine.phase_of(day, kd), "phases": phases,
+    mains_topics = [t for _, t in engine.all_topics(data) if engine.mains_relevant(t)]
+    mains_ready = {"ready": sum(1 for t in mains_topics if t.get("mainsReady")),
+                   "learned": sum(1 for t in mains_topics if engine.is_learned(t)), "total": len(mains_topics)}
+    return jsonify({"mainsReady": mains_ready, "today": day, "keyDates": kd, "phase": engine.phase_of(day, kd), "phases": phases,
                     "projection": plan["projection"], "answers": engine.answers_by_paper(data),
                     "milestones": engine.admin_milestones(kd), "settings": plan["settings"]})
 
@@ -685,6 +699,7 @@ def api_topic(topic_id):
         "prerequisites": [{"id": p, "name": by_id[p]["name"], "status": by_id[p].get("status")} for p in topic.get("prerequisiteIds", []) if p in by_id],
         "repairs": repairs,
         "caNotes": [n for n in data.get("caNotes", []) if topic_id in n.get("topicIds", [])],
+        "mainsCheckItems": [{"key": key, "label": label} for key, label in engine.MAINS_CHECK],
         "logs": sorted([l for l in data.get("studyLogs", []) if l.get("topicId") == topic_id and l.get("kind", "learning") == "learning"],
                        key=lambda l: l.get("date", ""), reverse=True)[:40],
     })
@@ -821,10 +836,8 @@ def api_finish(topic_id):
     if topic.get("status") not in ("learning", "parked"):
         raise ApiError("Start the topic before finishing it", 409)
     blurt = number(payload.get("blurtPct"), "Blurt %", 0, 100)
-    if not payload.get("sheetFront"):
-        raise ApiError("Write the Prelims Q&A section of your notes, then tick it")
-    if engine.mains_relevant(topic) and not payload.get("sheetBack"):
-        raise ApiError("This topic is also in Mains: write the Mains section of your notes, then tick it")
+    if not (payload.get("notesWritten") or payload.get("sheetFront")):
+        raise ApiError("Write your OneNote page for this topic (after the blurt), then tick it")
     if topic.get("timerStartedAt"):
         settle_timer(data, topic)
     if engine.learning_hours(data, topic_id, include_timer=False) <= 0 and payload.get("hours") in (None, ""):
@@ -835,7 +848,7 @@ def api_finish(topic_id):
             data["studyLogs"].append({"id": new_id(), "topicId": topic_id, "date": today(), "hours": extra,
                                       "kind": "learning", "source": "manual"})
     topic.update({"status": "learned", "completionDate": today(), "blurtPct": blurt, "parkedReason": None,
-                  "sheet": {"front": True, "back": bool(payload.get("sheetBack"))}})
+                  "sheet": {"front": True, "back": False}})
     topic.setdefault("retrievals", [])
     save_data(data)
     send_ntfy(data, "Topic learned", f"{topic['name']} · {subject['name']}\nR1 due tomorrow", ["white_check_mark"],
@@ -910,6 +923,22 @@ def api_retrieval(topic_id):
     record = {"id": new_id(), "date": day, "stage": state["stage"], "minutes": minutes, "score": score,
               "scoreType": score_type, "answer": bool(task["answer"]), "paper": subject.get("paper") if task["answer"] else None,
               "note": str(payload.get("note", ""))[:500], "seq": len(topic.get("retrievals", []))}
+    follow_ups = []
+    if task.get("pyqCheck") and payload.get("pyqTried") not in (None, ""):
+        tried = int(number(payload["pyqTried"], "PYQs tried", 1, 200))
+        covered = int(number(payload.get("pyqCovered", 0) or 0, "PYQs your notes answered", 0, tried))
+        record.update({"pyqTried": tried, "pyqCovered": covered})
+        if covered / tried < 0.7:
+            follow_ups.append(("concept", f"Notes answered {covered} of {tried} PYQs — add the missing points from the book"))
+    if task.get("mainsCheck") and isinstance(payload.get("mainsCheck"), list):
+        ticked = [key for key in engine.MAINS_CHECK_KEYS if key in payload["mainsCheck"]]
+        record["mainsCheck"] = ticked
+        missing = [label for key, label in engine.MAINS_CHECK if key not in ticked]
+        if not missing:
+            topic["mainsReady"] = day
+            record["setMainsReady"] = True
+        else:
+            follow_ups.append(("structure", "Complete the Mains part of your notes: " + "; ".join(missing)))
     topic.setdefault("retrievals", []).append(record)
     if minutes:
         data["studyLogs"].append({"id": new_id(), "topicId": topic_id, "date": day, "hours": round(minutes / 60, 4),
@@ -917,14 +946,19 @@ def api_retrieval(topic_id):
     new_state = engine.lifecycle(topic, off)
     repair = None
     if new_state["stage"] == "RC1" and state["stage"] != "RC1":
-        repair = {"id": new_id(), "topicId": topic_id, "subjectId": subject["id"], "category": payload.get("category") or "memory",
-                  "note": f"Score {score:g}% on {state['stage']} — fix the sheet", "created": day,
-                  "due": engine.add_days(day, 2), "done": False, "source": record["id"]}
+        resets = sum(1 for entry in new_state["history"] if entry.get("outcome") == "reset")
+        note = (f"Second failure on this topic ({state['stage']}, {score:g}%) — re-read its section in the book, then fix your notes"
+                if resets >= 2 else f"Score {score:g}% on {state['stage']} — fix the gaps in your notes")
+        follow_ups.insert(0, (payload.get("category") or "memory", note))
+    for category, note in follow_ups:
+        repair = {"id": new_id(), "topicId": topic_id, "subjectId": subject["id"], "category": category, "note": note,
+                  "created": day, "due": engine.add_days(day, 2), "done": False, "source": record["id"]}
         data["repairs"].append(repair)
     save_data(data)
     outcome = new_state["history"][-1].get("outcome")
     return jsonify({"ok": True, "stage": state["stage"], "score": score, "outcome": outcome,
-                    "next": {"stage": new_state["stage"], "due": new_state["due"]}, "repairCreated": bool(repair)})
+                    "next": {"stage": new_state["stage"], "due": new_state["due"]}, "repairCreated": bool(repair),
+                    "repairs": [note for _, note in follow_ups], "mainsReady": bool(record.get("setMainsReady"))})
 
 
 @app.route("/api/topics/<topic_id>/retrieval/last", methods=["DELETE"])
@@ -934,6 +968,8 @@ def api_undo_retrieval(topic_id):
     if not topic.get("retrievals"):
         raise ApiError("Nothing to undo", 409)
     record = topic["retrievals"].pop()
+    if record.get("setMainsReady"):
+        topic["mainsReady"] = None
     data["studyLogs"] = [l for l in data["studyLogs"] if l.get("source") != record.get("id")]
     data["repairs"] = [r for r in data["repairs"] if r.get("source") != record.get("id")]
     save_data(data)
@@ -972,6 +1008,11 @@ def api_edit_topic(topic_id):
                 seen.add(current)
                 stack.extend(graph.get(current, []))
         topic["prerequisiteIds"] = ids
+    if "noteUrl" in payload:
+        url = str(payload["noteUrl"] or "").strip()
+        if url and not url.startswith(("https://", "http://", "onenote:")):
+            raise ApiError("Paste the OneNote page link (it starts with onenote: or https://)")
+        topic["noteUrl"] = url[:1500] or None
     if "link" in payload:
         url = str(payload["link"].get("url", "")).strip()
         if not url.startswith(("http://", "https://")):

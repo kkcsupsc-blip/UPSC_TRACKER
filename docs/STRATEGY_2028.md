@@ -195,6 +195,8 @@ Within a subject, follow the micro-partition layer order. Existing prerequisites
 
 `L` = your **actual** learning hours for the topic. Stage time scales with it.
 
+> **Revised Dec 2026 for OneNote notes:** notes are written in your own format under headings (not Q&A pairs) after self-questioning while reading and a 10-minute blurt; headings are the recall cues. Finish needs only the notes; the Mains part grows at R1 (Mains PYQs + PYQ coverage check), R7 (first answer + a six-item **Mains check** that marks the topic Mains-ready) and R15 (current affairs). A second reset on a topic triggers a targeted re-read. Details: USER_GUIDE §7–8.
+
 ### 4.1 The 2-sided topic sheet
 
 | Front: Prelims Q&A | Back: Mains framework |

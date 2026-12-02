@@ -8,7 +8,7 @@ const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const STREAM = { gs: 'GS Core', s2: 'Stream 2' };
 const LANE = { rev: 'Revision', learn: 'Learning', ca: 'Current affairs', test: 'Sunday test', errlog: 'Error log', buffer: 'Spillover buffer',
-  sweep: 'Sheet sweep', mock: 'Mock exam', csat: 'CSAT', review: 'Post-mortem', answers: 'Answer writing', essay: 'Essay', ethics: 'Ethics', interview: 'Interview prep' };
+  sweep: 'Note sweep', mock: 'Mock exam', csat: 'CSAT', review: 'Post-mortem', answers: 'Answer writing', essay: 'Essay', ethics: 'Ethics', interview: 'Interview prep' };
 const PAPER = { GS1: 'GS 1', GS2: 'GS 2', GS3: 'GS 3', GS4: 'GS 4', OPT1: 'Sociology I', OPT2: 'Sociology II', ESSAY: 'Essay', PRELIMS: 'Prelims', CSAT: 'CSAT', LANG: 'Language' };
 const THEMES = [
   ['black-gold', 'Black & Gold', ['#0a0a0a', '#d4af37']], ['midnight-navy', 'Midnight Navy', ['#0f1117', '#6366f1']],
@@ -77,7 +77,9 @@ function openModal(html, wide = false) {
   box.className = `modal${wide ? ' wide' : ''}`;
   box.innerHTML = html;
   $('#modal').classList.add('show');
-  const first = box.querySelector('input:not([type=hidden]), select, textarea');
+  // Focus the first empty field (a prefilled one like minutes would just get typed into).
+  const fields = [...box.querySelectorAll('input:not([type=hidden]):not([type=checkbox]):not([type=radio]), textarea')];
+  const first = fields.find(f => !f.value && f.offsetParent !== null) || box.querySelector('input:not([type=hidden]), select, textarea');
   if (first) setTimeout(() => first.focus(), 30);
 }
 function closeModal() { $('#modal').classList.remove('show'); $('#modal-box').innerHTML = ''; }
@@ -147,6 +149,7 @@ function planItem(item, { showDue = false } = {}) {
   } else if (item.type === 'learning' && item.topicId) {
     actions = `<button class="btn btn-sm" data-action="detail" data-id="${esc(item.topicId)}">Topic</button>`;
   }
+  if (item.noteUrl) actions += `<a class="btn btn-sm" href="${esc(item.noteUrl)}" target="_blank" rel="noopener">Open note</a>`;
   return `<div class="item${item.overdueDays > 0 ? ' overdue' : ''}${item.answer ? ' answer' : ''}">
     <div class="item-main"><div class="item-title">${esc(item.title)}${item.answer ? ' <span class="chip warn" style="padding:1px 8px">✎ writing</span>' : ''}${item.caCount ? ` <span class="chip" style="padding:1px 8px" title="Current-affairs links on this topic">📰 ${item.caCount}</span>` : ''}</div>
       <div class="item-sub">${sub}${showDue && item.due ? ` · due ${fmtDate(item.due, false)}` : ''}${overdue}</div>${steps}</div>
@@ -314,7 +317,9 @@ function drawSubjects() {
               <div class="subject-meta"><span>${s.learned}/${s.topics.length} learned</span>
                 <span>${fmtHours(used)} of ${s.budgetHours}h budget</span><span>guide ≈ ${fmtHours(s.guideHours)}/topic</span>
                 ${s.paper ? `<span>${PAPER[s.paper] || esc(s.paper)}</span>` : ''}${s.targetDate ? `<span>target ${fmtDate(s.targetDate, false)}</span>` : ''}
-                ${s.mainsGate ? '' : '<span class="muted">outside Mains-ready gate</span>'}</div>
+                ${s.mainsGate ? '' : '<span class="muted">outside Mains-ready gate</span>'}
+                ${s.pyqCoverage !== null && s.pyqCoverage !== undefined ? `<span title="Average share of PYQs your notes could answer at R1" style="color:${s.pyqCoverage >= 70 ? 'var(--green)' : 'var(--yellow)'}">notes cover ${s.pyqCoverage}% of PYQs</span>` : ''}
+                ${s.mainsTopics ? `<span>Mains-ready ${s.mainsReady}/${s.mainsTopics}</span>` : ''}</div>
               <div class="bar${over ? ' over' : ''}" style="margin-top:6px;max-width:320px"><span style="width:${Math.min(100, s.budgetHours ? 100 * used / s.budgetHours : 0)}%"></span></div></div>
             <div>${healthBar(s.health)}</div>
           </div>
@@ -387,7 +392,10 @@ async function openTopic(id) {
     ${t.logs.length ? `<div class="table-wrap"><table class="history"><tbody>${t.logs.map(l => `<tr><td>${fmtDate(l.date)}</td><td>${fmtHours(l.hours)}</td><td class="muted">${esc(l.source || '')}</td>
       <td><button class="btn btn-sm" data-action="delete-log" data-id="${esc(t.id)}" data-log="${esc(l.id)}" aria-label="Delete entry">×</button></td></tr>`).join('')}</tbody></table></div>` : '<div class="muted small">No learning time yet.</div>'}
     <div class="card-title" style="margin:14px 0 6px">Notes (OneNote page)</div>
-    <div class="small">${t.sheet.front ? '✓' : '○'} Prelims Q&amp;A section · ${t.mainsRelevant ? `${t.sheet.back ? '✓' : '○'} Mains section` : 'Prelims-only topic'}</div>
+    <div class="small">${t.sheet.front ? '✓ Notes written' : '○ Notes not written yet'}${t.pyqCoverage !== null && t.pyqCoverage !== undefined ? ` · notes answered <b>${t.pyqCoverage}%</b> of PYQs` : ''}${t.mainsRelevant ? (t.mainsReady ? ` · <span style="color:var(--green)">Mains-ready ✓ (${fmtDate(t.mainsReady)})</span>` : ' · Mains check pending') : ''}</div>
+    <form class="row" data-form="note-link" data-id="${esc(t.id)}" style="margin-top:6px">
+      <input class="form-input" name="noteUrl" value="${esc(t.noteUrl || '')}" placeholder="OneNote page link (right-click the page → Copy link to page)" style="flex:3">
+      <button class="btn btn-sm">Save link</button>${t.noteUrl ? `<a class="btn btn-sm btn-primary" href="${esc(t.noteUrl)}" target="_blank" rel="noopener">Open note</a>` : ''}</form>
     <div class="card-title" style="margin:14px 0 6px">Repairs</div>
     ${t.repairs.length ? t.repairs.map(r => `<div class="spread small" style="margin:4px 0"><span>${r.done ? '✓' : '○'} ${esc(r.category)} · ${esc(r.note)}</span><span class="muted">${fmtDate(r.due, false)}</span></div>`).join('') : '<div class="muted small">None.</div>'}
     <button class="btn btn-sm" style="margin-top:6px" data-action="add-repair" data-id="${esc(t.id)}">+ Repair</button>
@@ -424,19 +432,26 @@ async function openRetrieval(id, minutes) {
     <form data-form="retrieval" data-id="${esc(t.id)}">
       <div class="form-group"><label class="form-label">Minutes spent</label><input class="form-input" name="minutes" type="number" min="0" max="600" value="${esc(minutes || t.nextMinutes || '')}"></div>
       <div class="score-tabs">
-        <button type="button" class="btn btn-sm${mode === 'count' ? ' active' : ''}" data-score-mode="count">Items / MCQs</button>
+        <button type="button" class="btn btn-sm${mode === 'count' ? ' active' : ''}" data-score-mode="count">Points / MCQs</button>
         <button type="button" class="btn btn-sm${mode === 'rubric' ? ' active' : ''}" data-score-mode="rubric">Answer rubric</button>
         <button type="button" class="btn btn-sm${mode === 'rating' ? ' active' : ''}" data-score-mode="rating">Self-rating</button>
       </div>
       <div data-score-panel="count" class="${mode === 'count' ? '' : 'hidden'}"><div class="form-grid">
         <div class="form-group"><label class="form-label">Correct</label><input class="form-input" name="correct" type="number" min="0"></div>
         <div class="form-group"><label class="form-label">Out of</label><input class="form-input" name="total" type="number" min="1"></div></div>
-        <div class="muted small" style="margin-top:6px">Count every question on the sheet you answered correctly without peeking.</div></div>
+        <div class="muted small" style="margin-top:6px">Count the points under your headings (or the MCQs) you got right without peeking.</div></div>
       <div data-score-panel="rubric" class="${mode === 'rubric' ? '' : 'hidden'}">
         ${RUBRIC.map((r, i) => `<div class="rubric-row"><span>${r}</span><select class="form-input" name="rub${i}"><option>0</option><option selected>1</option><option>2</option></select></div>`).join('')}</div>
       <div data-score-panel="rating" class="${mode === 'rating' ? '' : 'hidden'}">
         <div class="muted small" style="margin-bottom:6px">Fallback only — measured scores are more reliable than feelings.</div>
         <div class="row">${['hard', 'okay', 'easy'].map(r => `<label class="check"><input type="radio" name="rating" value="${r}"${r === 'okay' ? ' checked' : ''}> ${type === 'self' ? { hard: 'Stuck', okay: 'Mostly fluent', easy: 'Fluent' }[r] : r}</label>`).join('')}</div></div>
+      ${t.task.pyqCheck ? `<div class="form-label" style="margin-top:12px">PYQ check — are your notes good?</div>
+        <div class="form-grid"><div class="form-group"><label class="form-label">PYQs you tried</label><input class="form-input" name="pyqTried" type="number" min="1" max="200"></div>
+          <div class="form-group"><label class="form-label">…your notes could answer</label><input class="form-input" name="pyqCovered" type="number" min="0" max="200"></div></div>
+        <div class="muted small" style="margin-top:4px">Below 70% means your notes are missing what UPSC asks — a 15-min task to fill the gaps from the book is added.</div>` : ''}
+      ${t.task.mainsCheck ? `<div class="form-label" style="margin-top:14px">Mains check — have you made sure?</div>
+        ${t.mainsCheckItems.map(item => `<label class="check"><input type="checkbox" name="mc-${esc(item.key)}"><span>${esc(item.label)}</span></label>`).join('')}
+        <div class="muted small">All ticked → this topic is <b>Mains-ready ✓</b>. Anything unticked becomes a short task, and the check comes back at the next answer.</div>` : ''}
       <input type="hidden" name="mode" value="${mode}">
       <div class="form-group" style="margin-top:10px"><label class="form-label">Note (optional)</label><input class="form-input" name="note" maxlength="500"></div>
       <div class="modal-actions"><button type="button" class="btn" data-action="close">Cancel</button><button class="btn btn-primary">Save</button></div>
@@ -495,7 +510,8 @@ RENDER.roadmap = async () => {
         <div class="spread small"><span>Projected recovery-mode days (GS / S2)</span><b>${p.guardDays.gs} / ${p.guardDays.s2}</b></div></div>
       <div class="card"><div class="card-title" style="margin-bottom:8px">Mains-ready writing targets</div>
         ${target(gsFull, 6, 'Full GS papers')}${target(ans.fullPapers.ESSAY || 0, 6, 'Essays')}${target(optFull, 3, 'Full Sociology papers')}
-        ${target(ans.total, 600, 'Timed answers (all)')}</div>
+        ${target(ans.total, 600, 'Timed answers (all)')}
+        ${r.mainsReady ? target(r.mainsReady.ready, r.mainsReady.total, 'Topics Mains-ready ✓') : ''}</div>
     </div></div>`;
 };
 
@@ -862,9 +878,8 @@ const ACTIONS = {
         <div class="form-group"><label class="form-label">Blurt %</label>
           <input class="form-input" name="blurtPct" type="number" min="0" max="100" required placeholder="e.g. 60">
           <div class="muted small" style="margin-top:4px">Before writing your notes, you closed the book and wrote what you remembered. Roughly what share of the key points did you get? 6 of 10 = 60.</div></div>
-        <div class="form-label" style="margin-top:12px">Your OneNote page for this topic has…</div>
-        <label class="check"><input type="checkbox" name="sheetFront"><span><b>Prelims Q&amp;A section</b> — questions, each with a short answer under it (written after the blurt, not copied while reading)</span></label>
-        ${t.mainsRelevant ? '<label class="check"><input type="checkbox" name="sheetBack"><span><b>Mains section</b> — the Mains PYQ, 4–6 angles, 2–3 examples / data / judgments, and a one-line way forward</span></label>' : '<div class="muted small">Prelims-only topic: no Mains section needed.</div>'}
+        <label class="check" style="margin-top:12px"><input type="checkbox" name="notesWritten"><span><b>My OneNote page for this topic is written</b> — after the blurt, in my own words, under clear headings (the headings become your recall prompts)</span></label>
+        ${t.mainsRelevant ? '<div class="muted small">The Mains part of your notes grows later: at R1 (Mains PYQs), R7 (after your first answer, with the Mains check) and R15 (current affairs).</div>' : ''}
         <div class="form-group" style="margin-top:12px"><label class="form-label">Extra hours (optional)</label>
           <input class="form-input" name="hours" type="number" step="0.25" min="0">
           <div class="muted small" style="margin-top:4px">Only study done without the stopwatch running. Leave empty otherwise.</div></div>
@@ -957,11 +972,15 @@ const FORMS = {
       Object.assign(payload, { correct: f.correct, total: f.total });
     } else if (f.mode === 'rubric') payload.rubric = [0, 1, 2, 3, 4].reduce((n, i) => n + Number(f[`rub${i}`] || 0), 0);
     else payload.rating = f.rating || 'okay';
+    if (f.pyqTried) Object.assign(payload, { pyqTried: f.pyqTried, pyqCovered: f.pyqCovered || 0 });
+    if ($('[name^="mc-"]', form)) payload.mainsCheck = Object.keys(f).filter(k => k.startsWith('mc-') && f[k]).map(k => k.slice(3));
     const result = await act(api(`/api/topics/${encodeURIComponent(form.dataset.id)}/retrieval`, 'POST', payload));
     if (!result) return;
     const message = result.outcome === 'reset' ? `Score ${result.score}% — reset to recovery in 3 days; repair added` :
       `${result.stage} saved (${result.score}%). Next ${result.next.stage} on ${fmtDate(result.next.due)}${result.outcome === 'extended' ? ' — gap extended' : result.outcome === 'shortened' ? ' — gap shortened' : ''}`;
     toast(message, result.outcome === 'reset' ? 'warning' : 'success');
+    if (result.mainsReady) toast('Mains-ready ✓ — this topic passed the Mains check');
+    (result.repairs || []).filter(note => !note.startsWith('Score ')).forEach(note => toast(note, 'warning'));
     closeModal(); refresh();
   },
   finish: async (form, f) => {
@@ -988,6 +1007,9 @@ const FORMS = {
   ca: async (form, f) => {
     if (!caTags.length && !confirm('Save without tagging a topic? It will not show up at revision time.')) return;
     if (await act(api('/api/ca', 'POST', { date: f.date, text: f.text, url: f.url, topicIds: caTags }), 'Saved')) refresh();
+  },
+  'note-link': async (form, f) => {
+    if (await act(api(`/api/topics/${encodeURIComponent(form.dataset.id)}`, 'PUT', { noteUrl: f.noteUrl }), f.noteUrl ? 'Note linked' : 'Link removed')) { openTopic(form.dataset.id); refresh(); }
   },
   'topic-ca': async (form, f) => {
     if (await act(api('/api/ca', 'POST', { url: f.url, text: f.text, topicIds: [form.dataset.id] }), 'Linked to this topic')) { openTopic(form.dataset.id); refresh(); }
