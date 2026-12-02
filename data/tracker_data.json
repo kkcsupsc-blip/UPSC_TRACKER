@@ -36,7 +36,8 @@
           "parkedReason": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "economy-1-2",
@@ -67,7 +68,8 @@
           "parkedReason": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "economy-1-3",
@@ -98,7 +100,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "economy-1-4",
@@ -129,7 +132,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "economy-1-5",
@@ -160,7 +164,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "economy-2-1",
@@ -191,7 +196,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "economy-2-2",
@@ -222,7 +228,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "economy-2-3",
@@ -253,7 +260,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "economy-2-4",
@@ -284,7 +292,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "economy-2-5",
@@ -315,7 +324,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "economy-2-6",
@@ -346,7 +356,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "economy-3-1",
@@ -377,7 +388,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "economy-3-2",
@@ -408,7 +420,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "economy-3-3",
@@ -439,7 +452,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "economy-3-4",
@@ -470,7 +484,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "economy-4-1",
@@ -501,7 +516,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "economy-4-2",
@@ -532,7 +548,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "economy-4-3",
@@ -563,7 +580,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "economy-4-4",
@@ -594,7 +612,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "economy-4-5",
@@ -625,7 +644,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "economy-4-6",
@@ -656,7 +676,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "economy-4-7",
@@ -687,7 +708,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "economy-5-1",
@@ -718,7 +740,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "economy-5-2",
@@ -749,7 +772,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "economy-5-3",
@@ -780,7 +804,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "economy-5-4",
@@ -811,7 +836,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "economy-6-1",
@@ -842,7 +868,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "economy-6-2",
@@ -873,7 +900,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "economy-6-3",
@@ -904,7 +932,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "economy-7-1",
@@ -935,7 +964,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "economy-7-2",
@@ -966,7 +996,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "economy-7-3",
@@ -997,7 +1028,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "economy-7-4",
@@ -1028,7 +1060,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "economy-8-1",
@@ -1059,7 +1092,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "economy-8-2",
@@ -1090,7 +1124,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "economy-8-3",
@@ -1121,7 +1156,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "economy-8-4",
@@ -1152,7 +1188,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         }
       ],
       "sourceDocument": "ECONOMY/UPSC_Economy_Topic_Architecture_ENHANCED_V2.pdf",
@@ -1223,7 +1260,8 @@
           "parkedReason": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "environment-1-2",
@@ -1254,7 +1292,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "environment-1-3",
@@ -1285,7 +1324,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "environment-2-1",
@@ -1316,7 +1356,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "environment-2-2",
@@ -1347,7 +1388,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "environment-2-3",
@@ -1378,7 +1420,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "environment-2-4",
@@ -1409,7 +1452,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "environment-3-1",
@@ -1440,7 +1484,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "environment-3-2",
@@ -1471,7 +1516,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "environment-3-3",
@@ -1502,7 +1548,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "environment-4-1",
@@ -1533,7 +1580,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "environment-4-2",
@@ -1564,7 +1612,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "environment-4-3",
@@ -1595,7 +1644,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "environment-5-1",
@@ -1626,7 +1676,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "environment-5-2",
@@ -1657,7 +1708,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "environment-5-3",
@@ -1688,7 +1740,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "environment-6-1",
@@ -1719,7 +1772,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "environment-6-2",
@@ -1750,7 +1804,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "environment-7-1",
@@ -1781,7 +1836,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "environment-7-2",
@@ -1812,7 +1868,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "environment-8-1",
@@ -1843,7 +1900,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         }
       ],
       "sourceDocument": "ENVIRONMENT AND ECOLOGY/UPSC_Environment_Ecology_Topic_Architecture_ENHANCED.pdf",
@@ -1914,7 +1972,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "geography-1-2",
@@ -1945,7 +2004,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "geography-1-3",
@@ -1976,7 +2036,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "geography-1-4",
@@ -2007,7 +2068,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "geography-1-5",
@@ -2038,7 +2100,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "geography-2-1",
@@ -2069,7 +2132,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "geography-2-2",
@@ -2100,7 +2164,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "geography-2-3",
@@ -2131,7 +2196,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "geography-2-4",
@@ -2162,7 +2228,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "geography-3-1",
@@ -2193,7 +2260,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "geography-3-2",
@@ -2224,7 +2292,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "geography-3-3",
@@ -2255,7 +2324,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "geography-4-1",
@@ -2286,7 +2356,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "geography-4-2",
@@ -2317,7 +2388,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "geography-4-3",
@@ -2348,7 +2420,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "geography-5-1",
@@ -2379,7 +2452,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "geography-5-2",
@@ -2410,7 +2484,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "geography-5-3",
@@ -2441,7 +2516,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "geography-5-4",
@@ -2472,7 +2548,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "geography-6-1",
@@ -2503,7 +2580,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "geography-6-2",
@@ -2534,7 +2612,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "geography-6-3",
@@ -2565,7 +2644,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "geography-7-1",
@@ -2596,7 +2676,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "geography-7-2",
@@ -2627,7 +2708,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "geography-7-3",
@@ -2658,7 +2740,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "geography-8-1",
@@ -2689,7 +2772,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "geography-8-2",
@@ -2720,7 +2804,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "geography-8-3",
@@ -2751,7 +2836,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "geography-9-1",
@@ -2782,7 +2868,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "geography-9-2",
@@ -2813,7 +2900,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "geography-9-3",
@@ -2844,7 +2932,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "geography-9-4",
@@ -2875,7 +2964,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "geography-9-5",
@@ -2906,7 +2996,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "geography-10-1",
@@ -2937,7 +3028,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "geography-10-2",
@@ -2968,7 +3060,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         }
       ],
       "sourceDocument": "GEOGRAPHY/UPSC_Geography_Topic_Architecture_ENHANCED.pdf",
@@ -3039,7 +3132,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "modern-history-1-2",
@@ -3070,7 +3164,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "modern-history-2-1",
@@ -3101,7 +3196,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "modern-history-2-2",
@@ -3132,7 +3228,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "modern-history-3-1",
@@ -3163,7 +3260,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "modern-history-3-2",
@@ -3194,7 +3292,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "modern-history-4-1",
@@ -3225,7 +3324,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "modern-history-4-2",
@@ -3256,7 +3356,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "modern-history-4-3",
@@ -3287,7 +3388,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "modern-history-5-1",
@@ -3318,7 +3420,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "modern-history-5-2",
@@ -3349,7 +3452,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "modern-history-5-3",
@@ -3380,7 +3484,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "modern-history-6-1",
@@ -3411,7 +3516,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "modern-history-6-2",
@@ -3442,7 +3548,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "modern-history-7-1",
@@ -3473,7 +3580,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "modern-history-7-2",
@@ -3504,7 +3612,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "modern-history-7-3",
@@ -3535,7 +3644,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "modern-history-7-4",
@@ -3566,7 +3676,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "modern-history-8-1",
@@ -3597,7 +3708,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "modern-history-8-2",
@@ -3628,7 +3740,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "modern-history-9-1",
@@ -3659,7 +3772,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "modern-history-9-2",
@@ -3690,7 +3804,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         }
       ],
       "sourceDocument": "MODERN_HISTORY/UPSC_Modern_History_Topic_Architecture_ENHANCED.pdf",
@@ -3749,123 +3864,20 @@
           "relatedTopicIds": [],
           "prerequisiteIds": [],
           "createdAt": "2026-10-21",
-          "status": "learned",
+          "status": "not-started",
           "sheet": {
-            "front": true,
+            "front": false,
             "back": false
           },
-          "blurtPct": 90.0,
-          "retrievals": [
-            {
-              "id": "ae053873e83c",
-              "date": "2026-12-02",
-              "stage": "R1",
-              "minutes": 18.0,
-              "score": 88.0,
-              "scoreType": "practice",
-              "answer": false,
-              "paper": null,
-              "note": "",
-              "seq": 0,
-              "practiceIds": [
-                "9645814d01e8",
-                "b1867b315d94"
-              ]
-            },
-            {
-              "id": "657b1751a57a",
-              "date": "2026-12-02",
-              "stage": "R3",
-              "minutes": 4.0,
-              "score": 81.5,
-              "scoreType": "practice",
-              "answer": false,
-              "paper": null,
-              "note": "",
-              "seq": 1,
-              "practiceIds": [
-                "8382e373df4a",
-                "370c957921e6"
-              ]
-            },
-            {
-              "id": "972d3ae2f14e",
-              "date": "2026-12-02",
-              "stage": "R7",
-              "minutes": 2.0,
-              "score": 88.0,
-              "scoreType": "practice",
-              "answer": true,
-              "paper": "GS2",
-              "note": "",
-              "seq": 2,
-              "practiceIds": [
-                "24a72e01429c"
-              ],
-              "mainsCheck": [
-                "pyqs",
-                "evidence",
-                "wayforward"
-              ]
-            }
-          ],
+          "blurtPct": null,
+          "retrievals": [],
           "parkedReason": null,
-          "learningSeconds": 55.976,
+          "learningSeconds": 0,
           "timerStartedAt": null,
-          "startDate": "2026-12-02",
           "noteUrl": null,
           "mainsReady": null,
-          "completionDate": "2026-12-02",
-          "practice": [
-            {
-              "id": "9645814d01e8",
-              "date": "2026-12-02",
-              "kind": "prelims",
-              "attempted": 20,
-              "correct": 18,
-              "wrong": 2,
-              "retrievalId": "ae053873e83c"
-            },
-            {
-              "id": "b1867b315d94",
-              "date": "2026-12-02",
-              "kind": "mains",
-              "question": "What is the constitution work for?",
-              "marks": 6.0,
-              "maxMarks": 10.0,
-              "comment": "It was good.",
-              "retrievalId": "ae053873e83c"
-            },
-            {
-              "id": "8382e373df4a",
-              "date": "2026-12-02",
-              "kind": "prelims",
-              "attempted": 35,
-              "correct": 28,
-              "wrong": 2,
-              "retrievalId": "657b1751a57a"
-            },
-            {
-              "id": "370c957921e6",
-              "date": "2026-12-02",
-              "kind": "mains",
-              "question": "do it matter?",
-              "marks": 4.0,
-              "maxMarks": 10.0,
-              "comment": "it was ok.",
-              "retrievalId": "657b1751a57a"
-            },
-            {
-              "id": "24a72e01429c",
-              "date": "2026-12-02",
-              "kind": "mains",
-              "question": "adfaf",
-              "marks": 5.0,
-              "maxMarks": 10.0,
-              "comment": "",
-              "retrievalId": "972d3ae2f14e"
-            }
-          ]
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "polity-1-2",
@@ -3896,7 +3908,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "polity-1-3",
@@ -3927,7 +3940,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "polity-1-4",
@@ -3958,7 +3972,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "polity-1-5",
@@ -3989,7 +4004,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "polity-2-1",
@@ -4020,7 +4036,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "polity-2-2",
@@ -4051,7 +4068,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "polity-2-3",
@@ -4082,7 +4100,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "polity-2-4",
@@ -4113,7 +4132,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "polity-2-5",
@@ -4144,7 +4164,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "polity-3-1",
@@ -4175,7 +4196,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "polity-3-2",
@@ -4206,7 +4228,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "polity-3-3",
@@ -4237,7 +4260,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "polity-3-4",
@@ -4268,7 +4292,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "polity-3-5",
@@ -4299,7 +4324,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "polity-3-6",
@@ -4330,7 +4356,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "polity-3-7",
@@ -4361,7 +4388,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "polity-4-1",
@@ -4392,7 +4420,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "polity-4-2",
@@ -4423,7 +4452,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "polity-4-3",
@@ -4454,7 +4484,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "polity-4-4",
@@ -4485,7 +4516,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "polity-5-1",
@@ -4516,7 +4548,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "polity-5-2",
@@ -4547,7 +4580,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "polity-5-3",
@@ -4578,7 +4612,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "polity-5-4",
@@ -4609,7 +4644,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "polity-5-5",
@@ -4640,7 +4676,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "polity-6-1",
@@ -4671,7 +4708,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "polity-6-2",
@@ -4702,7 +4740,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "polity-6-3",
@@ -4733,7 +4772,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "polity-6-4",
@@ -4764,7 +4804,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "polity-6-5",
@@ -4795,7 +4836,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "polity-7-1",
@@ -4826,7 +4868,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "polity-7-2",
@@ -4857,7 +4900,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "polity-7-3",
@@ -4888,7 +4932,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "polity-8-1",
@@ -4919,7 +4964,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "polity-8-2",
@@ -4950,7 +4996,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "polity-8-3",
@@ -4981,7 +5028,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "polity-8-4",
@@ -5012,7 +5060,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "polity-8-5",
@@ -5043,7 +5092,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "polity-8-6",
@@ -5074,7 +5124,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "polity-8-7",
@@ -5105,7 +5156,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "polity-9-1",
@@ -5136,7 +5188,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "polity-9-2",
@@ -5167,7 +5220,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "polity-9-3",
@@ -5198,7 +5252,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "polity-9-4",
@@ -5229,7 +5284,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "polity-9-5",
@@ -5260,7 +5316,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "polity-10-1",
@@ -5291,7 +5348,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "polity-10-2",
@@ -5322,7 +5380,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "polity-10-3",
@@ -5353,7 +5412,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "polity-10-4",
@@ -5384,7 +5444,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "polity-10-5",
@@ -5415,7 +5476,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "polity-10-6",
@@ -5446,7 +5508,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "polity-10-7",
@@ -5477,7 +5540,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "polity-10-8",
@@ -5508,7 +5572,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "polity-11-1",
@@ -5539,7 +5604,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "polity-11-2",
@@ -5570,7 +5636,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "polity-11-3",
@@ -5601,7 +5668,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         }
       ],
       "sourceDocument": "POLITY/UPSC_Polity_Governance_Topic_Architecture_ENHANCED_v2.pdf",
@@ -5672,7 +5740,8 @@
           "parkedReason": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "sociology-1-1-2",
@@ -5703,7 +5772,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "sociology-1-1-3",
@@ -5734,7 +5804,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "sociology-1-2-1",
@@ -5765,7 +5836,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "sociology-1-2-2",
@@ -5796,7 +5868,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "sociology-1-2-3",
@@ -5827,7 +5900,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "sociology-1-2-4",
@@ -5858,7 +5932,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "sociology-1-2-5",
@@ -5889,7 +5964,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "sociology-1-3-1",
@@ -5920,7 +5996,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "sociology-1-3-2",
@@ -5951,7 +6028,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "sociology-1-3-3",
@@ -5982,7 +6060,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "sociology-1-4-1",
@@ -6013,7 +6092,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "sociology-1-4-2",
@@ -6044,7 +6124,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "sociology-1-4-3",
@@ -6075,7 +6156,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "sociology-1-4-4",
@@ -6106,7 +6188,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "sociology-1-5-1",
@@ -6137,7 +6220,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "sociology-1-5-2",
@@ -6168,7 +6252,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "sociology-1-5-3",
@@ -6199,7 +6284,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         }
       ],
       "sourceDocument": "SOCIOLOGY/PAPER 1/UPSC_Sociology_Paper1_Topic_Architecture.pdf",
@@ -6270,7 +6356,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "sociology-2-1-2",
@@ -6301,7 +6388,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "sociology-2-2-1",
@@ -6332,7 +6420,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "sociology-2-2-2",
@@ -6363,7 +6452,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "sociology-2-3-1",
@@ -6394,7 +6484,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "sociology-2-3-2",
@@ -6425,7 +6516,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "sociology-2-4-1",
@@ -6456,7 +6548,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "sociology-2-4-2",
@@ -6487,7 +6580,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "sociology-2-5-1",
@@ -6518,7 +6612,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "sociology-2-6-1",
@@ -6549,7 +6644,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "sociology-2-6-2",
@@ -6580,7 +6676,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "sociology-2-7-1",
@@ -6611,7 +6708,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "sociology-2-7-2",
@@ -6642,7 +6740,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "sociology-2-8-1",
@@ -6673,7 +6772,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "sociology-2-8-2",
@@ -6704,7 +6804,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "sociology-2-9-1",
@@ -6735,7 +6836,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "sociology-2-9-2",
@@ -6766,7 +6868,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "sociology-2-10-1",
@@ -6797,7 +6900,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "sociology-2-10-2",
@@ -6828,7 +6932,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "sociology-2-11-1",
@@ -6859,7 +6964,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         },
         {
           "id": "sociology-2-11-2",
@@ -6890,7 +6996,8 @@
           "timerStartedAt": null,
           "noteUrl": null,
           "mainsReady": null,
-          "practice": []
+          "practice": [],
+          "mainsChecks": []
         }
       ],
       "sourceDocument": "SOCIOLOGY/PAPER 2/UPSC_Sociology_Paper2_Topic_Architecture.pdf",
@@ -6955,40 +7062,7 @@
     "caCapDate": "2027-07-01",
     "caMagazineHours": 3
   },
-  "studyLogs": [
-    {
-      "id": "4538a9b1494e",
-      "topicId": "polity-1-1",
-      "date": "2026-12-02",
-      "hours": 0.015549,
-      "kind": "learning",
-      "source": "timer"
-    },
-    {
-      "id": "ea773a15eb09",
-      "topicId": "polity-1-1",
-      "date": "2026-12-02",
-      "hours": 0.3,
-      "kind": "retrieval",
-      "source": "ae053873e83c"
-    },
-    {
-      "id": "09bcc6caf801",
-      "topicId": "polity-1-1",
-      "date": "2026-12-02",
-      "hours": 0.0667,
-      "kind": "retrieval",
-      "source": "657b1751a57a"
-    },
-    {
-      "id": "d659647336ef",
-      "topicId": "polity-1-1",
-      "date": "2026-12-02",
-      "hours": 0.0333,
-      "kind": "retrieval",
-      "source": "972d3ae2f14e"
-    }
-  ],
+  "studyLogs": [],
   "version": 4,
   "seedMetadata": {
     "topicLevelOnly": true,
@@ -7037,19 +7111,7 @@
     ]
   },
   "offDays": [],
-  "repairs": [
-    {
-      "id": "fbecb2ad525f",
-      "topicId": "polity-1-1",
-      "subjectId": "polity",
-      "category": "structure",
-      "note": "Complete the Mains part of your notes: My notes cover the angles those PYQs need (constitutional, social, economic, ethical, governance…); I can frame an intro → body → conclusion answer from my notes without the book; I added to my notes everything my answer needed and didn't have",
-      "created": "2026-12-02",
-      "due": "2026-12-04",
-      "done": false,
-      "source": "972d3ae2f14e"
-    }
-  ],
+  "repairs": [],
   "tests": [],
   "caNotes": [],
   "caMonthsDone": []
