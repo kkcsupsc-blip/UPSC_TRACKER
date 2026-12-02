@@ -3634,19 +3634,20 @@
           "relatedTopicIds": [],
           "prerequisiteIds": [],
           "createdAt": "2026-10-21",
-          "status": "learning",
+          "status": "learned",
           "sheet": {
-            "front": false,
+            "front": true,
             "back": false
           },
-          "blurtPct": null,
+          "blurtPct": 90.0,
           "retrievals": [],
           "parkedReason": null,
           "learningSeconds": 55.976,
           "timerStartedAt": null,
           "startDate": "2026-12-02",
           "noteUrl": null,
-          "mainsReady": null
+          "mainsReady": null,
+          "completionDate": "2026-12-02"
         },
         {
           "id": "polity-1-2",
