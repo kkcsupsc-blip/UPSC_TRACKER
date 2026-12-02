@@ -105,18 +105,40 @@ $$('.nav-item').forEach(btn => btn.addEventListener('click', () => showPage(btn.
 $('#modal').addEventListener('click', event => { if (event.target.id === 'modal') closeModal(); });
 document.addEventListener('keydown', event => { if (event.key === 'Escape') closeModal(); });
 
-// Revision timers: started when a revision dialog first opens for a topic.
+// Revision timers: started when a revision dialog first opens for a topic; can be paused.
+// Each timer is { start: ms while running / null while paused, acc: ms counted before the last pause }.
 const revisionTimers = {};
-try { Object.assign(revisionTimers, JSON.parse(sessionStorage.getItem('upsc-rev-timers') || '{}')); } catch (e) { /* storage may be blocked */ }
-function saveRevisionTimers() { try { sessionStorage.setItem('upsc-rev-timers', JSON.stringify(revisionTimers)); } catch (e) { /* ignore */ } }
-function revisionElapsedMinutes(id) { return revisionTimers[id] ? Math.max(1, Math.round((Date.now() - revisionTimers[id]) / 60000)) : 0; }
+try {
+  const stored = JSON.parse(localStorage.getItem('upsc-rev-timers') || sessionStorage.getItem('upsc-rev-timers') || '{}');
+  Object.entries(stored).forEach(([id, v]) => { revisionTimers[id] = typeof v === 'number' ? { start: v, acc: 0 } : v; });
+} catch (e) { /* storage may be blocked */ }
+function saveRevisionTimers() { try { localStorage.setItem('upsc-rev-timers', JSON.stringify(revisionTimers)); } catch (e) { /* ignore */ } }
+function revisionElapsedMs(id) { const t = revisionTimers[id]; return t ? t.acc + (t.start ? Date.now() - t.start : 0) : 0; }
+function revisionElapsedMinutes(id) { return revisionTimers[id] ? Math.max(1, Math.round(revisionElapsedMs(id) / 60000)) : 0; }
+function revisionRunning(id) { return !!(revisionTimers[id] && revisionTimers[id].start); }
+function ensureRevisionTimer(id) {
+  const t = revisionTimers[id];
+  // A running timer left for over 3 hours was forgotten: start again. Paused timers are kept.
+  if (!t || (t.start && Date.now() - t.start > 3 * 3600000)) { revisionTimers[id] = { start: Date.now(), acc: 0 }; saveRevisionTimers(); }
+}
+function toggleRevisionTimer(id) {
+  const t = revisionTimers[id];
+  if (!t) revisionTimers[id] = { start: Date.now(), acc: 0 };
+  else if (t.start) { t.acc += Date.now() - t.start; t.start = null; }
+  else t.start = Date.now();
+  saveRevisionTimers(); syncRevisionTimerButtons(id);
+}
+function clockText(ms) { const s = Math.max(0, ms / 1000); return `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`; }
+function syncRevisionTimerButtons(id) {
+  const running = revisionRunning(id);
+  $$(`[data-action="rev-timer-toggle"][data-id="${CSS.escape(id)}"]`).forEach(b => { b.textContent = running ? 'Pause' : 'Resume'; });
+  $$(`[data-rev-state="${CSS.escape(id)}"]`).forEach(n => { n.textContent = running ? 'running' : 'paused'; n.style.color = running ? '' : 'var(--yellow)'; });
+  $$(`[data-rev-timer="${CSS.escape(id)}"]`).forEach(n => { n.textContent = clockText(revisionElapsedMs(id)); });
+}
 
 // Live stopwatch display for running timers.
 setInterval(() => {
-  $$('[data-rev-timer]').forEach(node => {
-    const seconds = Math.max(0, (Date.now() - Number(node.dataset.revTimer)) / 1000);
-    node.textContent = `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`;
-  });
+  $$('[data-rev-timer]').forEach(node => { node.textContent = clockText(revisionElapsedMs(node.dataset.revTimer)); });
   $$('[data-timer-start]').forEach(node => {
     const base = parseFloat(node.dataset.base || '0');
     const started = Date.parse(node.dataset.timerStart);
@@ -150,7 +172,10 @@ function planItem(item, { showDue = false } = {}) {
   const overdue = item.overdueDays > 0 ? ` · <span style="color:var(--red)">${item.overdueDays}d overdue</span>` : '';
   let actions = '';
   if (item.type === 'retrieval') {
-    actions = `<button class="btn btn-sm btn-primary" data-action="retrieval" data-id="${esc(item.topicId)}" data-minutes="${item.minutes}">Do it</button>
+    const timer = revisionTimers[item.topicId];
+    actions = `${timer ? `<span class="rev-chip">⏱ <b data-rev-timer="${esc(item.topicId)}">${clockText(revisionElapsedMs(item.topicId))}</b></span>
+      <button class="btn btn-sm" data-action="rev-timer-toggle" data-id="${esc(item.topicId)}">${timer.start ? 'Pause' : 'Resume'}</button>` : ''}
+      <button class="btn btn-sm btn-primary" data-action="retrieval" data-id="${esc(item.topicId)}" data-minutes="${item.minutes}">${timer ? 'Record' : 'Do it'}</button>
       <button class="btn btn-sm" data-action="detail" data-id="${esc(item.topicId)}">Topic</button>`;
   } else if (item.type === 'repair') {
     actions = `<button class="btn btn-sm btn-success" data-action="repair-done" data-id="${esc(item.repairId)}">Done</button>`;
@@ -431,7 +456,7 @@ async function openTopic(id) {
 // ── Practice: prelims questions + Mains answers (revisions and "Log practice") ─
 const BAND_COLOR = { strong: 'var(--green)', good: 'var(--teal)', shaky: 'var(--yellow)', developing: 'var(--yellow)', weak: 'var(--red)' };
 function practiceFields(t, suggest) {
-  const showPrelims = suggest === 'prelims' || suggest === 'both' || !suggest;
+  const showPrelims = suggest === 'prelims' || suggest === 'both';
   const showMains = t.mainsRelevant && (suggest === 'mains' || suggest === 'both');
   const prelims = `<details class="practice-block"${showPrelims ? ' open' : ''}><summary>Prelims questions (PYQs / MCQs)</summary>
       <div class="form-grid" style="margin-top:8px">
@@ -486,7 +511,7 @@ document.addEventListener('change', event => {
 
 async function openRetrieval(id, minutes) {
   // Start the timer, or restart a stale one (opened earlier and never finished).
-  if (!revisionTimers[id] || Date.now() - revisionTimers[id] > 3 * 3600000) { revisionTimers[id] = Date.now(); saveRevisionTimers(); }
+  ensureRevisionTimer(id);
   let t;
   try { t = await api(`/api/topics/${encodeURIComponent(id)}`); } catch (e) { toast(e.message, 'warning'); return; }
   if (!t.next) { toast('This topic has nothing due', 'warning'); return; }
@@ -495,9 +520,10 @@ async function openRetrieval(id, minutes) {
     <ul class="item-steps" style="margin-bottom:12px">${t.task.steps.map(s => `<li>${esc(s)}</li>`).join('')}</ul>
     <form data-form="retrieval" data-id="${esc(t.id)}">
       <div class="card" style="padding:10px 14px;margin:0 0 12px">
-        <div class="spread"><span>⏱ <b data-rev-timer="${revisionTimers[t.id]}">0:00</b> <span class="muted small">running since you pressed Do it</span></span>
-          <span class="muted small">plan: about ${esc(minutes || t.nextMinutes || '?')} min</span></div>
-        <div class="muted small" style="margin-top:4px">Do the revision now (open your note), then come back and save — the minutes are filled in from this timer. Close this window anytime; the timer keeps running.</div></div>
+        <div class="spread"><span>⏱ <b data-rev-timer="${esc(t.id)}">${clockText(revisionElapsedMs(t.id))}</b> <span class="muted small" data-rev-state="${esc(t.id)}"${revisionRunning(t.id) ? '' : ' style="color:var(--yellow)"'}>${revisionRunning(t.id) ? 'running' : 'paused'}</span></span>
+          <span class="row"><button type="button" class="btn btn-sm" data-action="rev-timer-toggle" data-id="${esc(t.id)}">${revisionRunning(t.id) ? 'Pause' : 'Resume'}</button>
+            <button type="button" class="btn btn-sm" data-action="rev-timer-reset" data-id="${esc(t.id)}" title="Start again from 0:00">Reset</button></span></div>
+        <div class="muted small" style="margin-top:4px">Plan: about ${esc(minutes || t.nextMinutes || '?')} min. Do the revision now (open your note), then come back and save — the minutes come from this timer. Pause for a break; close this window anytime and the timer keeps its state.</div></div>
       <div class="form-group"><label class="form-label">Minutes (leave empty to use the timer)</label><input class="form-input" name="minutes" type="number" min="1" max="600" placeholder="from timer" data-nofocus></div>
       <div class="form-label" style="margin-bottom:6px">What you practised</div>
       ${practiceFields(t, t.task.practice)}
@@ -1008,6 +1034,8 @@ const ACTIONS = {
     <div class="modal-actions"><button type="button" class="btn" data-action="close">Cancel</button><button class="btn btn-primary">Log</button></div></form>`),
   retrieval: el => openRetrieval(el.dataset.id, el.dataset.minutes),
   'log-practice': el => openPractice(el.dataset.id),
+  'rev-timer-toggle': el => toggleRevisionTimer(el.dataset.id),
+  'rev-timer-reset': el => { if (confirm('Reset this revision timer to 0:00?')) { revisionTimers[el.dataset.id] = { start: Date.now(), acc: 0 }; saveRevisionTimers(); syncRevisionTimerButtons(el.dataset.id); } },
   'delete-practice': async el => { if (confirm('Delete this practice entry?') && await act(api(`/api/topics/${encodeURIComponent(el.dataset.id)}/practice/${encodeURIComponent(el.dataset.entry)}`, 'DELETE'), 'Entry deleted')) { openTopic(el.dataset.id); refresh(); } },
   'undo-retrieval': async el => { if (confirm('Undo the last retrieval for this topic?') && await act(api(`/api/topics/${encodeURIComponent(el.dataset.id)}/retrieval/last`, 'DELETE'), 'Undone')) { openTopic(el.dataset.id); refresh(); } },
   'reset-topic': async el => { if (confirm('Reset this topic to not started? Its logs, retrievals and repairs are removed.') && await act(api(`/api/topics/${encodeURIComponent(el.dataset.id)}/reset`, 'POST'), 'Topic reset')) { closeModal(); refresh(); } },
