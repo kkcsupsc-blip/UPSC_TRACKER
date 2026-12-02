@@ -30,15 +30,14 @@ RESET_WEEKDAY = {"rev": 1.0, "ca": 0.75}
 RESET_SAT = dict(SAT)
 RESET_SUN = dict(SUN)
 
-GS = [  # PRELIMS stream: top-down subject budgets (hours) / topics
+GS = [  # GS CORE stream; learning split 12.25:7.5 until Aug 2027, 50:50 from Sep 2027 # (integrated Prelims+Mains): analytical first, fact-heavy last
     ("Polity", 57, 120/57), ("Economy", 37, 110/37), ("Geography", 35, 110/35),
-    ("Environment", 21, 60/21), ("Modern History", 22, 65/22),
+    ("Environment", 21, 60/21), ("Modern History", 22, 65/22), ("IR*", 12, 40/12),
     ("Ancient+Medieval+Art&Culture*", 30, 90/30), ("Science & Tech*", 15, 40/15),
-    ("IR*", 12, 40/12),
 ]
-OPT = [  # SECOND stream: Optional, then Mains-only GS
+OPT = [  # STREAM 2: Optional, then GS Mains specials
     ("Sociology P1", 18, 150/18), ("Sociology P2", 21, 120/21),
-    ("Ethics GS4*", 16, 60/16), ("Society+Social Justice*", 12, 35/12),
+    ("Society+Social Justice*", 12, 35/12), ("Ethics GS4*", 16, 60/16),
     ("Security+Disaster Mgmt*", 10, 30/10), ("World+Post-Indep History*", 10, 35/10),
 ]
 GS_SHARE = 12.25 / 19.75  # Prelims stream share of learning lane
@@ -128,7 +127,8 @@ while day < HARD_LOCK:
         q = gsq if s == "gs" else opq
         if s not in active:
             continue
-        share = learn if len(active) == 1 else learn * (GS_SHARE if s == "gs" else 1 - GS_SHARE)
+        gsh = 0.5 if day >= date(2027, 9, 1) else GS_SHARE
+        share = learn if len(active) == 1 else learn * (gsh if s == "gs" else 1 - gsh)
         while share > 1e-9 and (cur[s] or q):
             if not cur[s]:
                 cur[s] = q.pop(0) + [uid]; uid += 1
