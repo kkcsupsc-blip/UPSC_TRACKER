@@ -574,9 +574,10 @@ def build_plan(data, today=None, until=None):
                 logged = hours.get(topic["id"], 0.0) + timer_seconds(topic) / 3600
                 active[stream] = {"topic": topic, "subject": subject,
                                   "remaining": max(pace[sid] - logged, 0.15 * pace[sid]) * 60}
-            elif status == "parked":
-                parked.append(topic["id"])
-            elif status in ("not-started", "learning"):
+            elif status in ("not-started", "learning", "parked"):
+                # Parked topics stay in study order: the projection assumes you resume them.
+                if status == "parked":
+                    parked.append(topic["id"])
                 queues[stream].append((topic, subject))
         if learned_all and subject.get("topics"):
             done_dates = [t["completionDate"] for t in subject["topics"]]
@@ -667,15 +668,18 @@ def build_plan(data, today=None, until=None):
                     if current is None:
                         if not queues[target]:
                             break
-                        topic, subject = queues[target].pop(0)
                         if is_today:
+                            # Suggest the next unparked topic; a parked one only if nothing else is left.
+                            topic, subject = next(((t, s) for t, s in queues[target] if t.get("status") != "parked"),
+                                                  queues[target][0])
+                            resume = topic.get("status") == "parked"
                             plan["items"].append({"lane": "learn", "type": "start", "topicId": topic["id"],
                                                   "topicName": topic["name"], "subjectId": subject["id"],
                                                   "subjectName": subject["name"], "stream": target, "minutes": learn_left,
-                                                  "title": f"Start next: {topic['name']}"})
+                                                  "title": f"{'Resume parked' if resume else 'Start next'}: {topic['name']}"})
                             learn_left = 0
-                            queues[target].insert(0, (topic, subject))
                             break
+                        topic, subject = queues[target].pop(0)
                         current = active[target] = {"topic": topic, "subject": subject,
                                                     "remaining": pace[subject["id"]] * 60}
                     spend = min(learn_left, current["remaining"])

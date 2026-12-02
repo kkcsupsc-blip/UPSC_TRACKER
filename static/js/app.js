@@ -146,8 +146,8 @@ function planItem(item, { showDue = false } = {}) {
     <div class="item-actions"><span class="mins">${fmtMins(item.minutes)}</span>${actions}</div></div>`;
 }
 
-function lanesView(plan, { compact = false } = {}) {
-  const order = ['rev', 'learn', 'sweep', 'answers', 'mock', 'csat', 'review', 'test', 'errlog', 'essay', 'ethics', 'ca', 'buffer', 'interview'];
+function lanesView(plan, { compact = false, only = null } = {}) {
+  const order = (only || ['rev', 'learn', 'sweep', 'answers', 'mock', 'csat', 'review', 'test', 'errlog', 'essay', 'ethics', 'ca', 'buffer', 'interview']);
   const groups = {};
   (plan.items || []).forEach(item => { (groups[item.lane] = groups[item.lane] || []).push(item); });
   const planned = plan.lanesPlanned || plan.lanes || {};
@@ -189,47 +189,50 @@ RENDER.dashboard = async () => {
       <td class="hide-sm">${fmtDate(s.targetDate, false)}</td><td>${s.projectedDate ? fmtDate(s.projectedDate, false) : '—'}</td>
       <td>${s.status === 'done' ? '<span class="chip good">done</span>' : slackChip(s.slackDays)}</td></tr>`;
   }).join('');
-  $('#dash-body').innerHTML = `
-    <div class="phase-banner">
-      <div class="spread"><h3>${esc(d.phase.id)} · ${esc(d.phase.name)}</h3><span class="mode-tag mode-${esc(plan.mode)}">${esc(plan.mode)} day</span></div>
-      <div class="muted small">${fmtDate(d.today)} · ${fmtMins(plan.budget)} planned today${plan.loggedMinutes ? ` · ${fmtMins(plan.loggedMinutes)} logged` : ''}</div>
-      <div class="chips">
-        <span class="chip">Prelims <b>${c.prelims}d</b> · ${fmtDate(kd.prelims)}</span>
-        <span class="chip">Hard Lock <b>${c.lock}d</b></span>
-        <span class="chip">Learning cutoff <b>${c.cutoff}d</b></span>
-        ${c.mainsGate >= 0 ? `<span class="chip">Mains-ready gate <b>${c.mainsGate}d</b></span>` : ''}
-        <span class="chip">Mains <b>${c.mains}d</b></span>
-        ${d.examDatesProvisional ? `<span class="chip warn">exam dates provisional — update in Settings when UPSC publishes</span>` : ''}
+  // Blocks are laid out by CSS: one column on phones, two on tablets/laptops, three on wide monitors.
+  $('#dash-body').innerHTML = `<div class="dash">
+    <div class="d-banner">
+      <div class="phase-banner">
+        <div class="spread"><h3>${esc(d.phase.id)} · ${esc(d.phase.name)}</h3><span class="mode-tag mode-${esc(plan.mode)}">${esc(plan.mode)} day</span></div>
+        <div class="muted small">${fmtDate(d.today)} · ${fmtMins(plan.budget)} planned today${plan.loggedMinutes ? ` · ${fmtMins(plan.loggedMinutes)} logged` : ''}</div>
+        <div class="chips">
+          <span class="chip">Prelims <b>${c.prelims}d</b> · ${fmtDate(kd.prelims)}</span>
+          <span class="chip">Hard Lock <b>${c.lock}d</b></span>
+          <span class="chip">Learning cutoff <b>${c.cutoff}d</b></span>
+          ${c.mainsGate >= 0 ? `<span class="chip">Mains-ready gate <b>${c.mainsGate}d</b></span>` : ''}
+          <span class="chip">Mains <b>${c.mains}d</b></span>
+          ${d.examDatesProvisional ? `<span class="chip warn">exam dates provisional — update in Settings when UPSC publishes</span>` : ''}
+        </div>
       </div>
+      ${guard.length ? `<div class="guard-banner"><b>Recovery mode (${guard.join(', ')}):</b> revision is overdue, so new learning in that stream pauses until the backlog clears. This is part of the plan — not a failure.</div>` : ''}
     </div>
-    ${guard.length ? `<div class="guard-banner"><b>Recovery mode (${guard.join(', ')}):</b> revision is overdue, so new learning in that stream pauses until the backlog clears. This is part of the plan — not a failure.</div>` : ''}
-    <div class="grid-2">${activeHtml}</div>
-    <div class="grid-2">
-      <div class="card"><div class="card-header"><span class="card-title">Today</span><button class="btn btn-sm" data-goto="today">Open Today →</button></div>
+    <div class="dash-col a">
+      <div class="d-active">${activeHtml}</div>
+      <div class="d-today card"><div class="card-header"><span class="card-title">Today</span><button class="btn btn-sm" data-goto="today">Open Today →</button></div>
         <div class="kpis">
           <div class="kpi"><span class="big">${retrievals}</span><span class="muted small">retrievals</span></div>
           <div class="kpi"><span class="big">${repairs}</span><span class="muted small">repairs</span></div>
           <div class="kpi"><span class="big">${plan.backlogCount || 0}</span><span class="muted small">carried over</span></div>
         </div>
         <div style="margin-top:12px">${lanesView(plan, { compact: true })}</div></div>
-      <div class="stack">${gates}</div>
     </div>
-    <div class="card"><div class="card-header"><span class="card-title">Subjects · pace vs target</span><button class="btn btn-sm" data-goto="roadmap">Roadmap →</button></div>
-      <div class="table-wrap"><table class="topic-table"><thead><tr><th>Subject</th><th>Learned</th><th class="hide-sm">Budget burn</th><th class="hide-sm">Target</th><th>Projected</th><th></th></tr></thead><tbody>${subjectsRows}</tbody></table></div>
-      <div class="muted small" style="margin-top:8px">Budget burn = hours used ÷ (topics learned × guide). Under 100% means you are inside the budget.</div></div>
-    <div class="grid-2">
-      <div class="card"><div class="card-header"><span class="card-title">Memory health</span><span class="muted small">${d.health.green} 🟢 · ${d.health.amber} 🟡 · ${d.health.red} 🔴</span></div>
+    <div class="dash-col b">
+      <div class="d-subjects card"><div class="card-header"><span class="card-title">Subjects · pace vs target</span><button class="btn btn-sm" data-goto="roadmap">Roadmap →</button></div>
+        <div class="table-wrap"><table class="topic-table"><thead><tr><th>Subject</th><th>Learned</th><th class="hide-sm">Budget burn</th><th class="hide-sm">Target</th><th>Projected</th><th></th></tr></thead><tbody>${subjectsRows}</tbody></table></div>
+        <div class="muted small" style="margin-top:8px">Budget burn = hours used ÷ (topics learned × guide). Under 100% means you are inside the budget.</div></div>
+      <div class="d-health card"><div class="card-header"><span class="card-title">Memory health</span><span class="muted small">${d.health.green} 🟢 · ${d.health.amber} 🟡 · ${d.health.red} 🔴</span></div>
         ${d.subjects.map(s => `<div class="spread" style="margin:6px 0"><span class="small">${esc(s.name)}</span>${healthBar(s.health)}</div>`).join('')}
         ${d.openRepairs ? `<div class="small" style="margin-top:8px">${d.openRepairs} open repair(s)</div>` : ''}</div>
-      <div class="card"><div class="card-header"><span class="card-title">Answers written</span><span class="muted small">${ans.total} total</span></div>
-        <div class="kpis">${Object.entries(ans.answers).map(([p, n]) => `<div class="kpi"><span class="big">${n}</span><span class="muted small">${PAPER[p]}${ans.fullPapers[p] ? ` · ${ans.fullPapers[p]} full` : ''}</span></div>`).join('')}</div></div>
     </div>
-    <div class="grid-2">
-      <div class="card"><div class="card-title" style="margin-bottom:10px">Coming up</div>
+    <div class="dash-col c">
+      <div class="d-gates">${gates}</div>
+      <div class="d-answers card"><div class="card-header"><span class="card-title">Answers written</span><span class="muted small">${ans.total} total</span></div>
+        <div class="kpis">${Object.entries(ans.answers).map(([p, n]) => `<div class="kpi"><span class="big">${n}</span><span class="muted small">${PAPER[p]}${ans.fullPapers[p] ? ` · ${ans.fullPapers[p]} full` : ''}</span></div>`).join('')}</div></div>
+      <div class="d-milestones card"><div class="card-title" style="margin-bottom:10px">Coming up</div>
         ${d.milestones.map(m => `<div class="spread small" style="margin:6px 0"><span>${esc(m.name)}</span><span class="muted">${milestoneWhen(m)}</span></div>`).join('') || '<div class="muted small">—</div>'}</div>
-      <div class="card"><div class="card-header"><span class="card-title">Recent tests</span><button class="btn btn-sm" data-goto="tests">Record →</button></div>
+      <div class="d-tests card"><div class="card-header"><span class="card-title">Recent tests</span><button class="btn btn-sm" data-goto="tests">Record →</button></div>
         ${d.recentTests.map(t => `<div class="spread small" style="margin:6px 0"><span>${fmtDate(t.date, false)} · ${esc(t.label)}</span><span>${t.score ?? '—'}${t.maxScore ? ' / ' + t.maxScore : ''}</span></div>`).join('') || '<div class="muted small">No tests yet.</div>'}</div>
-    </div>`;
+    </div></div>`;
 };
 
 // ── Today ───────────────────────────────────────────────────────────────────
@@ -249,10 +252,13 @@ RENDER.today = async () => {
     ${d.repairsDone ? `<div class="small">${d.repairsDone} repair(s)</div>` : ''}</div>` : '';
   const actives = d.active.length ? `<div class="grid-2">${d.active.map(activeCard).join('')}</div>` : '';
   const week = `<div class="card"><div class="card-title" style="margin-bottom:8px">Next 7 days</div><div class="grid-3">${d.week.map(w =>
-    `<div class="small"><b>${fmtDate(w.date, false)}</b> <span class="mode-tag mode-${esc(w.mode)}">${esc(w.mode)}</span><div class="muted">${fmtMins(w.budget)} · ${w.items} tasks</div></div>`).join('')}</div></div>`;
+    `<div class="small"><b>${fmtDate(w.date, false)}</b> <span class="mode-tag mode-${esc(w.mode)}">${esc(w.mode)}</span><div class="muted">${fmtMins(w.budget)} · ${w.items} task${w.items === 1 ? '' : 's'}</div></div>`).join('')}</div></div>`;
+  const focus = ['rev', 'learn', 'sweep', 'answers', 'mock'];
+  const rest = ['csat', 'review', 'test', 'errlog', 'essay', 'ethics', 'ca', 'buffer', 'interview'];
   $('#today-body').innerHTML = (plan.mode === 'off' ? `<div class="card">Declared off day. Nothing is scheduled and nothing turns red because of it.</div>` : '')
     + (guard.length ? `<div class="guard-banner"><b>Recovery mode (${guard.join(', ')}):</b> learning in that stream pauses and its time clears revision first.</div>` : '')
-    + actives + lanesView(plan) + overdue + done + week;
+    + `<div class="today-layout"><div class="today-main">${actives}${lanesView(plan, { only: focus })}</div>
+       <div class="today-side">${lanesView(plan, { only: rest })}${overdue}${done}${week}</div></div>`;
 };
 $('#today-off-btn').addEventListener('click', async e => {
   await act(api('/api/offdays/toggle', 'POST', { date: e.currentTarget.dataset.date }), r => r.off ? 'Marked as off day — plan reflowed' : 'Off day removed');
@@ -284,7 +290,7 @@ function drawSubjects() {
   const today = subjectsCache.today;
   const html = ['gs', 's2'].map(stream => {
     const subjects = subjectsCache.subjects.filter(s => s.stream === stream);
-    return `<div class="stream-title"><span class="mode-tag stream-${stream}">${STREAM[stream]}</span><span class="muted small">${stream === 'gs' ? 'Mon · Tue · Thu · Sat' : 'Wed · Fri · Sun'}</span></div>` +
+    return `<div class="stream-col"><div class="stream-title"><span class="mode-tag stream-${stream}">${STREAM[stream]}</span><span class="muted small">${stream === 'gs' ? 'Mon · Tue · Thu · Sat' : 'Wed · Fri · Sun'}</span></div>` +
       subjects.map(s => {
         const topics = s.topics.filter(t => topicMatches(t, query, filter, today));
         if ((query || filter !== 'all') && !topics.length) return '';
@@ -314,9 +320,9 @@ function drawSubjects() {
               <button class="btn btn-sm btn-danger" data-action="delete-subject" data-id="${esc(s.id)}">Delete</button>
             </div></div>` : ''}
         </div>`;
-      }).join('');
+      }).join('') + '</div>';
   }).join('');
-  $('#subjects-body').innerHTML = html || '<div class="empty-state">No subjects yet.</div>';
+  $('#subjects-body').innerHTML = html ? `<div class="streams">${html}</div>` : '<div class="empty-state">No subjects yet.</div>';
 }
 function topicRow(t, s, today) {
   let next = '<span class="muted">—</span>';
@@ -456,6 +462,7 @@ RENDER.roadmap = async () => {
       <div class="grid-3 small">${r.phases.map(ph => `<div><b>${esc(ph.id)} ${esc(ph.name)}</b><div class="muted">${ph.from ? fmtDate(ph.from, false) : '…'} → ${ph.to ? fmtDate(ph.to, false) : '…'}</div></div>`).join('')}</div></div>
     <div class="grid-2">${p.gates.map(g => `<div class="card gate ${g.status}"><div class="muted small">${esc(g.name)}</div><div class="big">${fmtDate(g.date)}</div>
       <div class="spread small" style="margin-top:6px"><span>Projected ${g.projected ? fmtDate(g.projected) : '—'}</span>${slackChip(g.slackDays)}</div></div>`).join('')}</div>
+    <div class="road-grid"><div class="road-main">
     <div class="card"><div class="card-title" style="margin-bottom:8px">Subjects</div><div class="table-wrap"><table><thead><tr>
       <th>Subject</th><th>Stream</th><th>Learned</th><th>Budget</th><th>Used</th><th>Pace / topic</th><th>Target</th><th>Projected</th><th></th></tr></thead><tbody>
       ${p.subjects.map(s => `<tr><td><span class="dot" style="background:${esc(s.color)}"></span> ${esc(s.name)}${s.mainsGate ? '' : ' <span class="muted small">(after gate)</span>'}</td>
@@ -464,7 +471,11 @@ RENDER.roadmap = async () => {
         <td>${fmtDate(s.targetDate, false)}</td><td>${s.projectedDate ? fmtDate(s.projectedDate, false) : '—'}</td>
         <td>${s.status === 'done' ? '<span class="chip good">done</span>' : slackChip(s.slackDays)}</td></tr>`).join('')}</tbody></table></div>
       <div class="muted small" style="margin-top:8px">Pace switches from budget guide to your real average after 3 learned topics in a subject. Subjects not yet in the tracker are not projected — add them and the dates update.</div></div>
-    <div class="grid-2">
+    <div class="card"><div class="card-title" style="margin-bottom:8px">All milestones</div>
+      ${r.milestones.map(m => `<div class="spread small" style="margin:6px 0;${m.date < r.today ? 'opacity:.5' : ''}"><span><b>${esc(m.name)}</b>${m.action ? ` <span class="muted">— ${esc(m.action)}</span>` : ''}</span><span>${milestoneWhen(m)}</span></div>`).join('')}
+      <div class="muted small" style="margin-top:6px">Items marked ~ follow past-year patterns; confirm against the official UPSC calendar.</div></div>
+    </div>
+    <div class="road-side">
       <div class="card"><div class="card-title" style="margin-bottom:8px">Capacity</div>
         <div class="spread small" style="margin:6px 0"><span>Learning hours available until cutoff</span><b>${p.pool.availableHours}h</b></div>
         <div class="spread small" style="margin:6px 0"><span>Remaining subject budgets</span><b>${p.pool.remainingBudgetHours}h</b></div>
@@ -474,10 +485,7 @@ RENDER.roadmap = async () => {
       <div class="card"><div class="card-title" style="margin-bottom:8px">Mains-ready writing targets</div>
         ${target(gsFull, 6, 'Full GS papers')}${target(ans.fullPapers.ESSAY || 0, 6, 'Essays')}${target(optFull, 3, 'Full Sociology papers')}
         ${target(ans.total, 600, 'Timed answers (all)')}</div>
-    </div>
-    <div class="card"><div class="card-title" style="margin-bottom:8px">All milestones</div>
-      ${r.milestones.map(m => `<div class="spread small" style="margin:6px 0;${m.date < r.today ? 'opacity:.5' : ''}"><span><b>${esc(m.name)}</b>${m.action ? ` <span class="muted">— ${esc(m.action)}</span>` : ''}</span><span>${milestoneWhen(m)}</span></div>`).join('')}
-      <div class="muted small" style="margin-top:6px">Items marked ~ follow past-year patterns; confirm against the official UPSC calendar.</div></div>`;
+    </div></div>`;
 };
 
 // ── Calendar ────────────────────────────────────────────────────────────────
