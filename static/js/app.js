@@ -79,7 +79,7 @@ function openModal(html, wide = false) {
   $('#modal').classList.add('show');
   // Focus the first empty field (a prefilled one like minutes would just get typed into).
   const fields = [...box.querySelectorAll('input:not([type=hidden]):not([type=checkbox]):not([type=radio]), textarea')];
-  const first = fields.find(f => !f.value && f.offsetParent !== null) || box.querySelector('input:not([type=hidden]), select, textarea');
+  const first = fields.find(f => !f.value && f.offsetParent !== null && !f.hasAttribute('data-nofocus')) || box.querySelector('input:not([type=hidden]), select, textarea');
   if (first) setTimeout(() => first.focus(), 30);
 }
 function closeModal() { $('#modal').classList.remove('show'); $('#modal-box').innerHTML = ''; }
@@ -105,8 +105,18 @@ $$('.nav-item').forEach(btn => btn.addEventListener('click', () => showPage(btn.
 $('#modal').addEventListener('click', event => { if (event.target.id === 'modal') closeModal(); });
 document.addEventListener('keydown', event => { if (event.key === 'Escape') closeModal(); });
 
+// Revision timers: started when a revision dialog first opens for a topic.
+const revisionTimers = {};
+try { Object.assign(revisionTimers, JSON.parse(sessionStorage.getItem('upsc-rev-timers') || '{}')); } catch (e) { /* storage may be blocked */ }
+function saveRevisionTimers() { try { sessionStorage.setItem('upsc-rev-timers', JSON.stringify(revisionTimers)); } catch (e) { /* ignore */ } }
+function revisionElapsedMinutes(id) { return revisionTimers[id] ? Math.max(1, Math.round((Date.now() - revisionTimers[id]) / 60000)) : 0; }
+
 // Live stopwatch display for running timers.
 setInterval(() => {
+  $$('[data-rev-timer]').forEach(node => {
+    const seconds = Math.max(0, (Date.now() - Number(node.dataset.revTimer)) / 1000);
+    node.textContent = `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`;
+  });
   $$('[data-timer-start]').forEach(node => {
     const base = parseFloat(node.dataset.base || '0');
     const started = Date.parse(node.dataset.timerStart);
@@ -421,6 +431,8 @@ async function openTopic(id) {
 // ── Retrieval scoring ───────────────────────────────────────────────────────
 const RUBRIC = ['Addresses the directive', 'Structure (intro · body · conclusion)', 'Dimensions covered', 'Evidence (examples · data · judgments)', 'Within word & time limit'];
 async function openRetrieval(id, minutes) {
+  // Start the timer, or restart a stale one (opened earlier and never finished).
+  if (!revisionTimers[id] || Date.now() - revisionTimers[id] > 3 * 3600000) { revisionTimers[id] = Date.now(); saveRevisionTimers(); }
   let t;
   try { t = await api(`/api/topics/${encodeURIComponent(id)}`); } catch (e) { toast(e.message, 'warning'); return; }
   if (!t.next) { toast('This topic has nothing due', 'warning'); return; }
@@ -430,7 +442,11 @@ async function openRetrieval(id, minutes) {
     <div class="muted small" style="margin-bottom:8px">${esc(t.subjectName)} · ${esc(t.name)} · due ${fmtDate(t.next.due)}</div>
     <ul class="item-steps" style="margin-bottom:12px">${t.task.steps.map(s => `<li>${esc(s)}</li>`).join('')}</ul>
     <form data-form="retrieval" data-id="${esc(t.id)}">
-      <div class="form-group"><label class="form-label">Minutes spent</label><input class="form-input" name="minutes" type="number" min="0" max="600" value="${esc(minutes || t.nextMinutes || '')}"></div>
+      <div class="card" style="padding:10px 14px;margin:0 0 12px">
+        <div class="spread"><span>⏱ <b data-rev-timer="${revisionTimers[t.id]}">0:00</b> <span class="muted small">running since you pressed Do it</span></span>
+          <span class="muted small">plan: about ${esc(minutes || t.nextMinutes || '?')} min</span></div>
+        <div class="muted small" style="margin-top:4px">Do the revision now (open your note), then come back and save — the minutes are filled in from this timer. Close this window anytime; the timer keeps running.</div></div>
+      <div class="form-group"><label class="form-label">Minutes (leave empty to use the timer)</label><input class="form-input" name="minutes" type="number" min="1" max="600" placeholder="from timer" data-nofocus></div>
       <div class="score-tabs">
         <button type="button" class="btn btn-sm${mode === 'count' ? ' active' : ''}" data-score-mode="count">Points / MCQs</button>
         <button type="button" class="btn btn-sm${mode === 'rubric' ? ' active' : ''}" data-score-mode="rubric">Answer rubric</button>
@@ -966,7 +982,7 @@ function parseResources(text) {
 
 const FORMS = {
   retrieval: async (form, f) => {
-    const payload = { minutes: f.minutes || 0, note: f.note || '' };
+    const payload = { minutes: f.minutes || revisionElapsedMinutes(form.dataset.id), note: f.note || '' };
     if (f.mode === 'count') {
       if (f.correct === '' || f.total === '') { toast('Enter correct and total', 'warning'); return; }
       Object.assign(payload, { correct: f.correct, total: f.total });
@@ -979,6 +995,7 @@ const FORMS = {
     const message = result.outcome === 'reset' ? `Score ${result.score}% — reset to recovery in 3 days; repair added` :
       `${result.stage} saved (${result.score}%). Next ${result.next.stage} on ${fmtDate(result.next.due)}${result.outcome === 'extended' ? ' — gap extended' : result.outcome === 'shortened' ? ' — gap shortened' : ''}`;
     toast(message, result.outcome === 'reset' ? 'warning' : 'success');
+    delete revisionTimers[form.dataset.id]; saveRevisionTimers();
     if (result.mainsReady) toast('Mains-ready ✓ — this topic passed the Mains check');
     (result.repairs || []).filter(note => !note.startsWith('Score ')).forEach(note => toast(note, 'warning'));
     closeModal(); refresh();

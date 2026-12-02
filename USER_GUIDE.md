@@ -157,7 +157,7 @@ A weekday example if you work or attend college:
 ## 6. Every day, step by step
 
 1. Open **Today**.
-2. **Revision block:** for each item press **Do it**, follow the steps shown, then record the score (§8).
+2. **Revision block:** for each item press **Do it** — a timer starts — follow the steps shown (open your note), then come back and record the score (§8). The minutes are filled in from the timer; type them only if you did the revision before pressing Do it. You can close the window meanwhile; the timer keeps running (and restarts if left for over 3 hours).
 3. **Learning block:** press **Start** on today's stream topic (or **Resume**). The stopwatch keeps running even if you close the browser. Press **Pause** when you stop. When the topic is complete, press **Finish** (§7).
 4. **Current affairs** (once open): read the UPSC Key; paste useful links onto their topics (§12).
 5. **Repairs** (if listed): fix the gap in your notes, then press **Done**.
