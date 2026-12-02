@@ -33,8 +33,8 @@
             "layerName": "CONCEPTUAL FOUNDATION"
           },
           "estimateSource": "initial-planning-default",
-          "timerStartedAt": "2026-12-02T04:34:37.963005+00:00",
-          "learningSeconds": 0
+          "timerStartedAt": null,
+          "learningSeconds": 3.444233
         },
         {
           "id": "economy-1-2",
@@ -42,8 +42,8 @@
           "estimatedHours": null,
           "roi": null,
           "examType": "both",
-          "status": "not-started",
-          "startDate": null,
+          "status": "learning",
+          "startDate": "2026-12-02",
           "completionDate": null,
           "activeStages": null,
           "links": [],
@@ -59,7 +59,9 @@
             "layerNumber": 1,
             "layerName": "CONCEPTUAL FOUNDATION"
           },
-          "estimateSource": null
+          "estimateSource": null,
+          "learningSeconds": 0,
+          "timerStartedAt": "2026-12-02T04:34:41.407238+00:00"
         },
         {
           "id": "economy-1-3",
@@ -6938,7 +6940,16 @@
       }
     ]
   },
-  "studyLogs": [],
+  "studyLogs": [
+    {
+      "id": "b316e7c4dca9",
+      "topicId": "economy-1-1",
+      "date": "2026-12-02",
+      "hours": 0.00095673,
+      "stage": "learning",
+      "source": "timer"
+    }
+  ],
   "subjectCycles": [],
   "version": 3,
   "assessmentAttempts": [
