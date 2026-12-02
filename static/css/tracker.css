@@ -187,3 +187,92 @@
   .err-row { grid-template-columns: 1fr; }
   .grid-2 { grid-template-columns: 1fr; }
 }
+
+/* ===== Adaptive layout: phone · tablet · laptop · wide monitor =====
+   --z scales the whole UI on large screens (text, spacing, controls) so a 34" monitor
+   reads like a normal screen; --sidebar-w is the visual sidebar width. */
+:root { --sidebar-w: 240px; --z: 1; }
+.sidebar { zoom: var(--z); width: calc(var(--sidebar-w) / var(--z)); height: calc(100vh / var(--z)); }
+.main { zoom: var(--z); max-width: none; margin-left: calc(var(--sidebar-w) / var(--z)); padding: 24px clamp(16px, 2.2vw, 44px) 56px; }
+.modal { zoom: var(--z); max-height: calc(90vh / var(--z)); max-width: calc(95vw / var(--z)); }
+.toast-container { zoom: var(--z); }
+.cal-detail-panel, .doc-toc { max-height: calc(88vh / var(--z)); }
+
+/* Dashboard: blocks re-arrange themselves per screen width */
+.dash { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); align-items: start; }
+.dash .card, .dash .phase-banner, .dash .guard-banner { margin-bottom: 0; }
+.dash > .dash-col { display: contents; }
+.d-banner { grid-column: 1 / -1; display: grid; gap: 12px; order: 0; }
+.d-active, .d-gates { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
+.d-active { order: 1; } .d-today { order: 2; } .d-gates { order: 3; } .d-subjects { order: 4; }
+.d-health { order: 5; } .d-answers { order: 6; } .d-milestones { order: 7; } .d-tests { order: 8; }
+
+/* Today: work on the left, the rest of the day on the right */
+.today-layout { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); align-items: start; }
+.today-side > .card:last-child, .today-main > .card:last-child { margin-bottom: 0; }
+
+/* Subjects: both streams side by side on wide screens */
+.streams { display: grid; gap: 4px 24px; grid-template-columns: minmax(0, 1fr); align-items: start; }
+
+/* Roadmap */
+.road-grid { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); align-items: start; }
+.road-side { display: flex; flex-direction: column; gap: 16px; }
+.road-side .card { margin-bottom: 0; }
+
+/* Guide: comfortable reading width, centred on big screens */
+.doc-layout { max-width: 1600px; margin: 0 auto; }
+
+/* Touch screens (tablet): bigger tap targets */
+@media (pointer: coarse) {
+  .btn { min-height: 40px; }
+  .btn-sm { min-height: 36px; padding: 7px 12px; font-size: 13px; }
+  .nav-item { padding: 12px; }
+  .form-input, .form-select { min-height: 42px; font-size: 15px; }
+  .topic-table td { padding: 11px 10px; }
+  .doc-toc a { padding: 8px; }
+}
+
+/* Tablet portrait & small laptops: icon rail instead of the full sidebar */
+@media (max-width: 1100px) {
+  :root { --sidebar-w: 64px; }
+  .sidebar-header { padding: 14px 8px; }
+  .brand { justify-content: center; }
+  .brand > div:last-child, .sidebar-footer, .nav-item span:not(.nav-icon) { display: none; }
+  .sidebar-nav { padding: 10px 6px; }
+  .nav-item { justify-content: center; padding: 12px 0; }
+  .nav-item .nav-icon { display: inline-block !important; font-size: 18px; width: auto; }
+}
+
+/* Tablet landscape & laptops: two columns */
+@media (min-width: 1200px) {
+  .dash { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .d-active, .d-subjects { grid-column: 1 / -1; }
+}
+@media (min-width: 1280px) {
+  .today-layout { grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); }
+}
+@media (min-width: 1600px) {
+  .cal-layout { grid-template-columns: minmax(0, 1fr) 400px; }
+  .cal-cell { min-height: 112px; font-size: 12px; }
+}
+@media (min-width: 1700px) {
+  .road-grid { grid-template-columns: minmax(0, 2fr) minmax(340px, 1fr); }
+}
+
+/* Large monitors: scale everything up a little */
+@media (min-width: 1900px) { :root { --z: 1.1; --sidebar-w: 256px; } }
+@media (min-width: 2000px) {
+  .streams { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .streams .stream-col > .stream-title:first-child { margin-top: 0; }
+}
+
+/* Ultrawide (e.g. 34" 3440 px): three-column dashboard */
+@media (min-width: 2300px) {
+  .dash { grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr) minmax(0, 1fr); }
+  .dash > .dash-col { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+  .d-active, .d-gates { grid-template-columns: minmax(0, 1fr); }
+  .cal-cell { min-height: 132px; }
+  .cal-layout { grid-template-columns: minmax(0, 1fr) 440px; }
+}
+@media (min-width: 2400px) { :root { --z: 1.22; --sidebar-w: 280px; } }
+@media (min-width: 3000px) { :root { --z: 1.32; --sidebar-w: 300px; } }

@@ -274,6 +274,25 @@ class SingleActiveTests(unittest.TestCase):
         self.assertEqual(sociology["topics"][0]["status"], "learning")  # other stream untouched
         self.assertFalse(engine.migrate(data))
 
+    def test_parked_topics_still_count_in_projection(self):
+        data = seed()
+        economy = next(s for s in data["subjects"] if s["id"] == "economy")
+        economy["topics"][0]["status"] = "learning"
+        economy["topics"][1].update(status="parked", parkedReason="waiting for book")
+        plan = engine.build_plan(data, "2026-12-07")
+        by_id = {s["id"]: s for s in plan["projection"]["subjects"]}
+        self.assertIsNotNone(by_id["economy"]["projectedDate"])
+        self.assertTrue(all(g["projected"] for g in plan["projection"]["gates"]))
+
+    def test_today_suggests_unparked_topic_first(self):
+        data = seed()
+        polity = next(s for s in data["subjects"] if s["id"] == "polity")
+        polity["topics"][0].update(status="parked", parkedReason="later")
+        items = engine.build_plan(data, "2026-12-07")["days"]["2026-12-07"]["items"]
+        start = next(i for i in items if i["type"] == "start")
+        self.assertEqual(start["topicId"], polity["topics"][1]["id"])
+        self.assertTrue(start["title"].startswith("Start next"))
+
     def test_running_timer_wins(self):
         data = seed()
         economy = next(s for s in data["subjects"] if s["id"] == "economy")
