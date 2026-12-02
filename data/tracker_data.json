@@ -3412,8 +3412,8 @@
           "blurtPct": null,
           "retrievals": [],
           "parkedReason": null,
-          "learningSeconds": 0,
-          "timerStartedAt": "2026-12-02T14:02:02.428171+00:00",
+          "learningSeconds": 55.976,
+          "timerStartedAt": null,
           "startDate": "2026-12-02"
         },
         {
@@ -6219,7 +6219,16 @@
     "caCapDate": "2027-07-01",
     "caMagazineHours": 3
   },
-  "studyLogs": [],
+  "studyLogs": [
+    {
+      "id": "4538a9b1494e",
+      "topicId": "polity-1-1",
+      "date": "2026-12-02",
+      "hours": 0.015549,
+      "kind": "learning",
+      "source": "timer"
+    }
+  ],
   "version": 4,
   "seedMetadata": {
     "topicLevelOnly": true,
