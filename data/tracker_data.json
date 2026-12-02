@@ -3787,6 +3787,26 @@
                 "8382e373df4a",
                 "370c957921e6"
               ]
+            },
+            {
+              "id": "972d3ae2f14e",
+              "date": "2026-12-02",
+              "stage": "R7",
+              "minutes": 2.0,
+              "score": 88.0,
+              "scoreType": "practice",
+              "answer": true,
+              "paper": "GS2",
+              "note": "",
+              "seq": 2,
+              "practiceIds": [
+                "24a72e01429c"
+              ],
+              "mainsCheck": [
+                "pyqs",
+                "evidence",
+                "wayforward"
+              ]
             }
           ],
           "parkedReason": null,
@@ -3834,6 +3854,16 @@
               "maxMarks": 10.0,
               "comment": "it was ok.",
               "retrievalId": "657b1751a57a"
+            },
+            {
+              "id": "24a72e01429c",
+              "date": "2026-12-02",
+              "kind": "mains",
+              "question": "adfaf",
+              "marks": 5.0,
+              "maxMarks": 10.0,
+              "comment": "",
+              "retrievalId": "972d3ae2f14e"
             }
           ]
         },
@@ -6949,6 +6979,14 @@
       "hours": 0.0667,
       "kind": "retrieval",
       "source": "657b1751a57a"
+    },
+    {
+      "id": "d659647336ef",
+      "topicId": "polity-1-1",
+      "date": "2026-12-02",
+      "hours": 0.0333,
+      "kind": "retrieval",
+      "source": "972d3ae2f14e"
     }
   ],
   "version": 4,
@@ -6999,7 +7037,19 @@
     ]
   },
   "offDays": [],
-  "repairs": [],
+  "repairs": [
+    {
+      "id": "fbecb2ad525f",
+      "topicId": "polity-1-1",
+      "subjectId": "polity",
+      "category": "structure",
+      "note": "Complete the Mains part of your notes: My notes cover the angles those PYQs need (constitutional, social, economic, ethical, governance…); I can frame an intro → body → conclusion answer from my notes without the book; I added to my notes everything my answer needed and didn't have",
+      "created": "2026-12-02",
+      "due": "2026-12-04",
+      "done": false,
+      "source": "972d3ae2f14e"
+    }
+  ],
   "tests": [],
   "caNotes": [],
   "caMonthsDone": []
