@@ -10,9 +10,7 @@ import tempfile
 import unicodedata
 from pathlib import Path
 
-from pypdf import PdfReader
-
-from preparation import DEFAULT_POLICY, validate_strategy
+import engine
 
 
 DOCUMENTS = (
@@ -75,6 +73,7 @@ def clean_text(text):
 
 
 def extract_topics(path):
+    from pypdf import PdfReader  # only needed when rebuilding from the PDFs
     reader = PdfReader(path)
     topics = []
     layer_number, layer_name = None, None
@@ -118,46 +117,39 @@ def extract_all(root):
     return extracted
 
 
-def build_seed(root, defaults, extracted=None, created_at=None):
+def build_seed(root, defaults=None, extracted=None, created_at=None):
+    """Build a fresh, progress-free tracker (data version 4) from the extracted PDF topics."""
     root = Path(root)
     extracted = extracted if extracted is not None else extract_all(root)
     created_at = created_at or datetime.now(timezone(timedelta(hours=5, minutes=30))).date().isoformat()
-    data = copy.deepcopy(defaults)
-    data.update(subjects=[], completedRevisions={}, completedPractice={}, holidays=[],
-                studyLogs=[], subjectCycles=[], assessmentAttempts=[], repairItems=[], activityHistory=[])
-    data["cumulativeRevisions"] = {"sectionalBatches": [], "subjectRevisions": [], "pendingTopics": []}
-    data["settings"]["preparation"] = dict(DEFAULT_POLICY)
-    for document in extracted:
+    data = copy.deepcopy(defaults) if defaults else engine.default_data()
+    data.update(subjects=[], studyLogs=[], offDays=[], repairs=[], tests=[], caNotes=[])
+    for position, document in enumerate(extracted):
         subject = {
-            "id": document["id"], "name": document["name"], "roi": "medium", "color": document["color"],
-            "ntfyTopic": "", "defaultStages": None, "createdAt": created_at, "topics": [],
-            "sourceDocument": document["document"],
-            "notes": "Main numbered topics only, in source-document order. Topic duration and priority remain blank until entered; start a topic to track actual learning.",
-        }
-        for item in document["topics"]:
-            subject["topics"].append({
-                "id": f"{document['id']}-{item['code'].replace('.', '-')}",
-                "name": item["name"], "estimatedHours": None, "roi": None, "examType": document["examType"],
-                "status": "not-started", "startDate": None, "completionDate": None, "activeStages": None,
-                "links": [], "relatedTopicIds": [], "prerequisiteIds": [], "createdAt": created_at,
-                "notes": f"Topic {item['code']} | Layer {item['layerNumber']}: {item['layerName']} | PDF page {item['page']}",
-                "source": {"document": document["document"], **item},
-                "estimateSource": None, "roiSource": None, "learningSeconds": 0, "timerStartedAt": None,
-            })
-        subject["strategy"] = validate_strategy({
-            "profile": document["profile"], "stagePreset": "standard", "syllabusVerified": False,
+            "id": document["id"], "name": document["name"], "color": document["color"], "createdAt": created_at,
+            "sourceDocument": document["document"], "strategy": {"profile": document["profile"]}, "topics": [],
             "resources": [{"tier": tier, "title": title, "scope": scope, "reason": reason}
                           for tier, title, scope, reason in RESOURCES[document["id"]]],
-            "syllabus": [{"title": topic["name"], "topicIds": [topic["id"]]} for topic in subject["topics"]],
-        }, subject)
+            "notes": "Main numbered topics only, in source-document order.",
+        }
+        for item in document["topics"]:
+            topic = {
+                "id": f"{document['id']}-{item['code'].replace('.', '-')}", "name": item["name"],
+                "examType": document["examType"], "status": "not-started", "createdAt": created_at,
+                "notes": f"Topic {item['code']} | Layer {item['layerNumber']}: {item['layerName']} | PDF page {item['page']}",
+                "source": {"document": document["document"], **item},
+            }
+            engine._topic_shape(topic)
+            subject["topics"].append(topic)
+        engine._subject_shape(subject, position)
         data["subjects"].append(subject)
     data["seedMetadata"] = {
-        "topicLevelOnly": True, "subjectCount": len(extracted), "topicCount": sum(len(subject["topics"]) for subject in extracted),
-        "createdAt": created_at, "estimatedHoursDefault": None,
-        "priorityBasis": "Topic priorities are unset until entered by the user",
+        "topicLevelOnly": True, "subjectCount": len(extracted),
+        "topicCount": sum(len(subject["topics"]) for subject in extracted), "createdAt": created_at,
         "syllabusBasis": "PDF topic architecture; not independently verified against the official syllabus",
         "documents": [{"path": subject["document"], "topicCount": len(subject["topics"]),
-                       "sha256": hashlib.sha256((root / subject["document"]).read_bytes()).hexdigest()}
+                       "sha256": hashlib.sha256((root / subject["document"]).read_bytes()).hexdigest()
+                       if (root / subject["document"]).exists() else None}
                       for subject in extracted],
     }
     validate_seed(data)
@@ -165,22 +157,25 @@ def build_seed(root, defaults, extracted=None, created_at=None):
 
 
 def validate_seed(data):
+    if data.get("version") != engine.DATA_VERSION:
+        raise ValueError("The seed must use the current data version")
     if len(data["subjects"]) != len(DOCUMENTS):
         raise ValueError("The seed must contain all seven subject documents")
     ids = set()
     for subject, specification in zip(data["subjects"], DOCUMENTS):
         if subject["id"] != specification[0] or len(subject["topics"]) != specification[3]:
             raise ValueError(f"Topic count or subject order mismatch: {specification[1]}")
-        validate_strategy(subject["strategy"], subject)
+        if subject.get("stream") not in engine.STREAMS or not subject.get("budgetHours"):
+            raise ValueError(f"{specification[1]} needs a stream and a budget")
         for topic in subject["topics"]:
             if topic["id"] in ids or topic["status"] != "not-started":
                 raise ValueError("Seed topic IDs must be unique and all topics unstarted")
             if topic["examType"] != specification[5] or not re.fullmatch(r"\d+\.\d+", topic["source"]["code"]):
                 raise ValueError("Seed must use main topic headings and the correct exam type")
-            if any(topic.get(key) for key in ("startDate", "completionDate", "links", "relatedTopicIds", "prerequisiteIds")):
+            if any(topic.get(key) for key in ("startDate", "completionDate", "links", "relatedTopicIds", "prerequisiteIds", "retrievals")):
                 raise ValueError("Seed topics must not inherit old progress or links")
             ids.add(topic["id"])
-    for key in ("completedRevisions", "completedPractice", "studyLogs", "subjectCycles", "assessmentAttempts", "repairItems", "activityHistory"):
+    for key in ("studyLogs", "repairs", "tests", "caNotes"):
         if data.get(key):
             raise ValueError(f"Old progress must not remain in {key}")
     return data
@@ -211,7 +206,7 @@ def main():
     root = Path(__file__).resolve().parent
     extracted = extract_all(root)
     import app
-    data = build_seed(root, app.default_data(), extracted=extracted)
+    data = build_seed(root, engine.default_data(), extracted=extracted)
     output = Path(arguments.output)
     output = output if output.is_absolute() else root / output
     if output.resolve() == Path(app.DATA_FILE).resolve() and not arguments.install:
@@ -226,9 +221,9 @@ def main():
     write_json(output, data)
     if arguments.install:
         app.save_data(data)
-        app._wait_for_pending_push()
+        app._drain_push()
         if app.GITHUB_TOKEN and app.GITHUB_REPO:
-            remote, _ = app._gh_fetch_data()
+            remote = app._gh_fetch_data()
             if remote != data:
                 raise RuntimeError("Local reset is installed, but GitHub sync could not be verified. Do not restart with remote restore enabled until synchronized.")
         print("Fresh subject seed installed as the active tracker data.")

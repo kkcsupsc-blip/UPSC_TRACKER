@@ -1,0 +1,1089 @@
+"""UPSC CSE planning engine.
+
+Implements docs/STRATEGY_2028.md as pure functions over the tracker data dict:
+calendar & phases, walled day lanes, the GS Core / Stream 2 learning streams,
+the integrated topic lifecycle (L0 -> R1 -> R3 -> R7 -> R15 -> R30 -> M1, M2 ...),
+score-driven gaps, overdue triage, the backlog guard, repairs, subject budgets,
+pace-based projection and phase gates.
+
+Nothing here touches Flask or the filesystem, so every rule is unit-testable.
+"""
+
+import copy
+import math
+from datetime import date, datetime, timedelta, timezone
+
+IST = timezone(timedelta(hours=5, minutes=30))
+
+# ── Defaults ────────────────────────────────────────────────────────────────
+
+DEFAULT_SETTINGS = {
+    "weekdayHours": 4,
+    "weekendHours": 8,
+    "startDate": "2026-12-07",
+    "examDates": {"prelims": "2028-05-28", "mains": "2028-08-25"},
+    "examDatesProvisional": True,
+    "lockDays": 31,          # Hard Lock = Prelims - 31 days (one free month)
+    "cutoffDays": 30,        # Learning cutoff = Hard Lock - 30 days
+    "phase1End": "2027-06-30",
+    "mainsGateDate": "2027-12-31",
+    "splitSwitchDate": "2027-09-01",   # Saturday alternates streams from here (50:50)
+    "resetEvery": 10,        # every Nth week is a lighter reset week (0 = off)
+    "guardDays": 7,          # backlog guard: any R-stage overdue more than this
+    "paperALanguage": "",
+    "ntfy": {"enabled": False, "topic": "", "server": "https://ntfy.sh"},
+}
+
+# Blueprint §3.2–3.3 defaults for subjects already in the tracker.
+SUBJECT_DEFAULTS = {
+    "polity": {"stream": "gs", "order": 1, "budgetHours": 120, "paper": "GS2", "targetDate": "2027-02-20", "mainsGate": True},
+    "economy": {"stream": "gs", "order": 2, "budgetHours": 110, "paper": "GS3", "targetDate": "2027-05-06", "mainsGate": True},
+    "geography": {"stream": "gs", "order": 3, "budgetHours": 110, "paper": "GS1", "targetDate": "2027-07-18", "mainsGate": True},
+    "environment": {"stream": "gs", "order": 4, "budgetHours": 60, "paper": "GS3", "targetDate": "2027-08-29", "mainsGate": True},
+    "modern-history": {"stream": "gs", "order": 5, "budgetHours": 65, "paper": "GS1", "targetDate": "2027-10-25", "mainsGate": True},
+    "sociology-1": {"stream": "s2", "order": 1, "budgetHours": 150, "paper": "OPT1", "targetDate": "2027-05-16", "mainsGate": True},
+    "sociology-2": {"stream": "s2", "order": 2, "budgetHours": 120, "paper": "OPT2", "targetDate": "2027-09-22", "mainsGate": True},
+}
+STREAMS = ("gs", "s2")
+STREAM_LABELS = {"gs": "GS Core", "s2": "Stream 2"}
+PAPERS = ("GS1", "GS2", "GS3", "GS4", "OPT1", "OPT2", "ESSAY", "PRELIMS", "CSAT", "LANG")
+DEFAULT_GUIDE_HOURS = 3.0
+
+# ── Lifecycle constants (blueprint §4.2, §5) ────────────────────────────────
+
+LADDER = ("R1", "R3", "R7", "R15", "R30")
+BASE_GAP = {"L0": 1, "R1": 2, "R3": 4, "R7": 8, "R15": 15, "R30": 30, "M1": 60}
+MAINTENANCE_GAP = 90
+MAINTENANCE_CAP = 120
+# (share of actual learning time, min minutes, max minutes)
+STAGE_TIME = {
+    "R1": (0.12, 20, 45), "R3": (0.05, 10, 20), "R7": (0.10, 20, 35),
+    "R15": (0.05, 10, 20), "R30": (0.08, 15, 35), "M": (0.05, 10, 20),
+    "RC1": (0.05, 10, 20), "RC2": (0.05, 10, 20),
+}
+REPAIR_MINUTES = 15
+PRIORITY = {"R1": 0, "R3": 1, "RC1": 1, "RC2": 1, "R7": 2, "REPAIR": 3, "R15": 4, "R30": 5}
+RATING_SCORES = {"hard": 55, "okay": 75, "easy": 88}
+ERROR_CATEGORIES = ("concept", "memory", "misreading", "structure")
+
+LANE_LABELS = {
+    "rev": "Revision", "learn": "Learning", "ca": "Current affairs", "test": "Test",
+    "errlog": "Error log", "buffer": "Spillover buffer", "sweep": "Sheet sweep",
+    "mock": "Mock exam", "csat": "CSAT", "review": "Post-mortem", "answers": "Answer writing",
+    "essay": "Essay", "ethics": "Ethics case studies", "interview": "Interview prep",
+}
+
+
+# ── Small helpers ───────────────────────────────────────────────────────────
+
+def d(value):
+    return date.fromisoformat(value) if isinstance(value, str) else value
+
+
+def iso(value):
+    return value.isoformat() if isinstance(value, date) else value
+
+
+def add_days(value, days):
+    return iso(d(value) + timedelta(days=days))
+
+
+def today_ist():
+    return datetime.now(IST).date().isoformat()
+
+
+def settings_of(data):
+    merged = copy.deepcopy(DEFAULT_SETTINGS)
+    supplied = data.get("settings", {}) if isinstance(data, dict) else {}
+    for key, value in supplied.items():
+        if key == "examDates" and isinstance(value, dict):
+            merged["examDates"].update({k: v for k, v in value.items() if v})
+        elif key == "ntfy" and isinstance(value, dict):
+            merged["ntfy"].update(value)
+        else:
+            merged[key] = value
+    return merged
+
+
+def key_dates(settings):
+    prelims = settings["examDates"]["prelims"]
+    lock = add_days(prelims, -int(settings["lockDays"]))
+    return {
+        "start": settings["startDate"],
+        "phase1End": settings["phase1End"],
+        "mainsGate": settings["mainsGateDate"],
+        "cutoff": add_days(lock, -int(settings["cutoffDays"])),
+        "lock": lock,
+        "prelims": prelims,
+        "mains": settings["examDates"]["mains"],
+        "splitSwitch": settings["splitSwitchDate"],
+    }
+
+
+def phase_of(day, kd):
+    day = iso(day)
+    if day < kd["start"]:
+        return {"id": "P0", "name": "Setup"}
+    if day <= kd["phase1End"]:
+        return {"id": "P1", "name": "Foundation"}
+    if day <= kd["mainsGate"]:
+        return {"id": "P2", "name": "Mains build"}
+    if day < kd["cutoff"]:
+        return {"id": "P3", "name": "Prelims conversion"}
+    if day < kd["lock"]:
+        return {"id": "P3", "name": "Static sweep"}
+    if day <= kd["prelims"]:
+        return {"id": "P4", "name": "Lock month"}
+    if day <= kd["mains"]:
+        return {"id": "P5", "name": "Mains sprint"}
+    return {"id": "P6", "name": "Interview"}
+
+
+def mains_relevant(topic):
+    return topic.get("examType", "both") in ("both", "mains")
+
+
+def prelims_relevant(topic):
+    return topic.get("examType", "both") in ("both", "prelims")
+
+
+def is_learned(topic):
+    return topic.get("status") == "learned" and bool(topic.get("completionDate"))
+
+
+def all_topics(data):
+    for subject in data.get("subjects", []):
+        for topic in subject.get("topics", []):
+            yield subject, topic
+
+
+def find_topic(data, topic_id):
+    for subject, topic in all_topics(data):
+        if topic["id"] == topic_id:
+            return subject, topic
+    return None, None
+
+
+def ordered_subjects(data, stream=None):
+    subjects = [s for s in data.get("subjects", []) if stream is None or s.get("stream", "gs") == stream]
+    return sorted(subjects, key=lambda s: (STREAMS.index(s.get("stream", "gs")) if s.get("stream", "gs") in STREAMS else 9,
+                                           s.get("order", 999), s.get("name", "")))
+
+
+def timer_seconds(topic, now=None):
+    started = topic.get("timerStartedAt")
+    if not started:
+        return 0.0
+    try:
+        stamp = datetime.fromisoformat(started.replace("Z", "+00:00"))
+        if stamp.tzinfo is None:
+            stamp = stamp.replace(tzinfo=timezone.utc)
+        current = now if now is not None else datetime.now(timezone.utc).timestamp()
+        return max(0.0, current - stamp.timestamp())
+    except (TypeError, ValueError, OverflowError):
+        return 0.0
+
+
+def hours_index(data):
+    """Logged learning hours per topic (timers excluded)."""
+    index = {}
+    for log in data.get("studyLogs", []):
+        if log.get("kind", "learning") == "learning":
+            index[log.get("topicId")] = index.get(log.get("topicId"), 0.0) + float(log.get("hours", 0) or 0)
+    return index
+
+
+def learning_hours(data, topic_id, include_timer=True, index=None):
+    if index is not None:
+        hours = index.get(topic_id, 0.0)
+    else:
+        hours = sum(float(log.get("hours", 0) or 0) for log in data.get("studyLogs", [])
+                    if log.get("topicId") == topic_id and log.get("kind", "learning") == "learning")
+    if include_timer:
+        _, topic = find_topic(data, topic_id)
+        if topic:
+            hours += timer_seconds(topic) / 3600
+    return hours
+
+
+def guide_hours(subject):
+    topics = len(subject.get("topics", [])) or 1
+    budget = subject.get("budgetHours")
+    try:
+        budget = float(budget)
+    except (TypeError, ValueError):
+        budget = None
+    return budget / topics if budget and budget > 0 else DEFAULT_GUIDE_HOURS
+
+
+def subject_pace(data, subject, index=None):
+    """Hours per topic: rolling average of actual learning once >= 3 topics are learned."""
+    index = hours_index(data) if index is None else index
+    learned = sorted((t for t in subject.get("topics", []) if is_learned(t)), key=lambda t: t["completionDate"])
+    actual = [index.get(t["id"], 0.0) for t in learned]
+    actual = [h for h in actual if h > 0.05][-10:]
+    if len(actual) >= 3:
+        return sum(actual) / len(actual), "actual"
+    return guide_hours(subject), "budget"
+
+
+def stage_minutes(stage, learn_hours):
+    share, low, high = STAGE_TIME["M" if stage.startswith("M") else stage]
+    return int(round(min(high, max(low, share * learn_hours * 60))))
+
+
+def following(stage):
+    if stage == "L0":
+        return "R1"
+    if stage in LADDER:
+        index = LADDER.index(stage)
+        return LADDER[index + 1] if index + 1 < len(LADDER) else "M1"
+    if stage.startswith("M"):
+        return f"M{int(stage[1:]) + 1}"
+    raise ValueError(stage)
+
+
+def base_gap(stage):
+    if stage in BASE_GAP:
+        return BASE_GAP[stage]
+    return MAINTENANCE_GAP if stage.startswith("M") else 1
+
+
+def score_multiplier(score):
+    if score >= 85:
+        return 1.5
+    if score >= 70:
+        return 1.0
+    return 0.6
+
+
+def late_days(due, done, off_days):
+    """Days a retrieval was late, not counting declared off days."""
+    due, done = d(due), d(done)
+    if done <= due:
+        return 0
+    return sum(1 for offset in range(1, (done - due).days + 1)
+               if iso(due + timedelta(days=offset)) not in off_days)
+
+
+def normalize_score(body):
+    """Accept recall/MCQ percent, rubric 0-10 or a self-rating. Returns (score 0-100, scoreType)."""
+    if body.get("percent") not in (None, ""):
+        value = float(body["percent"])
+        if not 0 <= value <= 100 or not math.isfinite(value):
+            raise ValueError("Percent must be between 0 and 100")
+        return round(value, 1), body.get("scoreType") or "recall"
+    if body.get("correct") not in (None, "") and body.get("total") not in (None, ""):
+        correct, total = float(body["correct"]), float(body["total"])
+        if total <= 0 or not 0 <= correct <= total:
+            raise ValueError("Correct must be between 0 and total")
+        return round(100 * correct / total, 1), body.get("scoreType") or "recall"
+    if body.get("rubric") not in (None, ""):
+        value = float(body["rubric"])
+        if not 0 <= value <= 10:
+            raise ValueError("Rubric must be between 0 and 10")
+        return round(value * 10, 1), "rubric"
+    rating = str(body.get("rating", "")).lower()
+    if rating in RATING_SCORES:
+        return RATING_SCORES[rating], "self"
+    raise ValueError("Record a score: percent, correct/total, rubric or rating")
+
+
+# ── Lifecycle replay ────────────────────────────────────────────────────────
+
+def lifecycle(topic, off_days=frozenset()):
+    """Replay a learned topic's retrievals into its current ladder state.
+
+    Returns {"stage", "due", "resume", "mIndex", "history"} where history lists each
+    retrieval with the stage it satisfied, lateness and the gap it produced.
+    """
+    if not is_learned(topic):
+        return None
+    state = {"stage": "R1", "due": add_days(topic["completionDate"], 1), "resume": None}
+    history = []
+    for record in sorted(topic.get("retrievals", []), key=lambda r: (r["date"], r.get("seq", 0))):
+        stage, due = state["stage"], state["due"]
+        score = float(record.get("score", 75) if record.get("score") is not None else 75)
+        late = late_days(due, record["date"], off_days)
+        entry = {**record, "stage": stage, "due": due, "late": late}
+        if stage in ("RC1", "RC2"):
+            if score < 50:
+                state = {"stage": "RC1", "due": add_days(record["date"], 3), "resume": state["resume"]}
+            elif stage == "RC1":
+                state = {"stage": "RC2", "due": add_days(record["date"], 7), "resume": state["resume"]}
+            else:
+                state = {"stage": state["resume"] or "R7", "due": add_days(record["date"], 7), "resume": None}
+            entry["outcome"] = "recovery"
+        elif score < 50 or (late > 14 and score < 70):
+            state = {"stage": "RC1", "due": add_days(record["date"], 3), "resume": stage}
+            entry["outcome"] = "reset"
+        else:
+            multiplier = score_multiplier(score)
+            if late > 3:
+                multiplier = min(multiplier, 1.0)
+            gap = max(1, int(round(base_gap(stage) * multiplier)))
+            if stage.startswith("M"):
+                gap = min(gap, MAINTENANCE_CAP)
+            state = {"stage": following(stage), "due": add_days(record["date"], gap), "resume": None}
+            entry["outcome"] = "extended" if multiplier > 1 else "shortened" if multiplier < 1 else "normal"
+            entry["gap"] = gap
+        history.append(entry)
+    state["history"] = history
+    state["mIndex"] = int(state["stage"][1:]) if state["stage"].startswith("M") else 0
+    return state
+
+
+def stage_task(topic, subject, stage):
+    """What to do for a stage, how to score it, and whether it produces an answer."""
+    mains, prelims = mains_relevant(topic), prelims_relevant(topic)
+    sociology2 = subject.get("strategy", {}).get("profile") == "sociology2" or subject.get("id") == "sociology-2"
+    label = stage
+    if stage == "R1":
+        steps = ["Cover the answers and recall the whole front of the sheet"]
+        if prelims:
+            steps.append("Solve 5–10 Prelims PYQs on this topic")
+        if mains:
+            steps.append("Read the topic's Mains PYQs and note what each directive asks")
+        return {"label": "R1 · first recall", "steps": steps, "scoreType": "recall", "answer": False}
+    if stage == "R3":
+        return {"label": "R3 · missed items", "steps": ["Recall only the items you missed or hesitated on in R1"],
+                "scoreType": "recall", "answer": False}
+    if stage == "R7":
+        if mains:
+            return {"label": "R7 · timed answer", "steps": [
+                "Write one timed answer from the back of the sheet without looking (150 words / 7 min or 250 words / 11 min)",
+                "Self-review with the 5-point rubric (directive, structure, dimensions, evidence, limits)"],
+                "scoreType": "rubric", "answer": True}
+        return {"label": "R7 · mixed MCQs", "steps": ["Solve 15 mixed MCQs including an older subject"],
+                "scoreType": "mcq", "answer": False}
+    if stage == "R15":
+        steps = ["Explain the topic aloud in 2 minutes (Feynman)", "Add one current-affairs example to the back of the sheet"]
+        if sociology2:
+            steps.append("Link this Paper II topic to a Paper I thinker")
+        return {"label": "R15 · explain + update", "steps": steps, "scoreType": "self", "answer": False}
+    if stage == "R30":
+        steps = ["Cold recall of the whole front of the sheet"]
+        if mains:
+            steps.append("Write a second timed answer on a different PYQ")
+        return {"label": "R30 · cold recall", "steps": steps, "scoreType": "recall", "answer": mains}
+    if stage in ("RC1", "RC2"):
+        return {"label": f"Recovery {stage[-1]}", "steps": ["Recall the sheet closed-book", "Fix every gap on the sheet"],
+                "scoreType": "recall", "answer": False}
+    index = int(stage[1:])
+    if mains and index % 2 == 0:
+        return {"label": f"M{index} · timed answer", "steps": ["Write one timed answer from memory; self-review with the rubric"],
+                "scoreType": "rubric", "answer": True}
+    return {"label": f"M{index} · maintenance recall", "steps": ["Recall the front of the sheet, or solve 10 MCQs on the topic"],
+            "scoreType": "recall", "answer": False}
+
+
+def topic_health(topic, today, off_days, open_repairs=0):
+    if not is_learned(topic):
+        return "none"
+    state = lifecycle(topic, off_days)
+    scores = [r.get("score") for r in topic.get("retrievals", []) if r.get("score") is not None]
+    last = scores[-1] if scores else topic.get("blurtPct")
+    overdue = late_days(state["due"], today, off_days) if state["due"] < today else 0
+    if (last is not None and last < 50) or overdue > 14 or open_repairs >= 3:
+        return "red"
+    if (last is not None and last < 75) or overdue > 0:
+        return "amber"
+    return "green"
+
+
+def last_retrieval_date(topic):
+    dates = [r["date"] for r in topic.get("retrievals", [])]
+    return max(dates) if dates else topic.get("completionDate")
+
+
+# ── Day lanes ───────────────────────────────────────────────────────────────
+
+def is_reset_week(day, settings):
+    every = int(settings.get("resetEvery") or 0)
+    start = d(settings["startDate"])
+    day = d(day)
+    if not every or day < start:
+        return False
+    start_monday = start - timedelta(days=start.weekday())
+    return ((day - start_monday).days // 7 + 1) % every == 0
+
+
+def learning_stream(day, settings):
+    day = d(day)
+    weekday = day.weekday()
+    if weekday == 5:
+        if iso(day) >= settings["splitSwitchDate"] and day.isocalendar()[1] % 2 == 0:
+            return "s2"
+        return "gs"
+    return "gs" if weekday in (0, 1, 3) else "s2"
+
+
+def _split(total, shares, fill=True):
+    lanes = {lane: int(round(total * share)) for lane, share in shares.items()}
+    drift = total - sum(lanes.values())
+    if fill and lanes and drift:
+        biggest = max(lanes, key=lanes.get)
+        lanes[biggest] += drift
+    return lanes
+
+
+def day_lanes(data, day, settings=None, kd=None):
+    settings = settings or settings_of(data)
+    kd = kd or key_dates(settings)
+    day = iso(day)
+    weekday = d(day).weekday()
+    weekend = weekday >= 5
+    phase = phase_of(day, kd)
+    base = {"date": day, "weekday": weekday, "phase": phase, "mode": "normal", "stream": None}
+    if day in set(data.get("offDays", [])):
+        return {**base, "mode": "off", "budget": 0, "lanes": {}}
+    budget = int(round(float(settings["weekendHours" if weekend else "weekdayHours"]) * 60))
+    if phase["id"] == "P6":
+        return {**base, "mode": "interview", "budget": min(budget, 120),
+                "lanes": {"ca": 30, "interview": min(budget, 120) - 30}}
+    if phase["id"] == "P5":
+        if weekday == 5:
+            lanes = _split(budget, {"mock": 0.75, "review": 0.25})
+        elif weekday == 6:
+            lanes = _split(budget, {"essay": 0.375, "ethics": 0.1875, "sweep": 0.3125, "ca": 0.125})
+        else:
+            lanes = _split(budget, {"answers": 0.5, "sweep": 0.25, "rev": 0.125, "ca": 0.125})
+        return {**base, "mode": "mains", "budget": budget, "lanes": lanes}
+    if phase["id"] == "P4":
+        if weekend:
+            lanes = _split(budget, {"mock": 0.25, "csat": 0.25, "review": 0.1875, "sweep": 0.3125})
+        elif weekday in (1, 3):
+            lanes = _split(budget, {"sweep": 0.5, "csat": 0.25, "rev": 0.125, "ca": 0.125})
+        else:
+            lanes = _split(budget, {"sweep": 0.75, "rev": 0.125, "ca": 0.125})
+        return {**base, "mode": "lock", "budget": budget, "lanes": lanes}
+    sweep = day >= kd["cutoff"]
+    learn_lane = "sweep" if sweep else "learn"
+    if weekday == 5:
+        shares = {learn_lane: 0.5, "rev": 0.375, "ca": 0.125}
+    elif weekday == 6:
+        shares = {learn_lane: 0.25, "test": 0.375, "errlog": 0.125, "buffer": 0.25}
+    elif is_reset_week(day, settings):
+        lanes = _split(budget, {"rev": 0.125, "ca": 0.1875}, fill=False)
+        return {**base, "mode": "reset", "budget": sum(lanes.values()), "lanes": lanes}
+    else:
+        shares = {"rev": 0.125, learn_lane: 0.6875, "ca": 0.1875}
+    lanes = _split(budget, shares)
+    return {**base, "mode": "sweep" if sweep else "normal", "budget": budget, "lanes": lanes,
+            "stream": None if sweep else learning_stream(day, settings)}
+
+
+def sunday_test(day, kd):
+    """Blueprint §4.3 Sunday rotation."""
+    day = iso(day)
+    phase = phase_of(day, kd)["id"]
+    if phase in ("P0", "P1"):
+        return {"title": "Weekly test", "parts": [
+            "90 min Prelims MCQs: current subjects + the maintenance topics listed below",
+            "90 min Mains: 3–4 timed answers on this week's topics"]}
+    if phase == "P2":
+        start = d(kd["phase1End"]) + timedelta(days=1)
+        week = (d(day) - start).days // 7
+        cycle = week // 4
+        slot = week % 4
+        if slot == 0:
+            return {"title": "Prelims sectional + answers", "parts": ["120 min Prelims sectional test", "60 min timed answers"]}
+        if slot == 1:
+            paper = ("GS1", "GS2", "GS3", "GS4")[cycle % 4]
+            return {"title": f"Full Mains paper · {paper}", "parts": [f"180 min full {paper} paper (20 questions)"], "paper": paper}
+        if slot == 2:
+            return {"title": "Essay + Sociology answers", "parts": ["90 min one essay", "90 min Sociology answers"]}
+        if cycle % 2 == 0:
+            paper = "OPT1" if cycle % 4 == 0 else "OPT2"
+            return {"title": f"Full Sociology paper · {'Paper I' if paper == 'OPT1' else 'Paper II'}",
+                    "parts": ["180 min full Sociology paper"], "paper": paper}
+        return {"title": "GS Mains sectional", "parts": ["180 min GS sectional (10–12 questions)"]}
+    if phase == "P3":
+        month = d(day).month
+        first_sunday = d(day).day <= 7
+        fortnight = (d(day).isocalendar()[1] % 2) == 0
+        mock = (month == 1 and first_sunday) or (month in (2, 3) and fortnight) or month == 4
+        if mock:
+            return {"title": "Full Prelims mock", "parts": ["120 min full GS mock (9:30 timing)", "60 min post-mortem into the error log"]}
+        tail = "60 min timed answers" if day < iso(d(day).replace(month=3, day=1)) else "60 min CSAT practice"
+        return {"title": "Prelims sectional", "parts": ["120 min Prelims sectional test", tail]}
+    return {"title": "Test", "parts": []}
+
+
+# ── Simulation / plan ───────────────────────────────────────────────────────
+
+class _Item:
+    __slots__ = ("kind", "topic_id", "subject_id", "stream", "stage", "due", "minutes", "repair_id", "title")
+
+    def __init__(self, kind, topic_id, subject_id, stream, stage, due, minutes, repair_id=None, title=""):
+        self.kind, self.topic_id, self.subject_id, self.stream = kind, topic_id, subject_id, stream
+        self.stage, self.due, self.minutes, self.repair_id, self.title = stage, due, minutes, repair_id, title
+
+    def priority(self):
+        if self.kind == "repair":
+            return PRIORITY["REPAIR"]
+        return PRIORITY.get(self.stage, 6)
+
+
+def _logged_today(data, today):
+    used = {}
+    for log in data.get("studyLogs", []):
+        if log.get("date") != today:
+            continue
+        lane = {"learning": "learn", "retrieval": "rev", "repair": "rev", "ca": "ca", "test": "test"}.get(log.get("kind", "learning"), "rev")
+        used[lane] = used.get(lane, 0) + float(log.get("hours", 0) or 0) * 60
+    return used
+
+
+def build_plan(data, today=None, until=None):
+    """Simulate from today to `until` (default: Mains day).
+
+    Returns {"days": {date: plan}, "projection": {...}}. Today's plan reflects actual state;
+    future days assume due work is done on the day it is placed (score ~ "okay").
+    """
+    today = today or today_ist()
+    settings = settings_of(data)
+    kd = key_dates(settings)
+    until = until or max(kd["mains"], add_days(today, 1))
+    off = frozenset(data.get("offDays", []))
+    subjects = {s["id"]: s for s in data.get("subjects", [])}
+    stream_of = {sid: (s.get("stream") if s.get("stream") in STREAMS else "gs") for sid, s in subjects.items()}
+    hours = hours_index(data)
+    index = {t["id"]: (s, t) for s, t in all_topics(data)}
+    pace = {sid: subject_pace(data, s, hours)[0] for sid, s in subjects.items()}
+    actual_hours = lambda topic_id, sid: hours.get(topic_id, 0.0) or pace.get(sid, DEFAULT_GUIDE_HOURS)
+
+    pending, active, queues, parked = [], {}, {stream: [] for stream in STREAMS}, []
+    finish = {}
+    open_repairs = [r for r in data.get("repairs", []) if not r.get("done")]
+    for subject in ordered_subjects(data):
+        sid = subject["id"]
+        stream = stream_of[sid]
+        learned_all = True
+        for topic in subject.get("topics", []):
+            status = topic.get("status", "not-started")
+            if is_learned(topic):
+                state = lifecycle(topic, off)
+                pending.append(_Item("stage", topic["id"], sid, stream, state["stage"], state["due"],
+                                     stage_minutes(state["stage"], actual_hours(topic["id"], sid))))
+                continue
+            learned_all = False
+            if status == "learning" and stream not in active:
+                logged = hours.get(topic["id"], 0.0) + timer_seconds(topic) / 3600
+                active[stream] = {"topic": topic, "subject": subject,
+                                  "remaining": max(pace[sid] - logged, 0.15 * pace[sid]) * 60}
+            elif status == "parked":
+                parked.append(topic["id"])
+            elif status in ("not-started", "learning"):
+                queues[stream].append((topic, subject))
+        if learned_all and subject.get("topics"):
+            done_dates = [t["completionDate"] for t in subject["topics"]]
+            finish[sid] = max(done_dates)
+    for repair in open_repairs:
+        owner = index.get(repair.get("topicId"))
+        sid = owner[0]["id"] if owner else repair.get("subjectId")
+        pending.append(_Item("repair", repair.get("topicId"), sid, stream_of.get(sid, "gs"), "REPAIR",
+                             repair.get("due", today), REPAIR_MINUTES, repair_id=repair["id"],
+                             title=repair.get("note") or repair.get("category", "repair")))
+
+    remaining_topics = {sid: sum(1 for t in s.get("topics", []) if not is_learned(t)) for sid, s in subjects.items()}
+    used_today = _logged_today(data, today)
+    days, guard_days = {}, {stream: 0 for stream in STREAMS}
+    weekly_rev = {}
+    sweep_cursor = 0
+    sweep_subjects = [s["id"] for s in ordered_subjects(data) if s.get("topics")]
+    day = today
+
+    def schedule_next(item, done_day):
+        if item.kind == "repair":
+            return
+        topic_hours = actual_hours(item.topic_id, item.subject_id)
+        nxt = following(item.stage) if item.stage not in ("RC1", "RC2") else ("RC2" if item.stage == "RC1" else "R7")
+        gap = base_gap(item.stage) if item.stage not in ("RC1", "RC2") else 7
+        if item.stage.startswith("M"):
+            gap = min(gap, MAINTENANCE_CAP)
+        due = add_days(done_day, gap)
+        if nxt.startswith("M") and due >= kd["lock"]:
+            return  # maintenance after the lock is covered by sheet sweeps
+        if due > kd["prelims"]:
+            return
+        pending.append(_Item("stage", item.topic_id, item.subject_id, item.stream, nxt, due, stage_minutes(nxt, topic_hours)))
+
+    def place(item, lane, minutes, plan):
+        plan["items"].append(_render_item(index, item, lane, minutes, today, off))
+
+    while day <= until:
+        lanes_info = day_lanes(data, day, settings, kd)
+        lanes = dict(lanes_info["lanes"])
+        is_today = day == today
+        if is_today:
+            for lane, minutes in used_today.items():
+                if lane in lanes:
+                    lanes[lane] = max(0, lanes[lane] - int(round(minutes)))
+        plan = {**lanes_info, "lanesPlanned": dict(lanes_info["lanes"]), "lanes": lanes, "items": [], "guard": {},
+                "loggedMinutes": int(round(sum(used_today.values()))) if is_today else 0}
+
+        due_now = sorted([item for item in pending if item.due <= day], key=lambda i: (i.priority(), i.due))
+        # Backlog guard (§5.3): weekly revision capacity vs overdue load, or any R-stage > guardDays late.
+        for stream in STREAMS:
+            overdue = [i for i in due_now if i.stream == stream and i.due < day]
+            minutes = sum(i.minutes for i in overdue)
+            worst = max([late_days(i.due, day, off) for i in overdue if i.kind == "stage" and not i.stage.startswith("M")] or [0])
+            plan["guard"][stream] = bool(overdue) and (minutes > 450 or worst > int(settings["guardDays"]))
+            if plan["guard"][stream] and day < kd["cutoff"]:
+                guard_days[stream] += 1
+
+        placed = set()
+        lane_order = ["rev", "buffer"]
+        for item in due_now:
+            for lane in lane_order + (["test"] if item.stage.startswith("M") else []):
+                if lanes.get(lane, 0) >= item.minutes:
+                    lanes[lane] -= item.minutes
+                    place(item, lane, item.minutes, plan)
+                    placed.add(id(item))
+                    break
+
+        # Learning lane: guarded streams clear their backlog first.
+        stream = lanes_info.get("stream")
+        learn_left = lanes.get("learn", 0)
+        if learn_left and stream:
+            order = [stream, "s2" if stream == "gs" else "gs"]
+            for guarded in order:
+                if not plan["guard"].get(guarded):
+                    continue
+                for item in due_now:
+                    if id(item) in placed or item.stream != guarded or item.minutes > learn_left:
+                        continue
+                    learn_left -= item.minutes
+                    place(item, "learn", item.minutes, plan)
+                    placed.add(id(item))
+            for target in order:
+                if learn_left <= 0 or plan["guard"].get(target):
+                    continue
+                while learn_left > 0:
+                    current = active.get(target)
+                    if current is None:
+                        if not queues[target]:
+                            break
+                        topic, subject = queues[target].pop(0)
+                        if is_today:
+                            plan["items"].append({"lane": "learn", "type": "start", "topicId": topic["id"],
+                                                  "topicName": topic["name"], "subjectId": subject["id"],
+                                                  "subjectName": subject["name"], "stream": target, "minutes": learn_left,
+                                                  "title": f"Start next: {topic['name']}"})
+                            learn_left = 0
+                            queues[target].insert(0, (topic, subject))
+                            break
+                        current = active[target] = {"topic": topic, "subject": subject,
+                                                    "remaining": pace[subject["id"]] * 60}
+                    spend = min(learn_left, current["remaining"])
+                    current["remaining"] -= spend
+                    learn_left -= spend
+                    topic, subject = current["topic"], current["subject"]
+                    plan["items"].append({"lane": "learn", "type": "learning", "topicId": topic["id"],
+                                          "topicName": topic["name"], "subjectId": subject["id"],
+                                          "subjectName": subject["name"], "stream": target,
+                                          "minutes": int(round(spend)),
+                                          "title": f"Learn: {topic['name']}",
+                                          "remainingMinutes": int(round(current["remaining"])) if is_today else None})
+                    if current["remaining"] <= 0.5:
+                        if is_today:
+                            break  # never auto-finish real topics; the user finishes them
+                        sid = subject["id"]
+                        pending.append(_Item("stage", topic["id"], sid, target, "R1", add_days(day, 1), stage_minutes("R1", pace[sid])))
+                        remaining_topics[sid] -= 1
+                        if remaining_topics[sid] <= 0:
+                            finish[sid] = day
+                        active.pop(target, None)
+                    else:
+                        break
+                if is_today and any(i.get("lane") == "learn" and i.get("type") in ("learning", "start") for i in plan["items"]):
+                    break
+            lanes["learn"] = int(round(learn_left))
+        # Leftover learning time absorbs any remaining backlog.
+        for item in due_now:
+            if id(item) in placed:
+                continue
+            if lanes.get("learn", 0) >= item.minutes and day < kd["cutoff"]:
+                lanes["learn"] -= item.minutes
+                place(item, "learn", item.minutes, plan)
+                placed.add(id(item))
+
+        for item in due_now:
+            if id(item) in placed:
+                pending.remove(item)
+                week = iso(d(day) - timedelta(days=d(day).weekday()))
+                weekly_rev[week] = weekly_rev.get(week, 0) + item.minutes
+                if not is_today:
+                    schedule_next(item, day)
+        plan["overdue"] = [_render_item(index, i, "rev", i.minutes, today, off) for i in due_now if id(i) not in placed] if is_today else []
+        plan["backlogCount"] = sum(1 for i in due_now if id(i) not in placed)
+
+        _fixed_items(plan, lanes, day, kd, sweep_subjects, sweep_cursor, data)
+        if lanes_info["lanes"].get("sweep") and sweep_subjects:
+            sweep_cursor += 1
+        plan["freeMinutes"] = sum(v for k, v in lanes.items() if k in ("learn", "buffer") and v > 0)
+        if is_today or day <= add_days(today, 400):
+            days[day] = plan
+        day = add_days(day, 1)
+
+    projection = _projection(data, settings, kd, finish, active, queues, parked, guard_days, weekly_rev, today, pace, hours)
+    return {"days": days, "projection": projection, "keyDates": kd, "settings": settings}
+
+
+def _render_item(index, item, lane, minutes, today, off):
+    subject, topic = index.get(item.topic_id, (None, None))
+    base = {"lane": lane, "minutes": int(minutes), "topicId": item.topic_id,
+            "topicName": topic["name"] if topic else None,
+            "subjectId": subject["id"] if subject else item.subject_id,
+            "subjectName": subject["name"] if subject else None, "stream": item.stream, "due": item.due,
+            "overdueDays": late_days(item.due, today, off) if item.due < today else 0}
+    if item.kind == "repair":
+        return {**base, "type": "repair", "repairId": item.repair_id, "title": f"Repair: {item.title}",
+                "steps": ["Fix the gap on the sheet (10–15 min)", "It will be retested at the next retrieval"]}
+    task = stage_task(topic or {}, subject or {}, item.stage)
+    return {**base, "type": "retrieval", "stage": item.stage, "title": task["label"], "steps": task["steps"],
+            "scoreType": task["scoreType"], "answer": task["answer"]}
+
+
+def _fixed_items(plan, lanes, day, kd, sweep_subjects, sweep_cursor, data):
+    items = plan["items"]
+    weekday = d(day).weekday()
+    mode = plan["mode"]
+
+    def add(lane, title, steps=None, **extra):
+        minutes = lanes.get(lane, 0)
+        if minutes > 0:
+            items.append({"lane": lane, "type": "fixed", "title": title, "steps": steps or [], "minutes": minutes, **extra})
+            lanes[lane] = 0
+
+    if lanes.get("ca"):
+        add("ca", "Current affairs consolidation" if weekday == 5 else "Current affairs",
+            ["Merge the week's notes into topic sheets (back side)"] if weekday == 5 else
+            ["One newspaper, mapped to the syllabus", "Tag each note to a topic in the CA log"])
+    if lanes.get("test"):
+        test = sunday_test(day, kd)
+        maintenance = [i["topicName"] for i in items if i.get("lane") == "test" and i.get("topicName")]
+        add("test", test["title"], test["parts"] + ([f"Include: {', '.join(maintenance[:12])}"] if maintenance else []),
+            paper=test.get("paper"))
+    if lanes.get("errlog"):
+        add("errlog", "Error log", ["Log every mistake from the test", "Classify: concept / memory / misreading / structure",
+                                    "Each one becomes a 15-min repair"])
+    if lanes.get("sweep") and sweep_subjects:
+        subject_id = sweep_subjects[sweep_cursor % len(sweep_subjects)]
+        subject = next((s for s in data.get("subjects", []) if s["id"] == subject_id), {"name": subject_id})
+        side = "back (Mains)" if mode == "mains" else "front (Prelims)"
+        add("sweep", f"Sheet sweep: {subject['name']}", [f"Rapid closed-book pass over every {side} side", "Weak topics first; log gaps"],
+            subjectId=subject_id)
+    if lanes.get("mock"):
+        add("mock", "Full Mains mock day" if mode == "mains" else "Full Prelims GS mock (9:30)",
+            ["Two papers back-to-back under exam conditions"] if mode == "mains" else ["Exam timing, OMR discipline"])
+    if lanes.get("csat"):
+        add("csat", "CSAT paper (2:30)" if weekday >= 5 else "CSAT timed paper", ["Full timed paper", "Check the 33% safety margin"])
+    if lanes.get("review"):
+        add("review", "Post-mortem", ["Every wrong answer into the error log"])
+    if lanes.get("answers"):
+        add("answers", "Answer writing", ["One GS section: 10 questions in 90 min", "4 Sociology answers"])
+    if lanes.get("essay"):
+        add("essay", "Essay", ["One full essay under time"])
+    if lanes.get("ethics"):
+        add("ethics", "Ethics case studies", ["5 case studies, timed"])
+    if lanes.get("interview"):
+        add("interview", "Interview preparation", ["DAF bank questions", "2-minute verbal answers on current issues"])
+    if lanes.get("buffer"):
+        items.append({"lane": "buffer", "type": "fixed", "title": "Spillover buffer",
+                      "steps": ["Finish anything missed this week", "If nothing was missed, this time is free"],
+                      "minutes": lanes["buffer"]})
+    if lanes.get("learn") and plan["mode"] in ("normal",):
+        items.append({"lane": "learn", "type": "fixed", "title": "Free learning time",
+                      "steps": ["No queued topic in this stream; use for revision or rest"], "minutes": lanes["learn"]})
+
+
+def _projection(data, settings, kd, finish, active, queues, parked, guard_days, weekly_rev, today, pace, hours):
+    subjects = ordered_subjects(data)
+    per_subject = []
+    for subject in subjects:
+        sid = subject["id"]
+        topics = subject.get("topics", [])
+        learned = [t for t in topics if is_learned(t)]
+        used = sum(learning_hours(data, t["id"], index=hours) for t in topics)
+        guide = guide_hours(subject)
+        projected = finish.get(sid) if topics else None
+        target = subject.get("targetDate")
+        status = "done" if topics and len(learned) == len(topics) else (
+            "unscheduled" if projected is None else
+            "late" if target and projected > target else "on-track")
+        per_subject.append({
+            "id": sid, "name": subject["name"], "stream": subject.get("stream", "gs"), "color": subject.get("color", ""),
+            "topics": len(topics), "learned": len(learned), "budgetHours": subject.get("budgetHours"),
+            "usedHours": round(used, 2), "guideHours": round(guide, 2), "paceHours": round(pace.get(sid, guide), 2),
+            "paceSource": subject_pace(data, subject, hours)[1],
+            "earnedHours": round(len(learned) * guide, 2),
+            "burnPercent": round(100 * used / (len(learned) * guide), 1) if learned else None,
+            "targetDate": target, "projectedDate": projected,
+            "slackDays": (d(target) - d(projected)).days if target and projected else None,
+            "status": status, "mainsGate": subject.get("mainsGate", True),
+            "paper": subject.get("paper"),
+        })
+    learn_dates = [s["projectedDate"] for s in per_subject if s["topics"]]
+    learning_done = max(learn_dates) if learn_dates and all(learn_dates) else None
+    gate_subjects = [s for s in per_subject if s["mainsGate"] and s["topics"]]
+    gate_dates = [s["projectedDate"] for s in gate_subjects]
+    mains_ready = max(gate_dates) if gate_dates and all(gate_dates) else None
+    gates = [
+        {"id": "mains-ready", "name": "Mains-ready gate", "date": kd["mainsGate"], "projected": mains_ready,
+         "slackDays": (d(kd["mainsGate"]) - d(mains_ready)).days if mains_ready else None},
+        {"id": "cutoff", "name": "Learning cutoff", "date": kd["cutoff"], "projected": learning_done,
+         "slackDays": (d(kd["cutoff"]) - d(learning_done)).days if learning_done else None},
+    ]
+    for gate in gates:
+        gate["status"] = "unknown" if gate["projected"] is None else "on-track" if gate["slackDays"] >= 0 else "at-risk"
+    pool = _learning_pool(data, settings, kd, today)
+    remaining_budget = sum(max(0.0, (s["budgetHours"] or s["topics"] * DEFAULT_GUIDE_HOURS) - s["usedHours"]) for s in per_subject)
+    weeks = sorted(weekly_rev.items())
+    return {
+        "subjects": per_subject, "gates": gates, "learningDone": learning_done, "mainsReady": mains_ready,
+        "pool": {"availableHours": round(pool, 1), "remainingBudgetHours": round(remaining_budget, 1),
+                 "fits": remaining_budget <= pool},
+        "guardDays": guard_days, "parked": parked,
+        "revision": {"peakWeekHours": round(max([m for _, m in weeks] or [0]) / 60, 1),
+                     "avgWeekHours": round((sum(m for _, m in weeks) / len(weeks) / 60) if weeks else 0, 1)},
+        "active": {stream: (info["topic"]["id"] if info else None) for stream, info in
+                   ((s, active.get(s)) for s in STREAMS)},
+    }
+
+
+def _learning_pool(data, settings, kd, today):
+    total = 0
+    day = max(today, kd["start"])
+    while day < kd["cutoff"]:
+        total += day_lanes(data, day, settings, kd)["lanes"].get("learn", 0)
+        day = add_days(day, 1)
+    return total / 60
+
+
+# ── Answers, admin milestones ───────────────────────────────────────────────
+
+TEST_KINDS = {
+    "prelims-sectional": {"label": "Prelims sectional", "paper": "PRELIMS", "answers": 0},
+    "prelims-full": {"label": "Prelims full mock", "paper": "PRELIMS", "answers": 0},
+    "csat": {"label": "CSAT paper", "paper": "CSAT", "answers": 0},
+    "mains-sectional": {"label": "Mains sectional", "paper": None, "answers": 10},
+    "mains-gs1": {"label": "Full GS1 paper", "paper": "GS1", "answers": 20},
+    "mains-gs2": {"label": "Full GS2 paper", "paper": "GS2", "answers": 20},
+    "mains-gs3": {"label": "Full GS3 paper", "paper": "GS3", "answers": 20},
+    "mains-gs4": {"label": "Full GS4 paper", "paper": "GS4", "answers": 20},
+    "essay": {"label": "Essay", "paper": "ESSAY", "answers": 1},
+    "optional-p1": {"label": "Sociology Paper I", "paper": "OPT1", "answers": 5},
+    "optional-p2": {"label": "Sociology Paper II", "paper": "OPT2", "answers": 5},
+    "answers": {"label": "Answer practice", "paper": None, "answers": 3},
+    "language-a": {"label": "Language Paper A", "paper": "LANG", "answers": 0},
+    "language-b": {"label": "English Paper B", "paper": "LANG", "answers": 0},
+    "interview-mock": {"label": "Mock interview", "paper": None, "answers": 0},
+}
+
+
+def answers_by_paper(data):
+    counts = {paper: 0 for paper in ("GS1", "GS2", "GS3", "GS4", "OPT1", "OPT2", "ESSAY")}
+    for subject, topic in all_topics(data):
+        for record in topic.get("retrievals", []):
+            if record.get("answer"):
+                paper = record.get("paper") or subject.get("paper")
+                if paper in counts:
+                    counts[paper] += 1
+    full_papers = {paper: 0 for paper in counts}
+    for test in data.get("tests", []):
+        paper = test.get("paper")
+        if paper in counts:
+            counts[paper] += int(test.get("answers") or 0)
+            if test.get("kind", "").startswith(("mains-gs", "optional-")) or test.get("kind") == "essay":
+                full_papers[paper] += 1
+    return {"answers": counts, "fullPapers": full_papers, "total": sum(counts.values())}
+
+
+def admin_milestones(kd):
+    prelims_year = d(kd["prelims"]).year
+    return [
+        {"name": "UPSC annual calendar published", "when": f"~mid-{prelims_year - 1}", "date": f"{prelims_year - 1}-06-01", "approx": True,
+         "action": "Update exam dates in Settings; everything reflows"},
+        {"name": "Mains-ready gate", "when": kd["mainsGate"], "date": kd["mainsGate"], "approx": False, "action": "Exit criteria in Roadmap"},
+        {"name": f"CSE {prelims_year} notification & application", "when": f"~Jan–Feb {prelims_year}", "date": f"{prelims_year}-01-15", "approx": True,
+         "action": "Apply in the first days — centres fill first-come; do one-time registration early"},
+        {"name": "Learning cutoff", "when": kd["cutoff"], "date": kd["cutoff"], "approx": False, "action": "Last new topic learned"},
+        {"name": "Hard Lock (free month)", "when": kd["lock"], "date": kd["lock"], "approx": False, "action": "No new learning"},
+        {"name": "Prelims e-admit card", "when": add_days(kd["prelims"], -21), "date": add_days(kd["prelims"], -21), "approx": True, "action": "Download; check centre"},
+        {"name": "Prelims", "when": kd["prelims"], "date": kd["prelims"], "approx": False, "action": ""},
+        {"name": "Prelims result", "when": add_days(kd["prelims"], 18), "date": add_days(kd["prelims"], 18), "approx": True,
+         "action": "Mains sprint already running — don't wait for the result"},
+        {"name": "DAF-I", "when": f"~Jun–Jul {prelims_year}", "date": f"{prelims_year}-07-01", "approx": True, "action": "Mandatory for Mains; feeds the interview"},
+        {"name": "Mains", "when": kd["mains"], "date": kd["mains"], "approx": False, "action": "Spread over about a week"},
+        {"name": "Mains result → DAF-II", "when": f"~Nov–Dec {prelims_year}", "date": f"{prelims_year}-11-20", "approx": True, "action": "Service & cadre preferences"},
+        {"name": "Interview", "when": f"~Jan–Apr {prelims_year + 1}", "date": f"{prelims_year + 1}-01-15", "approx": True, "action": "Mock interviews, DAF bank"},
+    ]
+
+
+# ── Data model & migration ──────────────────────────────────────────────────
+
+DATA_VERSION = 4
+TOPIC_KEEP = ("id", "name", "examType", "source", "notes", "links", "relatedTopicIds", "prerequisiteIds",
+              "startDate", "completionDate", "learningSeconds", "timerStartedAt", "createdAt")
+OLD_SETTINGS = ("revisionMins", "weekendRevHrs", "intervals", "activityHours", "examBufferDays", "preparation", "planner")
+OLD_KEYS = ("completedRevisions", "completedPractice", "cumulativeRevisions", "subjectCycles", "activityHistory",
+            "assessmentAttempts", "repairItems", "holidays", "progressTrackingVersion")
+
+
+def default_data():
+    return {"version": DATA_VERSION, "subjects": [], "settings": copy.deepcopy(DEFAULT_SETTINGS),
+            "studyLogs": [], "offDays": [], "repairs": [], "tests": [], "caNotes": []}
+
+
+def _new_id():
+    import uuid
+    return uuid.uuid4().hex[:12]
+
+
+def _subject_shape(subject, position):
+    defaults = SUBJECT_DEFAULTS.get(subject.get("id"), {})
+    if "stream" not in subject or subject["stream"] not in STREAMS:
+        old = subject.get("studyStream")
+        name = subject.get("name", "").lower()
+        subject["stream"] = defaults.get("stream") or ("s2" if old == "optional" or "sociology" in name or "optional" in name else "gs")
+    for key, fallback in (("order", defaults.get("order", 100 + position)),
+                          ("budgetHours", defaults.get("budgetHours", round(len(subject.get("topics", [])) * DEFAULT_GUIDE_HOURS))),
+                          ("paper", defaults.get("paper")), ("targetDate", defaults.get("targetDate")),
+                          ("mainsGate", defaults.get("mainsGate", True)), ("color", "#d4af37"),
+                          ("resources", []), ("ntfyTopic", "")):
+        subject.setdefault(key, fallback)
+    subject.setdefault("topics", [])
+    strategy = subject.get("strategy") if isinstance(subject.get("strategy"), dict) else {}
+    if not subject.get("resources") and strategy.get("resources"):
+        subject["resources"] = [{key: str(item.get(key, "")) for key in ("tier", "title", "scope", "reason")}
+                                for item in strategy["resources"] if isinstance(item, dict)]
+    if set(strategy) - {"profile"}:
+        subject["strategy"] = {"profile": strategy.get("profile", "")}
+    subject.setdefault("strategy", {"profile": ""})
+    for key in ("studyStream", "defaultStages", "notes_import", "roi"):
+        subject.pop(key, None)
+
+
+def _topic_shape(topic):
+    topic.setdefault("examType", "both")
+    topic.setdefault("status", "not-started")
+    topic.setdefault("sheet", {"front": False, "back": False})
+    topic.setdefault("blurtPct", None)
+    topic.setdefault("retrievals", [])
+    topic.setdefault("parkedReason", None)
+    for key in ("links", "relatedTopicIds", "prerequisiteIds"):
+        topic.setdefault(key, [])
+    topic.setdefault("learningSeconds", 0)
+    topic.setdefault("timerStartedAt", None)
+
+
+def migrate(data):
+    """Bring any stored data up to DATA_VERSION. Returns True when something changed."""
+    if not isinstance(data, dict):
+        raise ValueError("Tracker data must be a JSON object")
+    changed = False
+    if data.get("version", 0) < DATA_VERSION:
+        changed = True
+        old_settings = data.get("settings", {}) or {}
+        settings = copy.deepcopy(DEFAULT_SETTINGS)
+        exams = old_settings.get("examDates", {}) or {}
+        for exam in ("prelims", "mains"):
+            if exams.get(exam):
+                settings["examDates"][exam] = exams[exam]
+        if isinstance(old_settings.get("ntfy"), dict):
+            settings["ntfy"].update(old_settings["ntfy"])
+        for key, value in old_settings.items():
+            if key in DEFAULT_SETTINGS and key not in ("examDates", "ntfy", "weekdayHours", "weekendHours"):
+                settings[key] = value
+        data["settings"] = settings
+        completed = data.get("completedRevisions", {}) or {}
+        attempts = {a.get("id"): a for a in data.get("assessmentAttempts", [])}
+        for position, subject in enumerate(data.get("subjects", [])):
+            _subject_shape(subject, position)
+            for topic in subject["topics"]:
+                old_status = topic.get("status")
+                kept = {key: topic[key] for key in TOPIC_KEEP if key in topic}
+                topic.clear()
+                topic.update(kept)
+                if old_status in ("completed", "pipeline-complete") and topic.get("completionDate"):
+                    topic["status"] = "learned"
+                    retrievals = []
+                    for stage in ("R1", "R3", "R7", "R30"):
+                        record = completed.get(f"{topic['id']}_{stage}")
+                        if not record:
+                            continue
+                        stamp = record.get("completedAt") if isinstance(record, dict) else record
+                        try:
+                            when = (datetime.fromtimestamp(stamp / 1000, IST).date().isoformat()
+                                    if isinstance(stamp, (int, float)) else str(stamp)[:10])
+                            d(when)
+                        except (TypeError, ValueError, OverflowError, OSError):
+                            continue
+                        confidence = record.get("confidence", 2) if isinstance(record, dict) else 2
+                        retrievals.append({"id": _new_id(), "date": when, "stage": stage, "minutes": 0,
+                                           "score": {1: 55, 2: 75, 3: 88}.get(confidence, 75), "scoreType": "self",
+                                           "answer": False, "migrated": True})
+                    topic["retrievals"] = sorted(retrievals, key=lambda r: r["date"])
+                elif old_status == "learning":
+                    topic["status"] = "learning"
+                else:
+                    topic["status"] = "not-started"
+                    topic.pop("startDate", None)
+                    topic.pop("completionDate", None)
+                _topic_shape(topic)
+        logs = []
+        for log in data.get("studyLogs", []):
+            stage = str(log.get("stage") or log.get("revType") or "learning").lower()
+            logs.append({"id": log.get("id") or _new_id(), "topicId": log.get("topicId"), "date": log.get("date"),
+                         "hours": float(log.get("hours", 0) or 0),
+                         "kind": "learning" if stage == "learning" else "retrieval",
+                         "source": log.get("source", "manual")})
+        data["studyLogs"] = logs
+        data["offDays"] = sorted(set(data.get("holidays", []) or []))
+        data["repairs"] = [
+            {"id": item.get("id") or _new_id(), "topicId": item.get("topicId"), "subjectId": item.get("subjectId"),
+             "category": item.get("category", "concept"), "note": "", "created": item.get("dueDate"),
+             "due": item.get("dueDate"), "done": False}
+            for item in data.get("repairItems", []) or []
+            if item.get("status") not in ("cancelled", "resolved", "closed")
+            and not attempts.get(item.get("attemptId"), {}).get("voided")
+        ]
+        tests = []
+        for attempt in attempts.values():
+            if attempt.get("voided"):
+                continue
+            kind = {"mcq": "prelims-sectional", "writing": "answers"}.get(attempt.get("kind"), "prelims-sectional")
+            score = attempt.get("netMarks", attempt.get("score"))
+            tests.append({"id": attempt.get("id") or _new_id(), "date": attempt.get("date"), "kind": kind,
+                          "score": score, "maxScore": attempt.get("maxMarks"), "minutes": attempt.get("minutes"),
+                          "answers": 1 if kind == "answers" else 0, "paper": None, "errors": [], "notes": attempt.get("notes", "")})
+        data["tests"] = tests
+        for key in OLD_KEYS:
+            data.pop(key, None)
+        data["version"] = DATA_VERSION
+    for key, empty in (("subjects", []), ("studyLogs", []), ("offDays", []), ("repairs", []), ("tests", []), ("caNotes", [])):
+        if not isinstance(data.get(key), list):
+            data[key] = empty
+            changed = True
+    if not isinstance(data.get("settings"), dict):
+        data["settings"] = copy.deepcopy(DEFAULT_SETTINGS)
+        changed = True
+    for key, value in DEFAULT_SETTINGS.items():
+        if key not in data["settings"]:
+            data["settings"][key] = copy.deepcopy(value)
+            changed = True
+    for key in OLD_SETTINGS:
+        if key in data["settings"]:
+            data["settings"].pop(key)
+            changed = True
+    for position, subject in enumerate(data["subjects"]):
+        before = len(subject)
+        _subject_shape(subject, position)
+        changed = changed or len(subject) != before
+        for topic in subject["topics"]:
+            before = len(topic)
+            _topic_shape(topic)
+            changed = changed or len(topic) != before
+    return changed
