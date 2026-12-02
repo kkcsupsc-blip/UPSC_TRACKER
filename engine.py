@@ -395,21 +395,22 @@ def stage_task(topic, subject, stage):
             steps.append("Solve 5–10 Prelims PYQs on this topic")
         if mains:
             steps.append("Read the topic's Mains PYQs: note what each asks and its directive (discuss / critically examine / analyse)")
-        steps.append("Count how many of those PYQs your notes could answer — anything missing, add it from the book")
-        return {"label": "R1 · first recall + PYQ check", "steps": steps, "scoreType": "recall", "answer": False, "pyqCheck": True}
+        steps.append("Anything a PYQ asked that your notes don't have — add it from the book")
+        return {"label": "R1 · first recall + PYQs", "steps": steps, "scoreType": "practice", "answer": False,
+                "practice": "prelims" if prelims else "mains"}
     if stage == "R3":
         return {"label": "R3 · missed points", "steps": ["Recall only the points you missed or hesitated on in R1"],
                 "scoreType": "recall", "answer": False}
     if stage == "R7":
         if mains:
             steps = ["Write one timed answer to a Mains PYQ without looking (150 words / 7 min or 250 words / 11 min)",
-                     "Self-review with the 5-point rubric"]
+                     "Mark it out of 10 (or 15) and note what was missing"]
             if mains_check:
                 steps.append("Mains check: go through the checklist and make sure your notes have everything")
             return {"label": "R7 · timed answer + Mains check" if mains_check else "R7 · timed answer", "steps": steps,
-                    "scoreType": "rubric", "answer": True, "mainsCheck": mains_check}
+                    "scoreType": "practice", "answer": True, "mainsCheck": mains_check, "practice": "mains"}
         return {"label": "R7 · mixed MCQs", "steps": ["Solve 15 mixed MCQs including an older subject"],
-                "scoreType": "mcq", "answer": False}
+                "scoreType": "practice", "answer": False, "practice": "prelims"}
     if stage == "R15":
         steps = ["Explain the topic aloud in 2 minutes (Feynman) — where you stumble is the gap",
                  "Add one current-affairs example to your notes (see the topic's news links)"]
@@ -422,20 +423,22 @@ def stage_task(topic, subject, stage):
             steps.append("Write a second timed answer on a different PYQ")
             if mains_check:
                 steps.append("Mains check: make sure your notes have everything")
-        return {"label": "R30 · cold recall", "steps": steps, "scoreType": "recall", "answer": mains,
-                "mainsCheck": mains_check}
+        if prelims:
+            steps.append("Solve 10 PYQs/MCQs on the topic")
+        return {"label": "R30 · cold recall", "steps": steps, "scoreType": "practice", "answer": mains,
+                "mainsCheck": mains_check, "practice": "both" if mains and prelims else "mains" if mains else "prelims"}
     if stage in ("RC1", "RC2"):
         return {"label": f"Recovery {stage[-1]}", "steps": [RECALL_STEP, "Fix every gap in your notes"],
                 "scoreType": "recall", "answer": False}
     index = int(stage[1:])
     if mains and index % 2 == 0:
-        steps = ["Write one timed answer from memory; self-review with the rubric"]
+        steps = ["Write one timed answer from memory; mark it and note what was missing"]
         if mains_check:
             steps.append("Mains check: make sure your notes have everything")
-        return {"label": f"M{index} · timed answer", "steps": steps, "scoreType": "rubric", "answer": True,
-                "mainsCheck": mains_check}
-    return {"label": f"M{index} · maintenance recall", "steps": [RECALL_STEP + " — or solve 10 MCQs on the topic"],
-            "scoreType": "recall", "answer": False}
+        return {"label": f"M{index} · timed answer", "steps": steps, "scoreType": "practice", "answer": True,
+                "mainsCheck": mains_check, "practice": "mains"}
+    return {"label": f"M{index} · maintenance recall", "steps": [RECALL_STEP, "Solve 10 PYQs/MCQs on the topic"],
+            "scoreType": "practice", "answer": False, "practice": "prelims" if prelims else "mains"}
 
 
 def topic_health(topic, today, off_days, open_repairs=0):
@@ -1055,11 +1058,146 @@ TEST_KINDS = {
 }
 
 
+# ── Practice & grip ─────────────────────────────────────────────────────────
+# Prelims: attempted / correct / wrong per set. UPSC marking: +2 correct, -2/3 wrong.
+# Mains: question + marks / out of + comment. Recent practice weighs more (half-life 45 days).
+
+PRACTICE_HALF_LIFE = 45
+PRELIMS_BANDS = ((70, "strong"), (50, "good"), (35, "shaky"), (0, "weak"))      # net % (UPSC marking)
+MAINS_BANDS = ((50, "strong"), (40, "good"), (25, "developing"), (0, "weak"))   # marks %
+# Cumulative prelims questions expected on a topic by the time it reaches each stage.
+VOLUME_TARGET = {"R1": 10, "R3": 10, "R7": 20, "R15": 25, "R30": 35}
+
+
+def prelims_net(attempted, correct, wrong):
+    """UPSC-style net score as % of the maximum for the questions attempted."""
+    if attempted <= 0:
+        return 0.0
+    return round(100 * (2 * correct - (2 / 3) * wrong) / (2 * attempted), 1)
+
+
+def band_of(value, bands):
+    return next(name for floor, name in bands if value >= floor)
+
+
+def _weight(entry_date, today):
+    age = max(0, (d(today) - d(entry_date)).days)
+    return 0.5 ** (age / PRACTICE_HALF_LIFE)
+
+
+def practice_score(prelims=None, mains=None):
+    """Turn what was practised at a revision into the 0-100 score that sets the next gap.
+
+    Prelims net >= 70% extends the gap, 50-69 keeps it, 35-49 shortens it, < 35 resets.
+    Mains marks >= 50% extends, 40-49 keeps, 25-39 shortens, < 25 resets.
+    """
+    scores = []
+    if prelims and prelims.get("attempted"):
+        net = prelims_net(prelims["attempted"], prelims["correct"], prelims["wrong"])
+        scores.append(88 if net >= 70 else 75 if net >= 50 else 60 if net >= 35 else 40)
+    if mains and mains.get("maxMarks"):
+        pct = 100 * mains["marks"] / mains["maxMarks"]
+        scores.append(88 if pct >= 50 else 75 if pct >= 40 else 60 if pct >= 25 else 40)
+    return round(sum(scores) / len(scores), 1) if scores else None
+
+
+def practice_summary(topic, today):
+    """Grip, trend, volume and what to do next — from the topic's logged practice."""
+    entries = sorted(topic.get("practice", []), key=lambda e: (e.get("date", ""), e.get("id", "")))
+    prelims = [e for e in entries if e.get("kind") == "prelims" and e.get("attempted")]
+    mains = [e for e in entries if e.get("kind") == "mains" and e.get("maxMarks")]
+    state = lifecycle(topic) if is_learned(topic) else None
+    stage = state["stage"] if state else None
+    result = {"prelims": None, "mains": None}
+    if prelims:
+        attempted = sum(e["attempted"] for e in prelims)
+        correct = sum(e["correct"] for e in prelims)
+        wrong = sum(e["wrong"] for e in prelims)
+        weights = [_weight(e["date"], today) * e["attempted"] for e in prelims]
+        grip = round(sum(w * prelims_net(e["attempted"], e["correct"], e["wrong"]) for w, e in zip(weights, prelims)) / sum(weights), 1)
+        answered = correct + wrong
+        skipped = attempted - answered
+        band = band_of(grip, PRELIMS_BANDS)
+        target = VOLUME_TARGET.get(stage) if stage in VOLUME_TARGET else (
+            35 + 10 * int(stage[1:]) if stage and stage.startswith("M") else 10)
+        advice = {
+            "weak": "Weak grip: re-read this topic's section in the book and fix your notes before the next set.",
+            "shaky": "Shaky: go through every wrong question and add the trap or missing fact to your notes.",
+            "good": "Good: keep the revision schedule; do 10–15 new PYQs/MCQs at the next revision.",
+            "strong": "Strong: move to mixed or test-series questions that combine this topic with others.",
+        }[band]
+        extra = []
+        if answered and wrong / answered > 0.3:
+            extra.append("Many wrong answers: slow down, eliminate options, and leave true guesses blank (wrong answers cost ⅓).")
+        if attempted and skipped / attempted > 0.3:
+            extra.append("Many left blank: practise 50-50 elimination — a reasoned attempt often pays.")
+        if target and attempted < target:
+            extra.append(f"Do more questions: {attempted} done; aim for about {target} by this stage.")
+        result["prelims"] = {
+            "sets": len(prelims), "attempted": attempted, "correct": correct, "wrong": wrong, "skipped": skipped,
+            "accuracy": round(100 * correct / answered, 1) if answered else None,
+            "net": prelims_net(attempted, correct, wrong), "grip": grip, "band": band, "target": target,
+            "trend": [{"date": e["date"], "net": prelims_net(e["attempted"], e["correct"], e["wrong"]),
+                       "attempted": e["attempted"]} for e in prelims[-8:]],
+            "advice": [advice] + extra,
+        }
+    if mains:
+        pcts = [100 * e["marks"] / e["maxMarks"] for e in mains]
+        weights = [_weight(e["date"], today) for e in mains]
+        recent = round(sum(w * p for w, p in zip(weights, pcts)) / sum(weights), 1)
+        band = band_of(recent, MAINS_BANDS)
+        advice = {
+            "weak": "Weak: rebuild the answer from your notes — directive, structure, at least four angles, two examples.",
+            "developing": "Developing: compare with a model answer; add the missing angles and examples to your notes.",
+            "good": "Good: practise a different directive on this topic next time (critically examine / analyse).",
+            "strong": "Strong: maintain with one timed answer at the long-term revisions.",
+        }[band]
+        first, last = pcts[0], pcts[-1]
+        result["mains"] = {
+            "answers": len(mains), "average": round(sum(pcts) / len(pcts), 1), "recent": recent, "band": band,
+            "change": round(last - first, 1) if len(pcts) > 1 else None,
+            "trend": [{"date": e["date"], "percent": round(p, 1)} for e, p in zip(mains[-8:], pcts[-8:])],
+            "advice": [advice],
+        }
+    return result
+
+
+def validate_practice(payload):
+    """Check one prelims set and/or one mains answer. Returns (prelims, mains) dicts or None."""
+    prelims = mains = None
+    block = payload.get("prelims")
+    if isinstance(block, dict) and any(block.get(k) not in (None, "") for k in ("attempted", "correct", "wrong")):
+        try:
+            attempted, correct, wrong = (int(float(block.get(k) or 0)) for k in ("attempted", "correct", "wrong"))
+        except (TypeError, ValueError):
+            raise ValueError("Prelims numbers must be whole numbers") from None
+        if attempted <= 0 or correct < 0 or wrong < 0:
+            raise ValueError("Enter how many questions you attempted (and how many were correct / wrong)")
+        if correct + wrong > attempted:
+            raise ValueError("Correct + wrong can't be more than attempted")
+        prelims = {"attempted": attempted, "correct": correct, "wrong": wrong}
+    block = payload.get("mains")
+    if isinstance(block, dict) and any(str(block.get(k) or "").strip() for k in ("question", "marks", "comment")):
+        try:
+            marks = float(block.get("marks"))
+            max_marks = float(block.get("maxMarks") or 10)
+        except (TypeError, ValueError):
+            raise ValueError("Enter the marks for your Mains answer") from None
+        if not 0 < max_marks <= 250 or not 0 <= marks <= max_marks:
+            raise ValueError("Marks must be between 0 and the maximum")
+        mains = {"question": str(block.get("question") or "").strip()[:2000], "marks": marks, "maxMarks": max_marks,
+                 "comment": str(block.get("comment") or "").strip()[:2000]}
+    return prelims, mains
+
+
 def answers_by_paper(data):
     counts = {paper: 0 for paper in ("GS1", "GS2", "GS3", "GS4", "OPT1", "OPT2", "ESSAY")}
     for subject, topic in all_topics(data):
+        for entry in topic.get("practice", []):
+            if entry.get("kind") == "mains" and subject.get("paper") in counts:
+                counts[subject["paper"]] += 1
         for record in topic.get("retrievals", []):
-            if record.get("answer"):
+            if record.get("answer") and not record.get("practiceIds"):
                 paper = record.get("paper") or subject.get("paper")
                 if paper in counts:
                     counts[paper] += 1
@@ -1147,6 +1285,7 @@ def _topic_shape(topic):
     topic.setdefault("parkedReason", None)
     topic.setdefault("noteUrl", None)
     topic.setdefault("mainsReady", None)
+    topic.setdefault("practice", [])
     for key in ("links", "relatedTopicIds", "prerequisiteIds"):
         topic.setdefault(key, [])
     topic.setdefault("learningSeconds", 0)

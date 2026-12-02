@@ -54,15 +54,44 @@ class ApiTests(unittest.TestCase):
         result = self.call("post", "/api/topics/polity-1-1/finish", {"blurtPct": 60, "notesWritten": True, "hours": 2})
         self.assertEqual(result["nextDue"], "2026-12-08")  # no Mains section needed at finish
 
-    def test_r1_pyq_coverage_below_70_creates_repair(self):
+    def test_revision_scored_from_practice(self):
         self.learn("polity-1-1")
         tracker.app.config["TODAY"] = "2026-12-08"
-        task = self.call("get", "/api/topics/polity-1-1")["task"]
-        self.assertTrue(task["pyqCheck"])
-        self.call("post", "/api/topics/polity-1-1/retrieval", {"percent": 80, "pyqTried": 3, "pyqCovered": 5}, status=400)
-        result = self.call("post", "/api/topics/polity-1-1/retrieval", {"percent": 90, "pyqTried": 10, "pyqCovered": 5})
-        self.assertIn("Notes answered 5 of 10 PYQs", result["repairs"][0])
-        self.assertEqual(self.call("get", "/api/topics/polity-1-1")["pyqCoverage"], 50)
+        self.assertEqual(self.call("get", "/api/topics/polity-1-1")["task"]["practice"], "prelims")
+        self.call("post", "/api/topics/polity-1-1/retrieval", {"prelims": {"attempted": 5, "correct": 4, "wrong": 3}}, status=400)
+        result = self.call("post", "/api/topics/polity-1-1/retrieval", {"prelims": {"attempted": 10, "correct": 9, "wrong": 1}, "minutes": 20})
+        self.assertEqual((result["score"], result["outcome"], result["next"]["stage"]), (88, "extended", "R3"))
+        self.assertEqual(result["practice"]["prelims"]["attempted"], 10)
+        tracker.app.config["TODAY"] = "2026-12-11"
+        weak = self.call("post", "/api/topics/polity-1-1/retrieval", {"prelims": {"attempted": 10, "correct": 3, "wrong": 7}})
+        self.assertEqual(weak["outcome"], "reset")
+        self.call("delete", "/api/topics/polity-1-1/retrieval/last")
+        detail = self.call("get", "/api/topics/polity-1-1")
+        self.assertEqual(len(detail["practiceEntries"]), 1)  # undo removed the weak set
+        done = self.call("post", "/api/topics/polity-1-1/retrieval", {})  # nothing practised: normal gap
+        self.assertEqual((done["score"], done["scoreType"]), (75.0, "done"))
+
+    def test_log_practice_any_time(self):
+        self.learn("polity-1-1")
+        self.call("post", "/api/topics/polity-1-1/practice", {}, status=400)
+        result = self.call("post", "/api/topics/polity-1-1/practice", {
+            "prelims": {"attempted": 15, "correct": 12, "wrong": 2},
+            "mains": {"question": "Discuss the significance of the Preamble.", "marks": 4.5, "maxMarks": 10, "comment": "weak conclusion"}})
+        self.assertEqual(result["practice"]["prelims"]["attempted"], 15)
+        self.assertEqual(result["practice"]["mains"]["answers"], 1)
+        detail = self.call("get", "/api/topics/polity-1-1")
+        self.assertEqual(detail["next"]["stage"], "R1")  # practice does not move the revision schedule
+        self.assertEqual([e["kind"] for e in detail["practiceEntries"]], ["mains", "prelims"])  # newest first
+        weak = self.call("post", "/api/topics/polity-1-1/practice", {"prelims": {"attempted": 10, "correct": 2, "wrong": 8}})
+        self.assertIn("re-read", weak["repairs"][0])
+        entry = self.call("get", "/api/topics/polity-1-1")["practiceEntries"][0]
+        self.assertEqual((entry["kind"], entry["correct"]), ("prelims", 2))  # the weak set just logged
+        self.call("delete", f"/api/topics/polity-1-1/practice/{entry['id']}")
+        self.assertEqual(len(self.call("get", "/api/topics/polity-1-1")["practiceEntries"]), 2)
+        subjects = self.call("get", "/api/subjects")["subjects"]
+        polity = next(s for s in subjects if s["id"] == "polity")
+        self.assertIsNotNone(polity["prelimsGrip"])
+        self.assertEqual(self.call("get", "/api/roadmap")["answers"]["answers"]["GS2"], 1)
 
     def walk_to_r7(self, topic_id="polity-1-1"):
         self.learn(topic_id)
@@ -75,12 +104,12 @@ class ApiTests(unittest.TestCase):
         self.walk_to_r7()
         task = self.call("get", "/api/topics/polity-1-1")["task"]
         self.assertTrue(task["mainsCheck"])
-        result = self.call("post", "/api/topics/polity-1-1/retrieval", {"rubric": 7, "mainsCheck": ["pyqs", "angles"]})
+        result = self.call("post", "/api/topics/polity-1-1/retrieval", {"mains": {"question": "Q", "marks": 4, "maxMarks": 10}, "mainsCheck": ["pyqs", "angles"]})
         self.assertFalse(result["mainsReady"])
         self.assertIn("Complete the Mains part of your notes", result["repairs"][0])
         self.call("delete", "/api/topics/polity-1-1/retrieval/last")
         result = self.call("post", "/api/topics/polity-1-1/retrieval",
-                           {"rubric": 8, "mainsCheck": ["pyqs", "angles", "evidence", "wayforward", "structure", "updated"]})
+                           {"mains": {"question": "Q", "marks": 5, "maxMarks": 10}, "mainsCheck": ["pyqs", "angles", "evidence", "wayforward", "structure", "updated"]})
         self.assertTrue(result["mainsReady"])
         detail = self.call("get", "/api/topics/polity-1-1")
         self.assertEqual(detail["mainsReady"], "2026-12-14")

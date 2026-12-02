@@ -136,6 +136,16 @@
 .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(84px, 1fr)); gap: 10px; }
 .kpi .big { display: block; }
 
+/* Practice */
+.practice-block { border: 1px solid var(--bg3); border-radius: 8px; padding: 8px 12px; margin-bottom: 8px; }
+.practice-block > summary { cursor: pointer; font-weight: 600; font-size: 13px; }
+.practice-card { background: var(--bg); border: 1px solid var(--bg3); border-radius: 8px; padding: 10px 12px; }
+.trend { display: flex; gap: 4px; align-items: flex-end; height: 34px; margin: 6px 0; }
+.trend-bar { width: 14px; height: 100%; background: var(--bg3); border-radius: 3px; display: flex; align-items: flex-end; overflow: hidden; }
+.trend-bar > span { display: block; width: 100%; border-radius: 3px; }
+.practice-entry { padding: 6px 0; border-top: 1px solid var(--bg3); align-items: flex-start; }
+.row-actions { display: flex; gap: 6px; justify-content: flex-end; flex-wrap: wrap; }
+
 /* Guide */
 .doc-layout { display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 16px; align-items: start; }
 .doc-toc { position: sticky; top: 16px; max-height: 88vh; overflow-y: auto; padding: 14px; }
