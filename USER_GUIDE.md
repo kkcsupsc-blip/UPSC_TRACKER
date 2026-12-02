@@ -39,12 +39,26 @@ Your username and password are **not stored in the code**. The server reads them
 | `FLASK_SECRET_KEY` | optional — any long random text; keeps you logged in across restarts |
 | `GITHUB_TOKEN`, `GITHUB_REPO`, `GITHUB_BRANCH` | optional — saves your data to GitHub so it survives Render redeploys (branch defaults to `data`) |
 
+There are **no built-in credentials**. You choose your username and password and store them privately on the server; you then log in with exactly what you typed there.
+
 **On Render (the live website):**
 
-1. Open your service on render.com → **Environment**.
-2. Add `TRACKER_USERNAME` and `TRACKER_PASSWORD`. Choose a **new** password — the old one was visible in the repository's history.
-3. Keep your existing `GITHUB_TOKEN`, `GITHUB_REPO` and `GITHUB_BRANCH`.
-4. Save and redeploy. Until steps 2–4 are done, the login page says *login is not configured*.
+1. Go to render.com → open your tracker service → **Environment**.
+2. Click **Add Environment Variable** and add each of these:
+
+| Key | Value |
+| --- | --- |
+| `TRACKER_USERNAME` | your username (your old one is fine) |
+| `TRACKER_PASSWORD` | a **new** password — the old one is visible in the repository's history |
+| `FLASK_SECRET_KEY` | optional: any long random text, so you stay logged in after redeploys |
+
+3. Keep your existing `GITHUB_TOKEN`, `GITHUB_REPO` and `GITHUB_BRANCH` exactly as they are.
+4. Click **Save Changes**. Render redeploys by itself.
+5. Open the website and log in with the username and password from step 2.
+
+Until steps 2–4 are done, the login page says *login is not configured* — nothing is broken and your data is untouched; add the variables and it works.
+
+**To change your password later:** Render → Environment → edit `TRACKER_PASSWORD` → Save Changes. **Forgot it?** Look it up (or set a new one) in the same place — nobody else can see it.
 
 **On your computer (Windows PowerShell):**
 
