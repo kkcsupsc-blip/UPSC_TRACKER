@@ -6211,7 +6211,7 @@
     "splitSwitchDate": "2027-09-01",
     "resetEvery": 10,
     "guardDays": 7,
-    "paperALanguage": "",
+    "paperALanguage": "Telugu",
     "ntfy": {
       "enabled": false,
       "topic": "",
