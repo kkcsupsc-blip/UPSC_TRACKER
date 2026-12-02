@@ -1339,7 +1339,7 @@ def api_fresh_start():
             topic.pop(key, None)
         topic.update({"status": "not-started", "retrievals": [], "blurtPct": None, "parkedReason": None,
                       "sheet": {"front": False, "back": False}, "learningSeconds": 0, "timerStartedAt": None})
-    data.update({"studyLogs": [], "repairs": [], "tests": [], "caNotes": [], "offDays": []})
+    data.update({"studyLogs": [], "repairs": [], "tests": [], "caNotes": [], "offDays": [], "caMonthsDone": []})
     save_data(data)
     return jsonify({"ok": True})
 
