@@ -119,6 +119,8 @@
 .score-tabs button.active { background: var(--accent); color: var(--bg); border-color: var(--accent); }
 .rubric-row { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center; font-size: 13px; padding: 4px 0; }
 .rubric-row select { width: 70px; }
+.rubric-row select.rubric-select { width: 260px; max-width: 55vw; }
+@media (max-width: 600px) { .rubric-row { grid-template-columns: 1fr; } .rubric-row select.rubric-select { width: 100%; max-width: none; } }
 .err-row { display: grid; grid-template-columns: 130px 1fr 1fr auto; gap: 6px; margin-bottom: 6px; }
 .history td { font-size: 12px; }
 .pill-list { display: flex; flex-wrap: wrap; gap: 6px; }

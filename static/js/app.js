@@ -429,7 +429,13 @@ async function openTopic(id) {
 }
 
 // ── Retrieval scoring ───────────────────────────────────────────────────────
-const RUBRIC = ['Addresses the directive', 'Structure (intro · body · conclusion)', 'Dimensions covered', 'Evidence (examples · data · judgments)', 'Within word & time limit'];
+const RUBRIC = [
+  ['Addresses the directive', ['answered a different question', 'partly what was asked', 'exactly what was asked']],
+  ['Structure (intro · body · conclusion)', ['no intro / conclusion', 'weak', 'clear intro → body → conclusion']],
+  ['Dimensions (angles) covered', ['one angle', 'two or three', 'four or more']],
+  ['Evidence (examples · data · judgments)', ['none', 'one example', 'data, judgments, reports, examples']],
+  ['Within word & time limit', ['far over', 'slightly over', 'within both']],
+];
 async function openRetrieval(id, minutes) {
   // Start the timer, or restart a stale one (opened earlier and never finished).
   if (!revisionTimers[id] || Date.now() - revisionTimers[id] > 3 * 3600000) { revisionTimers[id] = Date.now(); saveRevisionTimers(); }
@@ -457,14 +463,18 @@ async function openRetrieval(id, minutes) {
         <div class="form-group"><label class="form-label">Out of</label><input class="form-input" name="total" type="number" min="1"></div></div>
         <div class="muted small" style="margin-top:6px">Count the points under your headings (or the MCQs) you got right without peeking.</div></div>
       <div data-score-panel="rubric" class="${mode === 'rubric' ? '' : 'hidden'}">
-        ${RUBRIC.map((r, i) => `<div class="rubric-row"><span>${r}</span><select class="form-input" name="rub${i}"><option>0</option><option selected>1</option><option>2</option></select></div>`).join('')}</div>
+        <div class="muted small" style="margin-bottom:6px">Mark your answer on each point: 0 = missing, 1 = partly, 2 = fully. Total out of 10.</div>
+        ${RUBRIC.map(([label, levels], i) => `<div class="rubric-row"><span>${label}</span>
+          <select class="form-input rubric-select" name="rub${i}">${levels.map((text, score) => `<option value="${score}"${score === 1 ? ' selected' : ''}>${score} · ${esc(text)}</option>`).join('')}</select></div>`).join('')}
+        <div class="small" style="margin-top:6px">Total: <b data-rubric-total>5</b> / 10 <span class="muted">· 8+ extends the gap · 6–7 normal · 4–5 sooner · 0–3 resets</span></div></div>
       <div data-score-panel="rating" class="${mode === 'rating' ? '' : 'hidden'}">
         <div class="muted small" style="margin-bottom:6px">Fallback only — measured scores are more reliable than feelings.</div>
         <div class="row">${['hard', 'okay', 'easy'].map(r => `<label class="check"><input type="radio" name="rating" value="${r}"${r === 'okay' ? ' checked' : ''}> ${type === 'self' ? { hard: 'Stuck', okay: 'Mostly fluent', easy: 'Fluent' }[r] : r}</label>`).join('')}</div></div>
       ${t.task.pyqCheck ? `<div class="form-label" style="margin-top:12px">PYQ check — are your notes good?</div>
         <div class="form-grid"><div class="form-group"><label class="form-label">PYQs you tried</label><input class="form-input" name="pyqTried" type="number" min="1" max="200"></div>
           <div class="form-group"><label class="form-label">…your notes could answer</label><input class="form-input" name="pyqCovered" type="number" min="0" max="200"></div></div>
-        <div class="muted small" style="margin-top:4px">Below 70% means your notes are missing what UPSC asks — a 15-min task to fill the gaps from the book is added.</div>` : ''}
+        <div class="small" data-pyq-result style="margin-top:4px"></div>
+        <div class="muted small" style="margin-top:4px">Count a PYQ if its answer is somewhere in your notes — even if you got it wrong just now. This measures your notes, not you. Below 70% adds a 15-min task to fill the gaps from the book.</div>` : ''}
       ${t.task.mainsCheck ? `<div class="form-label" style="margin-top:14px">Mains check — have you made sure?</div>
         ${t.mainsCheckItems.map(item => `<label class="check"><input type="checkbox" name="mc-${esc(item.key)}"><span>${esc(item.label)}</span></label>`).join('')}
         <div class="muted small">All ticked → this topic is <b>Mains-ready ✓</b>. Anything unticked becomes a short task, and the check comes back at the next answer.</div>` : ''}
@@ -473,6 +483,24 @@ async function openRetrieval(id, minutes) {
       <div class="modal-actions"><button type="button" class="btn" data-action="close">Cancel</button><button class="btn btn-primary">Save</button></div>
     </form>`);
 }
+document.addEventListener('input', event => {
+  const form = event.target.closest('form[data-form=retrieval]');
+  if (!form) return;
+  const total = $('[data-rubric-total]', form);
+  if (total) total.textContent = $$('select[name^="rub"]', form).reduce((n, el) => n + Number(el.value || 0), 0);
+  const result = $('[data-pyq-result]', form);
+  if (result) {
+    const tried = Number(form.elements.pyqTried?.value), covered = Number(form.elements.pyqCovered?.value);
+    if (!tried || form.elements.pyqCovered.value === '') { result.textContent = ''; return; }
+    if (covered > tried) { result.innerHTML = '<span style="color:var(--red)">Can\'t be more than the PYQs you tried</span>'; return; }
+    const pct = Math.round(100 * covered / tried);
+    result.innerHTML = pct >= 70 ? `${covered} of ${tried} = <b>${pct}%</b> <span style="color:var(--green)">✓ your notes cover it</span>`
+      : `${covered} of ${tried} = <b>${pct}%</b> <span style="color:var(--yellow)">— a task to fill the gaps will be added</span>`;
+  }
+});
+document.addEventListener('change', event => {
+  if (event.target.matches('select[name^="rub"]')) event.target.dispatchEvent(new Event('input', { bubbles: true }));
+});
 document.addEventListener('click', event => {
   const tab = event.target.closest('[data-score-mode]');
   if (!tab) return;
