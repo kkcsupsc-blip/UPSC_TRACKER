@@ -114,6 +114,12 @@ class ApiTests(unittest.TestCase):
         day = self.call("get", "/api/calendar/day/2026-12-12")
         self.assertTrue(day["items"])
 
+    def test_far_calendar_months_are_planned(self):
+        for year, month, mode in ((2028, 5, "lock"), (2028, 7, "mains")):
+            calendar = self.call("get", f"/api/calendar/{year}/{month}")
+            self.assertTrue(calendar["days"])
+            self.assertTrue(any(day.get("mode") == mode for day in calendar["days"]), (year, month))
+
     def test_ca_notes_tag_topics(self):
         self.call("post", "/api/ca", {"text": "SC judgment on governor's assent", "topicIds": ["polity-1-1"]})
         detail = self.call("get", "/api/topics/polity-1-1")

@@ -64,6 +64,8 @@ STAGE_TIME = {
 REPAIR_MINUTES = 15
 PRIORITY = {"R1": 0, "R3": 1, "RC1": 1, "RC2": 1, "R7": 2, "REPAIR": 3, "R15": 4, "R30": 5}
 RATING_SCORES = {"hard": 55, "okay": 75, "easy": 88}
+# Rubric /10 -> score, aligned with blueprint §5.1: >=8 extend, 6-7 keep, 4-5 shorten, <=3 reset.
+RUBRIC_SCORES = {10: 100, 9: 94, 8: 87, 7: 80, 6: 72, 5: 64, 4: 55, 3: 45, 2: 30, 1: 15, 0: 0}
 ERROR_CATEGORIES = ("concept", "memory", "misreading", "structure")
 
 LANE_LABELS = {
@@ -282,7 +284,7 @@ def normalize_score(body):
         value = float(body["rubric"])
         if not 0 <= value <= 10:
             raise ValueError("Rubric must be between 0 and 10")
-        return round(value * 10, 1), "rubric"
+        return RUBRIC_SCORES[int(round(value))], "rubric"
     rating = str(body.get("rating", "")).lower()
     if rating in RATING_SCORES:
         return RATING_SCORES[rating], "self"
@@ -723,8 +725,7 @@ def build_plan(data, today=None, until=None):
         if lanes_info["lanes"].get("sweep") and sweep_subjects:
             sweep_cursor += 1
         plan["freeMinutes"] = sum(v for k, v in lanes.items() if k in ("learn", "buffer") and v > 0)
-        if is_today or day <= add_days(today, 400):
-            days[day] = plan
+        days[day] = plan
         day = add_days(day, 1)
 
     projection = _projection(data, settings, kd, finish, active, queues, parked, guard_days, weekly_rev, today, pace, hours)

@@ -407,7 +407,11 @@ So:
 | **5. Exam-mode templates** | Lock month (§7), Mains sprint (§8.1), Interview (§8.2) templates; mock tracker (Prelims, CSAT, Mains papers); admin milestone reminders (§1.2) | Each phase generates its own day plans |
 | **6. Syllabus completion** | Subjects marked * as you add them; CSAT, Essay, language papers; DAF bank | Re-run the simulation with real topic lists |
 
-Small verified bugs to fix along the way:
+**Implementation status (Dec 2026):** phases 0–5 are built: `engine.py` holds every rule in this
+document, `app.py` serves it, and `test_engine.py` / `test_app.py` / `test_persistence.py` cover it.
+Phase 6 waits for the remaining subjects' topic lists (added in the app under Subjects → Add subject).
+
+Small verified bugs in the old code (all removed with the rebuild):
 - `static/js/app.js:1474`: calendar asks for confidence on every stage.
 - `app.py:6451`: batch notification shows "/3" for a 2-round batch.
 - `app.py:7016`: server-local time instead of IST.

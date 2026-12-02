@@ -94,7 +94,10 @@ class LifecycleTests(unittest.TestCase):
     def test_normalize_score(self):
         self.assertEqual(engine.normalize_score({"percent": 80}), (80.0, "recall"))
         self.assertEqual(engine.normalize_score({"correct": 9, "total": 12}), (75.0, "recall"))
-        self.assertEqual(engine.normalize_score({"rubric": 7}), (70.0, "rubric"))
+        self.assertEqual(engine.normalize_score({"rubric": 7}), (80, "rubric"))
+        self.assertEqual(engine.score_multiplier(engine.normalize_score({"rubric": 8})[0]), 1.5)
+        self.assertEqual(engine.score_multiplier(engine.normalize_score({"rubric": 5})[0]), 0.6)
+        self.assertLess(engine.normalize_score({"rubric": 3})[0], 50)
         self.assertEqual(engine.normalize_score({"rating": "hard"}), (55, "self"))
         with self.assertRaises(ValueError):
             engine.normalize_score({})

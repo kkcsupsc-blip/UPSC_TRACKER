@@ -1,2268 +1,892 @@
-// ===========================================================================
-// UPSC SPACED REPETITION TRACKER — Frontend (Flask API-backed)
-// ===========================================================================
-
-// ===== API HELPER =====
-async function api(url, method = 'GET', body = null) {
-  const opts = { method, headers: { 'Content-Type': 'application/json' } };
-  if (body) opts.body = JSON.stringify(body);
-  const res = await fetch(url, opts);
-  let result;
-  try { result = await res.json(); } catch (_) {
-    return { error: `Request failed (${res.status}). Refresh your session and retry.` };
-  }
-  if (!res.ok && !result?.error) return { error: `Request failed (${res.status}).` };
-  return result;
-}
-
-async function checkedApi(url, method = 'GET', body = null) {
-  const result = await api(url, method, body);
-  if (result?.error) throw new Error(result.error);
-  return result;
-}
-
-function optionalTopicValues(hours, roi) {
-  const estimatedHours = String(hours ?? '').trim() === '' ? null : Number(hours);
-  if (estimatedHours !== null && (!Number.isFinite(estimatedHours) || estimatedHours <= 0 || estimatedHours > 100)) {
-    throw new Error('Enter learning hours between 0 and 100, or leave blank.');
-  }
-  return { estimatedHours, roi: roi || null };
-}
-
-function topicRoiBadge(roi) {
-  return roi ? `<span class="badge badge-${roiBadgeClass(roi)}">${roiEmoji(roi)} ${plannerEscape(roi)} ROI</span>` : '<span class="planner-meta">Not set</span>';
-}
-
-function learningElapsedSeconds(topic, now = Date.now()) {
-  const accumulated = Math.max(0, Number(topic.learningSeconds) || 0);
-  const started = Date.parse(topic.timerStartedAt);
-  return accumulated + (Number.isFinite(started) ? Math.max(0, (now - started) / 1000) : 0);
-}
-
-function formatLearningTime(seconds) {
-  const total = Math.max(0, Math.floor(seconds));
-  return `${String(Math.floor(total / 3600)).padStart(2, '0')}:${String(Math.floor(total / 60) % 60).padStart(2, '0')}:${String(total % 60).padStart(2, '0')}`;
-}
-
-function learningTimerMarkup(topic) {
-  return `<span class="learning-stopwatch" data-learning-timer data-learning-seconds="${Math.max(0, Number(topic.learningSeconds) || 0)}" data-timer-started-at="${plannerEscape(topic.timerStartedAt || '')}">Stopwatch ${formatLearningTime(learningElapsedSeconds(topic))}</span>`;
-}
-
-function updateLearningTimers() {
-  document.querySelectorAll('[data-learning-timer]').forEach(element => {
-    element.textContent = `Stopwatch ${formatLearningTime(learningElapsedSeconds(element.dataset))}`;
-  });
-}
-
-function loggedLearningHours(topic, logs = []) {
-  if (Number.isFinite(topic.actualHours)) return topic.actualHours;
-  return logs.filter(log => log.topicId === (topic.id || topic.topicId) && (!log.stage || log.stage === 'learning'))
-    .reduce((total, log) => total + (Number(log.hours) || 0), 0);
-}
-
-function learningControlsMarkup(subjId, topic, canStart = true) {
-  const action = (handler, label, disabled = false, title = '') => `<button class="btn btn-sm" onclick="event.stopPropagation();${handler}('${subjId}','${topic.id}');"${disabled ? ' disabled' : ''}${title ? ` title="${title}"` : ''}>${label}</button>`;
-  if (topic.status === 'not-started') return action('startLearning', 'Start', false, 'Start this topic; any other running stopwatch will pause');
-  if (topic.status !== 'learning') return '';
-  return (topic.timerStartedAt ? action('pauseLearning', 'Pause') : action('startLearning', 'Resume')) + action('completeLearning', 'Finish');
-}
-
-const learningActions = new Set();
-let activeTopicDetail = null;
-let topicDetailRequest = 0;
-let relatedSearchState = null;
-
-function captureTopicDetail(subjId, topicId) {
-  if (activeTopicDetail?.subjectId !== subjId || activeTopicDetail?.topicId !== topicId) return null;
-  const host = document.getElementById('detail-content');
-  return {
-    scroll: host.parentElement?.scrollTop || 0,
-    openDetails: Array.from(host.querySelectorAll('details'), element => element.open),
-    inputs: Array.from(host.querySelectorAll('input, textarea'), element => ({ id: element.id, value: element.value, checked: element.checked })),
-    query: relatedSearchState?.query || '', selectedId: relatedSearchState?.selectedId || null,
-    selectedTab: host.querySelector('[role="tab"][aria-selected="true"]')?.id
-  };
-}
-
-function restoreTopicDetail(previous) {
-  if (!previous) return;
-  const host = document.getElementById('detail-content');
-  host.querySelectorAll('details').forEach((element, index) => { element.open = previous.openDetails[index] || false; });
-  previous.inputs.forEach(saved => {
-    const element = saved.id && document.getElementById(saved.id);
-    if (element && element.type !== 'checkbox') element.value = saved.value;
-  });
-  if (previous.selectedTab) document.getElementById(previous.selectedTab)?.click();
-  if (host.parentElement) host.parentElement.scrollTop = previous.scroll;
-}
-
-function relatedMatches(candidates, query) {
-  const terms = query.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);
-  return candidates.filter(item => terms.every(term => `${item.name} ${item.subjectName}`.toLocaleLowerCase().includes(term)));
-}
-
-function updateRelatedSearch(topicId, query) {
-  if (relatedSearchState?.topicId !== topicId) return;
-  const state = relatedSearchState;
-  if (state.query !== query) state.selectedId = null;
-  state.query = query;
-  const matches = relatedMatches(state.candidates, query);
-  const results = document.getElementById(`related-results-${topicId}`);
-  results.innerHTML = matches.slice(0, 30).map(item => `<button type="button" class="btn btn-sm related-result" onclick="selectRelatedTopic('${topicId}',${state.candidates.indexOf(item)})" aria-pressed="${item.id === state.selectedId}">${plannerEscape(item.name)} <span class="planner-meta">${plannerEscape(item.subjectName)}</span></button>`).join('') || '<div class="planner-meta">No matching topics available.</div>';
-  if (matches.length > 30) results.innerHTML += `<div class="planner-meta">${matches.length} matches. Refine your search to see more.</div>`;
-  const selected = state.candidates.find(item => item.id === state.selectedId);
-  if (!selected) state.selectedId = null;
-  document.getElementById(`related-selected-${topicId}`).textContent = selected ? `Selected: ${selected.name} (${selected.subjectName})` : 'Select a result, then link it.';
-  document.getElementById(`related-link-${topicId}`).disabled = !selected;
-  document.getElementById(`related-search-${topicId}`).value = query;
-}
-
-function selectRelatedTopic(topicId, index) {
-  if (relatedSearchState?.topicId !== topicId) return;
-  const candidate = relatedSearchState.candidates[index];
-  if (!candidate) return;
-  relatedSearchState.selectedId = candidate.id;
-  updateRelatedSearch(topicId, relatedSearchState.query);
-}
-
-function relatedMessage(topicId, message, failed = false) {
-  const element = document.getElementById(`related-feedback-${topicId}`);
-  if (!element || activeTopicDetail?.topicId !== topicId) return;
-  element.textContent = message;
-  element.setAttribute('role', failed ? 'alert' : 'status');
-  element.style.color = failed ? 'var(--red)' : 'var(--green)';
-}
-
-// ===== UTILITY FUNCTIONS =====
-function todayStr() {
-  const d = new Date();
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-}
-
-function parseDate(s) {
-  const [y, m, d] = s.split('-').map(Number);
-  return new Date(y, m - 1, d);
-}
-
-function daysBetween(d1, d2) {
-  if (!d1 || !d2) return 0;
-  return Math.round((new Date(d2) - new Date(d1)) / 86400000);
-}
-
-function formatDate(dateString) {
-  if (!dateString) return 'Not scheduled';
-  const d = parseDate(dateString);
-  return d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
-}
-
-function formatDateShort(dateString) {
-  if (!dateString) return 'Not scheduled';
-  const d = parseDate(dateString);
-  return d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
-}
-
-function isWeekend(dateString) {
-  const dow = parseDate(dateString).getDay();
-  return dow === 0 || dow === 6;
-}
-
-// ===== ROI HELPERS =====
-function roiBadgeClass(roi) {
-  return roi === 'very-high' ? 'red' : roi === 'high' ? 'green' : roi === 'medium' ? 'yellow' : 'orange';
-}
-function roiEmoji(roi) {
-  return roi === 'very-high' ? '💎' : roi === 'high' ? '🔥' : roi === 'medium' ? '⚡' : '📌';
-}
-
-function addDays(dateString, days) {
-  const d = parseDate(dateString);
-  d.setDate(d.getDate() + days);
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-}
-
-function schedulingWarnings(errors) {
-  const escape = value => String(value ?? '').replace(/[&<>"']/g, character => ({
-    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-  })[character]);
-  if (!errors?.length) return '';
-  const groups = new Map();
-  errors.forEach(entry => {
-    const message = String(entry.error || entry.message || entry);
-    groups.set(message, (groups.get(message) || 0) + 1);
-  });
-  const rows = Array.from(groups, ([message, count]) => `${count > 1 ? `<strong>${count} topics</strong>: ` : ''}${escape(message)}`);
-  const extra = rows.length > 5 ? `<details style="margin-top:8px;"><summary>${rows.length - 5} more warning types</summary>${rows.slice(5).join('<br>')}</details>` : '';
-  return `<div role="alert" style="border-left:3px solid var(--red);padding:10px;margin-bottom:14px;color:var(--red);font-size:12px;">${rows.slice(0, 5).join('<br>')}${extra}</div>`;
-}
-
-// ===== NAVIGATION =====
-document.querySelectorAll('.nav-item').forEach(btn => {
-  btn.addEventListener('click', () => {
-    document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
-    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
-    btn.classList.add('active');
-    document.getElementById('page-' + btn.dataset.page).classList.add('active');
-    renderPage(btn.dataset.page);
-  });
-});
-
-// ===== MODAL MANAGEMENT =====
-function openModal(name) { document.getElementById('modal-' + name).classList.add('show'); }
-function closeModal(name) { document.getElementById('modal-' + name).classList.remove('show'); }
-
-document.querySelectorAll('.modal-overlay').forEach(overlay => {
-  overlay.addEventListener('click', e => {
-    if (e.target === overlay) overlay.classList.remove('show');
-  });
-});
-
-// ===== TOAST NOTIFICATIONS =====
-function showToast(msg, type = 'success') {
-  const container = document.getElementById('toast-container');
-  const toast = document.createElement('div');
-  toast.className = `toast toast-${type}`;
-  toast.textContent = msg;
-  container.appendChild(toast);
-  setTimeout(() => { toast.style.opacity = '0'; setTimeout(() => toast.remove(), 300); }, 2500);
-}
-
-// ===== SUBJECT MANAGEMENT =====
-async function addSubject() {
-  const name = document.getElementById('subj-name').value.trim();
-  if (!name) { showToast('Please enter a subject name', 'warning'); return; }
-  const stageChecks = document.querySelectorAll('#subj-default-stages input:checked');
-  const defaultStages = [...stageChecks].map(cb => cb.value);
-  const allStages = ['R1','PYQ','ERA','R3','MN','MCQ','MCQA','R7','MVA','MAINS','R30'];
-  await api('/api/subjects', 'POST', {
-    name,
-    roi: document.getElementById('subj-roi').value,
-    color: document.getElementById('subj-color').value,
-    ntfyTopic: document.getElementById('subj-ntfy-topic').value.trim(),
-    notes: document.getElementById('subj-notes').value.trim(),
-    defaultStages: defaultStages.length < allStages.length ? defaultStages : null,
-  });
-  closeModal('add-subject');
-  document.getElementById('subj-name').value = '';
-  document.getElementById('subj-ntfy-topic').value = '';
-  document.getElementById('subj-notes').value = '';
-  showToast(`Subject "${name}" added!`);
-  renderPage('subjects');
-}
-
-async function deleteSubject(id) {
-  if (!confirm('Delete this subject and all its topics? This cannot be undone.')) return;
-  await api(`/api/subjects/${id}`, 'DELETE');
-  showToast('Subject deleted', 'warning');
-  renderPage('subjects');
-}
-
-// ===== TOPIC MANAGEMENT =====
-async function openAddTopic(subjId) {
-  document.getElementById('topic-subj-id').value = subjId;
-  document.getElementById('topic-name').value = '';
-  document.getElementById('topic-notes').value = '';
-  document.getElementById('topic-days').value = '';
-  document.getElementById('topic-roi').value = '';
-  document.getElementById('topic-exam-type').value = 'both';
-  openModal('add-topic');
-}
-
-async function addTopic() {
-  const subjId = document.getElementById('topic-subj-id').value;
-  const name = document.getElementById('topic-name').value.trim();
-  if (!name) { showToast('Enter a topic name', 'warning'); return; }
-  try {
-    await checkedApi(`/api/subjects/${subjId}/topics`, 'POST', {
-      name,
-      ...optionalTopicValues(document.getElementById('topic-days').value, document.getElementById('topic-roi').value),
-      examType: document.getElementById('topic-exam-type').value,
-      notes: document.getElementById('topic-notes').value.trim(),
-    });
-    closeModal('add-topic');
-    showToast(`Topic "${name}" added!`);
-    renderPage('subjects');
-  } catch (error) { showToast(error.message, 'warning'); }
-}
-
-async function deleteTopic(subjId, topicId) {
-  if (!confirm('Delete this topic and its revision schedule?')) return;
-  await api(`/api/subjects/${subjId}/topics/${topicId}`, 'DELETE');
-  showToast('Topic deleted', 'warning');
-  renderPage('subjects');
-}
-
-async function editTopic(subjId, topicId) {
-  // Fetch topic data directly — fully self-contained, no dependency on showTopicDetail
-  const detail = await api(`/api/subjects/${subjId}/topics/${topicId}/detail`);
-  if (detail.error) { showToast('Could not load topic', 'warning'); return; }
-
-  const topic = detail.topic;
-  const subj = detail.subject;
-  const currentName = topic.name;
-  const currentHours = topic.estimatedHours ?? '';
-  const currentRoi = topic.roi || '';
-  const currentExamType = topic.examType || 'both';
-
-  const statusMap = {
-    'not-started': { badge: 'badge-accent', text: 'Not Started' },
-    'learning': { badge: 'badge-yellow', text: 'Currently Learning' },
-    'completed': { badge: 'badge-green', text: 'Completed — Revision Active' },
-    'pipeline-complete': { badge: 'badge-cyan', text: 'Pipeline Complete' }
-  };
-  const st = statusMap[topic.status] || statusMap['not-started'];
-
-  const roiOptions = ['', 'very-high', 'high', 'medium', 'low'];
-  const roiLabels = { '': 'Not set (optional)', 'very-high': 'Very High ROI', 'high': 'High ROI', 'medium': 'Medium ROI', 'low': 'Low ROI' };
-  const optionsHtml = roiOptions.map(r =>
-    `<option value="${r}" ${r === currentRoi ? 'selected' : ''}>${roiLabels[r]}</option>`
-  ).join('');
-  const examTypeOptions = [
-    { v: 'both',    l: 'Both (Prelims + Mains)' },
-    { v: 'prelims', l: 'Prelims Only — skip MVA & MAINS' },
-    { v: 'mains',   l: 'Mains Only — skip MCQ & MCQA' },
-  ];
-  const examTypeHtml = examTypeOptions.map(o =>
-    `<option value="${o.v}" ${o.v === currentExamType ? 'selected' : ''}>${o.l}</option>`
-  ).join('');
-
-  let html = '';
-
-  // Status info bar
-  html += `<div style="margin-bottom: 14px;">
-    <span class="badge ${st.badge}">${st.text}</span>
-    ${topicRoiBadge(topic.roi)}
-  </div>`;
-
-  // Edit form
-  html += `
-    <div style="background:var(--card); border:1px solid var(--border); border-radius:10px; padding:16px; margin-bottom:16px;">
-      <div style="font-weight:600; font-size:13px; margin-bottom:12px; color:var(--accent2);">✏️ Edit Topic</div>
-      <div class="form-group" style="margin-bottom:10px;">
-        <label class="form-label">Topic Name</label>
-        <input type="text" class="form-input" id="edit-topic-name" value="${currentName.replace(/"/g, '&quot;')}">
-      </div>
-      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:12px;">
-        <div class="form-group" style="margin-bottom:0;">
-          <label class="form-label">Learning hours (optional)</label>
-          <input type="number" class="form-input" id="edit-topic-days" value="${currentHours}" min="0.01" max="100" step="0.01" placeholder="Not set">
-        </div>
-        <div class="form-group" style="margin-bottom:0;">
-          <label class="form-label">ROI Priority</label>
-          <select class="form-select" id="edit-topic-roi">${optionsHtml}</select>
-        </div>
-      </div>
-      <div class="form-group" style="margin-bottom:12px;">
-        <label class="form-label">Exam Type</label>
-        <select class="form-select" id="edit-topic-exam-type">${examTypeHtml}</select>
-      </div>
-      <div style="display:flex; gap:8px;">
-        <button class="btn btn-primary btn-sm" onclick="saveTopicEdit('${subjId}','${topicId}')">Save</button>
-        <button class="btn btn-sm" onclick="showTopicDetail('${subjId}','${topicId}')">Cancel</button>
-      </div>
-    </div>`;
-
-  // Set modal content and open
-  document.getElementById('detail-title').textContent = `${topic.name} — ${subj.name}`;
-  document.getElementById('detail-content').innerHTML = html;
-  openModal('topic-detail');
-  document.getElementById('edit-topic-name').focus();
-  document.getElementById('edit-topic-name').select();
-}
-
-async function saveTopicEdit(subjId, topicId) {
-  const name = document.getElementById('edit-topic-name').value.trim();
-  const hours = document.getElementById('edit-topic-days').value;
-  const roi = document.getElementById('edit-topic-roi').value;
-  const examType = document.getElementById('edit-topic-exam-type').value;
-  if (!name) { showToast('Name cannot be empty', 'warning'); return; }
-  try {
-    await checkedApi(`/api/subjects/${subjId}/topics/${topicId}`, 'PUT', { name, ...optionalTopicValues(hours, roi), examType });
-    showToast('Topic updated!');
-    showTopicDetail(subjId, topicId);
-    renderPage('subjects');
-  } catch (error) { showToast(error.message, 'warning'); }
-}
-
-async function learningAction(subjId, topicId, action) {
-  const key = `${subjId}:${topicId}`;
-  if (learningActions.has(key)) return;
-  learningActions.add(key);
-  try {
-    const result = await checkedApi(`/api/subjects/${subjId}/topics/${topicId}/${action}`, 'POST');
-    if (result.limitReached) throw new Error('This learning stream is busy. Finish its current topic first.');
-    showToast(action === 'pause' ? 'Learning paused and elapsed time saved.' : action === 'complete' ? 'Learning finished. Revision activities are now earned.' : 'Learning timer started.');
-    renderAll();
-    const modal = document.getElementById('modal-topic-detail');
-    if (activeTopicDetail?.subjectId === subjId && activeTopicDetail?.topicId === topicId && modal?.classList.contains('show')) {
-      await showTopicDetail(subjId, topicId);
-    }
-    return result;
-  } catch (error) {
-    showToast(error.message || 'Learning action failed. Please retry.', 'warning');
-  } finally {
-    learningActions.delete(key);
-  }
-}
-
-async function startLearning(subjId, topicId) {
-  return learningAction(subjId, topicId, 'start');
-}
-
-async function pauseLearning(subjId, topicId) {
-  return learningAction(subjId, topicId, 'pause');
-}
-
-async function completeLearning(subjId, topicId) {
-  return learningAction(subjId, topicId, 'complete');
-}
-
-async function resetTopic(subjId, topicId) {
-  if (!confirm('Reset this topic? All revision progress will be lost.')) return;
-  try {
-    await checkedApi(`/api/subjects/${subjId}/topics/${topicId}/reset`, 'POST');
-    showToast('Topic reset', 'info');
-    renderAll();
-    if (activeTopicDetail?.topicId === topicId) await showTopicDetail(subjId, topicId);
-  } catch (error) { showToast(error.message, 'warning'); }
-}
-
-// ===== CONFIDENCE PICKER =====
-function showConfidencePicker(type, onPick, onCancel) {
-  document.getElementById('conf-picker')?.remove();
-  document.getElementById('conf-backdrop')?.remove();
-
-  const backdrop = document.createElement('div');
-  backdrop.id = 'conf-backdrop';
-  backdrop.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:9998';
-
-  const picker = document.createElement('div');
-  picker.id = 'conf-picker';
-  picker.style.cssText = [
-    'position:fixed;top:50%;left:50%;transform:translate(-50%,-50%)',
-    'background:var(--card);border:1px solid var(--border);border-radius:14px',
-    'padding:22px 24px;z-index:9999;text-align:center',
-    'box-shadow:0 8px 32px rgba(0,0,0,.35);min-width:270px',
-  ].join(';');
-  picker.innerHTML = `
-    <div style="font-size:15px;font-weight:700;margin-bottom:4px;color:var(--text1)">${type} — How was it?</div>
-    <div style="font-size:11px;color:var(--text3);margin-bottom:18px">Rate your recall to tune the next review interval</div>
-    <div style="display:flex;gap:10px;justify-content:center">
-      <button id="conf-hard" style="padding:9px 16px;border-radius:9px;border:none;background:#c0392b;color:#fff;cursor:pointer;font-size:13px;font-weight:700">😰 Hard</button>
-      <button id="conf-okay" style="padding:9px 16px;border-radius:9px;border:none;background:#d68910;color:#fff;cursor:pointer;font-size:13px;font-weight:700">😐 Okay</button>
-      <button id="conf-easy" style="padding:9px 16px;border-radius:9px;border:none;background:#1e8449;color:#fff;cursor:pointer;font-size:13px;font-weight:700">😊 Easy</button>
-    </div>
-    <div style="margin-top:12px;font-size:10px;color:var(--text3)">Hard → shorter interval · Easy → longer interval</div>
-  `;
-
-  const cleanup = () => {
-    document.getElementById('conf-picker')?.remove();
-    document.getElementById('conf-backdrop')?.remove();
-  };
-
-  picker.querySelector('#conf-hard').onclick = () => { cleanup(); onPick(1); };
-  picker.querySelector('#conf-okay').onclick = () => { cleanup(); onPick(2); };
-  picker.querySelector('#conf-easy').onclick = () => { cleanup(); onPick(3); };
-  backdrop.onclick = () => { cleanup(); if (onCancel) onCancel(); };
-
-  document.body.appendChild(backdrop);
-  document.body.appendChild(picker);
-}
-
-// ===== REVISION TOGGLE =====
-async function toggleRevision(topicId, type) {
-  const data = await api('/api/data');
-  const key = `${topicId}_${type}`;
-  if (data.completedRevisions && data.completedRevisions[key]) {
-    await api('/api/revisions/unmark', 'POST', { topicId, type });
-    renderAll();
-  } else {
-    const ratesConfidence = ['R1', 'R3', 'R7'].includes(type);
-    if (ratesConfidence) {
-      showConfidencePicker(type, async (confidence) => {
-        await api('/api/revisions/mark', 'POST', { topicId, type, confidence });
-        const label = confidence === 1 ? 'Hard' : confidence === 3 ? 'Easy' : 'Okay';
-        showToast(`${type} done! (${label})`);
-        renderAll();
-      });
-    } else {
-      await api('/api/revisions/mark', 'POST', { topicId, type, confidence: 2 });
-      showToast(`${type} marked done!`);
-      renderAll();
-    }
-  }
-}
-
-async function toggleHoliday(dateStr) {
-  const result = await api('/api/holidays/toggle', 'POST', { date: dateStr });
-  if (result.error) { showToast(result.error, 'warning'); return; }
-  showToast(result.isHoliday ? `${dateStr} → 12hr day` : `${dateStr} → back to normal`, result.isHoliday ? 'success' : 'warning');
-  renderAll();
-}
-
-async function markRevisionDone(topicId, type) {
-  const ratesConfidence = ['R1', 'R3', 'R7'].includes(type);
-  if (ratesConfidence) {
-    showConfidencePicker(type, async (confidence) => {
-      await api('/api/revisions/mark', 'POST', { topicId, type, confidence });
-      const label = confidence === 1 ? 'Hard' : confidence === 3 ? 'Easy' : 'Okay';
-      showToast(`${type} done! (${label})`);
-      renderAll();
-    });
-  } else {
-    await api('/api/revisions/mark', 'POST', { topicId, type, confidence: 2 });
-    showToast(`${type} marked done!`);
-    renderAll();
-  }
-}
-
-// ===== SHOW TOPIC DETAIL / TIMELINE =====
-async function showTopicDetail(subjId, topicId, focusLinks = false) {
-  const requestId = ++topicDetailRequest;
-  const [detail, allData] = await Promise.all([
-    api(`/api/subjects/${subjId}/topics/${topicId}/detail`), api('/api/data')
-  ]);
-  if (requestId !== topicDetailRequest) return;
-  if (detail.error || allData.error) { showToast(detail.error || allData.error, 'warning'); return; }
-  const previous = captureTopicDetail(subjId, topicId);
-  activeTopicDetail = { subjectId: subjId, topicId };
-
-
-  const topic = detail.topic;
-  const subj = detail.subject;
-  const schedule = detail.schedule;
-
-  document.getElementById('detail-title').textContent = `${topic.name} — ${subj.name}`;
-
-  let html = '';
-
-  // Status info
-  const statusMap = {
-    'not-started': { badge: 'badge-accent', text: 'Not Started' },
-    'learning': { badge: 'badge-yellow', text: 'Currently Learning' },
-    'completed': { badge: 'badge-green', text: 'Completed — Revision Active' },
-    'pipeline-complete': { badge: 'badge-cyan', text: 'Pipeline Complete' }
-  };
-  const st = statusMap[topic.status];
-  html += `<div style="margin-bottom: 14px;">
-    <span class="badge ${st.badge}">${st.text}</span>
-    ${topicRoiBadge(topic.roi)}
-    ${plannerBadge(plannerSubject(subj))}
-  </div>`;
-
-  if (topic.notes) {
-    html += `<div style="font-size:12px; color: var(--text2); margin-bottom: 14px; padding: 10px; background: var(--bg); border-radius: 6px;">${topic.notes}</div>`;
-  }
-
-  if (topic.startDate) html += `<div style="font-size:12px; color:var(--text2); margin-bottom:4px;">Started: ${formatDate(topic.startDate)}</div>`;
-  if (topic.completionDate) html += `<div style="font-size:12px; color:var(--text2); margin-bottom:14px;">Completed: ${formatDate(topic.completionDate)}</div>`;
-
-  const actualHours = Number(detail.actualHours ?? detail.loggedHours) || 0;
-  html += `<div class="learning-progress">
-    <div style="font-weight:600;margin-bottom:8px;">Actual learning</div>
-    ${learningTimerMarkup(topic)}
-    <div class="planner-meta">${actualHours.toFixed(2)}h logged${Number.isFinite(topic.estimatedHours) && topic.estimatedHours > 0 ? ` · ${Math.max(0, topic.estimatedHours - actualHours).toFixed(2)}h remaining of your ${topic.estimatedHours}h estimate` : ''}</div>
-    <div class="planner-meta">Stopwatch time is included in logged time when paused or finished; do not log the same session twice.</div>
-  </div>`;
-
-  // Timeline — only show active stages
-  if (schedule) {
-    const resolvedStages = detail.resolvedStages || [];
-    html += `<div style="font-weight:600; font-size:14px; margin-bottom:12px;">Revision Timeline <span style="font-size:11px; font-weight:400; color:var(--text3);">(${resolvedStages.length} stages active)</span></div>`;
-    html += `<div class="timeline-track">`;
-
-    const keyMap = {R1:'r1',PYQ:'pyq',ERA:'era',R3:'r3',MN:'mn',CA:'ca',MCQ:'mcq',MCQA:'mcqa',R7:'r7',MVA:'mva',MAINS:'mains',R30:'r30'};
-    resolvedStages.forEach(stageCode => {
-      const key = keyMap[stageCode];
-      const step = schedule[key];
-      if (!step) return;
-      const nodeClass = step.done ? 'done' : (step.isToday || step.overdue) ? 'active' : 'pending';
-      const dateLabel = step.isToday ? 'TODAY' : formatDate(step.date);
-      const overdueTag = step.overdue ? '<span class="badge badge-red" style="font-size:9px">OVERDUE</span>' : '';
-
-      html += `<div class="timeline-node ${nodeClass}">
-        <div style="display:flex; justify-content:space-between; align-items:center;">
-          <div>
-            <div style="font-size:13px; font-weight:600;">${step.label} ${overdueTag}</div>
-            <div style="font-size:11px; color:var(--text3); margin-top:2px;">${dateLabel}</div>
-          </div>
-          <div>
-            ${step.done
-              ? '<span class="badge badge-green">Done</span>'
-              : step.canMark === false ? '<span class="planner-stage-note">Waiting for prerequisite work</span>'
-              : `<button class="btn btn-sm btn-success" onclick="markRevisionDone('${topic.id}','${step.type}');setTimeout(()=>showTopicDetail('${subjId}','${topicId}'),300);">Mark Done</button>`
-            }
-          </div>
-        </div>
-      </div>`;
-    });
-    html += `</div>`;
-  }
-
-  // Active Stages Customization
-  const allStages = ['R1','PYQ','ERA','R3','MN','MCQ','MCQA','R7','MVA','MAINS','R30'];
-  const activeStages = detail.resolvedStages || allStages;
-  html += `<details style="margin-top:14px; margin-bottom:14px;">
-    <summary style="font-size:13px; font-weight:600; cursor:pointer; color:var(--text2);">Customize Active Stages</summary>
-    <div style="display:flex; flex-wrap:wrap; gap:6px; margin-top:10px;" id="stage-picker-${topicId}">`;
-  allStages.forEach(s => {
-    const checked = activeStages.includes(s);
-    html += `<label style="display:flex; align-items:center; gap:4px; font-size:12px; padding:4px 8px; background:var(--bg); border-radius:4px; cursor:pointer;">
-      <input type="checkbox" value="${s}" ${checked ? 'checked' : ''} style="accent-color:var(--accent);"> ${s}
-    </label>`;
-  });
-  html += `</div>
-    <button class="btn btn-sm btn-primary" style="margin-top:8px;" onclick="saveTopicStages('${subjId}','${topicId}')">Save Stages</button>
-  </details>`;
-
-  const evidence = detail.evidence;
-  html += `<div style="margin:14px 0;display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
-    <button class="btn btn-sm" onclick="openPreparation('${subjId}','${topicId}')">Strategy &amp; Evidence</button>
-    <span style="font-size:12px;color:var(--text2);">${evidence?.attempts || 0} assessments | ${evidence?.openRepairs || 0} open repairs</span>
-  </div>`;
-
-  // CA Links
-  const links = topic.links || [];
-  html += `<div style="margin-top:14px;">
-    <div style="font-weight:600; font-size:14px; margin-bottom:10px;">Current Affairs Links <span class="badge badge-cyan" style="font-size:10px;">${links.length}</span></div>`;
-  const readCount = links.filter(l => l.read).length;
-  if (links.length > 0) {
-    html += `<div style="font-size:11px; color:var(--text3); margin-bottom:6px;">${readCount}/${links.length} read</div>`;
-    links.forEach(link => {
-      const readStyle = link.read ? 'opacity:0.6;' : '';
-      const titleStyle = link.read ? 'text-decoration:line-through;' : '';
-      html += `<div style="display:flex; align-items:center; padding:8px 10px; background:var(--bg); border-radius:6px; margin-bottom:6px; ${readStyle}">
-        <div class="task-check ${link.read ? 'done' : ''}" style="width:18px; height:18px; margin-right:8px; cursor:pointer; flex-shrink:0;" onclick="toggleLinkRead('${subjId}','${topicId}','${link.id}')"></div>
-        <div style="min-width:0; flex:1;">
-          <a href="${link.url}" target="_blank" style="font-size:12px; color:var(--accent2); text-decoration:none; display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; ${titleStyle}">${link.title || link.url}</a>
-          <div style="font-size:10px; color:var(--text3);">${link.dateAdded}</div>
-        </div>
-        <button class="btn btn-sm btn-danger" style="margin-left:8px; padding:2px 6px; font-size:10px;" onclick="deleteLink('${subjId}','${topicId}','${link.id}')">x</button>
-      </div>`;
-    });
-  }
-  html += `<div style="display:flex; gap:6px; margin-top:8px;">
-    <input type="text" id="link-url-${topicId}" placeholder="Paste URL" class="form-input" style="flex:2; font-size:11px;">
-    <input type="text" id="link-title-${topicId}" placeholder="Title" class="form-input" style="flex:1; font-size:11px;">
-    <button class="btn btn-sm btn-primary" onclick="addLink('${subjId}','${topicId}')">Add</button>
-  </div></div>`;
-
-  // Related Topics
-  const related = detail.relatedTopics || [];
-  html += `<div style="margin-top:14px;">
-    <div style="font-weight:600; font-size:14px; margin-bottom:10px;">Related Topics <span class="badge badge-purple" style="font-size:10px;">${related.length}</span></div>`;
-  if (related.length > 0) {
-    related.forEach(r => {
-      html += `<div style="display:flex; justify-content:space-between; align-items:center; padding:6px 10px; background:var(--bg); border-radius:6px; margin-bottom:4px;">
-        <span style="font-size:12px; cursor:pointer; color:var(--text1);" onclick="showTopicDetail('${r.subjectId}','${r.topicId}')">
-          <span style="display:inline-block; width:8px; height:8px; border-radius:50%; background:${r.subjectColor}; margin-right:6px;"></span>${r.topicName} <span style="color:var(--text3); font-size:10px;">${r.subjectName}</span>
-        </span>
-        <button class="btn btn-sm btn-danger" style="padding:2px 6px; font-size:10px;" onclick="removeRelated('${subjId}','${topicId}','${r.topicId}')">x</button>
-      </div>`;
-    });
-  }
-  html += `<div class="related-search">
-    <label class="form-label" for="related-search-${topicId}">Search topics across all subjects</label>
-    <input type="search" id="related-search-${topicId}" class="form-input" placeholder="Topic or subject name" autocomplete="off" oninput="updateRelatedSearch('${topicId}',this.value)" aria-controls="related-results-${topicId}">
-    <div id="related-results-${topicId}" class="related-results" aria-label="Matching topics"></div>
-    <p id="related-selected-${topicId}" class="planner-meta" role="status"></p>
-    <button class="btn btn-sm btn-primary" id="related-link-${topicId}" disabled onclick="addRelated('${subjId}','${topicId}')">Link selected topic</button>
-    <p id="related-feedback-${topicId}" role="status" aria-live="polite"></p>
-  </div></div>`;
-
-  // Actions
-  html += `<div style="margin-top:16px; display:flex; gap:8px; flex-wrap:wrap;">`;
-  const canStart = plannerCanStart(plannerSubject(subj), (allData.subjects || []).map(plannerSubject));
-  html += learningControlsMarkup(subjId, topic, canStart);
-  html += `<button class="btn btn-sm" onclick="editTopic('${subjId}','${topicId}')" style="margin-right:auto;">✏️ Edit</button>`;
-  html += `<button class="btn btn-danger btn-sm" onclick="resetTopic('${subjId}','${topicId}');">Reset</button>`;
-  html += `<button class="btn btn-danger btn-sm" onclick="deleteTopic('${subjId}','${topicId}');closeModal('topic-detail');">Delete</button>`;
-  html += `</div>`;
-
-  document.getElementById('detail-content').innerHTML = html;
-  openModal('topic-detail');
-  if (focusLinks) {
-    const urlInput = document.getElementById(`link-url-${topicId}`);
-    urlInput.scrollIntoView({ block: 'center' });
-    urlInput.focus({ preventScroll: true });
-  }
-
-  const excluded = new Set([topicId, ...(topic.relatedTopicIds || []), ...related.map(item => item.topicId)]);
-  relatedSearchState = {
-    subjectId: subjId, topicId, query: previous?.query || '', selectedId: previous?.selectedId || null,
-    candidates: (allData.subjects || []).flatMap(subject => (subject.topics || []).filter(candidate => !excluded.has(candidate.id)).map(candidate => ({ id: candidate.id, name: candidate.name, subjectName: subject.name })))
-  };
-  restoreTopicDetail(previous);
-  updateRelatedSearch(topicId, relatedSearchState.query);
-}
-
-async function saveTopicStages(subjId, topicId) {
-  const container = document.getElementById(`stage-picker-${topicId}`);
-  const checked = [...container.querySelectorAll('input:checked')].map(cb => cb.value);
-  await api(`/api/subjects/${subjId}/topics/${topicId}`, 'PUT', { activeStages: checked.length > 0 ? checked : null });
-  showToast('Stages updated!');
-  showTopicDetail(subjId, topicId);
-}
-
-async function addLink(subjId, topicId) {
-  const url = document.getElementById(`link-url-${topicId}`).value.trim();
-  const title = document.getElementById(`link-title-${topicId}`).value.trim();
-  if (!url) { showToast('Enter a URL', 'warning'); return; }
-  await api(`/api/subjects/${subjId}/topics/${topicId}/links`, 'POST', { url, title: title || url });
-  showTopicDetail(subjId, topicId);
-}
-
-async function toggleLinkRead(subjId, topicId, linkId) {
-  await api(`/api/subjects/${subjId}/topics/${topicId}/links/${linkId}/toggle-read`, 'POST');
-  showTopicDetail(subjId, topicId);
-}
-
-async function deleteLink(subjId, topicId, linkId) {
-  await api(`/api/subjects/${subjId}/topics/${topicId}/links/${linkId}`, 'DELETE');
-  showTopicDetail(subjId, topicId);
-}
-
-async function addRelated(subjId, topicId) {
-  if (relatedSearchState?.topicId !== topicId || relatedSearchState?.subjectId !== subjId) return;
-  const candidate = relatedSearchState.candidates.find(item => item.id === relatedSearchState.selectedId);
-  if (!candidate) { relatedMessage(topicId, 'Select a search result before linking.', true); return; }
-  const button = document.getElementById(`related-link-${topicId}`);
-  if (button.disabled) return;
-  button.disabled = true;
-  try {
-    await checkedApi(`/api/subjects/${subjId}/topics/${topicId}/related`, 'POST', { relatedTopicId: candidate.id });
-    relatedSearchState.selectedId = null;
-    await showTopicDetail(subjId, topicId);
-    relatedMessage(topicId, `Linked “${candidate.name}”.`);
-    showToast('Related topic linked.');
-  } catch (error) {
-    relatedMessage(topicId, error.message || 'Link failed. Please retry.', true);
-    showToast(error.message || 'Link failed.', 'warning');
-  } finally {
-    if (relatedSearchState?.topicId === topicId) button.disabled = !relatedSearchState.selectedId;
-  }
-}
-
-async function removeRelated(subjId, topicId, relatedId) {
-  try {
-    await checkedApi(`/api/subjects/${subjId}/topics/${topicId}/related/${relatedId}`, 'DELETE');
-    await showTopicDetail(subjId, topicId);
-    relatedMessage(topicId, 'Related topic unlinked.');
-    showToast('Related topic unlinked.');
-  } catch (error) {
-    relatedMessage(topicId, error.message || 'Unlink failed. Please retry.', true);
-    showToast(error.message || 'Unlink failed.', 'warning');
-  }
-}
-
-async function logStudyHours(topicId, hours) {
-  const h = parseFloat(hours);
-  if (!h || h <= 0) { showToast('Enter valid hours', 'warning'); return; }
-  await api('/api/study-logs', 'POST', { topicId, hours: h });
-  showToast(`Logged ${h}h!`, 'success');
-  // Re-render today page to update time budget live
-  renderToday();
-}
-
-// ===== RENDER HELPERS =====
-function renderTimeBudgetActivities(activities) {
-  const pending = activities.filter(a => !a.done);
-  if (pending.length === 0) return '';
-  const colors = {revision: 'var(--red)', learning: 'var(--accent2)', cumulative_sectional: 'var(--purple)', cumulative_subject: 'var(--cyan)', subject_cycle: 'var(--emerald)'};
-  const items = pending.map(a => {
-    let label;
-    if (a.category === 'revision') label = a.revType + ' · ' + a.topicName;
-    else if (a.category === 'learning') label = '📖 ' + a.topicName;
-    else if (a.category === 'cumulative_sectional') label = '🔄 Sectional R' + a.round;
-    else if (a.category === 'subject_cycle') label = '📚 ' + (a.label || a.subjectName);
-    else if (a.category === 'reserve') label = a.label || a.subjectName || 'Reserved study time';
-    else label = '🔄 ' + a.subjectName + ' R' + a.round;
-    const color = colors[a.category] || 'var(--text3)';
-    const warn = a.overdue ? ' ⚠️' : '';
-    return '<span style="font-size:10px; padding:2px 6px; border-radius:3px; background:var(--bg); border-left:3px solid ' + color + ';">' + plannerEscape(label) + ' <strong>' + plannerEscape(a.hours) + 'h ' + (a.isActual ? 'logged' : 'planned') + '</strong>' + warn + '</span>';
-  });
-  return '<div style="margin-top:10px; display:flex; flex-wrap:wrap; gap:4px;">' + items.join('') + '</div>';
-}
-
-function renderTaskItem(t) {
-  const typeColors = { R1: 'red', PYQ: 'cyan', ERA: 'pink', R3: 'orange', MN: 'lime', CA: 'purple', MCQ: 'teal', MCQA: 'indigo', R7: 'yellow', MVA: 'emerald', R30: 'blue', MAINS: 'accent' };
-  return `<div class="task-item ${t.overdue ? 'overdue' : ''}" style="cursor:pointer;" onclick="showTopicDetail('${t.subjectId}','${t.topicId}')">
-    ${plannerStageControl(t)}
-    <div class="task-info">
-      <div class="task-name ${t.done ? 'done-text' : ''}">${plannerEscape(t.topicName)}</div>
-      <div class="task-meta">${plannerEscape(t.subjectName)} · ${plannerEscape(t.label)}${Number.isFinite(t.hours) ? ' · ' + plannerEscape(t.hours) + 'h planned session' : ''}${t.isProjected ? ' · Forecast only' : ''}${t.overdue ? ' · <span style="color:var(--red)">OVERDUE (' + formatDate(t.date) + ')</span>' : ''}</div>
-    </div>
-    <span class="badge badge-${typeColors[t.type] || 'accent'} task-badge">${t.type}</span>
-  </div>`;
-}
-
-// ===== RENDER: DASHBOARD =====
-async function renderDashboard() {
-  const [data] = await Promise.all([api('/api/dashboard'), refreshPlannerTarget()]);
-  const today = data.today;
-  const dayNames = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-  const dow = parseDate(today).getDay();
-  const dayType = data.isWeekend;
-  const dashHoliday = data.isHoliday;
-  const dashLabel = dashHoliday ? '12HR DAY - Extended Session' : dayType ? 'WEEKEND - Extended Session' : 'WEEKDAY';
-
-  document.getElementById('dash-day-type').innerHTML = `
-    <span>${dayNames[dow]}, ${formatDate(today)}</span>
-    <span class="day-type-badge ${dayType ? 'weekend-badge' : 'weekday-badge'}">${dashLabel}</span>
-  `;
-
-  const s = data.stats;
-  document.getElementById('dash-stats').innerHTML = `
-    <div class="stat-card blue"><div class="stat-label">Total Topics</div><div class="stat-value">${s.totalTopics}</div><div class="stat-sub">${s.totalSubjects ?? 0} subjects</div></div>
-    <div class="stat-card green"><div class="stat-label">Completed</div><div class="stat-value">${s.completed}</div><div class="stat-sub">learning: ${s.learning}</div></div>
-    <div class="stat-card orange"><div class="stat-label">Due Today</div><div class="stat-value">${s.todayTasks}</div><div class="stat-sub">${s.todayDone} done</div></div>
-    <div class="stat-card red"><div class="stat-label">Overdue</div><div class="stat-value">${s.overdue}</div><div class="stat-sub">catch up needed</div></div>
-    <div class="stat-card accent"><div class="stat-label">Revisions Done</div><div class="stat-value">${s.totalRevisions}</div><div class="stat-sub">total all-time</div></div>
-  `;
-
-  document.getElementById('dash-due-count').textContent = s.todayTasks + s.overdue;
-
-  // Exam Countdown
-  const examEl = document.getElementById('dash-exam-countdown');
-  if (examEl) {
-    const ei = data.examInfo || {};
-    const dte = ei.daysToExam || {};
-    if (dte.prelims !== undefined || dte.mains !== undefined) {
-      let html = '<div style="display:flex; gap:12px; flex-wrap:wrap;">';
-      if (dte.prelims !== undefined) {
-        const col = dte.prelims <= 30 ? 'var(--red)' : dte.prelims <= 90 ? 'var(--orange)' : 'var(--green)';
-        html += `<div class="stat-card" style="border-left-color:${col}; flex:1; min-width:140px;"><div class="stat-label">Prelims</div><div class="stat-value" style="color:${col}">${dte.prelims}d</div><div class="stat-sub">${ei.examDates.prelims}</div></div>`;
-      }
-      if (dte.mains !== undefined) {
-        const col = dte.mains <= 60 ? 'var(--red)' : dte.mains <= 120 ? 'var(--orange)' : 'var(--green)';
-        html += `<div class="stat-card" style="border-left-color:${col}; flex:1; min-width:140px;"><div class="stat-label">Mains</div><div class="stat-value" style="color:${col}">${dte.mains}d</div><div class="stat-sub">${ei.examDates.mains}</div></div>`;
-      }
-      html += '</div>';
-      const ms = ei.milestones || {};
-      if (ms.r3Window) {
-        const r3days = Math.ceil((new Date(ms.r3Window) - new Date(today)) / 86400000);
-        const r4days = Math.ceil((new Date(ms.r4Window) - new Date(today)) / 86400000);
-        html += `<div style="display:flex; gap:8px; margin-top:8px; flex-wrap:wrap;">`;
-        html += `<span class="badge badge-orange" style="font-size:11px;">R3 window in ${r3days}d</span>`;
-        html += `<span class="badge badge-red" style="font-size:11px;">R4 window in ${r4days}d</span>`;
-        html += `</div>`;
-      }
-      // Feasibility warnings
-      const feas = ei.feasibility || {};
-      if (feas.warnings && feas.warnings.length > 0) {
-        const statusColor = feas.status === 'behind' ? 'var(--red)' : feas.status === 'unknown' ? 'var(--yellow)' : 'var(--green)';
-        const statusLabel = feas.status === 'behind' ? 'Activity scheduling warnings' : feas.status === 'unknown' ? 'Forecast incomplete' : 'Activity scheduling notes';
-        html += `<div style="margin-top:12px; padding:10px 14px; background:${feas.status === 'behind' ? 'var(--red-bg, rgba(239,68,68,0.1))' : 'var(--green-bg, rgba(34,197,94,0.1))'}; border-left:3px solid ${statusColor}; border-radius:6px;">`;
-        html += `<div style="font-weight:600; font-size:13px; color:${statusColor}; margin-bottom:6px;">${statusLabel}</div>`;
-        feas.warnings.forEach(w => {
-          html += `<div style="font-size:12px; color:var(--text2); margin-bottom:4px;">
-            <span style="color:var(--red); margin-right:4px;">!</span> ${plannerEscape(w.message)}
-          </div>`;
-          if (w.topics && w.topics.length > 0) {
-            html += `<div style="font-size:11px; color:var(--text3); margin-left:16px; margin-bottom:4px;">${w.topics.slice(0,5).join(', ')}${w.topics.length > 5 ? ` +${w.topics.length-5} more` : ''}</div>`;
-          }
-        });
-        html += `</div>`;
-      }
-      examEl.innerHTML = html;
-    } else {
-      examEl.innerHTML = '<div style="font-size:12px; color:var(--text3);">Set exam dates in Settings for countdown</div>';
-    }
-  }
-
-  // Time Budget Card
-  const tb = data.timeBudget;
-  if (tb) {
-    const pct = tb.utilization;
-    const barColor = tb.overloaded ? 'var(--red)' : pct > 80 ? 'var(--yellow)' : 'var(--green)';
-    const spillover = tb.spilloverHours || 0;
-    const spillItems = tb.spilloverItems || [];
-    const statusText = tb.overloaded
-      ? `<span style="color:var(--red); font-weight:600;">OVERLOADED by ${tb.overloadHours}h</span>`
-      : `<span style="color:var(--green);">${tb.remaining}h free</span>`;
-    const spillDetail = spillItems.map(s => `${s.label} ${s.hours}h`).join(', ');
-    const spilloverText = spillover > 0
-      ? `<div style="margin-top:8px; padding:6px 10px; background:rgba(255,165,0,0.1); border-left:3px solid var(--orange, orange); border-radius:4px; font-size:11px; color:var(--text2);">
-          ↪ Unallocated work: <strong>${spillover}h</strong> · ${spillDetail}
-        </div>`
-      : '';
-
-    document.getElementById('dash-time-budget').innerHTML = `
-      <div class="planner-budget-grid">
-        <div style="text-align:center; padding:8px; background:var(--bg); border-radius:6px;">
-          <div style="font-size:10px; color:var(--text3); text-transform:uppercase;">Budget</div>
-          <div style="font-size:18px; font-weight:700; color:var(--text1);">${tb.budget}h</div>
-        </div>
-        <div style="text-align:center; padding:8px; background:var(--bg); border-radius:6px;">
-          <div style="font-size:10px; color:var(--text3); text-transform:uppercase;">Revisions</div>
-          <div style="font-size:18px; font-weight:700; color:var(--red);">${tb.revisionHours}h</div>
-        </div>
-        <div style="text-align:center; padding:8px; background:var(--bg); border-radius:6px;">
-          <div style="font-size:10px; color:var(--text3); text-transform:uppercase;">Learning</div>
-          <div style="font-size:18px; font-weight:700; color:var(--accent2);">${tb.learningHours}h</div>
-          ${spillover > 0 ? `<div style="font-size:9px; color:orange;">Unallocated work: ${spillover}h</div>` : ''}
-        </div>
-        <div style="text-align:center; padding:8px; background:var(--bg); border-radius:6px;">
-          <div style="font-size:10px; color:var(--text3); text-transform:uppercase;">Cumulative</div>
-          <div style="font-size:18px; font-weight:700; color:var(--purple);">${tb.cumulativeHours}h</div>
-        </div>
-      </div>
-      <div style="background:var(--bg2); border-radius:4px; height:8px; overflow:hidden; margin-bottom:8px;">
-        <div style="height:100%; width:${Math.min(100, pct)}%; background:${barColor}; border-radius:4px; transition:width 0.3s;"></div>
-      </div>
-      <div style="display:flex; justify-content:space-between; font-size:11px; color:var(--text3);">
-        <span>${tb.totalHours}h / ${tb.budget}h planned (${pct}%)</span>
-        ${statusText}
-      </div>
-      ${plannerBudgetLabel(tb)}
-      ${spilloverText}
-      ${tb.activities && tb.activities.length > 0 ? renderTimeBudgetActivities(tb.activities) : ''}
-    `;
-  }
-
-  // Due today + overdue
-  const allDue = [...data.overdueTasks, ...data.todayTasks];
-  if (allDue.length === 0) {
-    document.getElementById('dash-due-list').innerHTML = '<div class="empty-state"><div class="empty-state-text">All caught up! Nothing due today.</div></div>';
-  } else {
-    document.getElementById('dash-due-list').innerHTML = allDue.map(t => renderTaskItem(t)).join('');
-  }
-
-  // Currently learning
-  const learningTopics = data.learningTopics;
-  if (!learningTopics || learningTopics.length === 0) {
-    document.getElementById('dash-learning-list').innerHTML = '<div class="empty-state"><div class="empty-state-text">No topics in progress.<br>Go to Subjects to start learning!</div></div>';
-  } else {
-    document.getElementById('dash-learning-list').innerHTML = learningTopics.map(t => {
-      const logged = loggedLearningHours(t, data.studyLogs || []);
-      return `<div class="task-item" style="cursor:pointer;" onclick="showTopicDetail('${t.subjectId}','${t.id}')">
-        <div style="width: 4px; height: 32px; border-radius: 2px; background: ${t.subjectColor};"></div>
-        <div class="task-info">
-          <div class="task-name">${t.name}</div>
-          <div class="task-meta">${t.subjectName} · ${logged.toFixed(2)}h logged ${learningTimerMarkup(t)}</div>
-        </div>
-        <div onclick="event.stopPropagation();">${learningControlsMarkup(t.subjectId, t)}</div>
-      </div>`;
-    }).join('');
-  }
-
-  // Upcoming 7 days
-  let upcomingHtml = '';
-  if (data.upcoming) {
-    const sortedDates = Object.keys(data.upcoming).sort();
-    sortedDates.forEach(d => {
-      const tasks = data.upcoming[d];
-      const dayName = dayNames[parseDate(d).getDay()].slice(0, 3);
-      upcomingHtml += `<div style="margin-bottom:10px;">
-        <div style="font-size:12px; font-weight:600; color:var(--text2); margin-bottom:6px;">${dayName}, ${formatDateShort(d)} — ${tasks.length} task(s)</div>
-        ${tasks.map(t => `<div style="font-size:12px; padding:4px 0; display:flex; align-items:center; gap:8px;">
-          <span class="badge badge-${({R1:'red',PYQ:'cyan',ERA:'pink',R3:'orange',MN:'lime',CA:'purple',MCQ:'teal',MCQA:'indigo',R7:'yellow',MVA:'emerald',R30:'blue',MAINS:'accent'})[t.type] || 'accent'}" style="font-size:10px">${t.type}</span>
-          <span>${t.topicName}</span>
-          <span style="color:var(--text3)"> · ${t.subjectName}</span>
-        </div>`).join('')}
-      </div>`;
-    });
-  }
-  document.getElementById('dash-upcoming-list').innerHTML = upcomingHtml || '<div style="font-size:13px; color:var(--text3); padding:20px; text-align:center;">No upcoming tasks in the next 7 days</div>';
-
-  // Cumulative revision alerts on dashboard
-  const cumUpcoming = data.cumulativeUpcoming || [];
-  if (cumUpcoming.length > 0) {
-    const cumCard = document.querySelector('#dash-cumulative-card');
-    let cumHtml = '';
-    cumUpcoming.forEach(s => {
-      const daysUntil = daysBetween(today, s.date);
-      const isOverdue = s.overdue;
-      const label = s.type === 'sectional'
-        ? `Sectional Batch (${s.topicCount} topics) · Round ${s.round}`
-        : `${s.subjectName} — Full Subject · Round ${s.round}`;
-      cumHtml += `<div class="task-item ${isOverdue ? 'overdue' : ''}" style="cursor:pointer;" onclick="document.querySelector('[data-page=cumulative]').click();">
-        <div style="width: 4px; height: 32px; border-radius: 2px; background: ${s.type === 'sectional' ? 'var(--accent)' : 'var(--cyan)'};"></div>
-        <div class="task-info">
-          <div class="task-name">${label}</div>
-          <div class="task-meta">${formatDate(s.date)} · ${isOverdue ? '<span style="color:var(--red);">OVERDUE</span>' : s.isToday ? '<span style="color:var(--green);font-weight:600;">TODAY</span>' : `${daysUntil} days away`}</div>
-        </div>
-        <span class="badge badge-${s.type === 'sectional' ? 'accent' : 'cyan'}">${s.type === 'sectional' ? 'SECTIONAL' : 'SUBJECT'}</span>
-      </div>`;
-    });
-    document.getElementById('dash-cumulative-list').innerHTML = cumHtml;
-    document.getElementById('dash-cumulative-card').style.display = 'block';
-  } else {
-    document.getElementById('dash-cumulative-card').style.display = 'none';
-  }
-
-}
-
-// ===== RENDER: SUBJECTS =====
-async function renderSubjects() {
-  const [data] = await Promise.all([api('/api/data'), refreshPlannerTarget()]);
-  const container = document.getElementById('subjects-list');
-
-  if (!data.subjects || data.subjects.length === 0) {
-    container.innerHTML = '<div class="empty-state"><div class="empty-state-text">No subjects added yet.<br>Click "Add Subject" to get started.</div></div>';
-    return;
-  }
-
-  const roiOrder = { 'very-high': 0, high: 1, medium: 2, low: 3 };
-  const sorted = [...data.subjects].sort((a, b) => (roiOrder[a.roi] ?? 4) - (roiOrder[b.roi] ?? 4));
-
-  const streamSubjects = data.subjects.map(plannerSubject);
-
-  container.innerHTML = sorted.map(subj => {
-    const classified = plannerSubject(subj);
-    const slotsAvailable = plannerCanStart(classified, streamSubjects);
-    const streamName = plannerStream(classified) === 'gs' ? 'GS' : 'Optional';
-    const topicsSorted = [...subj.topics].sort((a, b) => (roiOrder[a.roi] ?? 4) - (roiOrder[b.roi] ?? 4));
-    const completed = subj.topics.filter(t => t.status === 'completed' || t.status === 'pipeline-complete').length;
-    const mastered = subj.topics.filter(t => t.status === 'pipeline-complete').length;
-    const total = subj.topics.length;
-    const pct = total > 0 ? Math.round(completed / total * 100) : 0;
-    const masteryPct = total > 0 ? Math.round(mastered / total * 100) : 0;
-    const hmTopics = subj.topics.filter(t => t.roi === 'very-high' || t.roi === 'high' || t.roi === 'medium');
-    const hmMastered = hmTopics.filter(t => t.status === 'pipeline-complete').length;
-
-    return `<div class="subject-card">
-      <div class="subject-header" onclick="this.parentElement.querySelector('.subject-body').classList.toggle('hide')">
-        <div style="display:flex; align-items:center; gap:12px;">
-          <div style="width:4px; height:28px; border-radius:2px; background:${subj.color};"></div>
-          <div>
-            <div class="subject-name">${plannerEscape(subj.name)} ${plannerBadge(classified)}</div>
-            <div style="font-size:11px; color:var(--text3);">${total} topics · ${completed} completed · ${mastered} pipeline-complete · ${topicRoiBadge(subj.roi)}${subj.ntfyTopic ? ` · <span class="badge badge-cyan" style="font-size:10px">${subj.ntfyTopic}</span>` : ''}${hmTopics.length > 0 ? ` · <span style="font-size:10px;color:${hmMastered === hmTopics.length && hmTopics.length > 0 ? 'var(--green)' : 'var(--text3)'};">VH+H+M: ${hmMastered}/${hmTopics.length}</span>` : ''}</div>
-            ${subj.notes ? `<div style="font-size:11px; color:var(--text2); margin-top:4px; max-width:420px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" title="${subj.notes.replace(/"/g, '&quot;')}">📝 ${subj.notes}</div>` : ''}
-          </div>
-        </div>
-        <div style="display:flex; align-items:center; gap:8px;">
-          <div style="width:80px;" title="Learning completion: ${pct}% · Pipeline completion: ${masteryPct}%">
-            <div class="progress-bar" style="margin-bottom:3px;"><div class="progress-fill" style="width:${pct}%; background:${subj.color};"></div></div>
-            <div class="progress-bar"><div class="progress-fill" style="width:${masteryPct}%; background:var(--cyan);"></div></div>
-          </div>
-          <span style="font-size:12px; color:var(--text3);">${pct}%</span>
-          <button class="btn btn-sm" onclick="event.stopPropagation();openAddTopic('${subj.id}')">+ Topic</button>
-          <button class="btn btn-sm" onclick="event.stopPropagation();editSubjectNtfy('${subj.id}','${(subj.ntfyTopic || '').replace(/'/g, "\\'")}')" title="Set ntfy channel">Notify</button>
-          <button class="btn btn-sm btn-danger btn-icon" onclick="event.stopPropagation();deleteSubject('${subj.id}')" title="Delete Subject">🗑️</button>
-        </div>
-      </div>
-      <div class="subject-body">
-        ${topicsSorted.length === 0
-          ? '<div style="padding:12px 0; font-size:12px; color:var(--text3); text-align:center;">No topics yet. Click "+ Topic" to add micro-topics.</div>'
-          : `<table><thead><tr><th>Topic</th><th>ROI</th><th>Status</th><th>Actual learning</th><th>Actions</th></tr></thead><tbody>
-            ${topicsSorted.map(t => {
-              const statusBadge = {
-                'not-started': '<span class="badge badge-accent">Not Started</span>',
-                'learning': '<span class="badge badge-yellow">Learning</span>',
-                'completed': '<span class="badge badge-green">Revising</span>',
-                'pipeline-complete': '<span class="badge badge-cyan">Pipeline Complete</span>'
-              }[t.status];
-              const roiBadge = topicRoiBadge(t.roi);
-              let actions = `<button class="btn btn-sm" onclick="event.stopPropagation();editTopic('${subj.id}','${t.id}')" title="Edit topic">✏️</button> `;
-              actions += learningControlsMarkup(subj.id, t, slotsAvailable);
-              actions += ` <button class="btn btn-sm" onclick="event.stopPropagation();showTopicDetail('${subj.id}','${t.id}',true);" title="Manage current affairs links">CA Links (${(t.links || []).length})</button>`;
-
-              const actualHtml = `<div>${loggedLearningHours(t, data.studyLogs || []).toFixed(2)}h logged</div>${learningTimerMarkup(t)}`;
-
-              return `<tr style="cursor:pointer;" onclick="showTopicDetail('${subj.id}','${t.id}')">
-                <td><div style="font-weight:500;">${t.name}</div>${t.notes ? '<div style="font-size:11px;color:var(--text3);margin-top:2px;">' + t.notes.slice(0, 60) + '</div>' : ''}</td>
-                <td>${roiBadge}</td>
-                <td>${statusBadge}</td>
-                <td>${actualHtml}</td>
-                <td onclick="event.stopPropagation();">${actions}</td>
-              </tr>`;
-            }).join('')}
-          </tbody></table>`
-        }
-      </div>
-    </div>`;
-  }).join('');
-}
-
-// ===== RENDER: TODAY'S PLAN =====
-async function renderToday() {
-  const [data] = await Promise.all([api('/api/today'), refreshPlannerTarget()]);
-  const today = data.today;
-  const weekend = data.isWeekend;
-  const dayNames = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
-  const dow = data.dayOfWeek;
-  const jsDow = parseDate(today).getDay();
-  const jsDayNames = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-  const settings = data.settings;
-  const actHrs = settings.activityHours || {};
-
-  // Time Budget Summary at top
-  const tb = data.timeBudget;
-  let timeSummaryHtml = '';
-  if (tb) {
-    const pct = tb.utilization;
-    const barColor = tb.overloaded ? 'var(--red)' : pct > 80 ? 'var(--yellow)' : 'var(--green)';
-    const tpSpillover = tb.spilloverHours || 0;
-    timeSummaryHtml = `
-      <div style="background:var(--bg2); border-radius:8px; padding:12px; margin-bottom:16px; border-left:4px solid ${barColor};">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-          <span style="font-size:13px; font-weight:600;">Planned Time: ${tb.totalHours}h / ${tb.budget}h</span>
-          <span style="font-size:11px; color:${tb.overloaded ? 'var(--red)' : 'var(--green)'}; font-weight:600;">
-            ${tb.overloaded ? '⚠️ OVERLOADED by ' + tb.overloadHours + 'h' : '✓ ' + tb.remaining + 'h free'}
-          </span>
-        </div>
-        <div style="background:var(--bg); border-radius:4px; height:6px; overflow:hidden;">
-          <div style="height:100%; width:${Math.min(100, pct)}%; background:${barColor}; border-radius:4px;"></div>
-        </div>
-        <div style="display:flex; gap:12px; margin-top:8px; font-size:11px; color:var(--text3);">
-          <span>📝 Revisions: ${tb.revisionHours}h</span>
-          <span>📖 Learning: ${tb.learningHours}h</span>
-          <span>🔄 Cumulative: ${tb.cumulativeHours}h</span>
-        </div>
-        ${plannerBudgetLabel(tb)}
-        ${tb.activities?.length ? renderTimeBudgetActivities(tb.activities) : ''}
-        ${tpSpillover > 0 ? `<div style="margin-top:8px; padding:6px 10px; background:rgba(255,165,0,0.1); border-left:3px solid orange; border-radius:4px; font-size:11px; color:var(--text2);">↪ Unallocated work: <strong>${tpSpillover}h</strong> · ${(tb.spilloverItems||[]).map(s => plannerEscape(s.label) + ' ' + plannerEscape(s.hours) + 'h').join(', ')}</div>` : ''}
-      </div>`;
-  }
-
-  const isHoliday = data.isHoliday;
-  const isNaturalWeekend = jsDow === 0 || jsDow === 6;
-
-  document.getElementById('today-day-type').innerHTML = `
-    <span>${jsDayNames[jsDow]}, ${formatDate(today)}</span>
-    <span class="day-type-badge ${weekend ? 'weekend-badge' : 'weekday-badge'}">${weekend ? (isHoliday ? '12HR DAY' : 'WEEKEND') : 'WEEKDAY'}</span>
-    ${!isNaturalWeekend ? `<button onclick="toggleHoliday('${today}')" style="margin-left:8px; padding:2px 10px; font-size:11px; border-radius:6px; border:1px solid ${isHoliday ? 'var(--red)' : 'var(--accent)'}; background:${isHoliday ? 'rgba(255,70,70,0.15)' : 'rgba(100,180,255,0.1)'}; color:${isHoliday ? 'var(--red)' : 'var(--accent)'}; cursor:pointer;">${isHoliday ? '✕ Remove 12hr' : '⏫ Make 12hr day'}</button>` : ''}
-    <span style="margin-left: auto; font-size:12px; color:var(--text2);">Total: ${weekend ? settings.weekendHours : settings.weekdayHours}h available</span>
-  `;
-
-  const todayTasks = data.todayTasks || [];
-  const overdueTasks = data.overdueTasks || [];
-
-  let html = '';
-
-  // === BLOCK 1: First Hour — Revision (R1, R3 + Overdue) ===
-  const revisionTasks = [...overdueTasks, ...todayTasks.filter(t => ['R1', 'R3'].includes(t.type))];
-  const revisionMins = weekend ? settings.weekendRevHrs * 60 : settings.revisionMins;
-  const revBlockHrs = revisionTasks.reduce((sum, t) => sum + (t.hours ?? actHrs[t.type] ?? 1), 0);
-  html += `<div class="time-block revision">
-    <div class="time-block-header">
-      <div class="time-block-title">Revision Block</div>
-      <div class="time-block-time">${revisionTasks.length} item(s) · ~${revBlockHrs}h · 1st/2nd Revision + Overdue</div>
-    </div>
-    <div style="font-size: 11px; color: var(--text2); margin-bottom: 10px;">Active recall only — no new material. Quick recollection, self-test, write key points from memory.</div>
-    ${revisionTasks.length > 0
-      ? revisionTasks.map(t => renderTaskItem(t)).join('')
-      : '<div style="padding: 8px; font-size: 12px; color: var(--text3);">No revisions due. Use this time for self-testing any recent topics.</div>'
-    }
-  </div>`;
-
-  // === BLOCK 2: R7 Consolidation ===
-  if (todayTasks.some(task => task.type === 'R7')) {
-    const r7Tasks = todayTasks.filter(t => t.type === 'R7');
-    const r7Hrs = r7Tasks.reduce((sum, task) => sum + (task.hours ?? actHrs.R7 ?? 1.5), 0);
-    html += `<div class="time-block" style="background: var(--yellow-bg); border-color: var(--yellow);">
-      <div class="time-block-header">
-        <div class="time-block-title">Consolidation - 3rd Revision</div>
-        <div class="time-block-time">${r7Tasks.length} item(s) · ~${r7Hrs}h</div>
-      </div>
-      <div style="font-size: 11px; color: var(--text2); margin-bottom: 10px;">Planned recall sessions</div>
-      ${r7Tasks.length > 0
-        ? r7Tasks.map(t => renderTaskItem(t)).join('')
-        : '<div style="padding: 8px; font-size: 12px; color: var(--text3);">No consolidation sessions due.</div>'
-      }
-    </div>`;
-  }
-
-  // === BLOCK 3: New Learning ===
-  html += `<div class="time-block learning">
-    <div class="time-block-header">
-      <div class="time-block-title">New Learning Block</div>
-      <div class="time-block-time">One GS + one Optional learner</div>
-    </div>
-    ${renderPlannerLearning(data)}
-  </div>`;
-
-  // === BLOCK 4: Practice (PYQs, MCQs, Current Affairs, Mains due today) ===
-  const practiceTasks = todayTasks.filter(t => ['PYQ', 'ERA', 'MCQ', 'MCQA', 'MN', 'MVA', 'MAINS'].includes(t.type));
-  if (practiceTasks.length > 0) {
-    const practiceHrs = practiceTasks.reduce((sum, t) => sum + (t.hours ?? actHrs[t.type] ?? 1), 0);
-    html += `<div class="time-block practice">
-      <div class="time-block-header">
-        <div class="time-block-title">Practice Block</div>
-        <div class="time-block-time">${practiceTasks.length} item(s) · ~${practiceHrs}h</div>
-      </div>
-      <div style="font-size: 11px; color: var(--text2); margin-bottom: 10px;">PYQ solving, Error Analysis, MCQ practice, MCQ Analysis, Micro Notes, Current Affairs + Mapping, Mains Value Addition & Mains answer writing.</div>
-      ${practiceTasks.map(t => renderTaskItem(t)).join('')}
-    </div>`;
-  }
-
-  // === BLOCK 5: R30 / Mock Test ===
-  const r30Tasks = todayTasks.filter(t => t.type === 'R30');
-  if (r30Tasks.length > 0) {
-    const r30Hrs = r30Tasks.reduce((sum, task) => sum + (task.hours ?? actHrs.R30 ?? 1), 0);
-    html += `<div class="time-block mock">
-      <div class="time-block-header">
-        <div class="time-block-title">Final Revision</div>
-        <div class="time-block-time">${r30Tasks.length} item(s) · ~${r30Hrs}h</div>
-      </div>
-      <div style="font-size: 11px; color: var(--text2); margin-bottom: 10px;">Final planned revision activity before pipeline completion.</div>
-      ${r30Tasks.map(t => renderTaskItem(t)).join('')}
-    </div>`;
-  }
-
-  // === BLOCK 6: Cumulative Revision Sessions (Weekend) ===
-  const cumSessions = data.cumulativeSessions || [];
-  if (cumSessions.length > 0) {
-    const overdueCum = cumSessions.filter(s => s.overdue);
-    const dueCum = cumSessions.filter(s => !s.overdue);
-    html += `<div class="time-block" style="background: rgba(99,102,241,0.08); border-color: var(--accent);">
-      <div class="time-block-header">
-        <div class="time-block-title">🔄 Cumulative Revision Sessions</div>
-        <div class="time-block-time">${cumSessions.length} session(s)</div>
-      </div>
-      <div style="font-size: 11px; color: var(--text2); margin-bottom: 10px;">
-        Weekend consolidation — interleaved cross-topic review for deep long-term retention.
-      </div>`;
-
-    [...overdueCum, ...dueCum].forEach(s => {
-      const isOverdue = s.overdue;
-      const label = s.type === 'sectional'
-        ? `Sectional Batch (${s.topicCount} topics) · Round ${s.round}/3`
-        : `${s.subjectName} — Full Subject Review · Round ${s.round}/4`;
-      const details = s.type === 'sectional' && s.topicDetails
-        ? s.topicDetails.map(t => t.topicName).join(', ')
-        : '';
-
-      html += `<div class="task-item ${isOverdue ? 'overdue' : ''}" style="cursor:pointer;" onclick="document.querySelector('[data-page=cumulative]').click();">
-        <div style="width: 4px; height: 32px; border-radius: 2px; background: ${s.type === 'sectional' ? 'var(--accent)' : 'var(--cyan)'};"></div>
-        <div class="task-info">
-          <div class="task-name">${label}</div>
-          <div class="task-meta">${formatDate(s.date)}${isOverdue ? ' · <span style="color:var(--red);">OVERDUE</span>' : ''}</div>
-          ${details ? `<div style="font-size:10px; color:var(--text3); margin-top:2px;">${details}</div>` : ''}
-        </div>
-        <span class="badge badge-${s.type === 'sectional' ? 'accent' : 'cyan'}">${s.type === 'sectional' ? 'SECTIONAL' : 'SUBJECT'}</span>
-      </div>`;
-    });
-    html += `</div>`;
-  }
-
-  const repairs = data.repairTasks || [];
-  const repairReminder = repairs.length ? `<div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:12px 0;margin-bottom:12px;border-bottom:1px solid var(--border);">
-    <span style="font-size:13px;color:var(--yellow);">${repairs.length} error-repair task(s) due</span>
-    <button class="btn btn-sm" onclick="openPreparation()">Review Repairs</button>
-  </div>` : '';
-  document.getElementById('today-time-blocks').innerHTML = repairReminder + timeSummaryHtml + html;
-}
-
-// ===== RENDER: CALENDAR =====
-let calMonth = new Date().getMonth() + 1;
-let calYear = new Date().getFullYear();
-let calSelectedDate = null;
-
-function calNav(dir) {
-  calMonth += dir;
-  if (calMonth > 12) { calMonth = 1; calYear++; }
-  if (calMonth < 1) { calMonth = 12; calYear--; }
-  renderCalendar();
-}
-
-function calGoToday() {
-  const now = new Date();
-  calMonth = now.getMonth() + 1;
-  calYear = now.getFullYear();
-  calSelectedDate = todayStr();
-  renderCalendar();
-  setTimeout(() => showCalDay(todayStr()), 100);
-}
-
-async function renderCalendar() {
-  const monthNames = ['', 'January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-  document.getElementById('cal-month-label').textContent = `${monthNames[calMonth]} ${calYear}`;
-
-  const data = await api(`/api/calendar/${calYear}/${calMonth}`);
-  const firstDayJS = new Date(calYear, calMonth - 1, 1).getDay();
-  const daysInMonth = data.daysInMonth;
-  const daysInPrevMonth = new Date(calYear, calMonth - 1, 0).getDate();
-  const todayD = data.today;
-  const events = data.events || {};
-
-  let html = '';
-  ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].forEach(d => {
-    html += `<div class="cal-header">${d}</div>`;
-  });
-
-  // Previous month padding
-  for (let i = firstDayJS - 1; i >= 0; i--) {
-    const d = daysInPrevMonth - i;
-    html += `<div class="cal-day other-month"><div class="cal-day-num">${d}</div></div>`;
-  }
-
-  // Current month
-  for (let d = 1; d <= daysInMonth; d++) {
-    const ds = `${calYear}-${String(calMonth).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
-    const isTodays = ds === todayD;
-    const isSelected = ds === calSelectedDate;
-    const dayEvents = events[ds] || [];
-    const dayLearning = data.learningByDate?.[ds] || [];
-    const dayReserves = data.reservesByDate?.[ds] || [];
-    const hasTasks = dayEvents.length + dayLearning.length + dayReserves.length > 0;
-    const allDone = dayEvents.length > 0 && dayLearning.length === 0 && dayReserves.length === 0 && dayEvents.every(e => e.done);
-    const hasOverdue = dayEvents.some(e => e.overdue);
-    const doneCount = dayEvents.filter(e => e.done).length;
-
-    let classes = 'cal-day';
-    if (isTodays) classes += ' today';
-    if (isSelected) classes += ' selected';
-    if (hasTasks) classes += ' has-tasks';
-    if (allDone) classes += ' all-done';
-    if (hasOverdue) classes += ' has-overdue';
-
-    html += `<div class="${classes}" onclick="showCalDay('${ds}')" data-date="${ds}">
-      <div class="cal-day-num" style="${isTodays ? 'color:var(--accent2);font-weight:700;' : ''}">${d}${hasTasks ? `<span style="font-size:9px;color:var(--text3);font-weight:400;">(${doneCount}/${dayEvents.length})</span>` : ''}</div>
-      ${dayEvents.slice(0, 3).map(e => {
-        const cls = ({R1:'r1',PYQ:'pyq',ERA:'era',R3:'r3',MN:'mn',CA:'ca',MCQ:'mcq',MCQA:'mcqa',R7:'r7',MVA:'mva',MAINS:'mains',R30:'r30'})[e.type] || 'mains';
-        const doneClass = e.done ? 'done-event' : '';
-        return `<div class="cal-event ${cls} ${doneClass}" title="${e.topicName} · ${e.label}${e.done ? ' ✓' : ''}" onclick="event.stopPropagation();showTopicDetail('${e.subjectId}','${e.topicId}')">${e.done ? '✓ ' : ''}${e.type} ${e.topicName.slice(0, 10)}</div>`;
-      }).join('')}
-      ${dayEvents.length > 3 ? `<div style="font-size:9px;color:var(--text3);">+${dayEvents.length - 3} more</div>` : ''}
-      ${dayLearning.length ? `<div class="planner-cal-learning" title="${plannerEscape(dayLearning.map(item => `${item.stream === 'optional' ? 'Optional' : 'GS'}: ${item.topicName} (${item.hours}h ${item.isActual ? 'logged' : 'planned'})`).join('; '))}">${dayLearning.length} learning</div>` : ''}
-      ${dayReserves.length ? `<div class="planner-cal-reserve" title="${plannerEscape(dayReserves.map(item => `${item.label || item.subjectName || 'Reserve'} (${item.hours}h planned)`).join('; '))}">Reserved time</div>` : ''}
-    </div>`;
-  }
-
-  // Next month padding
-  const totalCells = firstDayJS + daysInMonth;
-  const remaining = (7 - totalCells % 7) % 7;
-  for (let d = 1; d <= remaining; d++) {
-    html += `<div class="cal-day other-month"><div class="cal-day-num">${d}</div></div>`;
-  }
-
-  document.getElementById('cal-grid').innerHTML = html;
-
-  if (calSelectedDate) {
-    showCalDay(calSelectedDate, true);
-  }
-}
-
-async function showCalDay(dateStr, skipHighlight = false) {
-  calSelectedDate = dateStr;
-
-  if (!skipHighlight) {
-    document.querySelectorAll('.cal-day.selected').forEach(el => el.classList.remove('selected'));
-    const dayEl = document.querySelector(`.cal-day[data-date="${dateStr}"]`);
-    if (dayEl && !dayEl.classList.contains('other-month')) {
-      dayEl.classList.add('selected');
-    }
-  }
-
-  const [data] = await Promise.all([api(`/api/calendar/day/${dateStr}`), refreshPlannerTarget()]);
-
-  // Date header
-  const dateLabel = `${data.dayName}, ${formatDate(dateStr)}`;
-  const isNaturalWknd = data.dayName === 'Saturday' || data.dayName === 'Sunday';
-  let headerHtml = dateLabel;
-  if (data.isToday) headerHtml += ' <span class="badge badge-accent" style="font-size:10px;margin-left:6px;">TODAY</span>';
-  if (data.isWeekend && !data.isHoliday) headerHtml += ' <span class="badge badge-yellow" style="font-size:10px;margin-left:4px;">WEEKEND</span>';
-  if (data.isHoliday) headerHtml += ' <span class="badge badge-green" style="font-size:10px;margin-left:4px;">12HR DAY</span>';
-  if (data.isPast && !data.isToday) headerHtml += ' <span class="badge badge-red" style="font-size:10px;margin-left:4px;">PAST</span>';
-  if (!isNaturalWknd) headerHtml += ` <button onclick="toggleHoliday('${dateStr}')" style="margin-left:8px; padding:2px 8px; font-size:10px; border-radius:5px; border:1px solid ${data.isHoliday ? 'var(--red)' : 'var(--accent)'}; background:${data.isHoliday ? 'rgba(255,70,70,0.15)' : 'rgba(100,180,255,0.1)'}; color:${data.isHoliday ? 'var(--red)' : 'var(--accent)'}; cursor:pointer;">${data.isHoliday ? '✕ Remove 12hr' : '⏫ 12hr day'}</button>`;
-  document.getElementById('cal-detail-date').innerHTML = headerHtml;
-
-  // Stats
-  let statsHtml = '';
-  if (data.total > 0) {
-    statsHtml += `<div class="cal-detail-stat"><strong>${data.total}</strong> total</div>`;
-    statsHtml += `<div class="cal-detail-stat" style="color:var(--green)"><strong>${data.done}</strong> done</div>`;
-    if (data.pending > 0) statsHtml += `<div class="cal-detail-stat" style="color:var(--yellow)"><strong>${data.pending}</strong> pending</div>`;
-    if (data.overdue > 0) statsHtml += `<div class="cal-detail-stat" style="color:var(--red)"><strong>${data.overdue}</strong> overdue</div>`;
-    const pct = Math.round(data.done / data.total * 100);
-    statsHtml += `<div style="width:100%;margin-top:4px;"><div class="progress-bar"><div class="progress-fill" style="width:${pct}%; background:${pct === 100 ? 'var(--green)' : 'var(--accent)'};"></div></div><div style="font-size:10px;color:var(--text3);text-align:center;margin-top:2px;">${pct}% complete</div></div>`;
-  } else {
-    statsHtml = `<div class="cal-detail-stat">No tasks scheduled</div>`;
-  }
-  document.getElementById('cal-detail-stats').innerHTML = statsHtml;
-
-  // Time Budget
-  let budgetHtml = '';
-  const tb = data.timeBudget;
-  if (tb) {
-    const pct = tb.utilization;
-    const barColor = tb.overloaded ? 'var(--red)' : pct > 80 ? 'var(--yellow)' : 'var(--green)';
-    const statusText = tb.overloaded
-      ? '<span style="color:var(--red); font-weight:600;">⚠️ OVERLOADED by ' + tb.overloadHours + 'h</span>'
-      : '<span style="color:var(--green); font-weight:600;">✓ ' + tb.remaining + 'h free</span>';
-
-    budgetHtml = '<div style="background:var(--bg2); border-radius:8px; padding:10px; margin:8px 0; border-left:4px solid ' + barColor + ';">'
-      + '<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">'
-      + '<span style="font-size:12px; font-weight:600;">Time Budget</span>'
-      + '<span style="font-size:11px;">' + statusText + '</span>'
-      + '</div>'
-      + '<div style="display:grid; grid-template-columns:repeat(4, 1fr); gap:6px; margin-bottom:8px;">'
-      + '<div style="text-align:center; padding:6px 4px; background:var(--bg); border-radius:4px;">'
-      + '<div style="font-size:9px; color:var(--text3); text-transform:uppercase;">Budget</div>'
-      + '<div style="font-size:16px; font-weight:700; color:var(--text1);">' + tb.budget + 'h</div></div>'
-      + '<div style="text-align:center; padding:6px 4px; background:var(--bg); border-radius:4px;">'
-      + '<div style="font-size:9px; color:var(--text3); text-transform:uppercase;">Revisions</div>'
-      + '<div style="font-size:16px; font-weight:700; color:var(--red);">' + tb.revisionHours + 'h</div></div>'
-      + '<div style="text-align:center; padding:6px 4px; background:var(--bg); border-radius:4px;">'
-      + '<div style="font-size:9px; color:var(--text3); text-transform:uppercase;">Learning</div>'
-      + '<div style="font-size:16px; font-weight:700; color:var(--accent2);">' + tb.learningHours + 'h</div></div>'
-      + '<div style="text-align:center; padding:6px 4px; background:var(--bg); border-radius:4px;">'
-      + '<div style="font-size:9px; color:var(--text3); text-transform:uppercase;">Cumulative</div>'
-      + '<div style="font-size:16px; font-weight:700; color:var(--purple);">' + tb.cumulativeHours + 'h</div></div>'
-      + '</div>'
-      + '<div style="background:var(--bg); border-radius:4px; height:6px; overflow:hidden; margin-bottom:6px;">'
-      + '<div style="height:100%; width:' + Math.min(100, pct) + '%; background:' + barColor + '; border-radius:4px;"></div>'
-      + '</div>'
-      + '<div style="font-size:10px; color:var(--text3); text-align:center;">' + tb.totalHours + 'h / ' + tb.budget + 'h planned (' + pct + '%)</div>'
-      + plannerBudgetLabel(tb)
-      + ((tb.spilloverHours || 0) > 0 ? '<div style="margin-top:6px; padding:5px 8px; background:rgba(255,165,0,0.1); border-left:3px solid orange; border-radius:4px; font-size:10px; color:var(--text2);">↪ Unallocated work: <strong>' + tb.spilloverHours + 'h</strong> · ' + (tb.spilloverItems||[]).map(function(s){return s.label+' '+s.hours+'h'}).join(', ') + '</div>' : '')
-      + (tb.activities && tb.activities.length > 0 ? renderTimeBudgetActivities(tb.activities) : '')
-      + '</div>';
-  }
-  document.getElementById('cal-detail-budget').innerHTML = budgetHtml;
-
-  // Tasks
-  let tasksHtml = '';
-  if (data.tasks.length === 0) {
-    tasksHtml = `<div class="empty-state" style="padding: 30px 0;">
-      <div class="empty-state-text">${data.isFuture ? 'No revisions scheduled<br>for this day yet' : data.isPast ? 'Nothing was scheduled<br>for this day' : 'No tasks for today!'}</div>
-    </div>`;
-  } else {
-    const typeOrder = ['R1', 'PYQ', 'ERA', 'R3', 'MN', 'CA', 'MCQ', 'MCQA', 'R7', 'MVA', 'MAINS', 'R30'];
-    const typeLabels = { R1: '1st Revision', PYQ: 'PYQ Practice', ERA: 'Error Analysis', R3: '2nd Revision', MN: 'Micro Note Making', MCQ: 'MCQ Practice', MCQA: 'MCQ Analysis', R7: '3rd Revision', MVA: 'Mains Value Addition', MAINS: 'Mains Writing', R30: 'Final Revision' };
-    const typeColors = { R1: 'red', PYQ: 'cyan', ERA: 'pink', R3: 'orange', MN: 'lime', CA: 'purple', MCQ: 'teal', MCQA: 'indigo', R7: 'yellow', MVA: 'emerald', R30: 'blue', MAINS: 'accent' };
-
-    const grouped = {};
-    data.tasks.forEach(t => {
-      if (!grouped[t.type]) grouped[t.type] = [];
-      grouped[t.type].push(t);
-    });
-
-    typeOrder.forEach(type => {
-      const tasks = grouped[type];
-      if (!tasks) return;
-      const allTypeDone = tasks.every(t => t.done);
-      tasksHtml += `<div style="margin-bottom:12px;">
-        <div style="display:flex; align-items:center; gap:6px; margin-bottom:6px; padding:4px 0;">
-          <span class="badge badge-${typeColors[type]}" style="font-size:10px">${type}</span>
-          <span style="font-size:11px; color:var(--text2); flex:1;">${typeLabels[type]}</span>
-          ${allTypeDone ? '<span style="font-size:10px; color:var(--green);">All done</span>' : `<span style="font-size:10px; color:var(--text3);">${tasks.filter(t => t.done).length}/${tasks.length}</span>`}
-        </div>`;
-
-      tasks.forEach(t => {
-        const overdueClass = t.overdue ? 'task-overdue' : '';
-        const doneClass = t.done ? 'task-done' : '';
-        tasksHtml += `<div class="cal-task-item ${doneClass} ${overdueClass}">
-          <div class="cal-task-top">
-            ${plannerStageControl(t, dateStr)}
-            <div class="cal-task-name ${t.done ? 'done-text' : ''}">${plannerEscape(t.topicName)}</div>
-          </div>
-          <div class="cal-task-meta">
-            <span style="display:inline-flex; align-items:center; gap:4px;">
-              <span style="width:6px; height:6px; border-radius:2px; background:${t.subjectColor}; display:inline-block;"></span>
-              ${plannerEscape(t.subjectName)}
-            </span>
-            ${t.overdue ? ' · <span style="color:var(--red)">OVERDUE</span>' : ''}
-            ${t.done ? ' · <span style="color:var(--green)">Completed</span>' : ''}
-            ${Number.isFinite(t.hours) ? ' · ' + plannerEscape(t.hours) + 'h planned session' : ''}
-            ${t.isProjected ? ' · Forecast only' : ''}
-          </div>
-          <div class="cal-task-actions">
-            <button class="btn btn-sm" onclick="showTopicDetail('${t.subjectId}','${t.topicId}')" style="font-size:10px;">Details</button>
-          </div>
-        </div>`;
-      });
-      tasksHtml += `</div>`;
-    });
-  }
-
-  const learningHtml = `<h4 class="planner-meta">Planned learning</h4>${renderPlannerLearning(data, { allowStart: data.isToday === true, allowLog: false })}`;
-  document.getElementById('cal-detail-tasks').innerHTML = learningHtml + tasksHtml;
-}
-
-async function calToggleRevision(topicId, type, dateStr) {
-  const data = await api('/api/data');
-  const key = `${topicId}_${type}`;
-  if (data.completedRevisions && data.completedRevisions[key]) {
-    await api('/api/revisions/unmark', 'POST', { topicId, type });
-    renderCalendar();
-  } else {
-    showConfidencePicker(type, async (confidence) => {
-      await api('/api/revisions/mark', 'POST', { topicId, type, confidence });
-      const label = confidence === 1 ? 'Hard' : confidence === 3 ? 'Easy' : 'Okay';
-      showToast(`${type} done! (${label})`);
-      renderCalendar();
-    });
-  }
-}
-
-function closeCalDetail() {
-  calSelectedDate = null;
-  document.querySelectorAll('.cal-day.selected').forEach(el => el.classList.remove('selected'));
-  document.getElementById('cal-detail-date').textContent = 'Select a day';
-  document.getElementById('cal-detail-stats').innerHTML = '';
-  document.getElementById('cal-detail-tasks').innerHTML = `<div class="empty-state" style="padding: 40px 0;">
-    <div class="empty-state-text">Click a day on the calendar<br>to see its tasks</div>
-  </div>`;
-}
-
-// ===== RENDER: ANALYTICS =====
-async function renderAnalytics() {
-  const data = await api('/api/analytics');
-  const s = data.stats;
-
-  document.getElementById('analytics-stats').innerHTML = `
-    <div class="stat-card blue"><div class="stat-label">Total Topics</div><div class="stat-value">${s.total}</div></div>
-    <div class="stat-card accent"><div class="stat-label">Not Started</div><div class="stat-value">${s.notStarted}</div></div>
-    <div class="stat-card orange"><div class="stat-label">Learning</div><div class="stat-value">${s.learning}</div></div>
-    <div class="stat-card green"><div class="stat-label">Completed</div><div class="stat-value">${s.completed}</div></div>
-    <div class="stat-card cyan"><div class="stat-label">Revision Compliance</div><div class="stat-value">${s.compliance}%</div><div class="stat-sub">${s.totalDone}/${s.totalExpected} revisions</div></div>
-    <div class="stat-card red"><div class="stat-label">Overdue</div><div class="stat-value">${s.overdue}</div></div>
-  `;
-
-  // Subject progress
-  const sp = data.subjectProgress;
-  document.getElementById('analytics-subject-progress').innerHTML = sp.length > 0
-    ? sp.map(subj => `<div style="margin-bottom:14px;">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
-          <span style="font-size:13px; font-weight:500;">${subj.name}</span>
-          <span style="font-size:12px; color:var(--text3);">${subj.done}/${subj.total} · ${subj.pct}%</span>
-        </div>
-        <div class="progress-bar"><div class="progress-fill" style="width:${subj.pct}%; background:${subj.color};"></div></div>
-      </div>`).join('')
-    : '<div style="font-size:13px; color:var(--text3); text-align:center; padding:20px;">No subjects to display</div>';
-
-  // Revision compliance breakdown
-  const types = Object.keys(data.revStats);
-  const colors = { R1: 'var(--red)', PYQ: 'var(--cyan)', ERA: 'var(--pink)', R3: 'var(--orange)', MN: 'var(--lime)', CA: 'var(--purple)', MCQ: 'var(--teal)', MCQA: 'var(--indigo)', R7: 'var(--yellow)', MVA: 'var(--emerald)', MAINS: 'var(--accent)', R30: 'var(--blue)' };
-  document.getElementById('analytics-revision-stats').innerHTML = types.map(type => {
-    const rs = data.revStats[type];
-    const pct = rs.total > 0 ? Math.round(rs.done / rs.total * 100) : 0;
-    return `<div style="margin-bottom:10px;">
-      <div style="display:flex; justify-content:space-between; margin-bottom:3px;">
-        <span style="font-size:12px; font-weight:500;">${type}</span>
-        <span style="font-size:11px; color:var(--text3);">${rs.done}/${rs.total} · ${pct}%</span>
-      </div>
-      <div class="progress-bar"><div class="progress-fill" style="width:${pct}%; background:${colors[type]};"></div></div>
-    </div>`;
-  }).join('');
-
-  // Lifecycle
-  const lifecycle = data.lifecycle;
-  document.getElementById('analytics-lifecycle').innerHTML = lifecycle.length > 0
-    ? `<table><thead><tr><th>Topic</th><th>Subject</th><th>Completed</th><th>Progress</th></tr></thead><tbody>
-      ${lifecycle.map(t => {
-        const pct = Math.round(t.progress / t.totalStages * 100);
-        return `<tr style="cursor:pointer;" onclick="showTopicDetail('${t.subjectId}','${t.id}')">
-          <td style="font-weight:500;">${t.name}</td>
-          <td><span style="display:inline-flex; align-items:center; gap:6px;"><span style="width:8px; height:8px; border-radius:2px; background:${t.subjectColor}; display:inline-block;"></span>${t.subjectName}</span></td>
-          <td style="font-size:12px; color:var(--text3);">${formatDateShort(t.completionDate)}</td>
-          <td>
-            <div style="display:flex; align-items:center; gap:8px;">
-              <div class="progress-bar" style="width:80px;"><div class="progress-fill" style="width:${pct}%; background:var(--green);"></div></div>
-              <span style="font-size:11px; color:var(--text3);">${t.progress}/${t.totalStages}</span>
-            </div>
-          </td>
-        </tr>`;
-      }).join('')}
-    </tbody></table>`
-    : '<div style="font-size:13px; color:var(--text3); text-align:center; padding:20px;">Complete some topics to see their lifecycle progress here</div>';
-}
-
-// ===== SETTINGS =====
-async function renderSettings() {
-  const data = await api('/api/data');
-  const s = data.settings;
-  document.getElementById('set-weekday-hrs').value = s.weekdayHours;
-  document.getElementById('set-weekend-hrs').value = s.weekendHours;
-  document.getElementById('set-revision-mins').value = s.revisionMins;
-  document.getElementById('set-weekend-rev-hrs').value = s.weekendRevHrs;
-  document.getElementById('set-r1').value = s.intervals.r1;
-  document.getElementById('set-r3').value = s.intervals.r3;
-  document.getElementById('set-r7').value = s.intervals.r7;
-  document.getElementById('set-r30').value = s.intervals.r30;
-
-  // Activity duration settings
-  const ah = s.activityHours || {};
-  document.getElementById('set-act-r1').value = ah.R1 || 1.5;
-  document.getElementById('set-act-r3').value = ah.R3 || 1;
-  document.getElementById('set-act-r7').value = ah.R7 || 1.5;
-  document.getElementById('set-act-r30').value = ah.R30 || 1;
-  document.getElementById('set-act-pyq').value = ah.PYQ || 1;
-  document.getElementById('set-act-era').value = ah.ERA || 1;
-  document.getElementById('set-act-mn').value = ah.MN || 1;
-  document.getElementById('set-act-mcq').value = ah.MCQ || 0.5;
-  document.getElementById('set-act-mcqa').value = ah.MCQA || 0.5;
-  document.getElementById('set-act-mva').value = ah.MVA || 1;
-  document.getElementById('set-act-mains').value = ah.MAINS || 1.5;
-  document.getElementById('set-act-sectional').value = ah.sectionalBatch || 12;
-  document.getElementById('set-act-subject').value = ah.subjectRevision || 24;
-
-  // Exam dates + buffer
-  const examDates = s.examDates || {};
-  document.getElementById('set-exam-prelims').value = examDates.prelims || '';
-  document.getElementById('set-exam-mains').value = examDates.mains || '';
-  document.getElementById('set-exam-buffer').value = s.examBufferDays || 10;
-
-  // ntfy settings
-  const ntfy = s.ntfy || {};
-  document.getElementById('set-ntfy-enabled').value = ntfy.enabled ? 'true' : 'false';
-  document.getElementById('set-ntfy-topic').value = ntfy.topic || '';
-  document.getElementById('set-ntfy-server').value = ntfy.server || 'https://ntfy.sh';
-
-  // Show status
-  const statusEl = document.getElementById('ntfy-status');
-  if (ntfy.enabled && ntfy.topic) {
-    let statusHtml = `<span style="color: var(--green);">Global channel: <strong>${ntfy.server || 'https://ntfy.sh'}/${ntfy.topic}</strong></span>`;
-    const subjChannels = (data.subjects || []).filter(s => s.ntfyTopic);
-    if (subjChannels.length > 0) {
-      statusHtml += `<br><span style="color: var(--cyan); margin-top:4px; display:inline-block;">Subject channels:</span>`;
-      subjChannels.forEach(s => {
-        statusHtml += `<br><span style="color:var(--text2); margin-left:16px;">• ${s.name} → <strong>${s.ntfyTopic}</strong></span>`;
-      });
-    }
-    statusEl.innerHTML = statusHtml;
-  } else if (ntfy.enabled) {
-    statusEl.innerHTML = '<span style="color: var(--yellow);">Enabled but no global topic set</span>';
-  } else {
-    statusEl.innerHTML = '<span style="color: var(--text3);">Notifications disabled</span>';
-  }
-}
-
-async function saveSettings() {
-  const settings = {
-    weekdayHours: parseInt(document.getElementById('set-weekday-hrs').value) || 6,
-    weekendHours: parseInt(document.getElementById('set-weekend-hrs').value) || 12,
-    revisionMins: parseInt(document.getElementById('set-revision-mins').value) || 60,
-    weekendRevHrs: parseInt(document.getElementById('set-weekend-rev-hrs').value) || 3,
-    intervals: {
-      r1: parseInt(document.getElementById('set-r1').value) || 1,
-      r3: parseInt(document.getElementById('set-r3').value) || 3,
-      r7: parseInt(document.getElementById('set-r7').value) || 7,
-      r30: parseInt(document.getElementById('set-r30').value) || 30,
-    },
-    activityHours: {
-      R1: parseFloat(document.getElementById('set-act-r1').value) || 1.5,
-      PYQ: parseFloat(document.getElementById('set-act-pyq').value) || 1,
-      ERA: parseFloat(document.getElementById('set-act-era').value) || 1,
-      R3: parseFloat(document.getElementById('set-act-r3').value) || 1,
-      MN: parseFloat(document.getElementById('set-act-mn').value) || 1,
-      MCQ: parseFloat(document.getElementById('set-act-mcq').value) || 0.5,
-      MCQA: parseFloat(document.getElementById('set-act-mcqa').value) || 0.5,
-      R7: parseFloat(document.getElementById('set-act-r7').value) || 1.5,
-      MVA: parseFloat(document.getElementById('set-act-mva').value) || 1,
-      MAINS: parseFloat(document.getElementById('set-act-mains').value) || 1.5,
-      R30: parseFloat(document.getElementById('set-act-r30').value) || 1,
-      sectionalBatch: parseFloat(document.getElementById('set-act-sectional').value) || 12,
-      subjectRevision: parseFloat(document.getElementById('set-act-subject').value) || 24,
-    },
-    ntfy: {
-      enabled: document.getElementById('set-ntfy-enabled').value === 'true',
-      topic: document.getElementById('set-ntfy-topic').value.trim(),
-      server: document.getElementById('set-ntfy-server').value.trim() || 'https://ntfy.sh',
-    },
-    examDates: {
-      prelims: document.getElementById('set-exam-prelims').value || '',
-      mains: document.getElementById('set-exam-mains').value || '',
-    },
-    examBufferDays: parseInt(document.getElementById('set-exam-buffer').value) || 10,
-  };
-  await api('/api/settings', 'PUT', settings);
-  showToast('Settings saved!');
-  renderSettings();
-}
-
-async function testNtfy() {
-  const topic = document.getElementById('set-ntfy-topic').value.trim();
-  const server = document.getElementById('set-ntfy-server').value.trim() || 'https://ntfy.sh';
-  const enabled = document.getElementById('set-ntfy-enabled').value === 'true';
-
-  if (!enabled) {
-    showToast('Enable notifications first!', 'warning');
-    return;
-  }
-  if (!topic) {
-    showToast('Enter a global ntfy topic name first!', 'warning');
-    return;
-  }
-
-  await saveSettings();
-
-  const result = await api('/api/ntfy/test', 'POST', {});
-  if (result.ok) {
-    showToast('Test notification sent to global channel! Check your phone.', 'success');
-  } else {
-    showToast('Failed: ' + (result.error || 'Unknown error'), 'warning');
-  }
-}
-
-async function editSubjectNtfy(subjId, currentTopic) {
-  const newTopic = prompt(
-    `Set ntfy channel for this subject.\n\n` +
-    `Current: ${currentTopic || '(none — using global)'}\n\n` +
-    `Enter a unique ntfy topic name (e.g., upsc-polity).\n` +
-    `Subscribe to this topic in the ntfy app on your phone.\n` +
-    `Leave empty to use the global channel.`,
-    currentTopic || ''
-  );
-  if (newTopic === null) return;
-
-  await api(`/api/subjects/${subjId}/ntfy`, 'PUT', { ntfyTopic: newTopic.trim() });
-
-  if (newTopic.trim()) {
-    showToast(`ntfy channel set to "${newTopic.trim()}". Subscribe in the ntfy app!`);
-    if (confirm(`Send a test notification to "${newTopic.trim()}"?`)) {
-      const result = await api('/api/ntfy/test', 'POST', { subjectId: subjId });
-      if (result.ok) {
-        showToast('Test sent! Check the ntfy app.', 'success');
-      } else {
-        showToast('Failed: ' + (result.error || 'Unknown error'), 'warning');
-      }
-    }
-  } else {
-    showToast('Subject will use the global ntfy channel.');
-  }
-  renderPage('subjects');
-}
-
-// ===== DATA EXPORT / IMPORT =====
-function exportData() {
-  window.location.href = '/api/export';
-  showToast('Data exported!', 'info');
-}
-
-async function importData(e) {
-  const file = e.target.files[0];
-  if (!file) return;
-  const reader = new FileReader();
-  reader.onload = async function(ev) {
-    try {
-      const imported = JSON.parse(ev.target.result);
-      if (!imported.subjects) throw new Error('Invalid data');
-      await api('/api/import', 'POST', imported);
-      showToast('Data imported successfully!');
-      renderAll();
-    } catch { showToast('Invalid file format', 'warning'); }
-  };
-  reader.readAsText(file);
-  e.target.value = '';
-}
-
-async function clearAllData() {
-  if (!confirm('Delete ALL data? This cannot be undone!')) return;
-  if (!confirm('Are you really sure? All subjects, topics, and revision history will be permanently lost.')) return;
-  await api('/api/clear', 'POST');
-  showToast('All data cleared', 'warning');
-  renderAll();
-}
-
-// ===== CUMULATIVE REVISIONS =====
-async function renderCumulative() {
-  const data = await api('/api/cumulative');
-  const today = data.today;
-
-  // Stats
-  document.getElementById('cum-stats').innerHTML = `
-    <div class="stat-card accent"><div class="stat-label">Sectional Batches</div><div class="stat-value">${data.stats.totalBatches}</div><div class="stat-sub">cross-topic groups</div></div>
-    <div class="stat-card cyan"><div class="stat-label">Subject Revisions</div><div class="stat-value">${data.stats.totalSubjectRevisions}</div><div class="stat-sub">full subject reviews</div></div>
-    <div class="stat-card yellow"><div class="stat-label">Pending Topics</div><div class="stat-value">${data.stats.pendingCount}</div><div class="stat-sub">ready for synthesis batches</div></div>
-    <div class="stat-card green"><div class="stat-label">Upcoming Sessions</div><div class="stat-value">${data.stats.upcomingCount}</div><div class="stat-sub">weekend sessions</div></div>
-  `;
-
-  // Create batch button — always show when pending > 0
-  const forceBatchBtn = document.getElementById('force-batch-btn');
-  if (data.stats.pendingCount >= 2) {
-    forceBatchBtn.style.display = 'inline-flex';
-    forceBatchBtn.textContent = `Create Custom Batch`;
-  } else {
-    forceBatchBtn.style.display = 'none';
-  }
-
-  // Upcoming sessions
-  document.getElementById('cum-upcoming-count').textContent = data.upcomingSessions.length;
-  if (data.upcomingSessions.length === 0) {
-    document.getElementById('cum-upcoming-list').innerHTML = '<div class="empty-state" style="padding: 20px 0;"><div class="empty-state-text">No upcoming sessions. Master more topics to trigger cumulative revisions!</div></div>';
-  } else {
-    document.getElementById('cum-upcoming-list').innerHTML = data.upcomingSessions.map(s => {
-      const daysUntil = daysBetween(today, s.date);
-      const isThisWeekend = daysUntil <= 2 && daysUntil >= 0;
-      return `<div class="task-item ${isThisWeekend ? '' : ''}" style="cursor:default;">
-        <div style="width: 4px; height: 32px; border-radius: 2px; background: ${s.type === 'sectional' ? 'var(--accent)' : 'var(--cyan)'};"></div>
-        <div class="task-info">
-          <div class="task-name">${s.type === 'sectional' ? `Sectional Batch (${s.topicCount} topics)` : `${s.subjectName} — Full Subject`} · Round ${s.round}</div>
-          <div class="task-meta">${formatDate(s.date)} · ${daysUntil === 0 ? '<span style="color:var(--green);font-weight:600;">TODAY</span>' : daysUntil === 1 ? '<span style="color:var(--yellow);">Tomorrow</span>' : `${daysUntil} days away`}</div>
-        </div>
-        <span class="badge badge-${s.type === 'sectional' ? 'accent' : 'cyan'}">${s.type === 'sectional' ? 'SECTIONAL' : 'SUBJECT'}</span>
-      </div>`;
-    }).join('');
-  }
-
-  // Pending topics
-  document.getElementById('cum-pending-count').textContent = data.stats.pendingCount;
-  if (data.pendingTopics.length === 0) {
-    document.getElementById('cum-pending-list').innerHTML = '<div style="font-size: 12px; color: var(--text3); text-align: center; padding: 16px;">No pipeline-complete topics waiting. Complete all revision stages for a topic to add it here.</div>';
-  } else {
-    document.getElementById('cum-pending-list').innerHTML = data.pendingTopics.map(t => {
-      const roiBadge = `<span class="badge badge-${roiBadgeClass(t.roi)}" style="font-size:10px">${roiEmoji(t.roi)} ${(t.roi || 'Not set').toUpperCase()}</span>`;
-      return `<div class="task-item" style="cursor:pointer;" onclick="this.querySelector('input').click()">
-        <input type="checkbox" class="batch-select-cb" value="${t.topicId}" style="margin-right:8px; cursor:pointer;" onclick="event.stopPropagation(); updateBatchSelection();">
-        <div class="task-info">
-          <div class="task-name">${t.topicName}</div>
-          <div class="task-meta">${t.subjectName} · Pipeline-complete ${formatDateShort(t.masteredAt)}</div>
-        </div>
-        ${roiBadge}
-      </div>`;
-    }).join('') + `<div id="batch-create-form" style="display:none; margin-top:10px; padding:10px; background:var(--bg2); border-radius:8px; border:1px solid var(--accent);">
-      <div style="font-size:12px; font-weight:600; color:var(--accent); margin-bottom:8px;"><span id="batch-selected-count">0</span> topics selected for synthesis batch</div>
-      <div style="display:flex; gap:6px; align-items:center;">
-        <input type="text" id="batch-name-input" placeholder="Batch name (e.g. Macro Loop)" class="form-input" style="flex:1; font-size:12px;">
-        <button class="btn btn-sm btn-primary" onclick="createCustomBatch()">Create Batch</button>
-        <button class="btn btn-sm" onclick="clearBatchSelection()" style="font-size:11px;">Clear</button>
-      </div>
-    </div>`;
-  }
-
-  // Sectional batches
-  if (data.sectionalBatches.length === 0) {
-    document.getElementById('cum-batches-list').innerHTML = '<div class="card"><div class="empty-state" style="padding: 20px 0;"><div class="empty-state-text">No synthesis batches yet. Select topics from the pending pool above to create cross-topic revision groups.</div></div></div>';
-  } else {
-    document.getElementById('cum-batches-list').innerHTML = data.sectionalBatches.map(batch => {
-      const completedSessions = batch.sessions.filter(s => s.completed).length;
-      const totalSessions = batch.sessions.length;
-      const pct = Math.round(completedSessions / totalSessions * 100);
-      const topics = batch.topicDetails || [];
-
-      return `<div class="card cum-batch-card">
-        <div class="cum-batch-header" onclick="this.parentElement.querySelector('.cum-batch-body').classList.toggle('hide')">
-          <div style="display:flex; align-items:center; gap:12px;">
-            <div style="width:4px; height:28px; border-radius:2px; background:var(--accent);"></div>
-            <div>
-              <div style="font-weight:600; font-size:14px;">${batch.name || 'Batch'} — ${topics.length} Topics</div>
-              <div style="font-size:11px; color:var(--text3);">Created ${formatDate(batch.createdAt)} · ${completedSessions}/${totalSessions} sessions done</div>
-            </div>
-          </div>
-          <div style="display:flex; align-items:center; gap:8px;">
-            <div style="width:80px;">
-              <div class="progress-bar"><div class="progress-fill" style="width:${pct}%; background:var(--accent);"></div></div>
-            </div>
-            <span style="font-size:12px; color:var(--text3);">${pct}%</span>
-          </div>
-        </div>
-        <div class="cum-batch-body">
-          <div style="margin-bottom:12px;">
-            <div style="font-size:12px; font-weight:600; color:var(--text2); margin-bottom:6px;">Topics in this batch:</div>
-            <div style="display:flex; flex-wrap:wrap; gap:6px;">
-              ${topics.map(t => `<span class="badge badge-${roiBadgeClass(t.roi)}" style="font-size:10px;">${t.topicName} (${t.subjectName})</span>`).join('')}
-            </div>
-          </div>
-          <div style="font-size:12px; font-weight:600; color:var(--text2); margin-bottom:8px;">Weekend Sessions (Ebbinghaus Schedule):</div>
-          <div class="timeline-track">
-            ${batch.sessions.map(s => {
-              const nodeClass = s.completed ? 'done' : (s.isOverdue ? 'active' : 'pending');
-              const overdueTag = s.isOverdue ? '<span class="badge badge-red" style="font-size:9px">OVERDUE</span>' : '';
-              const weekendTag = s.isThisWeekend && !s.completed ? '<span class="badge badge-green" style="font-size:9px">THIS WEEKEND</span>' : '';
-              return `<div class="timeline-node ${nodeClass}">
-                <div style="display:flex; justify-content:space-between; align-items:center;">
-                  <div>
-                    <div style="font-size:13px; font-weight:600;">Round ${s.round} — ${s.label || (s.round === 1 ? 'Synthesis' : 'Gap-check')} ${overdueTag} ${weekendTag}</div>
-                    <div style="font-size:11px; color:var(--text3); margin-top:2px;">${formatDate(s.scheduledDate)} (Saturday-Sunday)</div>
-                  </div>
-                  <div>
-                    ${s.completed
-                      ? `<span class="badge badge-green">Done ${s.completedAt ? formatDateShort(s.completedAt) : ''}</span>`
-                      : `<button class="btn btn-sm btn-success" onclick="event.stopPropagation();completeBatchSession('${batch.id}',${s.round});">Mark Done</button>`
-                    }
-                  </div>
-                </div>
-              </div>`;
-            }).join('')}
-          </div>
-        </div>
-      </div>`;
-    }).join('');
-  }
-
-  // Subject-level revisions removed — replaced by Subject Revision Cycles (R1-R5)
-  // Hide the old section entirely
-  const cumSubjList = document.getElementById('cum-subject-list');
-  if (cumSubjList) {
-    cumSubjList.innerHTML = '';
-    const parentCard = cumSubjList.closest('.card');
-    if (parentCard) parentCard.style.display = 'none';
-  }
-}
-
-async function completeBatchSession(batchId, round) {
-  await api(`/api/cumulative/batch/${batchId}/session/${round}/complete`, 'POST');
-  showToast(`Sectional Review Round ${round} completed!`);
-  renderCumulative();
-}
-
-async function completeSubjectSession(subjId, round) {
-  await api(`/api/cumulative/subject/${subjId}/session/${round}/complete`, 'POST');
-  showToast(`Subject Review Round ${round} completed!`);
-  renderCumulative();
-}
-
-function updateBatchSelection() {
-  const checked = document.querySelectorAll('.batch-select-cb:checked');
-  const form = document.getElementById('batch-create-form');
-  const countEl = document.getElementById('batch-selected-count');
-  if (form && countEl) {
-    if (checked.length >= 2) {
-      form.style.display = 'block';
-      countEl.textContent = checked.length;
-    } else {
-      form.style.display = 'none';
-    }
-  }
-}
-
-function clearBatchSelection() {
-  document.querySelectorAll('.batch-select-cb:checked').forEach(cb => { cb.checked = false; });
-  const form = document.getElementById('batch-create-form');
-  if (form) form.style.display = 'none';
-}
-
-async function createCustomBatch() {
-  const checked = document.querySelectorAll('.batch-select-cb:checked');
-  const topicIds = [...checked].map(cb => cb.value);
-  const nameInput = document.getElementById('batch-name-input');
-  const name = nameInput ? nameInput.value.trim() : '';
-  if (topicIds.length < 2) { showToast('Select at least 2 topics', 'warning'); return; }
-  await api('/api/cumulative/create-batch', 'POST', { topicIds, name });
-  showToast(`Synthesis batch created with ${topicIds.length} topics!`);
-  renderCumulative();
-}
-
-async function forceBatch() {
-  showToast('Select topics from pending pool and click Create Batch', 'info');
-}
-
-// ===== SUBJECT REVISION CYCLES =====
-async function renderSubjectCycles() {
-  const data = await api('/api/subject-cycles');
-  const container = document.getElementById('cum-subject-cycles');
-  if (!container) return;
-
-  const statuses = Object.values(data.subjectStatus || {});
-  if (statuses.length === 0) {
-    container.innerHTML = '<div class="empty-state"><div class="empty-state-text">Add subjects to see revision cycle planning.</div></div>';
-    return;
-  }
-
-  const cycleOrder = ['R1','R2','R3','R4','R5'];
-  const configs = data.configs || {};
-  const seq = data.sequencing || {};
-  let html = '';
-
-  // Sequencing warning if R3 blocks overflow into R4 window
-  if (seq.r3Overflow) {
-    html += `<div style="padding:10px 14px; margin-bottom:12px; background:rgba(239,68,68,0.1); border-left:3px solid var(--red); border-radius:6px; font-size:12px;">
-      <strong style="color:var(--red);">R3 OVERFLOW:</strong> Not enough days to fit all subjects' R3 before R4 starts. Consider reducing R3 duration in some subjects or starting earlier.
-    </div>`;
-  }
-  if (seq.bufferDays) {
-    html += `<div style="font-size:11px; color:var(--text3); margin-bottom:12px;">R3→R5 auto-sequenced across subjects (one at a time, no overlap). Last ${seq.bufferDays} days before Prelims are your personal buffer.</div>`;
-  }
-
-  statuses.forEach(ss => {
-    const cycleMap = {};
-    (ss.cycles || []).forEach(c => { cycleMap[c.cycle] = c; });
-
-    html += `<div class="card" style="margin-bottom:12px; border-left:4px solid ${ss.color};">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-        <div>
-          <div style="font-weight:600; font-size:14px;">${ss.subjectName}</div>
-          <div style="font-size:11px; color:var(--text3);">${ss.learnedTopics}/${ss.totalTopics} topics learned${ss.r0Ready ? ' — R0 Complete' : ''}</div>
-        </div>
-      </div>
-      <div class="timeline-track" style="padding-left:20px;">`;
-
-    cycleOrder.forEach(cyc => {
-      const existing = cycleMap[cyc];
-      const cfg = configs[cyc] || {};
-      const suggestion = (ss.suggestions || {})[cyc];
-
-      if (existing) {
-        const nodeClass = existing.completed ? 'done' : 'active';
-        html += `<div class="timeline-node ${nodeClass}">
-          <div style="display:flex; justify-content:space-between; align-items:center;">
-            <div>
-              <div style="font-size:13px; font-weight:600;">${cyc} — ${existing.label}</div>
-              <div style="font-size:11px; color:var(--text3);">${formatDate(existing.startDate)} to ${formatDate(existing.endDate)} · ${existing.hoursPerDay}h/day</div>
-            </div>
-            <div>
-              ${existing.completed
-                ? '<span class="badge badge-green">Done</span>'
-                : `<button class="btn btn-sm btn-success" onclick="completeSubjectCycle('${existing.id}')">Done</button>`
-              }
-            </div>
-          </div>
-        </div>`;
-      } else {
-        const inputId = `sched-${ss.subjectId}-${cyc}`;
-        html += `<div class="timeline-node pending">
-          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-            <div>
-              <div style="font-size:13px; font-weight:600; color:var(--text3);">${cyc} — ${cfg.label || cyc}</div>
-              <div style="font-size:11px; color:var(--text3);">Default: ${cfg.durationDays || '?'}d · ${cfg.hoursPerDay || '?'}h/day${suggestion ? ` · Suggested start: ${formatDate(suggestion)}` : ''}</div>
-            </div>
-            <div style="display:flex; gap:4px; align-items:center; flex-wrap:wrap;">
-              <input type="date" id="${inputId}-date" value="${suggestion || ''}" class="form-input" style="width:130px; font-size:11px; padding:3px 6px;">
-              <input type="number" id="${inputId}-days" value="${cfg.durationDays || 7}" min="1" max="60" class="form-input" style="width:52px; font-size:11px; padding:3px 4px; text-align:center;" title="Duration (days)">
-              <span style="font-size:11px; color:var(--text3);">d</span>
-              <input type="number" id="${inputId}-hrs" value="${cfg.hoursPerDay || 3}" min="0.5" max="12" step="0.5" class="form-input" style="width:48px; font-size:11px; padding:3px 4px; text-align:center;" title="Hours per day">
-              <span style="font-size:11px; color:var(--text3);">h/d</span>
-              ${suggestion
-                ? `<button class="btn btn-sm btn-primary" onclick="scheduleSubjectCycle('${ss.subjectId}','${cyc}','${inputId}')">Schedule</button>`
-                : `<button class="btn btn-sm" disabled style="opacity:0.4;">Not ready</button>`
-              }
-            </div>
-          </div>
-        </div>`;
-      }
-    });
-
-    html += `</div></div>`;
-  });
-
-  container.innerHTML = html;
-}
-
-async function scheduleSubjectCycle(subjectId, cycle, inputId) {
-  const startDate = document.getElementById(`${inputId}-date`)?.value;
-  const durationDays = parseInt(document.getElementById(`${inputId}-days`)?.value) || null;
-  const hoursPerDay = parseFloat(document.getElementById(`${inputId}-hrs`)?.value) || null;
-  if (!startDate) { showToast('Pick a start date', 'warning'); return; }
-  await api('/api/subject-cycles', 'POST', { subjectId, cycle, startDate, durationDays, hoursPerDay });
-  showToast(`${cycle} cycle scheduled! (${durationDays}d · ${hoursPerDay}h/day)`, 'success');
-  renderCumulative();
-  renderSubjectCycles();
-}
-
-async function completeSubjectCycle(cycleId) {
-  await api(`/api/subject-cycles/${cycleId}/complete`, 'POST');
-  showToast('Cycle completed!');
-  renderSubjectCycles();
-}
-
-// ===== WEEKLY REVIEW =====
-async function renderWeeklyReview(dateStr) {
-  const date = dateStr || todayStr();
-  const data = await api(`/api/weekly-review?date=${date}`);
-  const container = document.getElementById('analytics-weekly');
-  if (!container) return;
-
-  const w = data.week;
-  const hbs = data.hoursBySubject || [];
-  const rev = data.revisions || {};
-
-  let html = `<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-    <button class="btn btn-sm" onclick="renderWeeklyReview('${addDays(w.start, -7)}')">Prev</button>
-    <span style="font-size:13px; font-weight:600;">${formatDate(w.start)} — ${formatDate(w.end)}</span>
-    <button class="btn btn-sm" onclick="renderWeeklyReview('${addDays(w.end, 1)}')">Next</button>
-  </div>`;
-
-  // Hours summary
-  const deltaSign = data.hoursDelta >= 0 ? '+' : '';
-  const deltaColor = data.hoursDelta >= 0 ? 'var(--green)' : 'var(--red)';
-  html += `<div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px; margin-bottom:14px;">
-    <div class="stat-card blue"><div class="stat-label">This Week</div><div class="stat-value">${data.totalHours}h</div></div>
-    <div class="stat-card accent"><div class="stat-label">Last Week</div><div class="stat-value">${data.prevWeekHours}h</div></div>
-    <div class="stat-card" style="border-left-color:${deltaColor};"><div class="stat-label">Change</div><div class="stat-value" style="color:${deltaColor};">${deltaSign}${data.hoursDelta}h</div></div>
-  </div>`;
-
-  // Subject balance
-  if (hbs.length > 0) {
-    html += `<div style="font-weight:600; font-size:13px; margin-bottom:8px;">Hours by Subject</div>`;
-    const maxH = Math.max(...hbs.map(s => s.hours), 1);
-    hbs.sort((a, b) => b.hours - a.hours);
-    hbs.forEach(s => {
-      const pct = Math.round(s.hours / maxH * 100);
-      html += `<div style="display:flex; align-items:center; gap:8px; margin-bottom:4px;">
-        <span style="font-size:11px; width:100px; text-align:right; color:var(--text2); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${s.name}</span>
-        <div style="flex:1; height:14px; background:var(--bg); border-radius:3px; overflow:hidden;">
-          <div style="height:100%; width:${pct}%; background:${s.color}; border-radius:3px;"></div>
-        </div>
-        <span style="font-size:11px; width:40px; color:var(--text1); font-weight:600;">${s.hours}h</span>
-      </div>`;
-    });
-  } else {
-    html += `<div style="font-size:12px; color:var(--text3); margin-bottom:12px;">No study hours logged this week. Use "Log" buttons on the Today page.</div>`;
-  }
-
-  // Compliance
-  html += `<div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:14px;">
-    <div class="stat-card green"><div class="stat-label">Compliance</div><div class="stat-value">${data.compliance}%</div><div class="stat-sub">${rev.onTime || 0} on-time</div></div>
-    <div class="stat-card ${rev.overdue > 0 ? 'red' : 'accent'}"><div class="stat-label">Revisions Due</div><div class="stat-value">${rev.due || 0}</div><div class="stat-sub">${rev.late || 0} late · ${rev.overdue || 0} overdue</div></div>
-  </div>`;
-
-  container.innerHTML = html;
-}
-
-// ===== THEME SYSTEM =====
-const APP_THEMES = [
-  { id: 'black-gold', name: 'Black & Gold', desc: 'Elegant dark with gold accents', colors: ['#0a0a0a','#111111','#d4af37','#f2d272'] },
-  { id: 'midnight-navy', name: 'Midnight Navy', desc: 'Original deep blue theme', colors: ['#0f1117','#1a1d27','#6366f1','#818cf8'] },
-  { id: 'arc-dark', name: 'Arc Dark', desc: 'Tokyo Night inspired', colors: ['#1a1b26','#1f2029','#7aa2f7','#bb9af7'] },
-  { id: 'solarized-dark', name: 'Solarized Dark', desc: 'Classic solarized palette', colors: ['#002b36','#073642','#268bd2','#2aa198'] },
-  { id: 'crimson-noir', name: 'Crimson Noir', desc: 'Black with red highlights', colors: ['#0d0d0d','#141414','#dc2626','#f87171'] },
-  { id: 'forest-green', name: 'Forest Green', desc: 'Nature-inspired dark green', colors: ['#0a100e','#101a16','#22c55e','#4ade80'] },
+'use strict';
+/* UPSC 2028 Tracker — frontend. All planning rules live on the server (engine.py). */
+
+// ── Utilities ───────────────────────────────────────────────────────────────
+const $ = (selector, root = document) => root.querySelector(selector);
+const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
+const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const STREAM = { gs: 'GS Core', s2: 'Stream 2' };
+const LANE = { rev: 'Revision', learn: 'Learning', ca: 'Current affairs', test: 'Sunday test', errlog: 'Error log', buffer: 'Spillover buffer',
+  sweep: 'Sheet sweep', mock: 'Mock exam', csat: 'CSAT', review: 'Post-mortem', answers: 'Answer writing', essay: 'Essay', ethics: 'Ethics', interview: 'Interview prep' };
+const PAPER = { GS1: 'GS 1', GS2: 'GS 2', GS3: 'GS 3', GS4: 'GS 4', OPT1: 'Sociology I', OPT2: 'Sociology II', ESSAY: 'Essay', PRELIMS: 'Prelims', CSAT: 'CSAT', LANG: 'Language' };
+const THEMES = [
+  ['black-gold', 'Black & Gold', ['#0a0a0a', '#d4af37']], ['midnight-navy', 'Midnight Navy', ['#0f1117', '#6366f1']],
+  ['arc-dark', 'Arc Dark', ['#1a1b26', '#7aa2f7']], ['solarized-dark', 'Solarized Dark', ['#002b36', '#268bd2']],
+  ['crimson-noir', 'Crimson Noir', ['#0d0d0d', '#dc2626']], ['forest-green', 'Forest Green', ['#0a100e', '#22c55e']],
 ];
 
-function getTheme() {
-  return localStorage.getItem('upsc-theme') || 'black-gold';
+function fmtDate(iso, withYear = true) {
+  if (!iso) return '—';
+  const [y, m, d] = iso.split('-').map(Number);
+  return `${d} ${MONTHS[m - 1]}${withYear ? ' ' + y : ''}`;
+}
+function localISO() { const n = new Date(); return `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, '0')}-${String(n.getDate()).padStart(2, '0')}`; }
+function fmtMins(minutes) {
+  const m = Math.max(0, Math.round(minutes || 0));
+  if (m < 60) return `${m}m`;
+  return `${Math.floor(m / 60)}h${m % 60 ? ' ' + (m % 60) + 'm' : ''}`;
+}
+function milestoneWhen(m) { return m.approx ? (/^\d{4}-\d{2}-\d{2}$/.test(m.when) ? '~' + fmtDate(m.when) : esc(m.when)) : fmtDate(m.date); }
+function fmtHours(hours) { return fmtMins((hours || 0) * 60); }
+function daysBetween(a, b) { return Math.round((Date.parse(b) - Date.parse(a)) / 86400000); }
+function slackChip(days, label = '') {
+  if (days === null || days === undefined) return `<span class="chip">not projected</span>`;
+  const cls = days >= 7 ? 'good' : days >= 0 ? 'warn' : 'bad';
+  return `<span class="chip ${cls}">${days >= 0 ? `${days}d slack` : `${-days}d late`}${label}</span>`;
+}
+function healthBar(h) {
+  const total = (h.green || 0) + (h.amber || 0) + (h.red || 0);
+  if (!total) return `<div class="health-bar" title="No learned topics yet"></div>`;
+  const pct = n => `${(100 * n / total).toFixed(1)}%`;
+  return `<div class="health-bar" title="${h.green} green · ${h.amber} amber · ${h.red} red"><span class="g" style="width:${pct(h.green)}"></span><span class="a" style="width:${pct(h.amber)}"></span><span class="r" style="width:${pct(h.red)}"></span></div>`;
 }
 
-function setTheme(themeId) {
-  document.documentElement.setAttribute('data-theme', themeId);
-  localStorage.setItem('upsc-theme', themeId);
-  // Update picker UI if visible
-  document.querySelectorAll('.theme-option').forEach(el => {
-    el.classList.toggle('active-theme', el.dataset.theme === themeId);
+async function api(url, method = 'GET', body = null) {
+  const options = { method, headers: {} };
+  if (body !== null) { options.headers['Content-Type'] = 'application/json'; options.body = JSON.stringify(body); }
+  const response = await fetch(url, options);
+  if (response.status === 401) { location.href = '/login'; throw new Error('Not logged in'); }
+  const payload = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(payload.error || `Request failed (${response.status})`);
+  return payload;
+}
+async function act(promise, success) {
+  try {
+    const result = await promise;
+    if (success) toast(typeof success === 'function' ? success(result) : success);
+    return result;
+  } catch (error) { toast(error.message, 'warning'); return null; }
+}
+function toast(message, type = 'success') {
+  const node = document.createElement('div');
+  node.className = `toast toast-${type}`;
+  node.textContent = message;
+  $('#toasts').appendChild(node);
+  setTimeout(() => node.remove(), type === 'warning' ? 6000 : 3500);
+}
+function openModal(html, wide = false) {
+  const box = $('#modal-box');
+  box.className = `modal${wide ? ' wide' : ''}`;
+  box.innerHTML = html;
+  $('#modal').classList.add('show');
+  const first = box.querySelector('input:not([type=hidden]), select, textarea');
+  if (first) setTimeout(() => first.focus(), 30);
+}
+function closeModal() { $('#modal').classList.remove('show'); $('#modal-box').innerHTML = ''; }
+function formData(form) {
+  const out = {};
+  new FormData(form).forEach((value, key) => { out[key] = value; });
+  $$('input[type=checkbox]', form).forEach(box => { if (box.name) out[box.name] = box.checked; });
+  return out;
+}
+
+// ── Navigation & refresh ────────────────────────────────────────────────────
+let currentPage = 'dashboard';
+const RENDER = {};
+function showPage(page) {
+  currentPage = page;
+  $$('.nav-item').forEach(b => b.classList.toggle('active', b.dataset.page === page));
+  $$('.page').forEach(p => p.classList.toggle('active', p.id === `page-${page}`));
+  try { localStorage.setItem('upsc-page', page); } catch (e) { /* storage may be blocked */ }
+  refresh();
+}
+function refresh() { (RENDER[currentPage] || (() => {}))(); }
+$$('.nav-item').forEach(btn => btn.addEventListener('click', () => showPage(btn.dataset.page)));
+$('#modal').addEventListener('click', event => { if (event.target.id === 'modal') closeModal(); });
+document.addEventListener('keydown', event => { if (event.key === 'Escape') closeModal(); });
+
+// Live stopwatch display for running timers.
+setInterval(() => {
+  $$('[data-timer-start]').forEach(node => {
+    const base = parseFloat(node.dataset.base || '0');
+    const started = Date.parse(node.dataset.timerStart);
+    const seconds = base * 3600 + (Date.now() - started) / 1000;
+    const h = Math.floor(seconds / 3600), m = Math.floor(seconds % 3600 / 60), s = Math.floor(seconds % 60);
+    node.textContent = `${h}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
   });
-}
+}, 1000);
 
-function cycleTheme() {
-  const current = getTheme();
-  const idx = APP_THEMES.findIndex(t => t.id === current);
-  const next = APP_THEMES[(idx + 1) % APP_THEMES.length];
-  setTheme(next.id);
-  showToast(`Theme: ${next.name}`, 'info');
-}
-
-function renderThemePicker() {
-  const picker = document.getElementById('theme-picker');
-  if (!picker) return;
-  const current = getTheme();
-  picker.innerHTML = APP_THEMES.map(t => `
-    <div class="theme-option ${t.id === current ? 'active-theme' : ''}" data-theme="${t.id}" onclick="setTheme('${t.id}')">
-      <div class="theme-preview">
-        ${t.colors.map(c => `<div class="theme-preview-swatch" style="background:${c}"></div>`).join('')}
+// ── Shared renderers ────────────────────────────────────────────────────────
+function activeCard(topic) {
+  const running = !!topic.timerStartedAt;
+  const over = topic.hours > topic.guideHours * 1.5;
+  return `<div class="card">
+    <div class="spread"><span class="mode-tag stream-${topic.stream}">${STREAM[topic.stream]}</span><span class="muted small">${esc(topic.subjectName)}</span></div>
+    <div class="item-title" style="margin:8px 0">${esc(topic.name)}</div>
+    <div class="spread">
+      <div>${running ? `<span class="timer" data-timer-start="${esc(topic.timerStartedAt)}" data-base="${topic.hours}">…</span>` : `<span class="timer">${fmtHours(topic.hours)}</span>`}
+        <div class="muted small">guide ≈ ${fmtHours(topic.guideHours)}${over ? ' · <span style="color:var(--yellow)">going deep — still inside bounded sources?</span>' : ''}</div></div>
+      <div class="row">
+        ${running ? `<button class="btn btn-sm" data-action="pause" data-id="${esc(topic.id)}">Pause</button>` : `<button class="btn btn-sm btn-primary" data-action="start" data-id="${esc(topic.id)}">Resume</button>`}
+        <button class="btn btn-sm btn-success" data-action="finish" data-id="${esc(topic.id)}">Finish</button>
+        <button class="btn btn-sm" data-action="park" data-id="${esc(topic.id)}">Park</button>
       </div>
-      <div class="theme-option-name">${t.name}</div>
-      <div class="theme-option-desc">${t.desc}</div>
+    </div></div>`;
+}
+
+function planItem(item, { showDue = false } = {}) {
+  const sub = [item.subjectName, item.topicName && item.type !== 'learning' && item.type !== 'start' ? item.topicName : null].filter(Boolean).map(esc).join(' · ');
+  const steps = (item.steps || []).length ? `<ul class="item-steps">${item.steps.map(s => `<li>${esc(s)}</li>`).join('')}</ul>` : '';
+  const overdue = item.overdueDays > 0 ? ` · <span style="color:var(--red)">${item.overdueDays}d overdue</span>` : '';
+  let actions = '';
+  if (item.type === 'retrieval') {
+    actions = `<button class="btn btn-sm btn-primary" data-action="retrieval" data-id="${esc(item.topicId)}" data-minutes="${item.minutes}">Do it</button>
+      <button class="btn btn-sm" data-action="detail" data-id="${esc(item.topicId)}">Topic</button>`;
+  } else if (item.type === 'repair') {
+    actions = `<button class="btn btn-sm btn-success" data-action="repair-done" data-id="${esc(item.repairId)}">Done</button>`;
+  } else if (item.type === 'start') {
+    actions = `<button class="btn btn-sm btn-primary" data-action="start" data-id="${esc(item.topicId)}">Start</button>`;
+  } else if (item.type === 'learning' && item.topicId) {
+    actions = `<button class="btn btn-sm" data-action="detail" data-id="${esc(item.topicId)}">Topic</button>`;
+  }
+  return `<div class="item${item.overdueDays > 0 ? ' overdue' : ''}${item.answer ? ' answer' : ''}">
+    <div class="item-main"><div class="item-title">${esc(item.title)}${item.answer ? ' <span class="chip warn" style="padding:1px 8px">✎ writing</span>' : ''}</div>
+      <div class="item-sub">${sub}${showDue && item.due ? ` · due ${fmtDate(item.due, false)}` : ''}${overdue}</div>${steps}</div>
+    <div class="item-actions"><span class="mins">${fmtMins(item.minutes)}</span>${actions}</div></div>`;
+}
+
+function lanesView(plan, { compact = false } = {}) {
+  const order = ['rev', 'learn', 'sweep', 'answers', 'mock', 'csat', 'review', 'test', 'errlog', 'essay', 'ethics', 'ca', 'buffer', 'interview'];
+  const groups = {};
+  (plan.items || []).forEach(item => { (groups[item.lane] = groups[item.lane] || []).push(item); });
+  const planned = plan.lanesPlanned || plan.lanes || {};
+  return order.filter(lane => groups[lane] || planned[lane]).map(lane => {
+    const items = groups[lane] || [];
+    const body = items.length ? items.map(i => planItem(i)).join('') : `<div class="muted small" style="padding:4px 2px 8px">${lane === 'rev' ? 'Nothing due — use it for any open repair or rest.' : 'Done for today.'}</div>`;
+    return `<div class="lane"><div class="lane-head"><span class="lane-title">${LANE[lane] || lane}</span><span class="lane-mins">${fmtMins(planned[lane] || 0)} planned</span></div>${compact ? '' : body}</div>`;
+  }).join('');
+}
+
+// ── Dashboard ───────────────────────────────────────────────────────────────
+RENDER.dashboard = async () => {
+  let d;
+  try { d = await api('/api/dashboard'); } catch (e) { $('#dash-body').innerHTML = `<div class="card">${esc(e.message)}</div>`; return; }
+  const kd = d.keyDates, c = d.countdown, plan = d.todayPlan, proj = d.projection;
+  $('#sidebar-phase').textContent = `${d.phase.id} · ${d.phase.name}`;
+  const retrievals = plan.items.filter(i => i.type === 'retrieval').length;
+  const repairs = plan.items.filter(i => i.type === 'repair').length;
+  const guard = Object.entries(plan.guard || {}).filter(([, v]) => v).map(([k]) => STREAM[k]);
+  const startItems = plan.items.filter(i => i.type === 'start');
+  const activeHtml = ['gs', 's2'].map(stream => {
+    const topic = d.active.find(t => t.stream === stream);
+    if (topic) return activeCard(topic);
+    const next = startItems.find(i => i.stream === stream) || d.nextUp[stream];
+    const isToday = plan.stream === stream;
+    return `<div class="card"><div class="spread"><span class="mode-tag stream-${stream}">${STREAM[stream]}</span><span class="muted small">${isToday ? "today's learning stream" : stream === 'gs' ? 'next GS day' : 'next Stream 2 day'}</span></div>
+      ${next ? `<div class="item-title" style="margin:8px 0">Next: ${esc(next.topicName)}</div><div class="spread"><span class="muted small">${esc(next.subjectName)}</span><button class="btn btn-sm${isToday ? ' btn-primary' : ''}" data-action="start" data-id="${esc(next.topicId)}">Start</button></div>`
+      : `<div class="muted small" style="margin-top:8px">Queue empty — add the next subject on the Subjects page.</div>`}</div>`;
+  }).join('');
+  const gates = proj.gates.map(g => `<div class="card gate ${g.status}"><div class="muted small">${esc(g.name)} · ${fmtDate(g.date)}</div>
+    <div class="spread" style="margin-top:6px"><span class="big">${g.projected ? fmtDate(g.projected, true) : '—'}</span>${slackChip(g.slackDays)}</div>
+    <div class="muted small">projected from your ${proj.subjects.some(s => s.paceSource === 'actual') ? 'real pace' : 'budgets (real pace after 3 topics per subject)'}</div></div>`).join('');
+  const ans = d.answers;
+  const subjectsRows = proj.subjects.map(s => {
+    const burn = s.burnPercent;
+    return `<tr><td><span class="dot" style="background:${esc(s.color)}"></span> ${esc(s.name)}</td>
+      <td>${s.learned}/${s.topics}</td>
+      <td class="hide-sm">${burn === null ? '<span class="muted">—</span>' : `<span style="color:${burn > 110 ? 'var(--red)' : burn > 100 ? 'var(--yellow)' : 'var(--green)'}">${burn}%</span>`}</td>
+      <td class="hide-sm">${fmtDate(s.targetDate, false)}</td><td>${s.projectedDate ? fmtDate(s.projectedDate, false) : '—'}</td>
+      <td>${s.status === 'done' ? '<span class="chip good">done</span>' : slackChip(s.slackDays)}</td></tr>`;
+  }).join('');
+  $('#dash-body').innerHTML = `
+    <div class="phase-banner">
+      <div class="spread"><h3>${esc(d.phase.id)} · ${esc(d.phase.name)}</h3><span class="mode-tag mode-${esc(plan.mode)}">${esc(plan.mode)} day</span></div>
+      <div class="muted small">${fmtDate(d.today)} · ${fmtMins(plan.budget)} planned today${plan.loggedMinutes ? ` · ${fmtMins(plan.loggedMinutes)} logged` : ''}</div>
+      <div class="chips">
+        <span class="chip">Prelims <b>${c.prelims}d</b> · ${fmtDate(kd.prelims)}</span>
+        <span class="chip">Hard Lock <b>${c.lock}d</b></span>
+        <span class="chip">Learning cutoff <b>${c.cutoff}d</b></span>
+        ${c.mainsGate >= 0 ? `<span class="chip">Mains-ready gate <b>${c.mainsGate}d</b></span>` : ''}
+        <span class="chip">Mains <b>${c.mains}d</b></span>
+        ${d.examDatesProvisional ? `<span class="chip warn">exam dates provisional — update in Settings when UPSC publishes</span>` : ''}
+      </div>
     </div>
-  `).join('');
-}
+    ${guard.length ? `<div class="guard-banner"><b>Recovery mode (${guard.join(', ')}):</b> revision is overdue, so new learning in that stream pauses until the backlog clears. This is part of the plan — not a failure.</div>` : ''}
+    <div class="grid-2">${activeHtml}</div>
+    <div class="grid-2">
+      <div class="card"><div class="card-header"><span class="card-title">Today</span><button class="btn btn-sm" data-goto="today">Open Today →</button></div>
+        <div class="kpis">
+          <div class="kpi"><span class="big">${retrievals}</span><span class="muted small">retrievals</span></div>
+          <div class="kpi"><span class="big">${repairs}</span><span class="muted small">repairs</span></div>
+          <div class="kpi"><span class="big">${plan.backlogCount || 0}</span><span class="muted small">carried over</span></div>
+        </div>
+        <div style="margin-top:12px">${lanesView(plan, { compact: true })}</div></div>
+      <div class="stack">${gates}</div>
+    </div>
+    <div class="card"><div class="card-header"><span class="card-title">Subjects · pace vs target</span><button class="btn btn-sm" data-goto="roadmap">Roadmap →</button></div>
+      <div class="table-wrap"><table class="topic-table"><thead><tr><th>Subject</th><th>Learned</th><th class="hide-sm">Budget burn</th><th class="hide-sm">Target</th><th>Projected</th><th></th></tr></thead><tbody>${subjectsRows}</tbody></table></div>
+      <div class="muted small" style="margin-top:8px">Budget burn = hours used ÷ (topics learned × guide). Under 100% means you are inside the budget.</div></div>
+    <div class="grid-2">
+      <div class="card"><div class="card-header"><span class="card-title">Memory health</span><span class="muted small">${d.health.green} 🟢 · ${d.health.amber} 🟡 · ${d.health.red} 🔴</span></div>
+        ${d.subjects.map(s => `<div class="spread" style="margin:6px 0"><span class="small">${esc(s.name)}</span>${healthBar(s.health)}</div>`).join('')}
+        ${d.openRepairs ? `<div class="small" style="margin-top:8px">${d.openRepairs} open repair(s)</div>` : ''}</div>
+      <div class="card"><div class="card-header"><span class="card-title">Answers written</span><span class="muted small">${ans.total} total</span></div>
+        <div class="kpis">${Object.entries(ans.answers).map(([p, n]) => `<div class="kpi"><span class="big">${n}</span><span class="muted small">${PAPER[p]}${ans.fullPapers[p] ? ` · ${ans.fullPapers[p]} full` : ''}</span></div>`).join('')}</div></div>
+    </div>
+    <div class="grid-2">
+      <div class="card"><div class="card-title" style="margin-bottom:10px">Coming up</div>
+        ${d.milestones.map(m => `<div class="spread small" style="margin:6px 0"><span>${esc(m.name)}</span><span class="muted">${milestoneWhen(m)}</span></div>`).join('') || '<div class="muted small">—</div>'}</div>
+      <div class="card"><div class="card-header"><span class="card-title">Recent tests</span><button class="btn btn-sm" data-goto="tests">Record →</button></div>
+        ${d.recentTests.map(t => `<div class="spread small" style="margin:6px 0"><span>${fmtDate(t.date, false)} · ${esc(t.label)}</span><span>${t.score ?? '—'}${t.maxScore ? ' / ' + t.maxScore : ''}</span></div>`).join('') || '<div class="muted small">No tests yet.</div>'}</div>
+    </div>`;
+};
 
-// Apply saved theme immediately on load
-setTheme(getTheme());
-
-// ===== PAGE RENDERER =====
-function renderPage(page) {
-  switch (page) {
-    case 'dashboard': renderDashboard(); break;
-    case 'subjects': renderSubjects(); break;
-    case 'preparation': renderPreparation(); break;
-    case 'today': renderToday(); break;
-    case 'calendar': renderCalendar(); break;
-    case 'analytics': renderAnalytics(); renderWeeklyReview(); break;
-    case 'cumulative': renderCumulative(); renderSubjectCycles(); break;
-    case 'settings': renderSettings(); renderThemePicker(); renderPlannerSettings(); break;
-    case 'htmlpages': renderHtmlPages(); break;
-    case 'help': break;  // Static content, no render needed
-  }
-}
-
-function renderAll() {
-  const activePage = document.querySelector('.nav-item.active')?.dataset.page || 'dashboard';
-  renderPage(activePage);
-}
-
-// ===== KEYBOARD SHORTCUTS =====
-document.addEventListener('keydown', e => {
-  if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT') return;
-  const shortcuts = { '1': 'dashboard', '2': 'subjects', '3': 'today', '4': 'calendar', '5': 'analytics', '6': 'cumulative', '8': 'settings', '9': 'htmlpages', '0': 'help' };
-  if (shortcuts[e.key]) {
-    document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
-    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
-    const btn = document.querySelector(`.nav-item[data-page="${shortcuts[e.key]}"]`);
-    btn.classList.add('active');
-    document.getElementById('page-' + shortcuts[e.key]).classList.add('active');
-    renderPage(shortcuts[e.key]);
-  }
+// ── Today ───────────────────────────────────────────────────────────────────
+RENDER.today = async () => {
+  let d;
+  try { d = await api('/api/today'); } catch (e) { $('#today-body').innerHTML = esc(e.message); return; }
+  const plan = d.plan;
+  $('#today-sub').innerHTML = `${fmtDate(d.today)} · <span class="mode-tag mode-${esc(plan.mode)}">${esc(plan.mode)}</span> · ${esc(plan.phase?.name || '')}${plan.stream ? ` · learning day: <b>${STREAM[plan.stream]}</b>` : ''}`;
+  $('#today-off-btn').textContent = plan.mode === 'off' ? 'Undo off day' : 'Mark today off';
+  $('#today-off-btn').dataset.date = d.today;
+  const guard = Object.entries(plan.guard || {}).filter(([, v]) => v).map(([k]) => STREAM[k]);
+  const overdue = (plan.overdue || []).length ? `<div class="card"><div class="card-title" style="margin-bottom:8px">Waiting for a free slot</div>
+    <div class="muted small" style="margin-bottom:8px">Today's revision time is full. These move to the next free slot (usually Saturday's 3-hour block) — or do one now if you have time. Catch-up order: R1 › R3 › R7 › repairs › R15 › R30 › maintenance.</div>
+    ${plan.overdue.map(i => planItem(i, { showDue: true })).join('')}</div>` : '';
+  const done = d.doneToday.length || d.repairsDone ? `<div class="card"><div class="card-title" style="margin-bottom:8px">Done today</div>
+    ${d.doneToday.map(r => `<div class="spread small" style="margin:4px 0"><span>${esc(r.stage)} · ${esc(r.topicName)}</span><span>${r.score}%</span></div>`).join('')}
+    ${d.repairsDone ? `<div class="small">${d.repairsDone} repair(s)</div>` : ''}</div>` : '';
+  const actives = d.active.length ? `<div class="grid-2">${d.active.map(activeCard).join('')}</div>` : '';
+  const week = `<div class="card"><div class="card-title" style="margin-bottom:8px">Next 7 days</div><div class="grid-3">${d.week.map(w =>
+    `<div class="small"><b>${fmtDate(w.date, false)}</b> <span class="mode-tag mode-${esc(w.mode)}">${esc(w.mode)}</span><div class="muted">${fmtMins(w.budget)} · ${w.items} tasks</div></div>`).join('')}</div></div>`;
+  $('#today-body').innerHTML = (plan.mode === 'off' ? `<div class="card">Declared off day. Nothing is scheduled and nothing turns red because of it.</div>` : '')
+    + (guard.length ? `<div class="guard-banner"><b>Recovery mode (${guard.join(', ')}):</b> learning in that stream pauses and its time clears revision first.</div>` : '')
+    + actives + lanesView(plan) + overdue + done + week;
+};
+$('#today-off-btn').addEventListener('click', async e => {
+  await act(api('/api/offdays/toggle', 'POST', { date: e.currentTarget.dataset.date }), r => r.off ? 'Marked as off day — plan reflowed' : 'Off day removed');
+  refresh();
 });
 
-// ===== INITIAL RENDER =====
-installPlannerActions();
-setInterval(updateLearningTimers, 1000);
-refreshPlannerTarget();
-renderDashboard();
-
-// ===== HTML PAGES =====
-
-async function renderHtmlPages() {
-  const list = document.getElementById('html-files-list');
-  if (!list) return;
-  list.innerHTML = '<div style="color:var(--text3);font-size:12px;">Loading…</div>';
-  try {
-    const res = await fetch('/api/uploads');
-    const files = await res.json();
-    if (!files.length) {
-      list.innerHTML = '<div class="empty-state" style="padding:30px 0;"><div class="empty-state-icon">📄</div><div class="empty-state-text">No HTML files uploaded yet.<br>Click the upload button or drag files above.</div></div>';
-      return;
-    }
-    const baseUrl = window.location.origin;
-    list.innerHTML = files.map(f => {
-      const fullUrl = baseUrl + f.url;
-      const sizeKB = (f.size / 1024).toFixed(1);
-      return `<div class="upload-file-card">
-        <div class="upload-file-icon">📄</div>
-        <div class="upload-file-info">
-          <div class="upload-file-name">${escapeHtml(f.name)}</div>
-          <div class="upload-file-meta">${sizeKB} KB · Uploaded ${f.uploaded}</div>
-        </div>
-        <div class="upload-file-actions">
-          <input class="upload-link-input" value="${escapeHtml(fullUrl)}" readonly onclick="this.select();document.execCommand('copy');showToast('Link copied!','success')" title="Click to copy link">
-          <a href="${f.url}" target="_blank" class="btn btn-sm" title="Open">Open ↗</a>
-          <button class="btn btn-sm btn-danger" onclick="deleteUploadedFile('${escapeHtml(f.name)}')" title="Delete">✕</button>
-        </div>
-      </div>`;
-    }).join('');
-  } catch (e) {
-    list.innerHTML = '<div style="color:var(--red);font-size:12px;">Failed to load files.</div>';
+// ── Subjects ────────────────────────────────────────────────────────────────
+let subjectsCache = null;
+const expanded = new Set(JSON.parse(localStorage.getItem('upsc-expanded') || '[]'));
+RENDER.subjects = async () => {
+  try { subjectsCache = await api('/api/subjects'); } catch (e) { $('#subjects-body').innerHTML = esc(e.message); return; }
+  drawSubjects();
+};
+function topicMatches(t, query, filter, today) {
+  if (query && !`${t.name} ${t.code || ''}`.toLowerCase().includes(query)) return false;
+  switch (filter) {
+    case 'learning': return t.status === 'learning' || t.status === 'parked';
+    case 'due': return t.next && t.next.due <= today;
+    case 'red': case 'amber': return t.health === filter;
+    case 'not-started': return t.status === 'not-started';
+    case 'learned': return t.status === 'learned';
+    default: return true;
   }
 }
+function drawSubjects() {
+  if (!subjectsCache) return;
+  const query = $('#topic-search').value.trim().toLowerCase();
+  const filter = $('#topic-filter').value;
+  const today = subjectsCache.today;
+  const html = ['gs', 's2'].map(stream => {
+    const subjects = subjectsCache.subjects.filter(s => s.stream === stream);
+    return `<div class="stream-title"><span class="mode-tag stream-${stream}">${STREAM[stream]}</span><span class="muted small">${stream === 'gs' ? 'Mon · Tue · Thu · Sat' : 'Wed · Fri · Sun'}</span></div>` +
+      subjects.map(s => {
+        const topics = s.topics.filter(t => topicMatches(t, query, filter, today));
+        if ((query || filter !== 'all') && !topics.length) return '';
+        const open = expanded.has(s.id) || query || filter !== 'all';
+        const used = s.topics.reduce((sum, t) => sum + t.hours, 0);
+        const over = s.budgetHours && used > s.budgetHours;
+        return `<div class="subject">
+          <div class="subject-head" data-action="toggle-subject" data-id="${esc(s.id)}">
+            <span class="subject-color" style="background:${esc(s.color)}"></span>
+            <div><div class="item-title">${esc(s.name)}</div>
+              <div class="subject-meta"><span>${s.learned}/${s.topics.length} learned</span>
+                <span>${fmtHours(used)} of ${s.budgetHours}h budget</span><span>guide ≈ ${fmtHours(s.guideHours)}/topic</span>
+                ${s.paper ? `<span>${PAPER[s.paper] || esc(s.paper)}</span>` : ''}${s.targetDate ? `<span>target ${fmtDate(s.targetDate, false)}</span>` : ''}
+                ${s.mainsGate ? '' : '<span class="muted">outside Mains-ready gate</span>'}</div>
+              <div class="bar${over ? ' over' : ''}" style="margin-top:6px;max-width:320px"><span style="width:${Math.min(100, s.budgetHours ? 100 * used / s.budgetHours : 0)}%"></span></div></div>
+            <div>${healthBar(s.health)}</div>
+          </div>
+          ${open ? `<div class="subject-body">
+            ${s.resources.length ? `<ul class="resources" style="padding:10px 14px 0">${s.resources.map(r => `<li><span class="tier">${esc(r.tier)}</span>${esc(r.title)}${r.scope ? ` <span class="muted small">— ${esc(r.scope)}</span>` : ''}</li>`).join('')}</ul>` : ''}
+            <div class="table-wrap"><table class="topic-table"><thead><tr><th></th><th>Topic</th><th>Status</th><th class="hide-sm">Hours</th><th>Next</th><th></th></tr></thead><tbody>
+            ${topics.map(t => topicRow(t, s, today)).join('')}</tbody></table></div>
+            <div class="subject-tools">
+              <button class="btn btn-sm" data-action="edit-subject" data-id="${esc(s.id)}">Edit</button>
+              <button class="btn btn-sm" data-action="add-topics" data-id="${esc(s.id)}">+ Topics</button>
+              <button class="btn btn-sm" data-action="move-subject" data-dir="up" data-id="${esc(s.id)}">↑ Earlier</button>
+              <button class="btn btn-sm" data-action="move-subject" data-dir="down" data-id="${esc(s.id)}">↓ Later</button>
+              <button class="btn btn-sm btn-danger" data-action="delete-subject" data-id="${esc(s.id)}">Delete</button>
+            </div></div>` : ''}
+        </div>`;
+      }).join('');
+  }).join('');
+  $('#subjects-body').innerHTML = html || '<div class="empty-state">No subjects yet.</div>';
+}
+function topicRow(t, s, today) {
+  let next = '<span class="muted">—</span>';
+  if (t.next) {
+    const late = t.next.due < today;
+    next = `<span${late ? ' style="color:var(--red)"' : ''}>${esc(t.next.stage)} · ${fmtDate(t.next.due, false)}</span>`;
+  } else if (t.status === 'parked') next = `<span class="muted small">${esc(t.parkedReason || '')}</span>`;
+  let action = '';
+  if (t.status === 'not-started') action = `<button class="btn btn-sm" data-action="start" data-id="${esc(t.id)}">Start</button>`;
+  else if (t.status === 'learning') action = t.timerRunning ? `<button class="btn btn-sm" data-action="pause" data-id="${esc(t.id)}">Pause</button>` : `<button class="btn btn-sm btn-primary" data-action="start" data-id="${esc(t.id)}">Resume</button>`;
+  else if (t.status === 'parked') action = `<button class="btn btn-sm" data-action="start" data-id="${esc(t.id)}">Unpark</button>`;
+  else if (t.next && t.next.due <= today) action = `<button class="btn btn-sm btn-primary" data-action="retrieval" data-id="${esc(t.id)}">${esc(t.next.stage)}</button>`;
+  return `<tr><td><span class="dot ${t.health}"></span></td>
+    <td><span class="topic-name" data-action="detail" data-id="${esc(t.id)}">${t.code ? `<span class="muted small">${esc(t.code)}</span> ` : ''}${esc(t.name)}</span>${t.examType !== 'both' ? ` <span class="muted small">(${esc(t.examType)})</span>` : ''}</td>
+    <td><span class="status ${esc(t.status)}">${esc(t.status.replace('-', ' '))}</span></td>
+    <td class="hide-sm">${t.hours ? fmtHours(t.hours) : '—'}</td><td>${next}</td><td>${action}</td></tr>`;
+}
+$('#topic-search').addEventListener('input', drawSubjects);
+$('#topic-filter').addEventListener('change', drawSubjects);
 
-function escapeHtml(s) { const d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
-
-async function uploadHtmlFiles(event) {
-  const input = event.target;
-  if (!input.files || !input.files.length) return;
-  const formData = new FormData();
-  for (const f of input.files) formData.append('files', f);
-  try {
-    const res = await fetch('/api/uploads', { method: 'POST', body: formData });
-    const data = await res.json();
-    if (data.ok) {
-      showToast(`Uploaded ${data.files.length} file(s)`, 'success');
-      renderHtmlPages();
-    } else {
-      showToast(data.error || 'Upload failed', 'warning');
-    }
-  } catch (e) {
-    showToast('Upload failed', 'warning');
+// ── Topic detail ────────────────────────────────────────────────────────────
+async function openTopic(id) {
+  let t;
+  try { t = await api(`/api/topics/${encodeURIComponent(id)}`); } catch (e) { toast(e.message, 'warning'); return; }
+  const actions = [];
+  if (t.status === 'not-started' || t.status === 'parked') actions.push(`<button class="btn btn-primary btn-sm" data-action="start" data-id="${esc(t.id)}">${t.status === 'parked' ? 'Unpark & resume' : 'Start learning'}</button>`);
+  if (t.status === 'learning') {
+    actions.push(t.timerRunning ? `<button class="btn btn-sm" data-action="pause" data-id="${esc(t.id)}">Pause</button>` : `<button class="btn btn-sm btn-primary" data-action="start" data-id="${esc(t.id)}">Resume timer</button>`);
+    actions.push(`<button class="btn btn-sm btn-success" data-action="finish" data-id="${esc(t.id)}">Finish learning</button>`);
+    actions.push(`<button class="btn btn-sm" data-action="log-hours" data-id="${esc(t.id)}">Log hours</button>`);
+    actions.push(`<button class="btn btn-sm" data-action="park" data-id="${esc(t.id)}">Park</button>`);
   }
-  input.value = '';
+  if (t.status === 'learned') actions.push(`<button class="btn btn-primary btn-sm" data-action="retrieval" data-id="${esc(t.id)}" data-minutes="${t.nextMinutes || ''}">Record ${esc(t.next?.stage || 'retrieval')}</button>`);
+  if (t.history.length) actions.push(`<button class="btn btn-sm" data-action="undo-retrieval" data-id="${esc(t.id)}">Undo last retrieval</button>`);
+  const history = t.history.length ? `<div class="table-wrap"><table class="history"><thead><tr><th>Stage</th><th>Due</th><th>Done</th><th>Late</th><th>Score</th><th>Result</th></tr></thead><tbody>
+    ${t.history.map(h => `<tr><td>${esc(h.stage)}</td><td>${fmtDate(h.due, false)}</td><td>${fmtDate(h.date, false)}</td><td>${h.late ? h.late + 'd' : '—'}</td>
+      <td>${h.score ?? '—'}${h.answer ? ' ✎' : ''}</td><td>${esc(h.outcome || '')}${h.gap ? ` · +${h.gap}d` : ''}</td></tr>`).join('')}</tbody></table></div>` : '<div class="muted small">No retrievals yet.</div>';
+  openModal(`<div class="modal-title">${esc(t.name)}</div>
+    <div class="row small" style="margin-bottom:10px"><span class="mode-tag stream-${esc(t.subjectStream)}">${esc(t.subjectName)}</span>
+      <span class="status ${esc(t.status)}">${esc(t.status)}</span><span class="dot ${esc(t.health)}"></span>
+      <span class="muted">${esc(t.examType === 'both' ? 'Prelims + Mains' : t.examType)}</span>${t.layer ? `<span class="muted">${esc(t.layer)}</span>` : ''}</div>
+    <div class="kpis" style="margin-bottom:12px">
+      <div class="kpi"><span class="big">${fmtHours(t.hours)}</span><span class="muted small">learning · guide ${fmtHours(t.guideHours)}</span></div>
+      <div class="kpi"><span class="big">${t.blurtPct ?? '—'}${t.blurtPct !== null && t.blurtPct !== undefined ? '%' : ''}</span><span class="muted small">blurt</span></div>
+      <div class="kpi"><span class="big">${t.retrievals}</span><span class="muted small">retrievals · ${t.answers} answers</span></div>
+    </div>
+    ${t.next ? `<div class="card" style="padding:12px"><div class="spread"><b>Next: ${esc(t.task.label)}</b><span class="small">${fmtDate(t.next.due)} · ~${fmtMins(t.nextMinutes)}</span></div>
+      <ul class="item-steps">${t.task.steps.map(s => `<li>${esc(s)}</li>`).join('')}</ul></div>` : ''}
+    <div class="row" style="margin:10px 0">${actions.join('')}</div>
+    <div class="card-title" style="margin:14px 0 6px">Retrieval history</div>${history}
+    <div class="card-title" style="margin:14px 0 6px">Sheet</div>
+    <div class="small">${t.sheet.front ? '✓' : '○'} Front (Prelims Q&amp;A) · ${t.mainsRelevant ? `${t.sheet.back ? '✓' : '○'} Back (Mains framework)` : 'Prelims-only topic'}</div>
+    <div class="card-title" style="margin:14px 0 6px">Repairs</div>
+    ${t.repairs.length ? t.repairs.map(r => `<div class="spread small" style="margin:4px 0"><span>${r.done ? '✓' : '○'} ${esc(r.category)} · ${esc(r.note)}</span><span class="muted">${fmtDate(r.due, false)}</span></div>`).join('') : '<div class="muted small">None.</div>'}
+    <button class="btn btn-sm" style="margin-top:6px" data-action="add-repair" data-id="${esc(t.id)}">+ Repair</button>
+    <div class="card-title" style="margin:14px 0 6px">Current-affairs links</div>
+    ${t.caNotes.length ? t.caNotes.map(n => `<div class="small" style="margin:4px 0">${fmtDate(n.date, false)} · ${esc(n.text)}</div>`).join('') : '<div class="muted small">None yet — tag notes on the Current Affairs page.</div>'}
+    <div class="card-title" style="margin:14px 0 6px">Links</div>
+    <div class="pill-list">${t.links.map(l => `<span class="pill"><a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.title || l.url)}</a><button data-action="remove-link" data-id="${esc(t.id)}" data-link="${esc(l.id)}" aria-label="Remove link">×</button></span>`).join('') || '<span class="muted small">None.</span>'}</div>
+    <form class="row" data-form="add-link" data-id="${esc(t.id)}" style="margin-top:6px"><input class="form-input" name="url" placeholder="https://…" style="flex:2"><input class="form-input" name="title" placeholder="Title" style="flex:1"><button class="btn btn-sm">Add</button></form>
+    <div class="card-title" style="margin:14px 0 6px">Prerequisites</div>
+    <div class="small">${t.prerequisites.map(p => `${esc(p.name)} (${esc(p.status)})`).join(', ') || '<span class="muted">None.</span>'}</div>
+    <div class="card-title" style="margin:14px 0 6px">Edit</div>
+    <form data-form="edit-topic" data-id="${esc(t.id)}"><div class="form-grid">
+      <div class="form-group"><label class="form-label">Name</label><input class="form-input" name="name" value="${esc(t.name)}"></div>
+      <div class="form-group"><label class="form-label">Exam</label><select class="form-input" name="examType">
+        ${['both', 'prelims', 'mains'].map(x => `<option value="${x}"${t.examType === x ? ' selected' : ''}>${x === 'both' ? 'Prelims + Mains' : x}</option>`).join('')}</select></div></div>
+      <div class="row" style="margin-top:10px"><button class="btn btn-sm btn-primary">Save</button>
+        <button type="button" class="btn btn-sm btn-danger" data-action="reset-topic" data-id="${esc(t.id)}">Reset progress</button>
+        <button type="button" class="btn btn-sm btn-danger" data-action="delete-topic" data-id="${esc(t.id)}">Delete topic</button></div></form>
+    <div class="modal-actions"><button class="btn" data-action="close">Close</button></div>`, true);
 }
 
-async function deleteUploadedFile(name) {
-  if (!confirm(`Delete "${name}"?`)) return;
-  try {
-    const res = await fetch('/api/uploads/' + encodeURIComponent(name), { method: 'DELETE' });
-    const data = await res.json();
-    if (data.ok) {
-      showToast('Deleted ' + name, 'success');
-      renderHtmlPages();
-    } else showToast(data.error || 'Delete failed', 'warning');
-  } catch (e) { showToast('Delete failed', 'warning'); }
+// ── Retrieval scoring ───────────────────────────────────────────────────────
+const RUBRIC = ['Addresses the directive', 'Structure (intro · body · conclusion)', 'Dimensions covered', 'Evidence (examples · data · judgments)', 'Within word & time limit'];
+async function openRetrieval(id, minutes) {
+  let t;
+  try { t = await api(`/api/topics/${encodeURIComponent(id)}`); } catch (e) { toast(e.message, 'warning'); return; }
+  if (!t.next) { toast('This topic has nothing due', 'warning'); return; }
+  const type = t.task.scoreType;
+  const mode = type === 'rubric' ? 'rubric' : type === 'self' ? 'rating' : 'count';
+  openModal(`<div class="modal-title">${esc(t.task.label)}</div>
+    <div class="muted small" style="margin-bottom:8px">${esc(t.subjectName)} · ${esc(t.name)} · due ${fmtDate(t.next.due)}</div>
+    <ul class="item-steps" style="margin-bottom:12px">${t.task.steps.map(s => `<li>${esc(s)}</li>`).join('')}</ul>
+    <form data-form="retrieval" data-id="${esc(t.id)}">
+      <div class="form-group"><label class="form-label">Minutes spent</label><input class="form-input" name="minutes" type="number" min="0" max="600" value="${esc(minutes || t.nextMinutes || '')}"></div>
+      <div class="score-tabs">
+        <button type="button" class="btn btn-sm${mode === 'count' ? ' active' : ''}" data-score-mode="count">Items / MCQs</button>
+        <button type="button" class="btn btn-sm${mode === 'rubric' ? ' active' : ''}" data-score-mode="rubric">Answer rubric</button>
+        <button type="button" class="btn btn-sm${mode === 'rating' ? ' active' : ''}" data-score-mode="rating">Self-rating</button>
+      </div>
+      <div data-score-panel="count" class="${mode === 'count' ? '' : 'hidden'}"><div class="form-grid">
+        <div class="form-group"><label class="form-label">Correct</label><input class="form-input" name="correct" type="number" min="0"></div>
+        <div class="form-group"><label class="form-label">Out of</label><input class="form-input" name="total" type="number" min="1"></div></div>
+        <div class="muted small" style="margin-top:6px">Count every question on the sheet you answered correctly without peeking.</div></div>
+      <div data-score-panel="rubric" class="${mode === 'rubric' ? '' : 'hidden'}">
+        ${RUBRIC.map((r, i) => `<div class="rubric-row"><span>${r}</span><select class="form-input" name="rub${i}"><option>0</option><option selected>1</option><option>2</option></select></div>`).join('')}</div>
+      <div data-score-panel="rating" class="${mode === 'rating' ? '' : 'hidden'}">
+        <div class="muted small" style="margin-bottom:6px">Fallback only — measured scores are more reliable than feelings.</div>
+        <div class="row">${['hard', 'okay', 'easy'].map(r => `<label class="check"><input type="radio" name="rating" value="${r}"${r === 'okay' ? ' checked' : ''}> ${type === 'self' ? { hard: 'Stuck', okay: 'Mostly fluent', easy: 'Fluent' }[r] : r}</label>`).join('')}</div></div>
+      <input type="hidden" name="mode" value="${mode}">
+      <div class="form-group" style="margin-top:10px"><label class="form-label">Note (optional)</label><input class="form-input" name="note" maxlength="500"></div>
+      <div class="modal-actions"><button type="button" class="btn" data-action="close">Cancel</button><button class="btn btn-primary">Save</button></div>
+    </form>`);
 }
+document.addEventListener('click', event => {
+  const tab = event.target.closest('[data-score-mode]');
+  if (!tab) return;
+  const form = tab.closest('form');
+  $$('[data-score-mode]', form).forEach(b => b.classList.toggle('active', b === tab));
+  $$('[data-score-panel]', form).forEach(p => p.classList.toggle('hidden', p.dataset.scorePanel !== tab.dataset.scoreMode));
+  form.elements.mode.value = tab.dataset.scoreMode;
+});
 
-// Drag & drop on the upload area
-(function() {
-  const area = document.getElementById('html-upload-area');
-  if (!area) return;
-  ['dragenter','dragover'].forEach(ev => area.addEventListener(ev, e => { e.preventDefault(); area.classList.add('drag-over'); }));
-  ['dragleave','drop'].forEach(ev => area.addEventListener(ev, () => area.classList.remove('drag-over')));
-  area.addEventListener('drop', e => {
-    e.preventDefault();
-    const files = e.dataTransfer.files;
-    if (!files.length) return;
-    const input = document.getElementById('html-upload-input');
-    input.files = files;
-    input.dispatchEvent(new Event('change'));
+// ── Roadmap ─────────────────────────────────────────────────────────────────
+RENDER.roadmap = async () => {
+  let r;
+  try { r = await api('/api/roadmap'); } catch (e) { $('#roadmap-body').innerHTML = esc(e.message); return; }
+  const kd = r.keyDates, p = r.projection;
+  const start = kd.start, end = kd.mains, span = daysBetween(start, end);
+  const colors = ['var(--blue)', 'var(--accent)', 'var(--teal)', 'var(--purple)', 'var(--pink)', 'var(--red)', 'var(--orange)'];
+  const segs = r.phases.filter(ph => ph.from && ph.to).map((ph, i) => {
+    const w = Math.max(0, daysBetween(ph.from, ph.to) + 1) / span * 100;
+    return `<div class="seg" style="width:${w}%;background:${colors[i % colors.length]}" title="${esc(ph.name)}: ${fmtDate(ph.from)} → ${fmtDate(ph.to)}">${w > 7 ? esc(ph.name) : ''}</div>`;
+  }).join('');
+  const nowPct = Math.min(100, Math.max(0, daysBetween(start, r.today) / span * 100));
+  const ans = r.answers;
+  const gsFull = ['GS1', 'GS2', 'GS3', 'GS4'].reduce((n, k) => n + (ans.fullPapers[k] || 0), 0);
+  const optFull = (ans.fullPapers.OPT1 || 0) + (ans.fullPapers.OPT2 || 0);
+  const target = (have, need, label) => `<div class="spread small" style="margin:6px 0"><span>${label}</span><span class="chip ${have >= need ? 'good' : 'warn'}">${have} / ${need}</span></div>`;
+  $('#roadmap-body').innerHTML = `
+    <div class="card"><div class="card-title">Phases · ${fmtDate(start)} → ${fmtDate(end)}</div>
+      <div class="timeline">${segs}<div class="now" style="left:${nowPct}%"></div></div>
+      <div class="grid-3 small">${r.phases.map(ph => `<div><b>${esc(ph.id)} ${esc(ph.name)}</b><div class="muted">${ph.from ? fmtDate(ph.from, false) : '…'} → ${ph.to ? fmtDate(ph.to, false) : '…'}</div></div>`).join('')}</div></div>
+    <div class="grid-2">${p.gates.map(g => `<div class="card gate ${g.status}"><div class="muted small">${esc(g.name)}</div><div class="big">${fmtDate(g.date)}</div>
+      <div class="spread small" style="margin-top:6px"><span>Projected ${g.projected ? fmtDate(g.projected) : '—'}</span>${slackChip(g.slackDays)}</div></div>`).join('')}</div>
+    <div class="card"><div class="card-title" style="margin-bottom:8px">Subjects</div><div class="table-wrap"><table><thead><tr>
+      <th>Subject</th><th>Stream</th><th>Learned</th><th>Budget</th><th>Used</th><th>Pace / topic</th><th>Target</th><th>Projected</th><th></th></tr></thead><tbody>
+      ${p.subjects.map(s => `<tr><td><span class="dot" style="background:${esc(s.color)}"></span> ${esc(s.name)}${s.mainsGate ? '' : ' <span class="muted small">(after gate)</span>'}</td>
+        <td><span class="mode-tag stream-${esc(s.stream)}">${STREAM[s.stream]}</span></td><td>${s.learned}/${s.topics}</td><td>${s.budgetHours ?? '—'}h</td>
+        <td>${fmtHours(s.usedHours)}</td><td>${fmtHours(s.paceHours)} <span class="muted small">${s.paceSource === 'actual' ? 'real' : 'budget'}</span></td>
+        <td>${fmtDate(s.targetDate, false)}</td><td>${s.projectedDate ? fmtDate(s.projectedDate, false) : '—'}</td>
+        <td>${s.status === 'done' ? '<span class="chip good">done</span>' : slackChip(s.slackDays)}</td></tr>`).join('')}</tbody></table></div>
+      <div class="muted small" style="margin-top:8px">Pace switches from budget guide to your real average after 3 learned topics in a subject. Subjects not yet in the tracker are not projected — add them and the dates update.</div></div>
+    <div class="grid-2">
+      <div class="card"><div class="card-title" style="margin-bottom:8px">Capacity</div>
+        <div class="spread small" style="margin:6px 0"><span>Learning hours available until cutoff</span><b>${p.pool.availableHours}h</b></div>
+        <div class="spread small" style="margin:6px 0"><span>Remaining subject budgets</span><b>${p.pool.remainingBudgetHours}h</b></div>
+        <div class="small" style="margin-top:6px">${p.pool.fits ? '<span class="chip good">budgets fit</span>' : '<span class="chip bad">over-committed — trim budgets or add hours</span>'}</div>
+        <div class="spread small" style="margin:10px 0 6px"><span>Revision load (avg / peak week)</span><b>${p.revision.avgWeekHours}h / ${p.revision.peakWeekHours}h</b></div>
+        <div class="spread small"><span>Projected recovery-mode days (GS / S2)</span><b>${p.guardDays.gs} / ${p.guardDays.s2}</b></div></div>
+      <div class="card"><div class="card-title" style="margin-bottom:8px">Mains-ready writing targets</div>
+        ${target(gsFull, 6, 'Full GS papers')}${target(ans.fullPapers.ESSAY || 0, 6, 'Essays')}${target(optFull, 3, 'Full Sociology papers')}
+        ${target(ans.total, 600, 'Timed answers (all)')}</div>
+    </div>
+    <div class="card"><div class="card-title" style="margin-bottom:8px">All milestones</div>
+      ${r.milestones.map(m => `<div class="spread small" style="margin:6px 0;${m.date < r.today ? 'opacity:.5' : ''}"><span><b>${esc(m.name)}</b>${m.action ? ` <span class="muted">— ${esc(m.action)}</span>` : ''}</span><span>${milestoneWhen(m)}</span></div>`).join('')}
+      <div class="muted small" style="margin-top:6px">Items marked ~ follow past-year patterns; confirm against the official UPSC calendar.</div></div>`;
+};
+
+// ── Calendar ────────────────────────────────────────────────────────────────
+let calYear, calMonth, calSelected = null;
+RENDER.calendar = async () => {
+  if (!calYear) { const now = new Date(); calYear = now.getFullYear(); calMonth = now.getMonth() + 1; }
+  $('#cal-month').textContent = `${MONTHS[calMonth - 1]} ${calYear}`;
+  let r;
+  try { r = await api(`/api/calendar/${calYear}/${calMonth}`); } catch (e) { $('#cal-grid').innerHTML = esc(e.message); return; }
+  const first = new Date(Date.UTC(calYear, calMonth - 1, 1)).getUTCDay();
+  const lead = (first + 6) % 7;
+  const cells = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map(d => `<div class="cal-dow">${d}</div>`);
+  for (let i = 0; i < lead; i++) cells.push('<div class="cal-cell blank"></div>');
+  r.days.forEach(day => {
+    const num = Number(day.date.slice(8));
+    const marker = r.markers[day.date] ? `<span class="cal-marker">${esc(r.markers[day.date])}</span>` : '';
+    let lines = '';
+    if (day.past) lines = day.off ? '<div class="cal-line keep">off</div>' : `<div class="cal-line">${day.loggedMinutes ? fmtMins(day.loggedMinutes) + ' logged' : ''}</div><div class="cal-line">${day.count ? day.count + ' done' : ''}</div>`;
+    else {
+      const mode = day.mode && day.mode !== 'normal' ? `<span class="mode-tag mode-${esc(day.mode)}">${esc(day.mode)}</span>` : '';
+      lines = `${mode}${day.retrievals ? `<div class="cal-line keep">${day.retrievals} retrieval${day.retrievals > 1 ? 's' : ''}</div>` : ''}
+        ${(day.learning || []).map(n => `<div class="cal-line">▸ ${esc(n)}</div>`).join('')}${day.test ? `<div class="cal-line">✎ ${esc(day.test)}</div>` : ''}${day.guard ? '<div class="cal-line" style="color:var(--orange)">recovery</div>' : ''}`;
+    }
+    cells.push(`<div class="cal-cell${day.date === r.today ? ' today' : ''}${day.past ? ' past' : ''}${day.date === calSelected ? ' selected' : ''}" data-action="cal-day" data-date="${day.date}">
+      <div class="cal-num"><span>${num}</span></div>${lines}${marker}</div>`);
   });
-})();
+  $('#cal-grid').innerHTML = cells.join('');
+  if (calSelected && calSelected.slice(0, 7) === `${calYear}-${String(calMonth).padStart(2, '0')}`) showCalDay(calSelected);
+};
+async function showCalDay(date) {
+  calSelected = date;
+  $$('.cal-cell').forEach(c => c.classList.toggle('selected', c.dataset.date === date));
+  let d;
+  try { d = await api(`/api/calendar/day/${date}`); } catch (e) { $('#cal-detail').innerHTML = esc(e.message); return; }
+  const past = d.mode === 'past';
+  const items = (d.items || []).map(i => past
+    ? `<div class="item"><div class="item-main"><div class="item-title">${esc(i.title)}</div><div class="item-sub">${esc(i.subjectName || '')}${i.score !== undefined && i.score !== null ? ` · ${i.score}${i.maxScore ? ' / ' + i.maxScore : '%'}` : ''}</div></div><span class="mins">${i.minutes ? fmtMins(i.minutes) : ''}</span></div>`
+    : planItem({ ...i, steps: [] })).join('');
+  $('#cal-detail').innerHTML = `<div class="spread"><b>${fmtDate(date)}</b>${past ? '' : `<span class="mode-tag mode-${esc(d.mode)}">${esc(d.mode)}</span>`}</div>
+    <div class="muted small" style="margin:4px 0 10px">${past ? `${fmtMins(d.loggedMinutes)} logged` : `${esc(d.phase?.name || '')} · ${fmtMins(d.budget)} planned · future days assume the work before them is done on time`}</div>
+    ${items || '<div class="muted small">Nothing here.</div>'}
+    ${!past || date === localISO() ? `<button class="btn btn-sm" style="margin-top:10px" data-action="toggle-off" data-date="${date}">${d.mode === 'off' ? 'Undo off day' : 'Mark as off day'}</button>` : ''}`;
+}
+$$('[data-cal]').forEach(btn => btn.addEventListener('click', () => {
+  calMonth += Number(btn.dataset.cal);
+  if (calMonth < 1) { calMonth = 12; calYear--; }
+  if (calMonth > 12) { calMonth = 1; calYear++; }
+  RENDER.calendar();
+}));
+
+// ── Tests & errors ──────────────────────────────────────────────────────────
+let topicIndex = [];
+async function loadTopicIndex() {
+  const s = await api('/api/subjects');
+  topicIndex = s.subjects.flatMap(sub => sub.topics.map(t => ({ id: t.id, label: `${sub.name} · ${t.name}` })));
+  return topicIndex;
+}
+function topicOptions() { return `<datalist id="topic-list">${topicIndex.map(t => `<option value="${esc(t.label)}"></option>`).join('')}</datalist>`; }
+function topicIdFromLabel(label) { const found = topicIndex.find(t => t.label === label.trim()); return found ? found.id : null; }
+function errorRow() {
+  return `<div class="err-row"><select class="form-input" data-err="category">${['concept', 'memory', 'misreading', 'structure'].map(c => `<option>${c}</option>`).join('')}</select>
+    <input class="form-input" data-err="topic" list="topic-list" placeholder="Topic (optional)"><input class="form-input" data-err="note" placeholder="What went wrong">
+    <button type="button" class="btn btn-sm" data-action="remove-err" aria-label="Remove">×</button></div>`;
+}
+RENDER.tests = async () => {
+  let r;
+  try { [r] = await Promise.all([api('/api/tests'), loadTopicIndex()]); } catch (e) { $('#tests-body').innerHTML = esc(e.message); return; }
+  const open = r.repairs.filter(x => !x.done);
+  const names = Object.fromEntries(topicIndex.map(t => [t.id, t.label]));
+  $('#tests-body').innerHTML = `${topicOptions()}
+    <div class="grid-2">
+      <div class="card"><div class="card-title" style="margin-bottom:10px">Record a test</div>
+        <form data-form="test"><div class="form-grid">
+          <div class="form-group"><label class="form-label">Type</label><select class="form-input" name="kind">${Object.entries(r.kinds).map(([k, v]) => `<option value="${k}">${esc(v.label)}</option>`).join('')}</select></div>
+          <div class="form-group"><label class="form-label">Date</label><input class="form-input" name="date" type="date" value="${localISO()}"></div>
+          <div class="form-group"><label class="form-label">Score</label><input class="form-input" name="score" type="number" step="0.01"></div>
+          <div class="form-group"><label class="form-label">Out of</label><input class="form-input" name="maxScore" type="number" step="0.01"></div>
+          <div class="form-group"><label class="form-label">Minutes</label><input class="form-input" name="minutes" type="number"></div>
+          <div class="form-group"><label class="form-label">Answers written</label><input class="form-input" name="answers" type="number" placeholder="auto"></div>
+          <div class="form-group"><label class="form-label">Paper (sectionals)</label><select class="form-input" name="paper"><option value="">auto</option>${['GS1', 'GS2', 'GS3', 'GS4', 'OPT1', 'OPT2', 'ESSAY'].map(p => `<option value="${p}">${PAPER[p]}</option>`).join('')}</select></div>
+        </div>
+        <div class="form-label" style="margin-top:12px">Mistakes → repairs</div><div data-err-list>${errorRow()}</div>
+        <button type="button" class="btn btn-sm" data-action="add-err">+ Mistake</button>
+        <div class="form-group" style="margin-top:10px"><label class="form-label">Notes</label><input class="form-input" name="notes"></div>
+        <button class="btn btn-primary">Save test</button></form></div>
+      <div class="stack">
+        <div class="card"><div class="card-title" style="margin-bottom:8px">Answers per paper</div>
+          <div class="kpis">${Object.entries(r.answers.answers).map(([p, n]) => `<div class="kpi"><span class="big">${n}</span><span class="muted small">${PAPER[p]}${r.answers.fullPapers[p] ? ` · ${r.answers.fullPapers[p]} full` : ''}</span></div>`).join('')}</div></div>
+        <div class="card"><div class="card-header"><span class="card-title">Open repairs (${open.length})</span><button class="btn btn-sm" data-action="add-repair">+ Repair</button></div>
+          ${open.map(x => `<div class="item"><div class="item-main"><div class="item-title">${esc(x.category)} · ${esc(x.note || '')}</div><div class="item-sub">${esc(names[x.topicId] || 'General')} · due ${fmtDate(x.due, false)}</div></div>
+            <div class="item-actions"><button class="btn btn-sm btn-success" data-action="repair-done" data-id="${esc(x.id)}">Done</button><button class="btn btn-sm" data-action="delete-repair" data-id="${esc(x.id)}">Delete</button></div></div>`).join('') || '<div class="muted small">No open repairs.</div>'}</div>
+      </div>
+    </div>
+    <div class="card"><div class="card-title" style="margin-bottom:8px">History</div><div class="table-wrap"><table><thead><tr><th>Date</th><th>Type</th><th>Score</th><th>Minutes</th><th>Answers</th><th>Mistakes</th><th></th></tr></thead><tbody>
+      ${r.tests.map(t => `<tr><td>${fmtDate(t.date, false)}</td><td>${esc(r.kinds[t.kind]?.label || t.kind)}${t.paper ? ` · ${PAPER[t.paper] || esc(t.paper)}` : ''}</td>
+        <td>${t.score ?? '—'}${t.maxScore ? ' / ' + t.maxScore : ''}</td><td>${t.minutes || '—'}</td><td>${t.answers || '—'}</td><td>${(t.errors || []).length}</td>
+        <td><button class="btn btn-sm btn-danger" data-action="delete-test" data-id="${esc(t.id)}">Delete</button></td></tr>`).join('') || '<tr><td colspan="7" class="muted">No tests yet.</td></tr>'}</tbody></table></div></div>`;
+};
+
+// ── Current affairs ─────────────────────────────────────────────────────────
+let caTags = [];
+RENDER.ca = async () => {
+  let r;
+  try { [r] = await Promise.all([api('/api/ca'), loadTopicIndex()]); } catch (e) { $('#ca-body').innerHTML = esc(e.message); return; }
+  caTags = [];
+  $('#ca-body').innerHTML = `${topicOptions()}
+    <div class="card"><form data-form="ca">
+      <div class="form-grid"><div class="form-group"><label class="form-label">Date</label><input class="form-input" type="date" name="date" value="${localISO()}"></div>
+        <div class="form-group" style="grid-column:span 2"><label class="form-label">Tag topics</label><div class="row"><input class="form-input" id="ca-tag" list="topic-list" placeholder="Search a topic, then Add" style="flex:1"><button type="button" class="btn btn-sm" data-action="ca-tag">Add</button></div></div></div>
+      <div class="pill-list" id="ca-tags" style="margin:8px 0"></div>
+      <div class="form-group"><label class="form-label">Note</label><textarea class="form-input" name="text" rows="3" placeholder="Fact, data point, judgment, report — and why it matters for the topic"></textarea></div>
+      <button class="btn btn-primary">Save note</button></form></div>
+    <input class="form-input" id="ca-filter" placeholder="Filter notes…" style="max-width:320px;margin-bottom:10px">
+    <div id="ca-list">${r.notes.map(n => `<div class="item" data-text="${esc((n.text + ' ' + n.topicNames.join(' ')).toLowerCase())}"><div class="item-main"><div class="item-title">${esc(n.text)}</div>
+      <div class="item-sub">${fmtDate(n.date)}${n.topicNames.length ? ' · ' + n.topicNames.map(esc).join(', ') : ''}</div></div>
+      <div class="item-actions"><button class="btn btn-sm" data-action="delete-ca" data-id="${esc(n.id)}">Delete</button></div></div>`).join('') || '<div class="muted">No notes yet.</div>'}</div>`;
+  $('#ca-filter').addEventListener('input', e => {
+    const q = e.target.value.toLowerCase();
+    $$('#ca-list .item').forEach(n => n.classList.toggle('hidden', !n.dataset.text.includes(q)));
+  });
+};
+function drawCaTags() {
+  $('#ca-tags').innerHTML = caTags.map(id => `<span class="pill">${esc(topicIndex.find(t => t.id === id)?.label || id)}<button type="button" data-action="ca-untag" data-id="${esc(id)}" aria-label="Remove tag">×</button></span>`).join('');
+}
+
+// ── Settings ────────────────────────────────────────────────────────────────
+RENDER.settings = async () => {
+  let r;
+  try { r = await api('/api/settings'); } catch (e) { $('#settings-body').innerHTML = esc(e.message); return; }
+  const s = r.settings, kd = r.keyDates;
+  const theme = (() => { try { return localStorage.getItem('upsc-theme') || 'black-gold'; } catch (e) { return 'black-gold'; } })();
+  $('#settings-body').innerHTML = `
+    <div class="grid-2">
+      <div class="card"><div class="card-title" style="margin-bottom:10px">Study hours</div>
+        <form data-form="settings"><div class="form-grid">
+          <div class="form-group"><label class="form-label">Weekday hours</label><input class="form-input" name="weekdayHours" type="number" step="0.25" min="0" max="16" value="${s.weekdayHours}"></div>
+          <div class="form-group"><label class="form-label">Saturday / Sunday hours (each)</label><input class="form-input" name="weekendHours" type="number" step="0.25" min="0" max="16" value="${s.weekendHours}"></div>
+          <div class="form-group"><label class="form-label">Reset week every N weeks</label><input class="form-input" name="resetEvery" type="number" min="0" max="52" value="${s.resetEvery}"></div>
+        </div><div class="muted small" style="margin:8px 0">Lanes split automatically: weekdays 12.5% revision · 69% learning · 19% current affairs; Saturday 50/37.5/12.5; Sunday learning · test · error log · buffer.</div>
+        <button class="btn btn-primary btn-sm">Save hours</button></form></div>
+      <div class="card"><div class="card-title" style="margin-bottom:10px">Exam dates</div>
+        <form data-form="settings"><div class="form-grid">
+          <div class="form-group"><label class="form-label">Prelims</label><input class="form-input" name="prelims" type="date" value="${esc(s.examDates.prelims)}"></div>
+          <div class="form-group"><label class="form-label">Mains</label><input class="form-input" name="mains" type="date" value="${esc(s.examDates.mains)}"></div>
+          <div class="form-group"><label class="form-label">Paper A language</label><input class="form-input" name="paperALanguage" value="${esc(s.paperALanguage || '')}" placeholder="e.g. Telugu"></div></div>
+          <label class="check"><input type="checkbox" name="examDatesProvisional"${s.examDatesProvisional ? ' checked' : ''}> Dates are provisional (UPSC calendar not yet published)</label>
+          <div class="muted small">Hard Lock ${fmtDate(kd.lock)} · learning cutoff ${fmtDate(kd.cutoff)}</div>
+          <button class="btn btn-primary btn-sm" style="margin-top:10px">Save dates</button></form></div>
+    </div>
+    <div class="card"><div class="card-title" style="margin-bottom:10px">Plan structure</div>
+      <form data-form="settings"><div class="form-grid">
+        <div class="form-group"><label class="form-label">Foundation starts</label><input class="form-input" name="startDate" type="date" value="${esc(s.startDate)}"></div>
+        <div class="form-group"><label class="form-label">Phase 1 ends</label><input class="form-input" name="phase1End" type="date" value="${esc(s.phase1End)}"></div>
+        <div class="form-group"><label class="form-label">Mains-ready gate</label><input class="form-input" name="mainsGateDate" type="date" value="${esc(s.mainsGateDate)}"></div>
+        <div class="form-group"><label class="form-label">50:50 split from</label><input class="form-input" name="splitSwitchDate" type="date" value="${esc(s.splitSwitchDate)}"></div>
+        <div class="form-group"><label class="form-label">Free days before Prelims</label><input class="form-input" name="lockDays" type="number" min="14" max="90" value="${s.lockDays}"></div>
+        <div class="form-group"><label class="form-label">Cutoff before lock (days)</label><input class="form-input" name="cutoffDays" type="number" min="0" max="90" value="${s.cutoffDays}"></div>
+        <div class="form-group"><label class="form-label">Backlog guard (days late)</label><input class="form-input" name="guardDays" type="number" min="1" max="30" value="${s.guardDays}"></div>
+      </div><button class="btn btn-primary btn-sm" style="margin-top:10px">Save structure</button></form></div>
+    <div class="grid-2">
+      <div class="card"><div class="card-title" style="margin-bottom:10px">Notifications (ntfy)</div>
+        <form data-form="ntfy"><label class="check"><input type="checkbox" name="enabled"${s.ntfy.enabled ? ' checked' : ''}> Enabled</label>
+          <div class="form-grid"><div class="form-group"><label class="form-label">Topic</label><input class="form-input" name="topic" value="${esc(s.ntfy.topic)}"></div>
+            <div class="form-group"><label class="form-label">Server</label><input class="form-input" name="server" value="${esc(s.ntfy.server)}"></div></div>
+          <div class="row" style="margin-top:10px"><button class="btn btn-primary btn-sm">Save</button><button type="button" class="btn btn-sm" data-action="ntfy-test">Send test</button></div></form></div>
+      <div class="card"><div class="card-title" style="margin-bottom:10px">Theme</div>
+        <div class="row">${THEMES.map(([id, name, sw]) => `<button class="btn btn-sm${id === theme ? ' btn-primary' : ''}" data-action="theme" data-id="${id}"><span class="dot" style="background:${sw[1]}"></span> ${name}</button>`).join('')}</div></div>
+    </div>
+    <div class="card"><div class="card-title" style="margin-bottom:10px">Data</div>
+      <div class="row"><a class="btn btn-sm" href="/api/export">Download backup</a>
+        <label class="btn btn-sm">Import backup<input type="file" accept=".json" id="import-file" class="hidden"></label>
+        <button class="btn btn-sm btn-danger" data-action="fresh-start">Fresh start (clear progress)</button></div>
+      <div class="muted small" style="margin-top:8px">GitHub sync: ${r.githubSync ? 'on — progress survives redeploys' : 'off (local file only)'} · Login: ${r.loginConfigured ? 'configured from environment' : 'NOT configured'}</div></div>`;
+  $('#import-file').addEventListener('change', async e => {
+    const file = e.target.files[0];
+    if (!file) return;
+    try {
+      const data = JSON.parse(await file.text());
+      if (!confirm('Replace all tracker data with this backup?')) return;
+      await act(api('/api/import', 'POST', data), 'Backup imported');
+      refresh();
+    } catch (err) { toast('Not a valid JSON backup', 'warning'); }
+  });
+};
+
+// ── Uploads ─────────────────────────────────────────────────────────────────
+RENDER.htmlpages = async () => {
+  let files = [];
+  try { files = await api('/api/uploads'); } catch (e) { toast(e.message, 'warning'); }
+  $('#uploads-body').innerHTML = files.map(f => `<div class="item"><div class="item-main"><div class="item-title"><a href="${esc(f.url)}" target="_blank" rel="noopener">${esc(f.name)}</a></div>
+    <div class="item-sub">${(f.size / 1024).toFixed(0)} KB · ${esc(f.uploaded)}</div></div><div class="item-actions"><button class="btn btn-sm btn-danger" data-action="delete-upload" data-id="${esc(f.name)}">Delete</button></div></div>`).join('') || '<div class="muted">No pages uploaded.</div>';
+};
+$('#upload-btn').addEventListener('click', async () => {
+  const input = $('#upload-input');
+  if (!input.files.length) { toast('Choose HTML files first', 'warning'); return; }
+  const form = new FormData();
+  [...input.files].forEach(f => form.append('files', f));
+  const response = await fetch('/api/uploads', { method: 'POST', body: form });
+  const result = await response.json().catch(() => ({}));
+  if (response.ok) { toast(`Uploaded ${result.files.length} file(s)`); input.value = ''; refresh(); } else toast(result.error || 'Upload failed', 'warning');
+});
+
+// ── Help ────────────────────────────────────────────────────────────────────
+RENDER.help = () => {
+  $('#help-body').innerHTML = `<div class="card help">
+    <p>The full strategy is in <code>docs/STRATEGY_2028.md</code>. This is the short version of what the tracker does for you.</p>
+    <h3>Your week (36 h)</h3>
+    <table><thead><tr><th>Day</th><th>Learning</th><th>Revision</th><th>Test / CA</th></tr></thead><tbody>
+      <tr><td>Mon · Tue · Thu</td><td>2h45 GS Core</td><td>30m</td><td>45m CA</td></tr>
+      <tr><td>Wed · Fri</td><td>2h45 Stream 2</td><td>30m</td><td>45m CA</td></tr>
+      <tr><td>Saturday</td><td>4h GS Core (alternates with Stream 2 from Sep 2027)</td><td>3h</td><td>1h CA consolidation</td></tr>
+      <tr><td>Sunday</td><td>2h Stream 2</td><td>—</td><td>3h test · 1h error log · 2h spillover (free if unused)</td></tr></tbody></table>
+    <p>Every 10th week is a reset week: weekdays drop to revision + CA only. Mark sick days or festivals as <b>off</b> — the plan reflows and nothing turns red.</p>
+    <h3>One topic, both exams</h3>
+    <ol><li><b>Learn (Day 0):</b> read one bounded unit asking "why / how" → close the book → blurt for 10 min → mark gaps → build a 2-sided sheet: Prelims Q&amp;A on the front, Mains framework (dimensions, examples, data, judgments, way forward) on the back. You can't finish a topic without the sheet and a blurt %.</li>
+      <li><b>R1 (D+1):</b> recall the front; 5–10 Prelims PYQs; read the Mains PYQs and their directives.</li>
+      <li><b>R3 (D+3):</b> only what you missed.</li>
+      <li><b>R7 (D+7):</b> one timed Mains answer from the back of the sheet (or 15 MCQs for Prelims-only topics).</li>
+      <li><b>R15 (D+15):</b> explain it aloud in 2 min; add a current-affairs example.</li>
+      <li><b>R30 (D+30):</b> cold recall + a second timed answer.</li>
+      <li><b>Maintenance:</b> about D+60, D+120, then every ~90 days until Prelims — alternating recall and answers.</li></ol>
+    <h3>Your score decides the next gap</h3>
+    <table><thead><tr><th>Score</th><th>Effect</th></tr></thead><tbody>
+      <tr><td>≥ 85% (rubric ≥ 8)</td><td>gap × 1.5 (maintenance capped at 120 days)</td></tr>
+      <tr><td>70–84% (rubric 6–7)</td><td>normal gap</td></tr><tr><td>50–69% (rubric 4–5)</td><td>gap × 0.6</td></tr>
+      <tr><td>&lt; 50% (rubric ≤ 3)</td><td>reset: recovery in 3 days, then 7, then retry the stage — plus a repair task</td></tr></tbody></table>
+    <p>Late by more than 3 days: no extension. Late by more than 14 days: you need 70% or it resets. Off days don't count as late.</p>
+    <h3>Protection rules</h3>
+    <ul><li><b>One active topic per stream.</b> Park a topic (with a reason) if you must switch.</li>
+      <li><b>Backlog guard.</b> If revision in a stream is badly overdue, its new learning pauses and that time clears the backlog first.</li>
+      <li><b>Budgets, not guesses.</b> Each subject has an hour budget; the guide per topic is budget ÷ topics. After 3 topics the forecast uses your real pace.</li>
+      <li><b>Learning cutoff</b> one month before the <b>Hard Lock</b>, which starts one month before Prelims. No new learning after the lock.</li></ul>
+    <h3>Phases</h3>
+    <p>P1 Foundation → P2 Mains build (Mains-ready gate 31 Dec 2027) → P3 Prelims conversion and static sweep → P4 Lock month (sweeps + mocks at exam timings) → P5 Mains sprint (no new learning) → P6 Interview.</p>
+    <h3>Shortcuts</h3><p>Keys 1–9 switch pages. Esc closes dialogs.</p></div>`;
+};
+
+// ── Action handlers ─────────────────────────────────────────────────────────
+const ACTIONS = {
+  close: () => closeModal(),
+  'toggle-subject': el => { expanded.has(el.dataset.id) ? expanded.delete(el.dataset.id) : expanded.add(el.dataset.id); try { localStorage.setItem('upsc-expanded', JSON.stringify([...expanded])); } catch (e) { /* ignore */ } drawSubjects(); },
+  detail: el => openTopic(el.dataset.id),
+  start: async el => { if (await act(api(`/api/topics/${encodeURIComponent(el.dataset.id)}/start`, 'POST'), 'Timer running')) { closeModal(); refresh(); } },
+  pause: async el => { if (await act(api(`/api/topics/${encodeURIComponent(el.dataset.id)}/pause`, 'POST'), 'Paused — time saved')) { closeModal(); refresh(); } },
+  finish: async el => {
+    const t = await api(`/api/topics/${encodeURIComponent(el.dataset.id)}`).catch(e => { toast(e.message, 'warning'); });
+    if (!t) return;
+    openModal(`<div class="modal-title">Finish learning</div><div class="muted small" style="margin-bottom:10px">${esc(t.name)} · ${fmtHours(t.hours)} logged</div>
+      <form data-form="finish" data-id="${esc(t.id)}">
+        <div class="form-group"><label class="form-label">Blurt % — share of key points you recalled cold before reopening the book</label><input class="form-input" name="blurtPct" type="number" min="0" max="100" required></div>
+        <label class="check"><input type="checkbox" name="sheetFront"> I built the <b>front</b>: Prelims Q&amp;A (questions left, answers right)</label>
+        ${t.mainsRelevant ? '<label class="check"><input type="checkbox" name="sheetBack"> I built the <b>back</b>: Mains framework (PYQs, dimensions, examples/data, way forward)</label>' : ''}
+        <div class="form-group" style="margin-top:10px"><label class="form-label">Extra hours not timed in the app (optional)</label><input class="form-input" name="hours" type="number" step="0.25" min="0"></div>
+        <div class="muted small">R1 will be due tomorrow.</div>
+        <div class="modal-actions"><button type="button" class="btn" data-action="close">Cancel</button><button class="btn btn-success">Finish</button></div></form>`);
+  },
+  park: el => openModal(`<div class="modal-title">Park topic</div><form data-form="park" data-id="${esc(el.dataset.id)}">
+    <div class="form-group"><label class="form-label">Why? (shown on the dashboard)</label><input class="form-input" name="reason" required maxlength="300" placeholder="e.g. waiting for the book"></div>
+    <div class="modal-actions"><button type="button" class="btn" data-action="close">Cancel</button><button class="btn btn-primary">Park</button></div></form>`),
+  'log-hours': el => openModal(`<div class="modal-title">Log learning hours</div><form data-form="log" data-id="${esc(el.dataset.id)}"><div class="form-grid">
+    <div class="form-group"><label class="form-label">Hours</label><input class="form-input" name="hours" type="number" step="0.25" min="0.05" max="16" required></div>
+    <div class="form-group"><label class="form-label">Date</label><input class="form-input" name="date" type="date" value="${localISO()}"></div></div>
+    <div class="muted small">Only for study not timed with the stopwatch.</div>
+    <div class="modal-actions"><button type="button" class="btn" data-action="close">Cancel</button><button class="btn btn-primary">Log</button></div></form>`),
+  retrieval: el => openRetrieval(el.dataset.id, el.dataset.minutes),
+  'undo-retrieval': async el => { if (confirm('Undo the last retrieval for this topic?') && await act(api(`/api/topics/${encodeURIComponent(el.dataset.id)}/retrieval/last`, 'DELETE'), 'Undone')) { openTopic(el.dataset.id); refresh(); } },
+  'reset-topic': async el => { if (confirm('Reset this topic to not started? Its logs, retrievals and repairs are removed.') && await act(api(`/api/topics/${encodeURIComponent(el.dataset.id)}/reset`, 'POST'), 'Topic reset')) { closeModal(); refresh(); } },
+  'delete-topic': async el => { if (confirm('Delete this topic permanently?') && await act(api(`/api/topics/${encodeURIComponent(el.dataset.id)}`, 'DELETE'), 'Topic deleted')) { closeModal(); refresh(); } },
+  'remove-link': async el => { if (await act(api(`/api/topics/${encodeURIComponent(el.dataset.id)}`, 'PUT', { removeLink: el.dataset.link }))) openTopic(el.dataset.id); },
+  'repair-done': async el => { if (await act(api(`/api/repairs/${encodeURIComponent(el.dataset.id)}/done`, 'POST', {}), 'Repair done')) refresh(); },
+  'delete-repair': async el => { if (confirm('Delete this repair?') && await act(api(`/api/repairs/${encodeURIComponent(el.dataset.id)}`, 'DELETE'))) refresh(); },
+  'add-repair': async el => {
+    if (!topicIndex.length) await loadTopicIndex().catch(() => {});
+    const preset = el.dataset.id ? topicIndex.find(t => t.id === el.dataset.id)?.label || '' : '';
+    openModal(`<div class="modal-title">New repair</div>${topicOptions()}<form data-form="repair" data-return="${esc(el.dataset.id || '')}">
+      <div class="form-group"><label class="form-label">Topic</label><input class="form-input" name="topic" list="topic-list" value="${esc(preset)}"></div>
+      <div class="form-group"><label class="form-label">Category</label><select class="form-input" name="category">${['concept', 'memory', 'misreading', 'structure'].map(c => `<option>${c}</option>`).join('')}</select></div>
+      <div class="form-group"><label class="form-label">What to fix</label><input class="form-input" name="note" maxlength="300"></div>
+      <div class="modal-actions"><button type="button" class="btn" data-action="close">Cancel</button><button class="btn btn-primary">Create (due in 2 days)</button></div></form>`);
+  },
+  'add-err': () => $('[data-err-list]').insertAdjacentHTML('beforeend', errorRow()),
+  'remove-err': el => el.closest('.err-row').remove(),
+  'delete-test': async el => { if (confirm('Delete this test and its repairs?') && await act(api(`/api/tests/${encodeURIComponent(el.dataset.id)}`, 'DELETE'), 'Deleted')) refresh(); },
+  'ca-tag': () => { const id = topicIdFromLabel($('#ca-tag').value); if (!id) { toast('Pick a topic from the list', 'warning'); return; } if (!caTags.includes(id)) caTags.push(id); $('#ca-tag').value = ''; drawCaTags(); },
+  'ca-untag': el => { caTags = caTags.filter(id => id !== el.dataset.id); drawCaTags(); },
+  'delete-ca': async el => { if (await act(api(`/api/ca/${encodeURIComponent(el.dataset.id)}`, 'DELETE'))) refresh(); },
+  'cal-day': el => showCalDay(el.dataset.date),
+  'toggle-off': async el => { await act(api('/api/offdays/toggle', 'POST', { date: el.dataset.date }), r => r.off ? 'Off day — plan reflowed' : 'Off day removed'); RENDER.calendar(); },
+  'move-subject': async el => { if (await act(api(`/api/subjects/${encodeURIComponent(el.dataset.id)}/move`, 'POST', { direction: el.dataset.dir }))) refresh(); },
+  'delete-subject': async el => { if (prompt('Type DELETE to remove this subject and all its progress') === 'DELETE' && await act(api(`/api/subjects/${encodeURIComponent(el.dataset.id)}`, 'DELETE'), 'Subject deleted')) refresh(); },
+  'add-topics': el => openModal(`<div class="modal-title">Add topics</div><form data-form="add-topics" data-id="${esc(el.dataset.id)}">
+    <div class="form-group"><label class="form-label">One topic per line, in study order</label><textarea class="form-input" name="names" rows="8" required></textarea></div>
+    <div class="form-group"><label class="form-label">Exam</label><select class="form-input" name="examType"><option value="both">Prelims + Mains</option><option value="prelims">Prelims only</option><option value="mains">Mains only</option></select></div>
+    <div class="modal-actions"><button type="button" class="btn" data-action="close">Cancel</button><button class="btn btn-primary">Add</button></div></form>`),
+  'add-subject': () => subjectForm(null),
+  'edit-subject': el => subjectForm(subjectsCache.subjects.find(s => s.id === el.dataset.id)),
+  theme: el => { document.documentElement.setAttribute('data-theme', el.dataset.id); try { localStorage.setItem('upsc-theme', el.dataset.id); } catch (e) { /* ignore */ } RENDER.settings(); },
+  'ntfy-test': () => act(api('/api/ntfy/test', 'POST', {}), 'Test notification sent'),
+  'fresh-start': async () => {
+    const answer = prompt('This clears ALL progress (logs, retrievals, tests, notes) but keeps subjects and topics.\nDownload a backup first. Type FRESH START to confirm.');
+    if (answer && await act(api('/api/fresh-start', 'POST', { confirm: answer }), 'Fresh start done')) refresh();
+  },
+  'delete-upload': async el => { if (confirm('Delete this page?') && await act(api(`/api/uploads/${encodeURIComponent(el.dataset.id)}`, 'DELETE'))) refresh(); },
+};
+
+function subjectForm(s) {
+  const v = s || { name: '', stream: 'gs', budgetHours: '', paper: '', targetDate: '', mainsGate: true, color: '#d4af37', resources: [] };
+  const resources = (v.resources || []).map(r => `${r.tier}: ${r.title}${r.scope ? ' — ' + r.scope : ''}`).join('\n');
+  openModal(`<div class="modal-title">${s ? 'Edit subject' : 'Add subject'}</div><form data-form="subject" data-id="${esc(s ? s.id : '')}">
+    <div class="form-grid">
+      <div class="form-group"><label class="form-label">Name</label><input class="form-input" name="name" value="${esc(v.name)}" required></div>
+      <div class="form-group"><label class="form-label">Stream</label><select class="form-input" name="stream"><option value="gs"${v.stream === 'gs' ? ' selected' : ''}>GS Core</option><option value="s2"${v.stream === 's2' ? ' selected' : ''}>Stream 2</option></select></div>
+      <div class="form-group"><label class="form-label">Budget (hours)</label><input class="form-input" name="budgetHours" type="number" min="1" value="${esc(v.budgetHours)}" placeholder="topics × 3"></div>
+      <div class="form-group"><label class="form-label">Mains paper</label><select class="form-input" name="paper"><option value="">—</option>${['GS1', 'GS2', 'GS3', 'GS4', 'OPT1', 'OPT2', 'ESSAY', 'PRELIMS', 'CSAT', 'LANG'].map(p => `<option value="${p}"${v.paper === p ? ' selected' : ''}>${PAPER[p]}</option>`).join('')}</select></div>
+      <div class="form-group"><label class="form-label">Target first pass</label><input class="form-input" name="targetDate" type="date" value="${esc(v.targetDate || '')}"></div>
+      <div class="form-group"><label class="form-label">Colour</label><input class="form-input" name="color" type="color" value="${esc(v.color || '#d4af37')}"></div>
+    </div>
+    <label class="check"><input type="checkbox" name="mainsGate"${v.mainsGate ? ' checked' : ''}> Must be done by the Mains-ready gate</label>
+    <div class="form-group"><label class="form-label">Bounded sources (one per line — "tier: title — scope"; tiers foundation / spine / depth)</label><textarea class="form-input" name="resources" rows="3">${esc(resources)}</textarea></div>
+    ${s ? '' : `<div class="form-group"><label class="form-label">Topics (one per line, in study order)</label><textarea class="form-input" name="topics" rows="6"></textarea></div>
+      <div class="form-group"><label class="form-label">Exam</label><select class="form-input" name="examType"><option value="both">Prelims + Mains</option><option value="prelims">Prelims only</option><option value="mains">Mains only</option></select></div>`}
+    <div class="modal-actions"><button type="button" class="btn" data-action="close">Cancel</button><button class="btn btn-primary">Save</button></div></form>`);
+}
+
+function parseResources(text) {
+  return text.split('\n').map(line => line.trim()).filter(Boolean).map(line => {
+    const match = line.match(/^(foundation|spine|depth)\s*:\s*(.*)$/i);
+    const rest = match ? match[2] : line;
+    const [title, ...scope] = rest.split(' — ');
+    return { tier: match ? match[1].toLowerCase() : 'spine', title: title.trim(), scope: scope.join(' — ').trim() };
+  });
+}
+
+const FORMS = {
+  retrieval: async (form, f) => {
+    const payload = { minutes: f.minutes || 0, note: f.note || '' };
+    if (f.mode === 'count') {
+      if (f.correct === '' || f.total === '') { toast('Enter correct and total', 'warning'); return; }
+      Object.assign(payload, { correct: f.correct, total: f.total });
+    } else if (f.mode === 'rubric') payload.rubric = [0, 1, 2, 3, 4].reduce((n, i) => n + Number(f[`rub${i}`] || 0), 0);
+    else payload.rating = f.rating || 'okay';
+    const result = await act(api(`/api/topics/${encodeURIComponent(form.dataset.id)}/retrieval`, 'POST', payload));
+    if (!result) return;
+    const message = result.outcome === 'reset' ? `Score ${result.score}% — reset to recovery in 3 days; repair added` :
+      `${result.stage} saved (${result.score}%). Next ${result.next.stage} on ${fmtDate(result.next.due)}${result.outcome === 'extended' ? ' — gap extended' : result.outcome === 'shortened' ? ' — gap shortened' : ''}`;
+    toast(message, result.outcome === 'reset' ? 'warning' : 'success');
+    closeModal(); refresh();
+  },
+  finish: async (form, f) => {
+    const result = await act(api(`/api/topics/${encodeURIComponent(form.dataset.id)}/finish`, 'POST', f), 'Learned — R1 due tomorrow');
+    if (result) { closeModal(); refresh(); }
+  },
+  park: async (form, f) => { if (await act(api(`/api/topics/${encodeURIComponent(form.dataset.id)}/park`, 'POST', f), 'Parked')) { closeModal(); refresh(); } },
+  log: async (form, f) => { if (await act(api(`/api/topics/${encodeURIComponent(form.dataset.id)}/log`, 'POST', f), 'Logged')) { closeModal(); refresh(); } },
+  'edit-topic': async (form, f) => { if (await act(api(`/api/topics/${encodeURIComponent(form.dataset.id)}`, 'PUT', f), 'Saved')) { openTopic(form.dataset.id); refresh(); } },
+  'add-link': async (form, f) => { if (await act(api(`/api/topics/${encodeURIComponent(form.dataset.id)}`, 'PUT', { link: f }), 'Link added')) openTopic(form.dataset.id); },
+  repair: async (form, f) => {
+    const topicId = f.topic ? topicIdFromLabel(f.topic) : null;
+    if (f.topic && !topicId) { toast('Pick a topic from the list', 'warning'); return; }
+    if (await act(api('/api/repairs', 'POST', { topicId, category: f.category, note: f.note }), 'Repair created')) { closeModal(); refresh(); }
+  },
+  test: async (form, f) => {
+    const errors = $$('.err-row', form).map(row => ({ category: $('[data-err=category]', row).value, topicId: topicIdFromLabel($('[data-err=topic]', row).value), note: $('[data-err=note]', row).value.trim() }))
+      .filter(e => e.note || e.topicId);
+    const payload = { ...f, errors };
+    if (payload.answers === '') delete payload.answers;
+    const result = await act(api('/api/tests', 'POST', payload), r => `Test saved${r.repairs ? ` · ${r.repairs} repair(s) due in 2 days` : ''}`);
+    if (result) refresh();
+  },
+  ca: async (form, f) => { if (await act(api('/api/ca', 'POST', { date: f.date, text: f.text, topicIds: caTags }), 'Note saved')) refresh(); },
+  'add-topics': async (form, f) => { if (await act(api(`/api/subjects/${encodeURIComponent(form.dataset.id)}/topics`, 'POST', f), r => `${r.added} topic(s) added`)) { closeModal(); refresh(); } },
+  subject: async (form, f) => {
+    const payload = { name: f.name, stream: f.stream, paper: f.paper, targetDate: f.targetDate, mainsGate: f.mainsGate, color: f.color, resources: parseResources(f.resources || '') };
+    if (f.budgetHours !== '') payload.budgetHours = f.budgetHours;
+    let ok;
+    if (form.dataset.id) ok = await act(api(`/api/subjects/${encodeURIComponent(form.dataset.id)}`, 'PUT', payload), 'Subject saved');
+    else ok = await act(api('/api/subjects', 'POST', { ...payload, topics: f.topics, examType: f.examType }), 'Subject added');
+    if (ok) { closeModal(); refresh(); }
+  },
+  settings: async (form, f) => {
+    const payload = {};
+    for (const key of ['weekdayHours', 'weekendHours', 'resetEvery', 'lockDays', 'cutoffDays', 'guardDays', 'startDate', 'phase1End', 'mainsGateDate', 'splitSwitchDate', 'paperALanguage']) if (key in f) payload[key] = f[key];
+    if ('prelims' in f) { payload.examDates = { prelims: f.prelims, mains: f.mains }; payload.examDatesProvisional = f.examDatesProvisional; }
+    if (await act(api('/api/settings', 'PUT', payload), 'Saved — the plan reflowed')) refresh();
+  },
+  ntfy: async (form, f) => { if (await act(api('/api/settings', 'PUT', { ntfy: f }), 'Saved')) refresh(); },
+};
+
+document.addEventListener('click', event => {
+  const goto = event.target.closest('[data-goto]');
+  if (goto) { showPage(goto.dataset.goto); return; }
+  const el = event.target.closest('[data-action]');
+  if (!el || !ACTIONS[el.dataset.action]) return;
+  if (el.tagName === 'A') return;
+  event.preventDefault();
+  event.stopPropagation();
+  ACTIONS[el.dataset.action](el);
+});
+document.addEventListener('submit', event => {
+  const form = event.target.closest('form[data-form]');
+  if (!form || !FORMS[form.dataset.form]) return;
+  event.preventDefault();
+  FORMS[form.dataset.form](form, formData(form));
+});
+document.addEventListener('keydown', event => {
+  if (event.target.closest('input, textarea, select') || event.metaKey || event.ctrlKey || event.altKey) return;
+  const pages = ['dashboard', 'today', 'subjects', 'roadmap', 'calendar', 'tests', 'ca', 'settings', 'htmlpages'];
+  const index = Number(event.key) - 1;
+  if (index >= 0 && index < pages.length) showPage(pages[index]);
+});
+document.addEventListener('visibilitychange', () => { if (!document.hidden && !$('#modal').classList.contains('show')) refresh(); });
+
+let startPage = 'dashboard';
+try { startPage = localStorage.getItem('upsc-page') || 'dashboard'; } catch (e) { /* ignore */ }
+showPage(RENDER[startPage] ? startPage : 'dashboard');

@@ -490,15 +490,25 @@ def api_dashboard():
     subjects = subjects_view(data, day)
     health = {key: sum(s["health"][key] for s in subjects) for key in ("green", "amber", "red", "none")}
     upcoming = [m for m in engine.admin_milestones(kd) if m["date"] >= day][:4]
+    learned = {t["id"] for _, t in engine.all_topics(data) if t.get("status") == "learned"}
+    next_up = {}
+    for stream in engine.STREAMS:
+        for subject in engine.ordered_subjects(data, stream):
+            topic = next((t for t in subject.get("topics", []) if t.get("status") == "not-started"
+                          and all(p in learned for p in t.get("prerequisiteIds", []))), None)
+            if topic:
+                next_up[stream] = {"topicId": topic["id"], "topicName": topic["name"], "subjectName": subject["name"], "stream": stream}
+                break
     return jsonify({
         "today": day, "phase": engine.phase_of(day, kd), "keyDates": kd,
         "examDatesProvisional": settings.get("examDatesProvisional", True),
         "countdown": {name: (engine.d(kd[name]) - engine.d(day)).days for name in ("prelims", "mains", "lock", "cutoff", "mainsGate")},
         "todayPlan": plan["days"][day], "projection": plan["projection"], "answers": engine.answers_by_paper(data),
         "health": health, "subjects": [{k: s[k] for k in ("id", "name", "stream", "color", "health", "learned")} | {"topics": len(s["topics"])} for s in subjects],
-        "active": active_topics(data), "milestones": upcoming,
+        "active": active_topics(data), "milestones": upcoming, "nextUp": next_up,
         "openRepairs": sum(1 for r in data.get("repairs", []) if not r.get("done")),
-        "recentTests": sorted(data.get("tests", []), key=lambda t: t.get("date", ""), reverse=True)[:8],
+        "recentTests": [t | {"label": engine.TEST_KINDS.get(t.get("kind"), {}).get("label", t.get("kind"))}
+                        for t in sorted(data.get("tests", []), key=lambda t: t.get("date", ""), reverse=True)[:8]],
     })
 
 
@@ -1263,4 +1273,7 @@ def api_fresh_start():
 
 
 if __name__ == "__main__":
-    app.run(host="127.0.0.1", port=int(os.environ.get("PORT", 5002)), debug=False)
+    # 0.0.0.0 so Render (and your phone on the same Wi-Fi) can reach it; never run with debug=True.
+    if not LOGIN_CONFIGURED:
+        print("WARNING: set TRACKER_USERNAME and TRACKER_PASSWORD (or TRACKER_PASSWORD_HASH); login is disabled until then.")
+    app.run(host=os.environ.get("HOST", "0.0.0.0"), port=int(os.environ.get("PORT", 5000)), debug=False)
