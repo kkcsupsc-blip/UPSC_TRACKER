@@ -1225,8 +1225,8 @@
             "layerName": "ECOLOGY FUNDAMENTALS"
           },
           "estimateSource": null,
-          "learningSeconds": 0,
-          "timerStartedAt": "2026-12-02T04:37:54.924798+00:00"
+          "learningSeconds": 4.807265,
+          "timerStartedAt": null
         },
         {
           "id": "environment-1-2",
@@ -6956,6 +6956,14 @@
       "topicId": "economy-1-2",
       "date": "2026-12-02",
       "hours": 0.00119298,
+      "stage": "learning",
+      "source": "timer"
+    },
+    {
+      "id": "d64dc50751c9",
+      "topicId": "environment-1-1",
+      "date": "2026-12-02",
+      "hours": 0.00133535,
       "stage": "learning",
       "source": "timer"
     }
