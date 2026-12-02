@@ -3771,6 +3771,22 @@
                 "9645814d01e8",
                 "b1867b315d94"
               ]
+            },
+            {
+              "id": "657b1751a57a",
+              "date": "2026-12-02",
+              "stage": "R3",
+              "minutes": 4.0,
+              "score": 81.5,
+              "scoreType": "practice",
+              "answer": false,
+              "paper": null,
+              "note": "",
+              "seq": 1,
+              "practiceIds": [
+                "8382e373df4a",
+                "370c957921e6"
+              ]
             }
           ],
           "parkedReason": null,
@@ -3799,6 +3815,25 @@
               "maxMarks": 10.0,
               "comment": "It was good.",
               "retrievalId": "ae053873e83c"
+            },
+            {
+              "id": "8382e373df4a",
+              "date": "2026-12-02",
+              "kind": "prelims",
+              "attempted": 35,
+              "correct": 28,
+              "wrong": 2,
+              "retrievalId": "657b1751a57a"
+            },
+            {
+              "id": "370c957921e6",
+              "date": "2026-12-02",
+              "kind": "mains",
+              "question": "do it matter?",
+              "marks": 4.0,
+              "maxMarks": 10.0,
+              "comment": "it was ok.",
+              "retrievalId": "657b1751a57a"
             }
           ]
         },
@@ -6906,6 +6941,14 @@
       "hours": 0.3,
       "kind": "retrieval",
       "source": "ae053873e83c"
+    },
+    {
+      "id": "09bcc6caf801",
+      "topicId": "polity-1-1",
+      "date": "2026-12-02",
+      "hours": 0.0667,
+      "kind": "retrieval",
+      "source": "657b1751a57a"
     }
   ],
   "version": 4,
