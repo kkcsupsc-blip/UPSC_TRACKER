@@ -822,9 +822,9 @@ def api_finish(topic_id):
         raise ApiError("Start the topic before finishing it", 409)
     blurt = number(payload.get("blurtPct"), "Blurt %", 0, 100)
     if not payload.get("sheetFront"):
-        raise ApiError("Build the front (Prelims Q&A) of the sheet before finishing")
+        raise ApiError("Write the Prelims Q&A section of your notes, then tick it")
     if engine.mains_relevant(topic) and not payload.get("sheetBack"):
-        raise ApiError("Build the back (Mains framework) of the sheet before finishing")
+        raise ApiError("This topic is also in Mains: write the Mains section of your notes, then tick it")
     if topic.get("timerStartedAt"):
         settle_timer(data, topic)
     if engine.learning_hours(data, topic_id, include_timer=False) <= 0 and payload.get("hours") in (None, ""):

@@ -386,8 +386,8 @@ async function openTopic(id) {
     <div class="card-title" style="margin:14px 0 6px">Learning log</div>
     ${t.logs.length ? `<div class="table-wrap"><table class="history"><tbody>${t.logs.map(l => `<tr><td>${fmtDate(l.date)}</td><td>${fmtHours(l.hours)}</td><td class="muted">${esc(l.source || '')}</td>
       <td><button class="btn btn-sm" data-action="delete-log" data-id="${esc(t.id)}" data-log="${esc(l.id)}" aria-label="Delete entry">×</button></td></tr>`).join('')}</tbody></table></div>` : '<div class="muted small">No learning time yet.</div>'}
-    <div class="card-title" style="margin:14px 0 6px">Sheet</div>
-    <div class="small">${t.sheet.front ? '✓' : '○'} Front (Prelims Q&amp;A) · ${t.mainsRelevant ? `${t.sheet.back ? '✓' : '○'} Back (Mains framework)` : 'Prelims-only topic'}</div>
+    <div class="card-title" style="margin:14px 0 6px">Notes (OneNote page)</div>
+    <div class="small">${t.sheet.front ? '✓' : '○'} Prelims Q&amp;A section · ${t.mainsRelevant ? `${t.sheet.back ? '✓' : '○'} Mains section` : 'Prelims-only topic'}</div>
     <div class="card-title" style="margin:14px 0 6px">Repairs</div>
     ${t.repairs.length ? t.repairs.map(r => `<div class="spread small" style="margin:4px 0"><span>${r.done ? '✓' : '○'} ${esc(r.category)} · ${esc(r.note)}</span><span class="muted">${fmtDate(r.due, false)}</span></div>`).join('') : '<div class="muted small">None.</div>'}
     <button class="btn btn-sm" style="margin-top:6px" data-action="add-repair" data-id="${esc(t.id)}">+ Repair</button>
@@ -857,12 +857,18 @@ const ACTIONS = {
     const t = await api(`/api/topics/${encodeURIComponent(el.dataset.id)}`).catch(e => { toast(e.message, 'warning'); });
     if (!t) return;
     openModal(`<div class="modal-title">Finish learning</div><div class="muted small" style="margin-bottom:10px">${esc(t.name)} · ${fmtHours(t.hours)} logged</div>
+      <div class="small" style="margin-bottom:12px">Finish when you have read the topic and its <b>OneNote page is ready</b>. From tomorrow you revise from that page, not the book.</div>
       <form data-form="finish" data-id="${esc(t.id)}">
-        <div class="form-group"><label class="form-label">Blurt % — share of key points you recalled cold before reopening the book</label><input class="form-input" name="blurtPct" type="number" min="0" max="100" required></div>
-        <label class="check"><input type="checkbox" name="sheetFront"> I built the <b>front</b>: Prelims Q&amp;A (questions left, answers right)</label>
-        ${t.mainsRelevant ? '<label class="check"><input type="checkbox" name="sheetBack"> I built the <b>back</b>: Mains framework (PYQs, dimensions, examples/data, way forward)</label>' : ''}
-        <div class="form-group" style="margin-top:10px"><label class="form-label">Extra hours not timed in the app (optional)</label><input class="form-input" name="hours" type="number" step="0.25" min="0"></div>
-        <div class="muted small">R1 will be due tomorrow.</div>
+        <div class="form-group"><label class="form-label">Blurt %</label>
+          <input class="form-input" name="blurtPct" type="number" min="0" max="100" required placeholder="e.g. 60">
+          <div class="muted small" style="margin-top:4px">Before writing your notes, you closed the book and wrote what you remembered. Roughly what share of the key points did you get? 6 of 10 = 60.</div></div>
+        <div class="form-label" style="margin-top:12px">Your OneNote page for this topic has…</div>
+        <label class="check"><input type="checkbox" name="sheetFront"><span><b>Prelims Q&amp;A section</b> — questions, each with a short answer under it (written after the blurt, not copied while reading)</span></label>
+        ${t.mainsRelevant ? '<label class="check"><input type="checkbox" name="sheetBack"><span><b>Mains section</b> — the Mains PYQ, 4–6 angles, 2–3 examples / data / judgments, and a one-line way forward</span></label>' : '<div class="muted small">Prelims-only topic: no Mains section needed.</div>'}
+        <div class="form-group" style="margin-top:12px"><label class="form-label">Extra hours (optional)</label>
+          <input class="form-input" name="hours" type="number" step="0.25" min="0">
+          <div class="muted small" style="margin-top:4px">Only study done without the stopwatch running. Leave empty otherwise.</div></div>
+        <div class="muted small">R1 (first revision) will be due tomorrow.</div>
         <div class="modal-actions"><button type="button" class="btn" data-action="close">Cancel</button><button class="btn btn-success">Finish</button></div></form>`);
   },
   park: el => openModal(`<div class="modal-title">Park topic</div><form data-form="park" data-id="${esc(el.dataset.id)}">
