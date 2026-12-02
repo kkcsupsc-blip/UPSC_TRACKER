@@ -6216,7 +6216,13 @@
       "enabled": false,
       "topic": "",
       "server": "https://ntfy.sh"
-    }
+    },
+    "caGateSubjects": [
+      "polity",
+      "economy"
+    ],
+    "caCapDate": "2027-07-01",
+    "caMagazineHours": 3
   },
   "studyLogs": [
     {
@@ -6294,5 +6300,6 @@
   "offDays": [],
   "repairs": [],
   "tests": [],
-  "caNotes": []
+  "caNotes": [],
+  "caMonthsDone": []
 }
