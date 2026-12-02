@@ -1,7 +1,8 @@
 """Capacity simulation behind docs/STRATEGY_2028.md (day-level, greedy).
 
 Usage: python docs/capacity_sim.py [reset_every_weeks=8] [estimate_scale=1.0]
-Recommended run: python docs/capacity_sim.py 10 1.0
+Recommended run: python docs/capacity_sim.py 10 1.0   (estimate_scale 1.15 = 15% budget overrun)
+Inputs are top-down SUBJECT BUDGETS (hours), not per-topic estimates.
 Subjects marked * are placeholders not yet in the tracker.
 
 Assumptions (all tunable at top):
@@ -29,15 +30,18 @@ RESET_WEEKDAY = {"rev": 1.0, "ca": 0.75}
 RESET_SAT = dict(SAT)
 RESET_SUN = dict(SUN)
 
-GS = [  # (subject, topics, hours/topic)
-    ("Polity", 57, 2.5), ("Economy", 37, 4.0), ("Geography", 35, 4.0),
-    ("Environment", 21, 3.5), ("Modern History", 22, 4.0),
-    # placeholders for subjects not yet in tracker (prelims-critical first)
-    ("Ancient+Medieval+Art&Culture*", 30, 4.0), ("Science & Tech*", 15, 4.0),
-    ("IR (static core)*", 8, 4.0),
+GS = [  # PRELIMS stream: top-down subject budgets (hours) / topics
+    ("Polity", 57, 120/57), ("Economy", 37, 110/37), ("Geography", 35, 110/35),
+    ("Environment", 21, 60/21), ("Modern History", 22, 65/22),
+    ("Ancient+Medieval+Art&Culture*", 30, 90/30), ("Science & Tech*", 15, 40/15),
+    ("IR*", 12, 40/12),
 ]
-OPT = [("Sociology P1", 18, 10.0), ("Sociology P2", 21, 6.0)]
-GS_SHARE = 12.0 / 19.75
+OPT = [  # SECOND stream: Optional, then Mains-only GS
+    ("Sociology P1", 18, 150/18), ("Sociology P2", 21, 120/21),
+    ("Ethics GS4*", 16, 60/16), ("Society+Social Justice*", 12, 35/12),
+    ("Security+Disaster Mgmt*", 10, 30/10), ("World+Post-Indep History*", 10, 35/10),
+]
+GS_SHARE = 12.25 / 19.75  # Prelims stream share of learning lane
 
 STAGES = [("R1", 1, .12, .33, .75), ("R3", 3, .05, .17, .33), ("R7", 7, .10, .33, .60),
           ("R15", 15, .05, .17, .33), ("R30", 30, .07, .25, .50)]

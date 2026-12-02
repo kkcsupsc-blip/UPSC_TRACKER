@@ -1,8 +1,8 @@
 # UPSC CSE 2028 — Strategy Blueprint & Tracker Specification
 
-> Status: **Draft v1 (2 Dec 2026)**, to be agreed before implementation.
+> Status: **Draft v2 (2 Dec 2026)**, to be agreed before implementation.
 > This document is the single source of truth for *what the tracker must do*.
-> Numbers marked *estimate* are replaced by your measured pace as you study.
+> v2 change: **per-topic hour estimates are removed.** Planning uses top-down subject budgets plus your measured pace (§3.1).
 > Capacity figures come from [`docs/capacity_sim.py`](capacity_sim.py) (`python docs/capacity_sim.py 10 1.0`).
 
 ---
@@ -28,7 +28,7 @@
 |---|---|---|
 | Go-live / setup week | 2–6 Dec 2026 | Tracker reset, CSAT diagnostic, newspaper routine, PYQ books ready |
 | Foundation starts | **Mon 7 Dec 2026** | First Polity + Sociology P1 topics |
-| Optional first pass complete | target **mid-Oct 2027** | Optional lane hands its hours to GS |
+| Sociology first pass complete | target **late Sep 2027** | Stream 2 moves on to Mains-only GS (Ethics first) |
 | Prelims learning cutoff | **Tue 28 Mar 2028** | Last Prelims topic learned, so its R1→R30 finishes before the lock |
 | **Hard Lock (1 month free)** | **Thu 27 Apr 2028** | Zero new learning. Only sweeps, mocks, error log |
 | Prelims (provisional) | **Sun 28 May 2028** | Last Sunday of May, as in 2025 and 2026 |
@@ -68,42 +68,77 @@ Rules:
 | Phase | Window | Learning | Revision | Test / CA | What changes |
 |---|---|---|---|---|---|
 | **P1 Foundation** | 7 Dec 2026 → ~mid-Oct 2027 | 55% (GS 34 / Opt 21) | 15% | 24% | Weekly template above |
-| **P2 GS acceleration** | ~mid-Oct 2027 → 28 Mar 2028 | 55% (all GS) | 15–20% | 24–30% | Optional days become GS days. Optional moves to maintenance + 1 optional answer in the Sunday slot. **Monthly full-length Prelims mock** from Nov 2027 (replaces one Sunday sectional), **fortnightly** from Feb 2028 |
+| **P2 Completion** | ~late Sep 2027 → 28 Mar 2028 | 55% | 15–20% | 24–30% | Stream 2 days move from Sociology to Mains-only GS. Sociology moves to maintenance + 1 optional answer in the Sunday slot. **Monthly full-length Prelims mock** from Nov 2027 (replaces one Sunday sectional), **fortnightly** from Feb 2028 |
 | **P3 Static sweep** | 28 Mar → 27 Apr 2028 | 0% new | 45% | 55% | Lane 1 hours become subject-by-subject 1-page sweeps + sectional tests + 12-month CA consolidation |
 | **P4 Lock month** | 27 Apr → 27 May 2028 | 0% | 40% | 60% | See §7 |
 | **P5 Mains window** | 29 May → Aug 2028 | Mains-only GS | Optional + GS | Daily answer writing | See §8 |
 
-The tracker switches phases automatically by date. It warns if a phase transition arrives before its exit criteria are met (e.g. Optional first pass not done by mid-Oct 2027).
+The tracker switches phases automatically by date. It warns if a phase transition arrives before its exit criteria are met (e.g. Sociology first pass not done by late Sep 2027).
+
+In the weekly template, "GS" days are the **Prelims stream** and "Optional" days are **Stream 2**: Sociology first, then Mains-only GS.
 
 ---
 
-## 3. Subject order & pairing (subjects already in the tracker)
+## 3. Subject order, pairing & budgets
+
+### 3.1 Why there are no per-topic hour estimates
+
+Draft v1 guessed hours for each topic (e.g. 2.5 h per Polity topic, 10 h per Sociology topic) and added them up. That method was wrong for three reasons:
+
+1. **A topic's hours can't be known before you study it.** Adding up 211 guesses multiplies the error. Each guess also tends to be generous ("just in case"), so the total inflates.
+2. **Expert figures like "2,200 h is enough" are top-down budgets, not sums of estimates.** You fix the total and give each subject a share. Scope is then **bounded to fit the share**: one standard source, the micro-partition, no extra PDFs. The hours are enough *because* scope is capped, not because the material naturally takes exactly that long.
+3. Per-topic estimates invite "the plan says 4 h, so I'll fill 4 h" (Parkinson's law). A budget invites "I have 2 h for this; what matters most?"
+
+**Decision:** the per-topic *estimated hours* field is **removed** from planning. In its place:
+
+| Instead of | The tracker uses |
+|---|---|
+| 211 per-topic guesses | **~14 subject budgets** (hours), auto-proposed from your capacity and editable |
+| "Topic will take X h" | A **guide** per topic = subject budget ÷ topics (shown, never enforced). A gentle nudge at 1.5× guide: "Going deep — still inside bounded sources?" |
+| Forecast from estimates | Forecast from your **actual pace**: rolling average actual h/topic in that subject once ≥ 3 topics are done (the budget guide before that) |
+| Revision time from estimates | Revision time from **actual learning hours** (§4) |
+
+The total learning pool is fixed by your hours. When you add a subject, its budget has to come from the pool. The tracker shows the sum of budgets against the pool, so any over-commitment is visible on the day you add it, not in March 2028.
+
+### 3.2 The two streams
 
 Two parallel streams, **one active topic each**:
+- **Prelims stream** (Mon/Tue/Thu/Sat): every Prelims-relevant GS subject.
+- **Stream 2** (Wed/Fri/Sun): Sociology first, then the Mains-only GS papers.
 
-**GS stream (prelims-critical first):**
+This keeps Prelims subjects moving at full pace all the way to March 2028, while Mains-only work still finishes before the lock.
 
-| # | Subject | Topics | *Estimate* h/topic | Projected first pass | Why here |
-|---|---|---|---|---|---|
-| 1 | **Polity & Governance** | 57 | 2.5 | Dec 2026 → **early Mar 2027** | Foundational, static, high Prelims weight; feeds Governance, GS2 and Sociology P2 |
-| 2 | **Economy** | 37 | 4.0 | Mar → **early Jun 2027** | Overlaps Budget & Economic Survey (Feb 2027), so concepts meet live data |
-| 3 | **Geography** | 35 | 4.0 | Jun → **mid-Sep 2027** | Physical base needed for Environment and agriculture |
-| 4 | **Environment & Ecology** | 21 | 3.5 | Sep → **end Oct 2027** | Continues straight from biogeography; very high Prelims weight |
-| 5 | **Modern History** | 22 | 4.0 | Nov → **early Dec 2027** | Narrative, fast; starts the history block |
-| 6* | Ancient + Medieval + Art & Culture | ~30 | 4.0 | Dec 2027 → **Feb 2028** | Prelims-heavy; *to be added* |
-| 7* | Science & Technology | ~15 | 4.0 | **Feb 2028** | Largely CA-driven; *to be added* |
-| 8* | IR (static core) | ~8 | 4.0 | **Mar 2028** | IR Prelims questions are mostly current affairs; static core only; *to be added* |
+**Prelims stream:**
 
-**Optional stream (Sociology):**
+| # | Subject | Topics | **Budget** | Guide / topic | Simulated first pass | Why here |
+|---|---|---|---|---|---|---|
+| 1 | **Polity & Governance** | 57 | **120 h** | ~2.1 h | Dec 2026 → **late Feb 2027** | Foundational, static, high Prelims weight; feeds Governance, GS2 and Sociology P2 |
+| 2 | **Economy** | 37 | **110 h** | ~3.0 h | → **early May 2027** | Overlaps Budget & Economic Survey (Feb 2027) |
+| 3 | **Geography** | 35 | **110 h** | ~3.1 h | → **late Jul 2027** | Physical base for Environment and agriculture |
+| 4 | **Environment & Ecology** | 21 | **60 h** | ~2.9 h | → **mid-Sep 2027** | Continues from biogeography; very high Prelims weight |
+| 5 | **Modern History** | 22 | **65 h** | ~3.0 h | → **late Oct 2027** | Narrative, fast; opens the history block |
+| 6* | Ancient + Medieval + Art & Culture | ~30 | **90 h** | ~3.0 h | → **early Jan 2028** | Prelims-heavy; *to be added* |
+| 7* | Science & Technology | ~15 | **40 h** | ~2.7 h | → **early Feb 2028** | Largely CA-driven; *to be added* |
+| 8* | International Relations | ~12 | **40 h** | ~3.3 h | → **mid-Mar 2028** | Static core + CA; *to be added* |
 
-| # | Subject | Topics | *Estimate* h/topic | Projected first pass | Why |
-|---|---|---|---|---|---|
-| 1 | **Sociology Paper I** | 18 | 10 | Dec 2026 → **early Jun 2027** | Thinkers, theory and methods are the vocabulary for Paper II |
-| 2 | **Sociology Paper II** | 21 | 6 | Jun → **mid-Oct 2027** | Applies P1 theory to Indian society; each topic links back to a P1 thinker in R15 |
+**Stream 2:**
 
-Within each subject, follow the PDF layer order (Layer 1 → last layer). Prerequisites already in the data still block starts.
+| # | Subject | Topics | **Budget** | Guide / topic | Simulated first pass | Why |
+|---|---|---|---|---|---|---|
+| 1 | **Sociology Paper I** | 18 | **150 h** | ~8.3 h | Dec 2026 → **early May 2027** | Thinkers, theory and methods are the vocabulary for Paper II |
+| 2 | **Sociology Paper II** | 21 | **120 h** | ~5.7 h | → **late Sep 2027** | Applies P1 theory to India; each topic links back to a P1 thinker in R15 |
+| 3* | Ethics (GS4) | ~16 | **60 h** | ~3.8 h | → **early Dec 2027** | Gets the longest maturation time of the Mains-only papers before Mains |
+| 4* | Indian Society + Social Justice | ~12 | **35 h** | ~2.9 h | → **mid-Jan 2028** | Overlaps Sociology P2, so it goes fast |
+| 5* | Internal Security + Disaster Mgmt | ~10 | **30 h** | ~3.0 h | → **late Feb 2028** | |
+| 6* | World + Post-Independence History | ~10 | **35 h** | ~3.5 h | → **late Mar 2028** | |
 
-**Mains-only GS** (Ethics GS4, Internal Security, Disaster Management, World History, Post-Independence India, Indian Society / Social Justice): ≈ **220 h**, almost no Prelims weight. See the capacity verdict in §9.
+| | Hours |
+|---|---|
+| **Total learning budget** | **1,065 h** |
+| Not yet budgeted: CSAT reserve (depends on diagnostic) | up to 60 h |
+| Free learning-lane capacity left before lock (contingency) | ~80–140 h |
+
+Within each subject, follow the PDF layer order (Layer 1 → last layer). Prerequisites already in the data still block starts. Budgets for subjects marked * are placeholders until you add their micro-partitions; the tracker re-divides them then.
 
 **CSAT:** take one full diagnostic paper in setup week.
 - ≥ 60%: fortnightly practice paper from Oct 2027 in the Sunday test slot.
@@ -214,7 +249,7 @@ Only that topic's ladder resets (§5.1). The rest of the subject is untouched. N
 | Field | Purpose |
 |---|---|
 | Status | not started / learning / in lifecycle / maintenance / parked |
-| Learning hours (actual) | Drives stage durations and recalibrates subject estimates |
+| Learning hours (actual) vs guide | Actual hours drive stage durations and the subject's pace; the guide (budget ÷ topics) is shown for reference only |
 | Blurt % | First-recall quality; low blurt % predicts a hard topic |
 | 1-page sheet done ✓ | A topic can't finish learning without its sheet |
 | Stage history | Date, minutes, score for every R/M retrieval |
@@ -222,7 +257,7 @@ Only that topic's ladder resets (§5.1). The rest of the subject is untouched. N
 | **Health** | 🟢 last score ≥ 75% and on time · 🟡 50–74% or ≤ 7 d overdue · 🔴 < 50%, > 14 d overdue, or ≥ 3 open repairs |
 | Open repairs, CA links, PYQs done, answers written | Readiness signals |
 
-**Subject view:** % green topics, staleness heatmap (days since last retrieval per topic), projected vs target window.
+**Subject view:** % green topics, staleness heatmap (days since last retrieval per topic), **budget burn** (hours used vs topics done), and projected vs target window.
 
 ---
 
@@ -242,26 +277,34 @@ Only that topic's ladder resets (§5.1). The rest of the subject is untouched. N
 
 ## 8. After Prelims (Mains & Interview), brief
 
-- **Mains window (29 May → Aug 2028):** Optional revision from the 1-page sheets + daily timed answers (GS + Optional), essay every week, Ethics case studies, Mains-only GS (see §9).
+- **Mains window (29 May → Aug 2028):** no new learning; every Mains paper was learned before the lock. The window is for Sociology + Mains-only GS revision from the 1-page sheets, daily timed answers (GS + Optional), a weekly essay, Ethics case studies and full Mains test papers.
 - **Interview:** DAF bank (hobbies, graduation, home state, job) and verbal R15 practice. Planned in 2028; not part of the current build.
 
 ---
 
 ## 9. Capacity verdict (honest)
 
-From `docs/capacity_sim.py`:
+Where your ~2,590 gross hours go before the lock (`python docs/capacity_sim.py 10 1.0`):
+
+| Use | Hours | Share |
+|---|---|---|
+| First-pass learning (whole syllabus, budgets in §3.2) | ~1,065 | 41% |
+| Lifecycle + maintenance retrievals | ~640 | 25% |
+| Current affairs | ~345 | 13% |
+| Sunday tests + error log | ~290 | 11% |
+| Spillover buffer + reset weeks + contingency | ~250 | 10% |
+
+This lines up with the common expert figure of "~2,200+ hours over 15–18 months". Fewer than half of those hours are first reading; the rest is retrieval, current affairs and testing.
 
 | Scenario | Outcome |
 |---|---|
-| Everything (incl. Mains-only GS) before lock, 36 h/week | ❌ ~200 h unfinished |
-| Everything, weekdays 4.5 h | ❌ ~100 h unfinished |
-| **Prelims-critical GS + full Optional before lock (recommended)**, reset every 10 weeks | ✅ Learning done **12 Mar 2028**, ~16 days slack before cutoff |
-| Recommended, but real pace 15% slower than estimates | ❌ S&T and IR spill into the lock |
+| **Whole syllabus incl. Mains-only GS, on budget**, reset every 10 weeks | ✅ Prelims stream done **11 Mar 2028**, Stream 2 done **20 Mar 2028**, before the 28 Mar cutoff |
+| Same, but every subject overruns its budget by 15% | ❌ IR, Security and World History spill into the lock (~40 h) |
 
 What follows:
-1. **Mains-only GS (~220 h) goes in the Mains window.** Pre-seed it from Oct 2027 with one Ethics case study per week in the Sunday answer slot, so it isn't learned from scratch. Strongly consider planning **leave in June–August 2028**. At 36 h/week the Mains window is full; with leave it's comfortable.
-2. **Your measured pace decides everything.** After ~10 Polity topics (by mid-Jan 2027) the tracker re-projects with real hours. If you're slower, act **early**: trim depth, add hours, or reorder.
-3. The 16-day slack must be protected. Unplanned scope (extra books, coaching PDFs) is the most common way it disappears.
+1. **The budget is the discipline.** Staying within ~10% of each subject's budget is what makes 2,200 h enough. The tracker shows budget burn per subject from day one.
+2. **Pace is checked early.** After ~10 Polity topics (mid-Jan 2027) the tracker knows your real h/topic. If Polity runs > 10% over, act then: tighten sources, rebalance budgets between subjects, or add an hour on weekends.
+3. **Protect the contingency.** Unplanned scope (extra books, coaching PDFs) is the most common way it disappears. The CSAT reserve comes out of the same contingency if the diagnostic shows you need it.
 
 ---
 
@@ -272,7 +315,7 @@ What follows:
 | **0. Secure & clean** | Credentials out of source (env var + salted hash); remove ~3,750 commented legacy lines in `app.py`; reset the 2 test-click topics | No secret in repo; all tests pass |
 | **1. Calendar & lanes** | Hours 4/8/8; provisional exam dates → derived Hard Lock and learning cutoff; **day-of-week stream assignment**; lanes incl. buffer pool; **one active topic per stream enforced** (API + UI); **backlog guard enforced**; reset weeks; Off days | Starting a 2nd GS topic is refused; guard pauses learning in tests |
 | **2. Lean lifecycle engine** | Stages L0/R1/R3/R7/R15/R30 + maintenance ladder; durations as % of actual L; score capture per stage; §5.1 adaptive gaps; §5.2 overdue triage; repair items consume Lane 2; migration from the 11-stage model | Simulated topic follows the §4 timeline; score < 50% resets |
-| **3. Roadmap & projection** | Subject queues per §3; target windows; forward projection from rolling actual h/topic per subject; Dashboard: target vs projected, slack days, Prelims-ready date | Changing pace moves projected dates; late subjects flagged |
+| **3. Budgets, roadmap & projection** | **Remove per-topic estimated hours from planning**; subject budgets auto-proposed from capacity (editable; sum checked against the learning pool); per-topic guide; subject queues per §3.2; forward projection from rolling actual h/topic (budget guide until ≥ 3 topics done); Dashboard: budget burn, target vs projected, slack days, Prelims-ready date | Changing pace moves projected dates; over-budget and late subjects flagged; adding a subject shows its effect on the pool |
 | **4. Retention visibility** | Topic health; staleness heatmap; **Sunday test builder** (current subject + maintenance-due topics); error log → repair → retest; CA log tagged to topics, surfacing at R15/M | Every topic has a next-due date until Prelims |
 | **5. Lock month & mocks** | Auto sweep schedule; mock tracker (GS score trend, CSAT safety margin); exam-time templates | Lock month generates with no new-learning slots |
 | **6. Syllabus completion** | Missing subjects (as you add them), CSAT/Essay/Ethics modules, Mains-window mode, DAF bank | Re-run simulation with real topic lists |
@@ -289,6 +332,6 @@ Small bugs to fix along the way (verified):
 ## 11. Open decisions
 
 1. Weekend hours confirmed as **8 h Sat + 8 h Sun**?
-2. Mains-only GS in the Mains window (recommended), or find extra weekly hours?
+2. Subject budgets in §3.2: accept as the starting point (they re-divide automatically when you add subjects)?
 3. Repository visibility: make private (recommended).
-4. CSAT diagnostic result (decides the CSAT row in §3).
+4. CSAT diagnostic result (decides the CSAT reserve).
