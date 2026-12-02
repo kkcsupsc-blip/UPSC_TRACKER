@@ -3755,7 +3755,24 @@
             "back": false
           },
           "blurtPct": 90.0,
-          "retrievals": [],
+          "retrievals": [
+            {
+              "id": "ae053873e83c",
+              "date": "2026-12-02",
+              "stage": "R1",
+              "minutes": 18.0,
+              "score": 88.0,
+              "scoreType": "practice",
+              "answer": false,
+              "paper": null,
+              "note": "",
+              "seq": 0,
+              "practiceIds": [
+                "9645814d01e8",
+                "b1867b315d94"
+              ]
+            }
+          ],
           "parkedReason": null,
           "learningSeconds": 55.976,
           "timerStartedAt": null,
@@ -3763,7 +3780,27 @@
           "noteUrl": null,
           "mainsReady": null,
           "completionDate": "2026-12-02",
-          "practice": []
+          "practice": [
+            {
+              "id": "9645814d01e8",
+              "date": "2026-12-02",
+              "kind": "prelims",
+              "attempted": 20,
+              "correct": 18,
+              "wrong": 2,
+              "retrievalId": "ae053873e83c"
+            },
+            {
+              "id": "b1867b315d94",
+              "date": "2026-12-02",
+              "kind": "mains",
+              "question": "What is the constitution work for?",
+              "marks": 6.0,
+              "maxMarks": 10.0,
+              "comment": "It was good.",
+              "retrievalId": "ae053873e83c"
+            }
+          ]
         },
         {
           "id": "polity-1-2",
@@ -6861,6 +6898,14 @@
       "hours": 0.015549,
       "kind": "learning",
       "source": "timer"
+    },
+    {
+      "id": "ea773a15eb09",
+      "topicId": "polity-1-1",
+      "date": "2026-12-02",
+      "hours": 0.3,
+      "kind": "retrieval",
+      "source": "ae053873e83c"
     }
   ],
   "version": 4,
