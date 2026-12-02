@@ -173,8 +173,10 @@ Within a subject, follow the micro-partition layer order. Existing prerequisites
 
 ### 3.4 Lanes that are not subjects
 
-**Current affairs** (45 m weekdays + 1 h Saturday):
-- One newspaper, mapped to the syllabus.
+**Current affairs** (45 m weekdays + 1 h Saturday, **once open**):
+- **Gate (revised Dec 2026):** no current-affairs time until Polity and Economy are both learned, or 1 Jul 2027 at the latest. Without that base, news can't be placed or retained, and the Prelims 2028 window is mainly the 12–15 months before the exam. The freed time (~45 min weekdays, 1 h Saturday) goes to learning.
+- **Catch-up:** after opening, Saturday's slot is 2 h (learning 3 h) until the skipped months are covered from the Indian Express UPSC Essentials monthly magazine.
+- Daily source: Indian Express UPSC Key, mapped to the syllabus.
 - Each CA note is **tagged to a topic** and appears at that topic's next R15/maintenance. It goes onto the **back (Mains) side** of the sheet as an example, data point, judgment or report.
 - Budget and Economic Survey are covered in Feb 2027 and Feb 2028.
 - CA stays live until Mains (Aug 2028) and then the Interview.

@@ -524,7 +524,16 @@ def api_today():
                 done_today.append({"topicId": topic["id"], "topicName": topic["name"], "subjectName": subject["name"],
                                    "stage": record.get("stage"), "score": record.get("score"), "minutes": record.get("minutes")})
     repairs_done = [r for r in data.get("repairs", []) if r.get("done") and r.get("doneDate") == day]
-    return jsonify({"today": day, "plan": plan["days"][day], "active": active_topics(data), "doneToday": done_today,
+    ca_counts = {}
+    for note in data.get("caNotes", []):
+        for topic_id in note.get("topicIds", []):
+            ca_counts[topic_id] = ca_counts.get(topic_id, 0) + 1
+    today_plan = plan["days"][day]
+    for item in today_plan["items"] + today_plan.get("overdue", []):
+        if item.get("topicId"):
+            item["caCount"] = ca_counts.get(item["topicId"], 0)
+    return jsonify({"today": day, "plan": today_plan, "active": active_topics(data), "doneToday": done_today,
+                    "ca": plan["projection"]["ca"],
                     "repairsDone": len(repairs_done), "keyDates": plan["keyDates"],
                     "week": [{"date": k, "mode": v["mode"], "budget": v["budget"],
                               "items": len([i for i in v["items"] if i["type"] in ("retrieval", "repair", "learning", "start")])}
@@ -695,8 +704,24 @@ def api_ca():
     if topic:
         notes = [n for n in notes if topic in n.get("topicIds", [])]
     names = {t["id"]: t["name"] for _, t in engine.all_topics(data)}
+    plan = plan_for(data)
     return jsonify({"notes": [n | {"topicNames": [names.get(t, t) for t in n.get("topicIds", [])]}
-                              for n in sorted(notes, key=lambda n: n.get("date", ""), reverse=True)]})
+                              for n in sorted(notes, key=lambda n: n.get("date", ""), reverse=True)],
+                    "status": plan["projection"]["ca"], "today": today()})
+
+
+@app.route("/api/ca/months/<month>/toggle", methods=["POST"])
+def api_toggle_ca_month(month):
+    """Tick a monthly magazine as read (or untick it)."""
+    data = load_data()
+    if len(month) != 7 or month[4] != "-":
+        raise ApiError("Month must be YYYY-MM")
+    valid_date(f"{month}-01", "Month", allow_future=True)
+    done = set(data.get("caMonthsDone", []))
+    done.symmetric_difference_update({month})
+    data["caMonthsDone"] = sorted(done)
+    save_data(data)
+    return jsonify({"ok": True, "done": month in done})
 
 
 # ── Topic actions ───────────────────────────────────────────────────────────
@@ -1187,13 +1212,17 @@ def api_add_ca():
     data = load_data()
     payload = body()
     text = str(payload.get("text", "")).strip()
-    if not text:
-        raise ApiError("Write the note")
+    url = str(payload.get("url", "")).strip()
+    if url and not url.startswith(("http://", "https://")):
+        raise ApiError("Links must start with http:// or https://")
+    if not text and not url:
+        raise ApiError("Paste a link or write a note")
     ids = payload.get("topicIds", [])
     known = {t["id"] for _, t in engine.all_topics(data)}
     if not isinstance(ids, list) or any(i not in known for i in ids):
         raise ApiError("Unknown topic in tags")
-    note = {"id": new_id(), "date": valid_date(payload.get("date") or today()), "text": text[:2000], "topicIds": ids}
+    note = {"id": new_id(), "date": valid_date(payload.get("date") or today()), "text": text[:2000], "url": url[:600],
+            "topicIds": ids}
     data["caNotes"].append(note)
     save_data(data)
     return jsonify({"ok": True, "id": note["id"]})
@@ -1236,6 +1265,16 @@ def api_save_settings():
         if mains <= prelims:
             raise ApiError("Mains must be after Prelims")
         settings["examDates"] = {"prelims": prelims, "mains": mains}
+    if "caCapDate" in payload:
+        settings["caCapDate"] = valid_date(payload["caCapDate"], "Current-affairs cap date", allow_future=True)
+    if "caMagazineHours" in payload:
+        settings["caMagazineHours"] = number(payload["caMagazineHours"], "Hours per monthly magazine", 0.5, 12)
+    if "caGateSubjects" in payload:
+        ids = payload["caGateSubjects"]
+        known = {s["id"] for s in data["subjects"]}
+        if not isinstance(ids, list) or any(i not in known for i in ids):
+            raise ApiError("Choose gate subjects from your subjects")
+        settings["caGateSubjects"] = ids
     for key in ("startDate", "phase1End", "mainsGateDate", "splitSwitchDate"):
         if key in payload:
             settings[key] = valid_date(payload[key], key, allow_future=True)

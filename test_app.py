@@ -136,6 +136,24 @@ class ApiTests(unittest.TestCase):
         self.assertIn("Strategy Blueprint", self.call("get", "/api/docs/strategy")["markdown"])
         self.call("get", "/api/docs/..%2Fapp.py", status=404)
 
+    def test_current_affairs_gate_links_and_magazines(self):
+        status = self.call("get", "/api/ca")["status"]
+        self.assertEqual(status["state"], "locked")
+        self.assertTrue(status["projectedMonths"])
+        self.assertFalse(any(i["lane"] == "ca" for i in self.call("get", "/api/today")["plan"]["items"]))
+        self.call("post", "/api/ca", {"url": "https://indianexpress.com/upsc-key", "topicIds": ["polity-1-1"]})
+        self.call("post", "/api/ca", {"url": "javascript:alert(1)", "topicIds": []}, status=400)
+        self.call("post", "/api/ca", {"topicIds": []}, status=400)
+        detail = self.call("get", "/api/topics/polity-1-1")
+        self.assertEqual(detail["caNotes"][0]["url"], "https://indianexpress.com/upsc-key")
+        self.assertTrue(self.call("post", "/api/ca/months/2026-12/toggle")["done"])
+        self.assertIn("2026-12", self.call("get", "/api/ca")["status"]["doneMonths"])
+        self.call("post", "/api/ca/months/bad/toggle", status=400)
+        self.call("put", "/api/settings", {"caCapDate": "2026-12-01"})  # cap before the start: open, nothing to catch up
+        self.assertEqual(self.call("get", "/api/ca")["status"]["state"], "open")
+        self.assertTrue(any(i["lane"] == "ca" for i in self.call("get", "/api/today")["plan"]["items"]))
+        self.call("put", "/api/settings", {"caGateSubjects": ["nope"]}, status=400)
+
     def test_ca_notes_tag_topics(self):
         self.call("post", "/api/ca", {"text": "SC judgment on governor's assent", "topicIds": ["polity-1-1"]})
         detail = self.call("get", "/api/topics/polity-1-1")

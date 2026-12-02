@@ -28,6 +28,13 @@ function fmtMins(minutes) {
   return `${Math.floor(m / 60)}h${m % 60 ? ' ' + (m % 60) + 'm' : ''}`;
 }
 function milestoneWhen(m) { return m.approx ? (/^\d{4}-\d{2}-\d{2}$/.test(m.when) ? '~' + fmtDate(m.when) : esc(m.when)) : fmtDate(m.date); }
+function caLine(ca) {
+  if (!ca) return '';
+  const subjects = (ca.gateSubjects || []).join(' + ') || 'the gate subjects';
+  if (ca.state === 'locked') return `Current affairs starts after ${esc(subjects)} (projected ${fmtDate(ca.projectedUnlock)}; latest ${fmtDate(ca.capDate)}). Until then its time goes to learning.`;
+  if (ca.state === 'catchup') return `Current affairs is open · ${ca.backlog.length} monthly magazine(s) to catch up on Saturdays.`;
+  return 'Current affairs is open · UPSC Key daily, consolidation on Saturdays.';
+}
 function fmtHours(hours) { return fmtMins((hours || 0) * 60); }
 function daysBetween(a, b) { return Math.round((Date.parse(b) - Date.parse(a)) / 86400000); }
 function slackChip(days, label = '') {
@@ -141,7 +148,7 @@ function planItem(item, { showDue = false } = {}) {
     actions = `<button class="btn btn-sm" data-action="detail" data-id="${esc(item.topicId)}">Topic</button>`;
   }
   return `<div class="item${item.overdueDays > 0 ? ' overdue' : ''}${item.answer ? ' answer' : ''}">
-    <div class="item-main"><div class="item-title">${esc(item.title)}${item.answer ? ' <span class="chip warn" style="padding:1px 8px">✎ writing</span>' : ''}</div>
+    <div class="item-main"><div class="item-title">${esc(item.title)}${item.answer ? ' <span class="chip warn" style="padding:1px 8px">✎ writing</span>' : ''}${item.caCount ? ` <span class="chip" style="padding:1px 8px" title="Current-affairs links on this topic">📰 ${item.caCount}</span>` : ''}</div>
       <div class="item-sub">${sub}${showDue && item.due ? ` · due ${fmtDate(item.due, false)}` : ''}${overdue}</div>${steps}</div>
     <div class="item-actions"><span class="mins">${fmtMins(item.minutes)}</span>${actions}</div></div>`;
 }
@@ -202,6 +209,7 @@ RENDER.dashboard = async () => {
           ${c.mainsGate >= 0 ? `<span class="chip">Mains-ready gate <b>${c.mainsGate}d</b></span>` : ''}
           <span class="chip">Mains <b>${c.mains}d</b></span>
           ${d.examDatesProvisional ? `<span class="chip warn">exam dates provisional — update in Settings when UPSC publishes</span>` : ''}
+          ${proj.ca ? `<span class="chip${proj.ca.state === 'catchup' ? ' warn' : ''}" title="${caLine(proj.ca)}">CA: ${proj.ca.state === 'locked' ? `opens ~${fmtDate(proj.ca.projectedUnlock, false)}` : proj.ca.state === 'catchup' ? `${proj.ca.backlog.length} magazines to catch up` : 'open'}</span>` : ''}
         </div>
       </div>
       ${guard.length ? `<div class="guard-banner"><b>Recovery mode (${guard.join(', ')}):</b> revision is overdue, so new learning in that stream pauses until the backlog clears. This is part of the plan — not a failure.</div>` : ''}
@@ -247,6 +255,8 @@ RENDER.today = async () => {
   const overdue = (plan.overdue || []).length ? `<div class="card"><div class="card-title" style="margin-bottom:8px">Waiting for a free slot</div>
     <div class="muted small" style="margin-bottom:8px">Today's revision time is full. These move to the next free slot (usually Saturday's 3-hour block) — or do one now if you have time. Catch-up order: R1 › R3 › R7 › repairs › R15 › R30 › maintenance.</div>
     ${plan.overdue.map(i => planItem(i, { showDue: true })).join('')}</div>` : '';
+  const caCard = d.ca && d.ca.state !== 'open' && plan.mode !== 'off' ? `<div class="card"><div class="card-title" style="margin-bottom:6px">Current affairs</div>
+    <div class="small">${caLine(d.ca)}</div>${d.ca.state === 'catchup' ? '<button class="btn btn-sm" style="margin-top:8px" data-goto="ca">Magazine checklist →</button>' : ''}</div>` : '';
   const done = d.doneToday.length || d.repairsDone ? `<div class="card"><div class="card-title" style="margin-bottom:8px">Done today</div>
     ${d.doneToday.map(r => `<div class="spread small" style="margin:4px 0"><span>${esc(r.stage)} · ${esc(r.topicName)}</span><span>${r.score}%</span></div>`).join('')}
     ${d.repairsDone ? `<div class="small">${d.repairsDone} repair(s)</div>` : ''}</div>` : '';
@@ -258,7 +268,7 @@ RENDER.today = async () => {
   $('#today-body').innerHTML = (plan.mode === 'off' ? `<div class="card">Declared off day. Nothing is scheduled and nothing turns red because of it.</div>` : '')
     + (guard.length ? `<div class="guard-banner"><b>Recovery mode (${guard.join(', ')}):</b> learning in that stream pauses and its time clears revision first.</div>` : '')
     + `<div class="today-layout"><div class="today-main">${actives}${lanesView(plan, { only: focus })}</div>
-       <div class="today-side">${lanesView(plan, { only: rest })}${overdue}${done}${week}</div></div>`;
+       <div class="today-side">${lanesView(plan, { only: rest })}${caCard}${overdue}${done}${week}</div></div>`;
 };
 $('#today-off-btn').addEventListener('click', async e => {
   await act(api('/api/offdays/toggle', 'POST', { date: e.currentTarget.dataset.date }), r => r.off ? 'Marked as off day — plan reflowed' : 'Off day removed');
@@ -382,7 +392,8 @@ async function openTopic(id) {
     ${t.repairs.length ? t.repairs.map(r => `<div class="spread small" style="margin:4px 0"><span>${r.done ? '✓' : '○'} ${esc(r.category)} · ${esc(r.note)}</span><span class="muted">${fmtDate(r.due, false)}</span></div>`).join('') : '<div class="muted small">None.</div>'}
     <button class="btn btn-sm" style="margin-top:6px" data-action="add-repair" data-id="${esc(t.id)}">+ Repair</button>
     <div class="card-title" style="margin:14px 0 6px">Current-affairs links</div>
-    ${t.caNotes.length ? t.caNotes.map(n => `<div class="small" style="margin:4px 0">${fmtDate(n.date, false)} · ${esc(n.text)}</div>`).join('') : '<div class="muted small">None yet — tag notes on the Current Affairs page.</div>'}
+    ${t.caNotes.length ? t.caNotes.map(n => `<div class="small" style="margin:4px 0">${fmtDate(n.date, false)} · ${n.url ? `<a href="${esc(n.url)}" target="_blank" rel="noopener">${esc(n.text || n.url)}</a>` : esc(n.text)}</div>`).join('') : '<div class="muted small">None yet.</div>'}
+    <form class="row" data-form="topic-ca" data-id="${esc(t.id)}" style="margin-top:6px"><input class="form-input" name="url" placeholder="Paste news link (UPSC Key, article…)" style="flex:2"><input class="form-input" name="text" placeholder="What it adds (optional)" style="flex:2"><button class="btn btn-sm">+ CA link</button></form>
     <div class="card-title" style="margin:14px 0 6px">Links</div>
     <div class="pill-list">${t.links.map(l => `<span class="pill"><a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.title || l.url)}</a><button data-action="remove-link" data-id="${esc(t.id)}" data-link="${esc(l.id)}" aria-label="Remove link">×</button></span>`).join('') || '<span class="muted small">None.</span>'}</div>
     <form class="row" data-form="add-link" data-id="${esc(t.id)}" style="margin-top:6px"><input class="form-input" name="url" placeholder="https://…" style="flex:2"><input class="form-input" name="title" placeholder="Title" style="flex:1"><button class="btn btn-sm">Add</button></form>
@@ -591,17 +602,31 @@ RENDER.ca = async () => {
   let r;
   try { [r] = await Promise.all([api('/api/ca'), loadTopicIndex()]); } catch (e) { $('#ca-body').innerHTML = esc(e.message); return; }
   caTags = [];
+  const st = r.status;
+  const months = (st.state === 'locked' ? st.projectedMonths : st.allMonths) || [];
+  const done = new Set(st.doneMonths || []);
+  const monthLabel = m => `${MONTHS[Number(m.slice(5)) - 1]} ${m.slice(0, 4)}`;
   $('#ca-body').innerHTML = `${topicOptions()}
-    <div class="card"><form data-form="ca">
+    <div class="grid-2">
+      <div class="card"><div class="card-title" style="margin-bottom:6px">Status</div>
+        <div class="small">${caLine(st)}</div>
+        <div class="muted small" style="margin-top:8px">Daily: Indian Express <b>UPSC Key</b>. Monthly: <b>UPSC Essentials</b> magazine for the months before daily reading starts. Change the gate subjects or the latest start date in Settings.</div></div>
+      <div class="card"><div class="card-title" style="margin-bottom:6px">Monthly magazines to cover</div>
+        ${months.length ? `<div class="pill-list">${months.map(m => `<button type="button" class="btn btn-sm${done.has(m) ? ' btn-success' : ''}" data-action="ca-month" data-id="${m}">${done.has(m) ? '✓ ' : ''}${monthLabel(m)}</button>`).join('')}</div>
+          <div class="muted small" style="margin-top:8px">${st.state === 'locked' ? 'These are read on Saturdays once current affairs opens (about ' + esc(st.magazineHours) + ' h each). You can tick any month early.' : 'Tick each month when finished.'}</div>` : '<div class="muted small">Nothing to catch up.</div>'}</div>
+    </div>
+    <div class="card"><div class="card-title" style="margin-bottom:10px">Add to a topic</div><form data-form="ca">
       <div class="form-grid"><div class="form-group"><label class="form-label">Date</label><input class="form-input" type="date" name="date" value="${localISO()}"></div>
-        <div class="form-group" style="grid-column:span 2"><label class="form-label">Tag topics</label><div class="row"><input class="form-input" id="ca-tag" list="topic-list" placeholder="Search a topic, then Add" style="flex:1"><button type="button" class="btn btn-sm" data-action="ca-tag">Add</button></div></div></div>
+        <div class="form-group" style="grid-column:span 2"><label class="form-label">Topics</label><div class="row"><input class="form-input" id="ca-tag" list="topic-list" placeholder="Search a topic, then Add" style="flex:1"><button type="button" class="btn btn-sm" data-action="ca-tag">Add</button></div></div></div>
       <div class="pill-list" id="ca-tags" style="margin:8px 0"></div>
-      <div class="form-group"><label class="form-label">Note</label><textarea class="form-input" name="text" rows="3" placeholder="Fact, data point, judgment, report — and why it matters for the topic"></textarea></div>
-      <button class="btn btn-primary">Save note</button></form></div>
-    <input class="form-input" id="ca-filter" placeholder="Filter notes…" style="max-width:320px;margin-bottom:10px">
-    <div id="ca-list">${r.notes.map(n => `<div class="item" data-text="${esc((n.text + ' ' + n.topicNames.join(' ')).toLowerCase())}"><div class="item-main"><div class="item-title">${esc(n.text)}</div>
+      <div class="form-group"><label class="form-label">Link</label><input class="form-input" name="url" placeholder="https://indianexpress.com/… (UPSC Key, article)"></div>
+      <div class="form-group"><label class="form-label">Note (optional)</label><textarea class="form-input" name="text" rows="2" placeholder="Fact, data point, judgment — and why it matters for the topic"></textarea></div>
+      <button class="btn btn-primary">Save</button></form></div>
+    <input class="form-input" id="ca-filter" placeholder="Filter…" style="max-width:320px;margin-bottom:10px">
+    <div id="ca-list">${r.notes.map(n => `<div class="item" data-text="${esc(((n.text || '') + ' ' + (n.url || '') + ' ' + n.topicNames.join(' ')).toLowerCase())}"><div class="item-main">
+      <div class="item-title">${n.url ? `<a href="${esc(n.url)}" target="_blank" rel="noopener">${esc(n.text || n.url)}</a>` : esc(n.text)}</div>
       <div class="item-sub">${fmtDate(n.date)}${n.topicNames.length ? ' · ' + n.topicNames.map(esc).join(', ') : ''}</div></div>
-      <div class="item-actions"><button class="btn btn-sm" data-action="delete-ca" data-id="${esc(n.id)}">Delete</button></div></div>`).join('') || '<div class="muted">No notes yet.</div>'}</div>`;
+      <div class="item-actions"><button class="btn btn-sm" data-action="delete-ca" data-id="${esc(n.id)}">Delete</button></div></div>`).join('') || '<div class="muted">Nothing saved yet.</div>'}</div>`;
   $('#ca-filter').addEventListener('input', e => {
     const q = e.target.value.toLowerCase();
     $$('#ca-list .item').forEach(n => n.classList.toggle('hidden', !n.dataset.text.includes(q)));
@@ -635,6 +660,16 @@ RENDER.settings = async () => {
           <div class="muted small">Hard Lock ${fmtDate(kd.lock)} · learning cutoff ${fmtDate(kd.cutoff)}</div>
           <button class="btn btn-primary btn-sm" style="margin-top:10px">Save dates</button></form></div>
     </div>
+    <div class="card"><div class="card-title" style="margin-bottom:10px">Current affairs</div>
+      <form data-form="ca-settings">
+        <div class="form-label">Start daily current affairs after these subjects are learned</div>
+        <div class="row" style="margin-bottom:10px">${r.subjects.map(sub => `<label class="check"><input type="checkbox" name="gate-${esc(sub.id)}"${(s.caGateSubjects || []).includes(sub.id) ? ' checked' : ''}> ${esc(sub.name)}</label>`).join('')}</div>
+        <div class="form-grid">
+          <div class="form-group"><label class="form-label">…or by this date at the latest</label><input class="form-input" name="caCapDate" type="date" value="${esc(s.caCapDate || '')}"></div>
+          <div class="form-group"><label class="form-label">Hours per monthly magazine</label><input class="form-input" name="caMagazineHours" type="number" step="0.5" min="0.5" max="12" value="${esc(s.caMagazineHours)}"></div>
+        </div>
+        <div class="muted small" style="margin:8px 0">Until then, the weekday 45 min and Saturday's hour go to learning. After that: UPSC Key daily, and Saturdays catch up the skipped months.</div>
+        <button class="btn btn-primary btn-sm">Save current affairs</button></form></div>
     <div class="card"><div class="card-title" style="margin-bottom:10px">Plan structure</div>
       <form data-form="settings"><div class="form-grid">
         <div class="form-group"><label class="form-label">Foundation starts</label><input class="form-input" name="startDate" type="date" value="${esc(s.startDate)}"></div>
@@ -859,6 +894,7 @@ const ACTIONS = {
   'delete-test': async el => { if (confirm('Delete this test and its repairs?') && await act(api(`/api/tests/${encodeURIComponent(el.dataset.id)}`, 'DELETE'), 'Deleted')) refresh(); },
   'ca-tag': () => { const id = topicIdFromLabel($('#ca-tag').value); if (!id) { toast('Pick a topic from the list', 'warning'); return; } if (!caTags.includes(id)) caTags.push(id); $('#ca-tag').value = ''; drawCaTags(); },
   'ca-untag': el => { caTags = caTags.filter(id => id !== el.dataset.id); drawCaTags(); },
+  'ca-month': async el => { if (await act(api(`/api/ca/months/${encodeURIComponent(el.dataset.id)}/toggle`, 'POST'), r => r.done ? 'Month ticked' : 'Month unticked')) refresh(); },
   'delete-ca': async el => { if (await act(api(`/api/ca/${encodeURIComponent(el.dataset.id)}`, 'DELETE'))) refresh(); },
   'cal-day': el => showCalDay(el.dataset.date),
   'toggle-off': async el => { await act(api('/api/offdays/toggle', 'POST', { date: el.dataset.date }), r => r.off ? 'Off day — plan reflowed' : 'Off day removed'); RENDER.calendar(); },
@@ -943,7 +979,17 @@ const FORMS = {
     const result = await act(api('/api/tests', 'POST', payload), r => `Test saved${r.repairs ? ` · ${r.repairs} repair(s) due in 2 days` : ''}`);
     if (result) refresh();
   },
-  ca: async (form, f) => { if (await act(api('/api/ca', 'POST', { date: f.date, text: f.text, topicIds: caTags }), 'Note saved')) refresh(); },
+  ca: async (form, f) => {
+    if (!caTags.length && !confirm('Save without tagging a topic? It will not show up at revision time.')) return;
+    if (await act(api('/api/ca', 'POST', { date: f.date, text: f.text, url: f.url, topicIds: caTags }), 'Saved')) refresh();
+  },
+  'topic-ca': async (form, f) => {
+    if (await act(api('/api/ca', 'POST', { url: f.url, text: f.text, topicIds: [form.dataset.id] }), 'Linked to this topic')) { openTopic(form.dataset.id); refresh(); }
+  },
+  'ca-settings': async (form, f) => {
+    const gate = Object.keys(f).filter(k => k.startsWith('gate-') && f[k]).map(k => k.slice(5));
+    if (await act(api('/api/settings', 'PUT', { caGateSubjects: gate, caCapDate: f.caCapDate, caMagazineHours: f.caMagazineHours }), 'Saved — the plan reflowed')) refresh();
+  },
   'add-topics': async (form, f) => { if (await act(api(`/api/subjects/${encodeURIComponent(form.dataset.id)}/topics`, 'POST', f), r => `${r.added} topic(s) added`)) { closeModal(); refresh(); } },
   subject: async (form, f) => {
     const payload = { name: f.name, stream: f.stream, paper: f.paper, targetDate: f.targetDate, mainsGate: f.mainsGate, color: f.color, resources: parseResources(f.resources || '') };
