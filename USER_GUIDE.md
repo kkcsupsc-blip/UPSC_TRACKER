@@ -157,7 +157,7 @@ A weekday example if you work or attend college:
 ## 6. Every day, step by step
 
 1. Open **Today**.
-2. **Revision block:** for each item press **Do it** — a timer starts — follow the steps shown (open your note), then come back and record what you practised: prelims questions (attempted / correct / wrong) and/or a Mains answer (question, marks, your analysis) (§8). The minutes are filled in from the timer; type them only if you did the revision before pressing Do it. You can close the window meanwhile; the timer keeps running (and restarts if left for over 3 hours).
+2. **Revision block:** for each item press **Do it** — a timer starts — follow the steps shown (open your note), then come back and record what you practised: prelims questions (attempted / correct / wrong) and/or a Mains answer (question, marks, your analysis) (§8). The minutes are filled in from the timer; type them only if you did the revision before pressing Do it. You can close the window meanwhile; the timer keeps running (and restarts if left for over 3 hours). Saving stops the timer and records the minutes. The timer lives in that browser tab, so finish on the same device you started on.
 3. **Learning block:** press **Start** on today's stream topic (or **Resume**). The stopwatch keeps running even if you close the browser. Press **Pause** when you stop. When the topic is complete, press **Finish** (§7).
 4. **Current affairs** (once open): read the UPSC Key; paste useful links onto their topics (§12).
 5. **Repairs** (if listed): fix the gap in your notes, then press **Done**.
@@ -230,6 +230,8 @@ There are no ratings. You record only what you actually practised:
 - **Mains answer:** paste the **question**, enter your **marks** and **out of** (10 for 150 words, 15 for 250), and write **your analysis** — what was good, what was missing. Realistic UPSC answers score about 30–50%.
 
 **Log practice any time.** Weekend PYQs, a test section, an extra answer: open the topic (or press **+ Practice** on its row) → **Log practice**. It updates your grip and history but does not move the revision dates.
+
+**Revision history** (in the topic details) shows each revision newest first: when it was due and done (early / on time / late), the minutes, what you logged (prelims correct/attempted with net score; Mains marks with the question and your analysis), the Mains check, and what it decided — e.g. *Strong — gap extended → next R3 on 5 Dec (3-day gap)*.
 
 **Your grip on a topic** is built from these entries, with recent practice counting more (a set from six weeks ago counts about half as much as today's). Each topic shows:
 
