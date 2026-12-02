@@ -7036,9 +7036,7 @@
       }
     ]
   },
-  "offDays": [
-    "2026-12-06"
-  ],
+  "offDays": [],
   "repairs": [
     {
       "id": "fbecb2ad525f",
