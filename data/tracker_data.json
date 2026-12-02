@@ -23,12 +23,10 @@
           "links": [],
           "relatedTopicIds": [],
           "prerequisiteIds": [],
-          "startDate": "2026-12-02",
-          "completionDate": null,
-          "learningSeconds": 3.444233,
+          "learningSeconds": 0,
           "timerStartedAt": null,
           "createdAt": "2026-10-21",
-          "status": "learning",
+          "status": "not-started",
           "sheet": {
             "front": false,
             "back": false
@@ -53,19 +51,17 @@
           "links": [],
           "relatedTopicIds": [],
           "prerequisiteIds": [],
-          "startDate": "2026-12-02",
-          "completionDate": null,
-          "learningSeconds": 4.294744,
+          "learningSeconds": 0,
           "timerStartedAt": null,
           "createdAt": "2026-10-21",
-          "status": "parked",
+          "status": "not-started",
           "sheet": {
             "front": false,
             "back": false
           },
           "blurtPct": null,
           "retrievals": [],
-          "parkedReason": "Auto-parked: only one active topic per GS Core — “Basic Economic Concepts for UPSC” stays active. Finish or park it, then resume this one."
+          "parkedReason": null
         },
         {
           "id": "economy-1-3",
@@ -1103,19 +1099,17 @@
           "links": [],
           "relatedTopicIds": [],
           "prerequisiteIds": [],
-          "startDate": "2026-12-02",
-          "completionDate": null,
-          "learningSeconds": 4.807265,
+          "learningSeconds": 0,
           "timerStartedAt": null,
           "createdAt": "2026-10-21",
-          "status": "parked",
+          "status": "not-started",
           "sheet": {
             "front": false,
             "back": false
           },
           "blurtPct": null,
           "retrievals": [],
-          "parkedReason": "Auto-parked: only one active topic per GS Core — “Basic Economic Concepts for UPSC” stays active. Finish or park it, then resume this one."
+          "parkedReason": null
         },
         {
           "id": "environment-1-2",
@@ -6224,32 +6218,7 @@
     "caCapDate": "2027-07-01",
     "caMagazineHours": 3
   },
-  "studyLogs": [
-    {
-      "id": "b316e7c4dca9",
-      "topicId": "economy-1-1",
-      "date": "2026-12-02",
-      "hours": 0.00095673,
-      "kind": "learning",
-      "source": "timer"
-    },
-    {
-      "id": "adca2ab741f4",
-      "topicId": "economy-1-2",
-      "date": "2026-12-02",
-      "hours": 0.00119298,
-      "kind": "learning",
-      "source": "timer"
-    },
-    {
-      "id": "d64dc50751c9",
-      "topicId": "environment-1-1",
-      "date": "2026-12-02",
-      "hours": 0.00133535,
-      "kind": "learning",
-      "source": "timer"
-    }
-  ],
+  "studyLogs": [],
   "version": 4,
   "seedMetadata": {
     "topicLevelOnly": true,
