@@ -120,6 +120,22 @@ class ApiTests(unittest.TestCase):
             self.assertTrue(calendar["days"])
             self.assertTrue(any(day.get("mode") == mode for day in calendar["days"]), (year, month))
 
+    def test_wrong_learning_log_can_be_deleted(self):
+        self.call("post", "/api/topics/polity-1-1/start")
+        self.call("post", "/api/topics/polity-1-1/log", {"hours": 9, "date": "2026-12-07"})
+        detail = self.call("get", "/api/topics/polity-1-1")
+        log = next(l for l in detail["logs"] if l["hours"] == 9)
+        self.call("delete", f"/api/study-logs/{log['id']}")
+        self.assertFalse(any(l["hours"] == 9 for l in self.call("get", "/api/topics/polity-1-1")["logs"]))
+        self.call("delete", "/api/study-logs/nope", status=404)
+
+    def test_guide_documents_are_served(self):
+        guide = self.call("get", "/api/docs/guide")
+        self.assertIn("Complete Guide", guide["markdown"])
+        self.assertIn("strategy", guide["documents"])
+        self.assertIn("Strategy Blueprint", self.call("get", "/api/docs/strategy")["markdown"])
+        self.call("get", "/api/docs/..%2Fapp.py", status=404)
+
     def test_ca_notes_tag_topics(self):
         self.call("post", "/api/ca", {"text": "SC judgment on governor's assent", "topicIds": ["polity-1-1"]})
         detail = self.call("get", "/api/topics/polity-1-1")

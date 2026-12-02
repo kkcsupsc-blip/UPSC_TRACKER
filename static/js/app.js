@@ -367,6 +367,9 @@ async function openTopic(id) {
       <ul class="item-steps">${t.task.steps.map(s => `<li>${esc(s)}</li>`).join('')}</ul></div>` : ''}
     <div class="row" style="margin:10px 0">${actions.join('')}</div>
     <div class="card-title" style="margin:14px 0 6px">Retrieval history</div>${history}
+    <div class="card-title" style="margin:14px 0 6px">Learning log</div>
+    ${t.logs.length ? `<div class="table-wrap"><table class="history"><tbody>${t.logs.map(l => `<tr><td>${fmtDate(l.date)}</td><td>${fmtHours(l.hours)}</td><td class="muted">${esc(l.source || '')}</td>
+      <td><button class="btn btn-sm" data-action="delete-log" data-id="${esc(t.id)}" data-log="${esc(l.id)}" aria-label="Delete entry">×</button></td></tr>`).join('')}</tbody></table></div>` : '<div class="muted small">No learning time yet.</div>'}
     <div class="card-title" style="margin:14px 0 6px">Sheet</div>
     <div class="small">${t.sheet.front ? '✓' : '○'} Front (Prelims Q&amp;A) · ${t.mainsRelevant ? `${t.sheet.back ? '✓' : '○'} Back (Mains framework)` : 'Prelims-only topic'}</div>
     <div class="card-title" style="margin:14px 0 6px">Repairs</div>
@@ -677,48 +680,136 @@ $('#upload-btn').addEventListener('click', async () => {
   if (response.ok) { toast(`Uploaded ${result.files.length} file(s)`); input.value = ''; refresh(); } else toast(result.error || 'Upload failed', 'warning');
 });
 
-// ── Help ────────────────────────────────────────────────────────────────────
-RENDER.help = () => {
-  $('#help-body').innerHTML = `<div class="card help">
-    <p>The full strategy is in <code>docs/STRATEGY_2028.md</code>. This is the short version of what the tracker does for you.</p>
-    <h3>Your week (36 h)</h3>
-    <table><thead><tr><th>Day</th><th>Learning</th><th>Revision</th><th>Test / CA</th></tr></thead><tbody>
-      <tr><td>Mon · Tue · Thu</td><td>2h45 GS Core</td><td>30m</td><td>45m CA</td></tr>
-      <tr><td>Wed · Fri</td><td>2h45 Stream 2</td><td>30m</td><td>45m CA</td></tr>
-      <tr><td>Saturday</td><td>4h GS Core (alternates with Stream 2 from Sep 2027)</td><td>3h</td><td>1h CA consolidation</td></tr>
-      <tr><td>Sunday</td><td>2h Stream 2</td><td>—</td><td>3h test · 1h error log · 2h spillover (free if unused)</td></tr></tbody></table>
-    <p>Every 10th week is a reset week: weekdays drop to revision + CA only. Mark sick days or festivals as <b>off</b> — the plan reflows and nothing turns red.</p>
-    <h3>One topic, both exams</h3>
-    <ol><li><b>Learn (Day 0):</b> read one bounded unit asking "why / how" → close the book → blurt for 10 min → mark gaps → build a 2-sided sheet: Prelims Q&amp;A on the front, Mains framework (dimensions, examples, data, judgments, way forward) on the back. You can't finish a topic without the sheet and a blurt %.</li>
-      <li><b>R1 (D+1):</b> recall the front; 5–10 Prelims PYQs; read the Mains PYQs and their directives.</li>
-      <li><b>R3 (D+3):</b> only what you missed.</li>
-      <li><b>R7 (D+7):</b> one timed Mains answer from the back of the sheet (or 15 MCQs for Prelims-only topics).</li>
-      <li><b>R15 (D+15):</b> explain it aloud in 2 min; add a current-affairs example.</li>
-      <li><b>R30 (D+30):</b> cold recall + a second timed answer.</li>
-      <li><b>Maintenance:</b> about D+60, D+120, then every ~90 days until Prelims — alternating recall and answers.</li></ol>
-    <h3>Your score decides the next gap</h3>
-    <table><thead><tr><th>Score</th><th>Effect</th></tr></thead><tbody>
-      <tr><td>≥ 85% (rubric ≥ 8)</td><td>gap × 1.5 (maintenance capped at 120 days)</td></tr>
-      <tr><td>70–84% (rubric 6–7)</td><td>normal gap</td></tr><tr><td>50–69% (rubric 4–5)</td><td>gap × 0.6</td></tr>
-      <tr><td>&lt; 50% (rubric ≤ 3)</td><td>reset: recovery in 3 days, then 7, then retry the stage — plus a repair task</td></tr></tbody></table>
-    <p>Late by more than 3 days: no extension. Late by more than 14 days: you need 70% or it resets. Off days don't count as late.</p>
-    <h3>Protection rules</h3>
-    <ul><li><b>One active topic per stream.</b> Park a topic (with a reason) if you must switch.</li>
-      <li><b>Backlog guard.</b> If revision in a stream is badly overdue, its new learning pauses and that time clears the backlog first.</li>
-      <li><b>Budgets, not guesses.</b> Each subject has an hour budget; the guide per topic is budget ÷ topics. After 3 topics the forecast uses your real pace.</li>
-      <li><b>Learning cutoff</b> one month before the <b>Hard Lock</b>, which starts one month before Prelims. No new learning after the lock.</li></ul>
-    <h3>Phases</h3>
-    <p>P1 Foundation → P2 Mains build (Mains-ready gate 31 Dec 2027) → P3 Prelims conversion and static sweep → P4 Lock month (sweeps + mocks at exam timings) → P5 Mains sprint (no new learning) → P6 Interview.</p>
-    <h3>Shortcuts</h3><p>Keys 1–9 switch pages. Esc closes dialogs.</p></div>`;
+// ── Guide (renders USER_GUIDE.md and docs/STRATEGY_2028.md) ────────────────
+function slug(text) { return text.toLowerCase().replace(/<[^>]+>/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); }
+function mdInline(text) {
+  return esc(text)
+    .replace(/`([^`]+)`/g, '<code>$1</code>')
+    .replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>')
+    .replace(/(^|[\s(])\*([^*\s][^*]*?)\*(?=[\s).,;:!?]|$)/g, '$1<i>$2</i>')
+    .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (m, label, url) => /^https?:\/\//.test(url)
+      ? `<a href="${url}" target="_blank" rel="noopener">${label}</a>` : `<span class="doc-ref">${label}</span>`)
+    .replace(/(^|[\s(])(https?:\/\/[^\s<)]+)/g, '$1<a href="$2" target="_blank" rel="noopener">$2</a>');
+}
+function mdRender(source) {
+  const lines = source.replace(/\r/g, '').split('\n');
+  const toc = [];
+  let html = '', para = [], open = false, i = 0;
+  const flush = () => { if (para.length) { html += `<p>${mdInline(para.join(' '))}</p>`; para = []; } };
+  const section = id => { html += `${open ? '</section>' : ''}<section class="doc-sec" id="doc-${id}">`; open = true; };
+  const isList = line => /^\s*([-*]|\d+\.)\s+/.test(line);
+  while (i < lines.length) {
+    const line = lines[i];
+    if (/^```/.test(line)) {
+      flush();
+      const code = [];
+      i++;
+      while (i < lines.length && !/^```/.test(lines[i])) code.push(lines[i++]);
+      i++;
+      html += `<pre><code>${esc(code.join('\n'))}</code></pre>`;
+      continue;
+    }
+    const heading = line.match(/^(#{1,4})\s+(.*)$/);
+    if (heading) {
+      flush();
+      const level = heading[1].length, text = heading[2], id = slug(text);
+      if (level <= 2) { section(id); if (level === 2) toc.push({ id, text }); }
+      html += `<h${level} id="h-${id}">${mdInline(text)}</h${level}>`;
+      i++;
+      continue;
+    }
+    if (/^\s*---+\s*$/.test(line)) { flush(); html += '<hr>'; i++; continue; }
+    if (/^\s*\|/.test(line) && i + 1 < lines.length && /^\s*\|[\s:|-]+\|\s*$/.test(lines[i + 1])) {
+      flush();
+      const cells = row => row.trim().replace(/^\||\|$/g, '').split('|').map(c => c.trim());
+      const head = cells(line);
+      i += 2;
+      const rows = [];
+      while (i < lines.length && /^\s*\|/.test(lines[i])) rows.push(cells(lines[i++]));
+      html += `<div class="table-wrap"><table><thead><tr>${head.map(h => `<th>${mdInline(h)}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.map(c => `<td>${mdInline(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+      continue;
+    }
+    if (/^>\s?/.test(line)) {
+      flush();
+      const quote = [];
+      while (i < lines.length && /^>\s?/.test(lines[i])) quote.push(lines[i++].replace(/^>\s?/, ''));
+      html += `<blockquote>${mdInline(quote.join(' '))}</blockquote>`;
+      continue;
+    }
+    if (isList(line)) {
+      flush();
+      const items = [];
+      while (i < lines.length && (isList(lines[i]) || (/^\s{2,}\S/.test(lines[i]) && items.length))) {
+        const m = lines[i].match(/^(\s*)([-*]|\d+\.)\s+(.*)$/);
+        if (m) items.push({ indent: m[1].length, ordered: /\d/.test(m[2]), text: m[3] });
+        else items[items.length - 1].text += ' ' + lines[i].trim();
+        i++;
+      }
+      let out = '';
+      const stack = [];
+      items.forEach(item => {
+        while (stack.length && item.indent < stack[stack.length - 1].indent) out += `</li></${stack.pop().tag}>`;
+        const top = stack[stack.length - 1];
+        if (!top || item.indent > top.indent) { const tag = item.ordered ? 'ol' : 'ul'; stack.push({ indent: item.indent, tag }); out += `<${tag}>`; }
+        else out += '</li>';
+        out += `<li>${mdInline(item.text)}`;
+      });
+      while (stack.length) out += `</li></${stack.pop().tag}>`;
+      html += out;
+      continue;
+    }
+    if (!line.trim()) { flush(); i++; continue; }
+    para.push(line.trim());
+    i++;
+  }
+  flush();
+  if (open) html += '</section>';
+  return { html, toc };
+}
+let docName = 'guide';
+const docCache = {};
+RENDER.help = async () => {
+  let doc = docCache[docName];
+  if (!doc) {
+    try { doc = docCache[docName] = await api(`/api/docs/${docName}`); } catch (e) { $('#doc-body').innerHTML = esc(e.message); return; }
+  }
+  $('#doc-tabs').innerHTML = Object.entries(doc.documents).map(([key, title]) =>
+    `<button type="button" class="btn btn-sm${key === docName ? ' active' : ''}" data-action="doc-tab" data-id="${key}">${esc(title)}</button>`).join('');
+  const { html, toc } = mdRender(doc.markdown);
+  $('#doc-body').innerHTML = html + '<div id="doc-empty" class="muted hidden">No section matches.</div>';
+  $('#doc-toc').innerHTML = `<div class="card-title" style="margin-bottom:8px">Contents</div>` +
+    toc.map(t => `<a href="#doc-${t.id}" data-action="doc-jump" data-id="${t.id}">${mdInline(t.text)}</a>`).join('');
+  $('#doc-search').value = '';
 };
+$('#doc-search').addEventListener('input', event => {
+  const q = event.target.value.trim().toLowerCase();
+  let shown = 0;
+  $$('#doc-body .doc-sec').forEach(sec => {
+    const hit = !q || sec.textContent.toLowerCase().includes(q);
+    sec.classList.toggle('hidden', !hit);
+    if (hit) shown++;
+  });
+  $$('#doc-toc a').forEach(a => a.classList.toggle('hidden', !!q && !!$(`#doc-${a.dataset.id}`)?.classList.contains('hidden')));
+  const empty = $('#doc-empty');
+  if (empty) empty.classList.toggle('hidden', shown > 0);
+});
 
 // ── Action handlers ─────────────────────────────────────────────────────────
 const ACTIONS = {
   close: () => closeModal(),
+  'doc-tab': el => { docName = el.dataset.id; RENDER.help(); window.scrollTo(0, 0); },
+  'doc-jump': el => { const target = $(`#doc-${el.dataset.id}`); if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' }); },
   'toggle-subject': el => { expanded.has(el.dataset.id) ? expanded.delete(el.dataset.id) : expanded.add(el.dataset.id); try { localStorage.setItem('upsc-expanded', JSON.stringify([...expanded])); } catch (e) { /* ignore */ } drawSubjects(); },
   detail: el => openTopic(el.dataset.id),
   start: async el => { if (await act(api(`/api/topics/${encodeURIComponent(el.dataset.id)}/start`, 'POST'), 'Timer running')) { closeModal(); refresh(); } },
-  pause: async el => { if (await act(api(`/api/topics/${encodeURIComponent(el.dataset.id)}/pause`, 'POST'), 'Paused — time saved')) { closeModal(); refresh(); } },
+  pause: async el => {
+    const r = await act(api(`/api/topics/${encodeURIComponent(el.dataset.id)}/pause`, 'POST'));
+    if (!r) return;
+    if (r.sessionHours > 5) toast(`Long session logged (${fmtHours(r.sessionHours)}). Forgot to pause? Fix it in the topic's Learning log.`, 'warning');
+    else toast('Paused — time saved');
+    closeModal(); refresh();
+  },
+  'delete-log': async el => { if (confirm('Delete this learning entry?') && await act(api(`/api/study-logs/${encodeURIComponent(el.dataset.log)}`, 'DELETE'), 'Entry deleted')) { openTopic(el.dataset.id); refresh(); } },
   finish: async el => {
     const t = await api(`/api/topics/${encodeURIComponent(el.dataset.id)}`).catch(e => { toast(e.message, 'warning'); });
     if (!t) return;

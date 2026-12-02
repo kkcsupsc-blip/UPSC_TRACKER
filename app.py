@@ -648,9 +648,23 @@ def api_topic(topic_id):
         "prerequisites": [{"id": p, "name": by_id[p]["name"], "status": by_id[p].get("status")} for p in topic.get("prerequisiteIds", []) if p in by_id],
         "repairs": repairs,
         "caNotes": [n for n in data.get("caNotes", []) if topic_id in n.get("topicIds", [])],
-        "logs": [l for l in data.get("studyLogs", []) if l.get("topicId") == topic_id][-30:],
+        "logs": sorted([l for l in data.get("studyLogs", []) if l.get("topicId") == topic_id and l.get("kind", "learning") == "learning"],
+                       key=lambda l: l.get("date", ""), reverse=True)[:40],
     })
     return jsonify(view)
+
+
+DOCS = {"guide": ("Complete guide", "USER_GUIDE.md"), "strategy": ("Strategy", os.path.join("docs", "STRATEGY_2028.md"))}
+
+
+@app.route("/api/docs/<name>")
+def api_docs(name):
+    if name not in DOCS:
+        raise ApiError("Unknown document", 404)
+    title, path = DOCS[name]
+    with open(os.path.join(BASE_DIR, path), encoding="utf-8") as handle:
+        return jsonify({"name": name, "title": title, "markdown": handle.read(),
+                        "documents": {key: value[0] for key, value in DOCS.items()}})
 
 
 @app.route("/api/settings")
@@ -721,9 +735,28 @@ def api_start(topic_id):
 def api_pause(topic_id):
     data = load_data()
     _, topic = get_topic(data, topic_id)
+    hours = 0.0
     if topic.get("timerStartedAt"):
+        hours = engine.timer_seconds(topic) / 3600
         settle_timer(data, topic)
         save_data(data)
+    return jsonify({"ok": True, "sessionHours": round(hours, 2)})
+
+
+@app.route("/api/study-logs/<log_id>", methods=["DELETE"])
+def api_delete_log(log_id):
+    """Remove a wrong learning entry (e.g. a stopwatch left running overnight)."""
+    data = load_data()
+    log = next((l for l in data["studyLogs"] if l.get("id") == log_id), None)
+    if not log:
+        raise ApiError("Log not found", 404)
+    if log.get("kind", "learning") != "learning":
+        raise ApiError("Only learning entries can be deleted here; undo the retrieval or delete the test instead", 409)
+    data["studyLogs"].remove(log)
+    _, topic = engine.find_topic(data, log.get("topicId"))
+    if topic:
+        topic["learningSeconds"] = max(0.0, round(topic.get("learningSeconds", 0) - float(log.get("hours", 0)) * 3600, 3))
+    save_data(data)
     return jsonify({"ok": True})
 
 
