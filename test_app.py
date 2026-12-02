@@ -162,11 +162,15 @@ class ApiTests(unittest.TestCase):
 
     def test_fresh_start_keeps_topics(self):
         self.learn("polity-1-1")
+        self.call("post", "/api/topics/economy-1-1/start")
+        self.call("post", "/api/ca/months/2026-12/toggle")
         self.call("post", "/api/fresh-start", {"confirm": "nope"}, status=400)
         self.call("post", "/api/fresh-start", {"confirm": "FRESH START"})
         data = self.data()
         self.assertEqual(sum(len(s["topics"]) for s in data["subjects"]), 211)
         self.assertEqual(data["studyLogs"], [])
+        self.assertEqual(data["caMonthsDone"], [])
+        self.assertTrue(all(t["status"] == "not-started" for s in data["subjects"] for t in s["topics"]))
 
     def test_login_required(self):
         tracker.app.config["LOGIN_DISABLED"] = False
