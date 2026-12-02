@@ -3404,7 +3404,7 @@
           "relatedTopicIds": [],
           "prerequisiteIds": [],
           "createdAt": "2026-10-21",
-          "status": "not-started",
+          "status": "learning",
           "sheet": {
             "front": false,
             "back": false
@@ -3413,7 +3413,8 @@
           "retrievals": [],
           "parkedReason": null,
           "learningSeconds": 0,
-          "timerStartedAt": null
+          "timerStartedAt": "2026-12-02T14:02:02.428171+00:00",
+          "startDate": "2026-12-02"
         },
         {
           "id": "polity-1-2",
