@@ -107,6 +107,7 @@ Open the website in your phone's browser, then choose **Add to Home Screen** (Ch
 | **Subjects** | Both streams, budgets, every topic's status, health dot and next revision; add or reorder subjects; open topic details |
 | **Roadmap** | Phase timeline, gates, target vs projected date per subject, capacity check, writing targets, all milestones |
 | **Calendar** | What is planned on future days and what you did on past days; mark days off |
+| **PYQ Map** | Every UPSC question 2016–2026 tagged to your topics: a topic × year heatmap, each topic's weight, and a search box for the whole database |
 | **Tests & Errors** | Record any test or mock, list mistakes (each becomes a repair), see answers per paper |
 | **Current Affairs** | Notes tagged to topics — they come back at that topic's next revision |
 | **Settings** | Hours, exam dates, plan structure, notifications, theme, backup/import |
@@ -374,11 +375,21 @@ Your Sunday test is a **question paper built from what you actually did**. The *
 
 - **How questions follow your stage:** topics at R1/R3 get direct and two-statement MCQs and 10-mark questions. From R7 come "how many statements are correct", pair matching, Statement-I/II and 15-markers. From R30, assertion-reason, ordering and multi-dimensional questions.
 - **Cross-topic questions** link topics you've finished, across subjects too (10% of a weekly paper, 15% bi-weekly, 20% monthly, 30% quarterly). They only appear once you've covered two subjects.
-- **Weak topics** (low practice bands, open repairs, a recent reset) get double the questions.
+- **Weak topics** (low practice bands, open repairs, a recent reset) get double the questions. Topics UPSC asks often (PYQ weight **high**) get 1.5×, rarely asked ones 0.75×, and the questions copy the angles and formats of real PYQs (see §10.4).
 - **The papers** are made at **6 AM** on the review day by a scheduled run: a question paper PDF (with an answer grid) and a separate answer key with explanations, traps and Mains answer outlines. They go to your Google Drive folder, and the Reviews page links them.
 - **After the paper:** check with the key, log every wrong answer in Tests & Errors (each becomes a repair), then use the start of your reserved block to fix your OneNote pages. The answer key's "Fix in notes" lines tell you what to add.
 - **Evaluating your Mains answers** happens in Claude: upload your written answers with the answer key and ask for an evaluation.
 - Reviews run from the start date until the Hard Lock. After that, full mocks and note sweeps take over.
+
+### 10.4 The PYQ map and database
+
+The tracker holds **every Prelims GS-I and Mains question from 2016 to 2026** (GS I–IV, Essay, Sociology I and II): about 2,400 questions read from the official upsc.gov.in papers. Polity, Economy and Sociology Paper I are **tagged to your topics** (about 790 questions). Other subjects are stored and searchable, and get tagged when you reach them.
+
+- **PYQ Map page:** pick a subject to see a topic × year heatmap (darker = asked more that year). Click a topic to read all its questions, Prelims with options. The search box finds questions by words ("money bill", "repo rate", "Durkheim").
+- **Weight:** each topic is **high**, **medium** or **low**. Score = Prelims questions + 1.5 × Mains questions, with the last 5 years counting double; high is the top quarter of the subject's topics. You see it as a chip on Today, in Subjects and in topic details.
+- **In revisions:** a revision item shows the latest question UPSC asked on that topic. Answer it from memory as part of the revision. Topic details list all of the topic's PYQs.
+- **In review papers:** high-weight topics get more questions, and the question framer mirrors how UPSC asked each topic.
+- The text comes from scanned papers read by OCR, so expect small spelling slips. A few questions could not be read cleanly and are not tagged.
 
 ---
 

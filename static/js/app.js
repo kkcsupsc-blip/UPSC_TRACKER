@@ -166,6 +166,18 @@ function activeCard(topic) {
     </div></div>`;
 }
 
+// ── PYQ helpers ─────────────────────────────────────────────────────────────
+const PYQ_CLASS = { high: 'pyq-high', medium: 'pyq-medium', low: 'pyq-low' };
+function pyqChip(weight, total, title = 'How often UPSC asked this topic, 2016–2026') {
+  if (!weight) return '';
+  return ` <span class="chip ${PYQ_CLASS[weight]}" style="padding:1px 8px" title="${esc(title)}">PYQ ${esc(weight)}${total !== undefined ? ` · ${total}` : ''}</span>`;
+}
+function pyqQuestion(q, { full = false } = {}) {
+  const head = `${q.year} ${q.exam === 'prelims' ? 'Prelims' : `Mains ${esc(q.paper || '')}`}${q.marks ? ` · ${q.marks} marks` : ''}${q.format && q.exam === 'prelims' ? ` · ${esc(q.format.replace(/-/g, ' '))}` : ''}`;
+  const opts = full && q.options && q.options.some(Boolean) ? `<ol type="a" class="pyq-opts">${q.options.map(o => `<li>${esc(o)}</li>`).join('')}</ol>` : '';
+  return `<div class="pyq-q"><div class="muted small">${head}</div><div class="small">${esc(q.text)}</div>${opts}</div>`;
+}
+
 function planItem(item, { showDue = false } = {}) {
   const sub = [item.subjectName, item.topicName && item.type !== 'learning' && item.type !== 'start' ? item.topicName : null].filter(Boolean).map(esc).join(' · ');
   const steps = (item.steps || []).length ? `<ul class="item-steps">${item.steps.map(s => `<li>${esc(s)}</li>`).join('')}</ul>` : '';
@@ -187,8 +199,9 @@ function planItem(item, { showDue = false } = {}) {
   }
   if (item.noteUrl) actions += `<a class="btn btn-sm" href="${esc(item.noteUrl)}" target="_blank" rel="noopener">Open note</a>`;
   return `<div class="item${item.overdueDays > 0 ? ' overdue' : ''}${item.answer ? ' answer' : ''}">
-    <div class="item-main"><div class="item-title">${esc(item.title)}${item.answer ? ' <span class="chip warn" style="padding:1px 8px">✎ writing</span>' : ''}${item.caCount ? ` <span class="chip" style="padding:1px 8px" title="Current-affairs links on this topic">📰 ${item.caCount}</span>` : ''}</div>
-      <div class="item-sub">${sub}${showDue && item.due ? ` · due ${fmtDate(item.due, false)}` : ''}${overdue}</div>${steps}</div>
+    <div class="item-main"><div class="item-title">${esc(item.title)}${item.answer ? ' <span class="chip warn" style="padding:1px 8px">✎ writing</span>' : ''}${item.caCount ? ` <span class="chip" style="padding:1px 8px" title="Current-affairs links on this topic">📰 ${item.caCount}</span>` : ''}${item.pyq ? pyqChip(item.pyq.weight, item.pyq.total) : ''}</div>
+      <div class="item-sub">${sub}${showDue && item.due ? ` · due ${fmtDate(item.due, false)}` : ''}${overdue}</div>${steps}
+      ${item.type === 'retrieval' && item.pyq && item.pyq.latest ? `<div class="pyq-line small" title="Answer this from memory as part of the revision">Last asked ${item.pyq.latest.year} ${item.pyq.latest.exam === 'prelims' ? 'Prelims' : `Mains ${esc(item.pyq.latest.paper || '')}`}: ${esc(item.pyq.latest.text)}${item.pyq.latest.text.length >= 220 ? '…' : ''}</div>` : ''}</div>
     <div class="item-actions"><span class="mins">${fmtMins(item.minutes)}</span>${actions}</div></div>`;
 }
 
@@ -303,7 +316,7 @@ RENDER.today = async () => {
   const week = `<div class="card"><div class="card-title" style="margin-bottom:8px">Next 7 days</div><div class="grid-3">${d.week.map(w =>
     `<div class="small"><b>${fmtDate(w.date, false)}</b> <span class="mode-tag mode-${esc(w.mode)}">${esc(w.mode)}</span><div class="muted">${fmtMins(w.budget)} · ${w.items} task${w.items === 1 ? '' : 's'}</div></div>`).join('')}</div></div>`;
   const focus = ['rev', 'learn', 'sweep', 'answers', 'mock'];
-  const rest = ['csat', 'review', 'test', 'errlog', 'essay', 'ethics', 'ca', 'buffer', 'interview'];
+  const rest = ['csat', 'review', 'test', 'reserved', 'errlog', 'essay', 'ethics', 'ca', 'buffer', 'interview'];
   $('#today-body').innerHTML = (plan.mode === 'off' ? `<div class="card">Declared off day. Nothing is scheduled and nothing turns red because of it.</div>` : '')
     + (guard.length ? `<div class="guard-banner"><b>Recovery mode (${guard.join(', ')}):</b> learning in that stream pauses and its time clears revision first.</div>` : '')
     + `<div class="today-layout"><div class="today-main">${actives}${lanesView(plan, { only: focus })}</div>
@@ -388,7 +401,7 @@ function topicRow(t, s, today) {
   else if (t.status === 'parked') action = `<button class="btn btn-sm" data-action="start" data-id="${esc(t.id)}">Unpark</button>`;
   else if (t.next && t.next.due <= today) action = `<button class="btn btn-sm btn-primary" data-action="retrieval" data-id="${esc(t.id)}">${esc(t.next.stage)}</button>`;
   return `<tr><td><span class="dot ${t.health}"></span></td>
-    <td><span class="topic-name" data-action="detail" data-id="${esc(t.id)}">${t.code ? `<span class="muted small">${esc(t.code)}</span> ` : ''}${esc(t.name)}</span>${t.examType !== 'both' ? ` <span class="muted small">(${esc(t.examType)})</span>` : ''}</td>
+    <td><span class="topic-name" data-action="detail" data-id="${esc(t.id)}">${t.code ? `<span class="muted small">${esc(t.code)}</span> ` : ''}${esc(t.name)}</span>${t.examType !== 'both' ? ` <span class="muted small">(${esc(t.examType)})</span>` : ''}${t.pyqWeight === 'high' ? pyqChip('high') : ''}</td>
     <td><span class="status ${esc(t.status)}">${esc(t.status.replace('-', ' '))}</span>${t.grip && t.grip.prelims ? ` <span class="small" style="color:${BAND_COLOR[t.grip.prelims.band]}" title="Prelims grip">${t.grip.prelims.grip}%</span>` : ''}</td>
     <td class="hide-sm">${t.hours ? fmtHours(t.hours) : '—'}</td><td>${next}</td><td class="row-actions">${action}${t.status !== 'not-started' ? `<button class="btn btn-sm" data-action="log-practice" data-id="${esc(t.id)}" title="Log practice">+ Practice</button>` : ''}</td></tr>`;
 }
@@ -423,6 +436,7 @@ async function openTopic(id) {
       <ul class="item-steps">${t.task.steps.map(s => `<li>${esc(s)}</li>`).join('')}</ul></div>` : ''}
     <div class="row" style="margin:10px 0">${actions.join('')}</div>
     ${practiceSection(t)}
+    ${pyqSection(t)}
     <div class="card-title" style="margin:14px 0 6px">Revision history</div>${history}
     <div class="card-title" style="margin:14px 0 6px">Learning log</div>
     ${t.logs.length ? `<div class="table-wrap"><table class="history"><tbody>${t.logs.map(l => `<tr><td>${fmtDate(l.date)}</td><td>${fmtHours(l.hours)}</td><td class="muted">${esc(l.source || '')}</td>
@@ -457,6 +471,18 @@ async function openTopic(id) {
         <button type="button" class="btn btn-sm btn-danger" data-action="reset-topic" data-id="${esc(t.id)}">Reset progress</button>
         <button type="button" class="btn btn-sm btn-danger" data-action="delete-topic" data-id="${esc(t.id)}">Delete topic</button></div></form>
     <div class="modal-actions"><button class="btn" data-action="close">Close</button></div>`, true);
+}
+
+function pyqSection(t) {
+  const p = t.pyq;
+  if (!p) return '';
+  const years = obj => Object.entries(obj).sort((a, b) => b[0] - a[0]).map(([y, n]) => `${y}${n > 1 ? ` ×${n}` : ''}`).join(', ');
+  const pre = Object.values(p.prelims).reduce((a, b) => a + b, 0), mains = Object.values(p.mains).reduce((a, b) => a + b, 0);
+  const list = [...p.latestPrelims, ...p.latestMains].sort((a, b) => b.year - a.year);
+  return `<div class="card-title" style="margin:14px 0 6px">Previous-year questions${pyqChip(p.weight, p.total)}</div>
+    ${p.total ? `<div class="small">${pre ? `Prelims ${pre}: ${years(p.prelims)}` : 'No Prelims question yet'}${mains ? ` · Mains ${mains}: ${years(p.mains)}` : ''}</div>
+      <details style="margin-top:6px"><summary class="small">Show the ${list.length} question${list.length === 1 ? '' : 's'}</summary>${list.map(q => pyqQuestion(q, { full: true })).join('')}</details>`
+      : '<div class="muted small">Not asked in 2016–2026 papers. Still revise it, but it gets fewer review questions.</div>'}`;
 }
 
 // ── Practice: prelims questions + Mains answers (revisions and "Log practice") ─
@@ -817,7 +843,7 @@ RENDER.reviews = async () => {
   const pre = q.prelims, mains = q.mains;
   const plan = `<div class="card"><div class="card-title" style="margin-bottom:8px">Question plan</div>
     ${pre ? `<div class="spread small"><span><b>${pre.total}</b> Prelims MCQs</span><span class="muted">${pre.crossTopic.count ? `${pre.crossTopic.count} cross-topic` : ''}</span></div>
-      <ul class="item-steps">${pre.perTopic.map(x => `<li>${esc(x.topicName)}: ${x.count} <span class="muted">(${x.formats.map(f => f.replace(/-/g, ' ')).join(', ')})</span></li>`).join('')}
+      <ul class="item-steps">${pre.perTopic.map(x => `<li>${esc(x.topicName)}: ${x.count} <span class="muted">(${x.formats.map(f => f.replace(/-/g, ' ')).join(', ')})</span>${x.pyqWeight === 'high' ? pyqChip('high') : ''}</li>`).join('')}
       ${pre.olderTopics.length ? `<li>Earlier topics: ${pre.olderTopics.reduce((n, x) => n + x.count, 0)} across ${pre.olderTopics.length}</li>` : ''}
       ${pre.crossTopic.pairs.map(x => `<li>Link: ${x.names.map(esc).join(' ↔ ')}</li>`).join('')}</ul>` : ''}
     ${mains ? `<div class="spread small" style="margin-top:8px"><span><b>${mains.total}</b> Mains questions</span><span class="muted">${mains.totalMarks} marks</span></div>
@@ -830,6 +856,55 @@ RENDER.reviews = async () => {
   $('#reviews-body').innerHTML = `${head}<div class="card">${kpis}</div><div class="grid-2">${topics}${plan}</div>`;
   $('[data-review-pick]').addEventListener('change', e => { reviewDate = e.target.value; RENDER.reviews(); });
 };
+
+// ── PYQ map ─────────────────────────────────────────────────────────────────
+let pyqSubject = null, pyqOpen = null, pyqQuery = '';
+RENDER.pyq = async () => {
+  let r;
+  try { r = await api('/api/pyq'); } catch (e) { $('#pyq-body').innerHTML = `<div class="card">${esc(e.message)}</div>`; return; }
+  const tagged = r.map.filter(m => m.tagged);
+  if (!pyqSubject || !r.map.some(m => m.subjectId === pyqSubject)) pyqSubject = (tagged[0] || r.map[0] || {}).subjectId;
+  const m = r.map.find(x => x.subjectId === pyqSubject);
+  const st = r.stats;
+  const tabs = r.map.map(x => `<button class="btn btn-sm${x.subjectId === pyqSubject ? ' btn-primary' : ''}" data-action="pyq-subject" data-id="${esc(x.subjectId)}">${esc(x.name)}${x.tagged ? '' : ' ·'}</button>`).join('');
+  let grid = '';
+  if (m && m.tagged) {
+    const max = Math.max(1, ...m.rows.flatMap(row => m.years.map(y => (row.prelims[y] || 0) + (row.mains[y] || 0))));
+    const cell = (row, y) => {
+      const p = row.prelims[y] || 0, n = row.mains[y] || 0, v = p + n;
+      if (!v) return '<td class="hm"></td>';
+      const a = 0.18 + 0.82 * v / max;
+      return `<td class="hm" style="background:rgba(212,175,55,${a.toFixed(2)})" title="${y}: ${p} Prelims, ${n} Mains">${v}</td>`;
+    };
+    const rows = m.rows.slice().sort((a, b) => b.total - a.total || a.name.localeCompare(b.name));
+    grid = `<div class="table-wrap"><table class="pyq-map"><thead><tr><th>Topic</th><th>Weight</th>${m.years.map(y => `<th>${String(y).slice(2)}</th>`).join('')}<th>All</th></tr></thead><tbody>
+      ${rows.map(row => `<tr class="${row.topicId === pyqOpen ? 'open' : ''}"><td><span class="topic-name" data-action="pyq-topic" data-id="${esc(row.topicId)}">${esc(row.name)}</span></td>
+        <td>${row.total ? pyqChip(row.weight) : '<span class="muted small">none</span>'}</td>${m.years.map(y => cell(row, y)).join('')}<td><b>${row.total}</b></td></tr>
+        ${row.topicId === pyqOpen ? `<tr><td colspan="${m.years.length + 3}"><div id="pyq-open">Loading…</div></td></tr>` : ''}`).join('')}</tbody></table></div>
+      ${m.untaggedCount ? `<div class="muted small" style="margin-top:6px">${m.untaggedCount} more ${esc(m.name)} question${m.untaggedCount === 1 ? '' : 's'} could not be read cleanly enough to tag.</div>` : ''}`;
+  } else if (m) {
+    grid = `<div class="muted small">${esc(m.name)} is not tagged yet. Its questions are in the database (search below) and get tagged when you reach the subject.</div>`;
+  }
+  $('#pyq-body').innerHTML = `<div class="card"><div class="kpis">
+      <div class="kpi"><span class="big">${st.questions}</span><span class="muted small">questions, ${st.years[0] || ''}–${st.years[st.years.length - 1] || ''}</span></div>
+      <div class="kpi"><span class="big">${st.prelims}</span><span class="muted small">Prelims GS-I</span></div>
+      <div class="kpi"><span class="big">${st.mains}</span><span class="muted small">Mains (GS, Essay, Sociology)</span></div>
+      <div class="kpi"><span class="big">${st.tagged}</span><span class="muted small">tagged to your topics</span></div></div>
+      <div class="muted small" style="margin-top:8px">${esc(r.source)}</div></div>
+    <div class="card"><div class="row" style="margin-bottom:10px;flex-wrap:wrap">${tabs}</div>${grid}
+      <div class="muted small" style="margin-top:8px">Darker cells: asked more that year. Weight: high = top quarter of the subject's topics (Mains counts 1.5×, the last 5 years count double). High-weight topics get 1.5× the questions in your review papers.</div></div>
+    <div class="card"><div class="card-title" style="margin-bottom:8px">Search the PYQ database</div>
+      <form class="row" data-form="pyq-search"><input class="form-input" name="q" value="${esc(pyqQuery)}" placeholder="Words in the question, e.g. money bill, repo rate, Durkheim" style="flex:3">
+        <select class="form-input" name="exam" style="flex:1"><option value="">Prelims + Mains</option><option value="prelims">Prelims</option><option value="mains">Mains</option></select>
+        <button class="btn btn-sm btn-primary">Search</button></form><div id="pyq-results"></div></div>`;
+  if (pyqOpen) loadPyqTopic(pyqOpen);
+};
+async function loadPyqTopic(id) {
+  let r;
+  try { r = await api(`/api/pyq/search?topic=${encodeURIComponent(id)}`); } catch (e) { return; }
+  const box = $('#pyq-open');
+  if (box) box.innerHTML = r.questions.map(q => pyqQuestion(q, { full: true })).join('') || '<span class="muted small">No questions.</span>';
+}
 
 // ── Current affairs ─────────────────────────────────────────────────────────
 let caTags = [];
@@ -1083,6 +1158,8 @@ const ACTIONS = {
   'doc-jump': el => { const target = $(`#doc-${el.dataset.id}`); if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' }); },
   'toggle-subject': el => { expanded.has(el.dataset.id) ? expanded.delete(el.dataset.id) : expanded.add(el.dataset.id); try { localStorage.setItem('upsc-expanded', JSON.stringify([...expanded])); } catch (e) { /* ignore */ } drawSubjects(); },
   detail: el => openTopic(el.dataset.id),
+  'pyq-subject': el => { pyqSubject = el.dataset.id; pyqOpen = null; RENDER.pyq(); },
+  'pyq-topic': el => { pyqOpen = pyqOpen === el.dataset.id ? null : el.dataset.id; RENDER.pyq(); },
   start: async el => { if (await act(api(`/api/topics/${encodeURIComponent(el.dataset.id)}/start`, 'POST'), 'Timer running')) { closeModal(); refresh(); } },
   pause: async el => {
     const r = await act(api(`/api/topics/${encodeURIComponent(el.dataset.id)}/pause`, 'POST'));
@@ -1228,6 +1305,12 @@ const FORMS = {
   },
   park: async (form, f) => { if (await act(api(`/api/topics/${encodeURIComponent(form.dataset.id)}/park`, 'POST', f), 'Parked')) { closeModal(); refresh(); } },
   log: async (form, f) => { if (await act(api(`/api/topics/${encodeURIComponent(form.dataset.id)}/log`, 'POST', f), 'Logged')) { closeModal(); refresh(); } },
+  'pyq-search': async (form, f) => {
+    pyqQuery = f.q || '';
+    let r;
+    try { r = await api(`/api/pyq/search?q=${encodeURIComponent(pyqQuery)}&exam=${encodeURIComponent(f.exam || '')}${pyqSubject ? `&subject=${encodeURIComponent(pyqSubject)}` : ''}`); } catch (e) { toast(e.message, 'warning'); return; }
+    $('#pyq-results').innerHTML = `<div class="muted small" style="margin:8px 0">${r.total} found${r.total > r.questions.length ? `, showing the newest ${r.questions.length}` : ''}</div>` + r.questions.map(q => pyqQuestion(q, { full: true })).join('');
+  },
   'edit-topic': async (form, f) => { if (await act(api(`/api/topics/${encodeURIComponent(form.dataset.id)}`, 'PUT', f), 'Saved')) { openTopic(form.dataset.id); refresh(); } },
   'add-link': async (form, f) => { if (await act(api(`/api/topics/${encodeURIComponent(form.dataset.id)}`, 'PUT', { link: f }), 'Link added')) openTopic(form.dataset.id); },
   repair: async (form, f) => {

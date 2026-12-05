@@ -28,6 +28,7 @@ from werkzeug.security import check_password_hash, generate_password_hash
 from werkzeug.utils import secure_filename
 
 import engine
+import pyq
 import review
 
 IST = engine.IST
@@ -382,6 +383,7 @@ def topic_view(data, subject, topic, hours, off, repairs_by_topic, day):
         "mainsRelevant": engine.mains_relevant(topic),
         "grip": engine.practice_summary(topic, day),
         "prerequisiteIds": topic.get("prerequisiteIds", []),
+        "pyqWeight": pyq.weight_of(topic["id"], subject["id"]),
     }
     if state:
         task = engine.stage_task(topic, subject, state["stage"])
@@ -547,6 +549,7 @@ def api_today():
             item["caCount"] = ca_counts.get(item["topicId"], 0)
             owner = engine.find_topic(data, item["topicId"])[1]
             item["noteUrl"] = owner.get("noteUrl") if owner else None
+            item["pyq"] = pyq.brief_for_plan(item["topicId"])
     return jsonify({"today": day, "plan": today_plan, "active": active_topics(data), "doneToday": done_today,
                     "doneItems": _actual_day(data, day)["items"],
                     "ca": plan["projection"]["ca"],
@@ -821,8 +824,32 @@ def api_topic(topic_id):
         "practiceEntries": sorted(reversed(topic.get("practice", [])), key=lambda e: e.get("date", ""), reverse=True),
         "logs": sorted([l for l in data.get("studyLogs", []) if l.get("topicId") == topic_id and l.get("kind", "learning") == "learning"],
                        key=lambda l: l.get("date", ""), reverse=True)[:40],
+        "pyq": pyq.topic_summary(topic_id, subject["id"], limit=50),
     })
     return jsonify(view)
+
+
+# ── PYQ database ────────────────────────────────────────────────────────────
+
+@app.route("/api/pyq")
+def api_pyq():
+    """Trend map (topic × year) for every subject, plus database stats."""
+    data = load_data()
+    subjects = [{"id": s["id"], "name": s["name"], "topics": s.get("topics", [])} for s in engine.ordered_subjects(data)]
+    return jsonify({"stats": pyq.stats(), "map": pyq.trend_map(subjects),
+                    "source": pyq.load().get("source", "")})
+
+
+@app.route("/api/pyq/search")
+def api_pyq_search():
+    args = request.args
+    exam = args.get("exam") or None
+    if exam not in (None, "prelims", "mains"):
+        raise ApiError("exam must be prelims or mains")
+    year = args.get("year") or None
+    if year is not None and not str(year).isdigit():
+        raise ApiError("year must be a number")
+    return jsonify(pyq.search(args.get("q", ""), args.get("subject") or None, exam, year, args.get("topic") or None))
 
 
 DOCS = {"guide": ("Complete guide", "USER_GUIDE.md"), "strategy": ("Strategy", os.path.join("docs", "STRATEGY_2028.md"))}

@@ -14,6 +14,7 @@ Calendar (all dates IST):
 from datetime import timedelta
 
 import engine
+import pyq
 from engine import add_days, d, iso
 
 CYCLES = ("weekly", "biweekly", "monthly", "quarterly")
@@ -173,6 +174,7 @@ def _topic_card(data, subject, topic, today, off, repairs):
         "syllabusNote": topic.get("notes") or "", "sourceCode": source.get("code"), "layer": source.get("layerName"),
         "relatedTopicIds": list(topic.get("relatedTopicIds", [])),
         "caLinks": len(topic.get("links", [])),
+        "pyq": pyq.brief_for_plan(topic["id"], subject["id"]),
     }
 
 
@@ -213,6 +215,12 @@ def _cross_pairs(cards, limit):
     return pairs[:limit]
 
 
+def _pyq_factor(card):
+    """Topics UPSC asks often (PYQ weight high) get 1.5x the questions; rarely asked ones 0.75x."""
+    hint = card.get("pyq") or {}
+    return pyq.WEIGHT_FACTOR.get(hint.get("weight"), 1.0)
+
+
 def question_plan(cycle, part, touched, older):
     """How many questions of which kind, per topic, plus the time budget for the review."""
     prelims_rule = PRELIMS_RULES[cycle]
@@ -233,15 +241,16 @@ def question_plan(cycle, part, touched, older):
         cross = int(round(total * CROSS_SHARE[cycle])) if len(subjects) >= 2 and len(cross_cards) >= 2 else 0
         main_count = total - older_count - cross
         # Weak topics get double weight; topics still being learned get half.
-        weights = {c["id"]: (2 if c["weak"] else 1) * (0.5 if not c["learnedOn"] else 1) for c in pool}
+        weights = {c["id"]: (2 if c["weak"] else 1) * (0.5 if not c["learnedOn"] else 1) * _pyq_factor(c) for c in pool}
         counts = _allocate(main_count, weights)
         per_topic = [{"topicId": c["id"], "topicName": c["name"], "subjectName": c["subjectName"],
                       "count": counts[c["id"]], "tier": c["tier"], "formats": TIER_FORMATS[c["tier"]],
-                      "note": "still being learned: only basics from the part covered" if not c["learnedOn"] else ""}
+                      "note": "still being learned: only basics from the part covered" if not c["learnedOn"] else "",
+                      "pyqWeight": (c.get("pyq") or {}).get("weight")}
                      for c in pool if counts.get(c["id"])]
         older_part = []
         if older_count:
-            older_weights = {c["id"]: 2 if c["weak"] else 1 for c in older}
+            older_weights = {c["id"]: (2 if c["weak"] else 1) * _pyq_factor(c) for c in older}
             older_counts = _allocate(older_count, older_weights)
             older_part = [{"topicId": c["id"], "topicName": c["name"], "subjectName": c["subjectName"],
                            "count": older_counts[c["id"]], "tier": c["tier"], "formats": TIER_FORMATS[c["tier"]]}
@@ -260,7 +269,7 @@ def question_plan(cycle, part, touched, older):
             subjects = {c["subjectId"] for c in eligible}
             mature = [c for c in eligible if c["tier"] != "new"]
             cross = int(round(total * CROSS_SHARE[cycle])) if len(subjects) >= 2 and len(mature) >= 2 else 0
-            weights = {c["id"]: 2 if c["weak"] else 1 for c in eligible}
+            weights = {c["id"]: (2 if c["weak"] else 1) * _pyq_factor(c) for c in eligible}
             counts = _allocate(total - cross, weights)
             items = []
             for card in eligible:
@@ -336,6 +345,8 @@ def snapshot(data, day, cycle_info=None, today=None):
         "sundayTestFormat": test_format, "afterPrelims": day >= kd["prelims"],
         "summary": summary, "topics": touched, "olderTopics": older if info["cycle"] in ("monthly", "quarterly") else [],
         "questionPlan": plan, "formats": PRELIMS_FORMATS,
+        "pyqPatterns": {sid: pyq.patterns(sid) for sid in sorted({c["subjectId"] for c in touched})
+                        if sid in pyq.load().get("subjectsTagged", [])},
     }
 
 

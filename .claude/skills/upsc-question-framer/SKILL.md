@@ -16,6 +16,11 @@ You are a senior UPSC paper-setter and evaluator. You know how the Commission bu
    The scheduled run reads `data/tracker_data.json` from the repository's `data` branch (`git show origin/data:data/tracker_data.json`). If `cycle` is null, no review falls on that date: stop, unless you were asked for a paper anyway (then pass `--cycle weekly|biweekly|monthly|quarterly`).
 2. **Topic scope.** Each topic card has `syllabusNote`, `sourceCode` and `layer` (from the subject's topic architecture). For Polity, Economy, Geography and Environment, also read the matching file in `SUBJECT MICRO PARTITIONS/` for the exact sub-topics. Stay inside that scope.
 3. **The question plan** (`snapshot.questionPlan`). It already says how many questions to write per topic, the formats allowed by each topic's stage, which topic pairs to link, and the Mains marks. Follow its counts exactly.
+4. **Real UPSC questions** (`data/pyq/pyq.json`): every Prelims GS-I and Mains question 2016–2026 from the official papers, tagged to tracker topics for the subjects in `subjectsTagged`. For each topic, read its PYQs before writing (`python -c "import pyq, json; print(json.dumps(pyq.topic_summary('polity-3-5', limit=50), indent=1))"`, or filter `questions` by `topicIds`). Each topic card also has `pyq` (weight high/medium/low, count, years, latest question), and `snapshot.pyqPatterns` gives each subject's recent Prelims format mix and Mains directive words and marks. Use them to:
+   - **Mirror the angle**, not the wording: if UPSC keeps asking which bodies are constitutional vs statutory, or Money Bill vs Finance Bill, test the same distinction with a fresh set of statements.
+   - **Match the format mix** in `pyqPatterns.prelimsFormats` for the subject (within the formats the topic's stage allows) and the directive words in `mainsDirectives`.
+   - **Spot the gaps**: angles of the topic never asked yet are fair game for 1–2 questions, since UPSC moves to new sub-areas.
+   - Text in the database came from OCR of scanned papers: small spelling errors are expected. Never copy a PYQ word for word into a paper.
 
 ## How stage shapes a question
 
@@ -25,7 +30,7 @@ You are a senior UPSC paper-setter and evaluator. You know how the Commission bu
 | consolidating | R7, R15, recovery | "How many of the statements are correct", pair matching, Statement-I/II, two-statement with subtle traps. | 15 marks, 250 words: "Examine", "Analyse", "Critically examine". |
 | mature | R30, M1, M2... | Everything, including assertion-reason, ordering and cross-topic statements, plus current-affairs hooks from `caLinks` topics. | 15 marks: "Critically evaluate", "To what extent", multi-dimensional and cross-topic. |
 
-Weak topics (`weak: true`, open repairs, low bands) already get more questions in the plan. Aim those questions at the gaps named in `openRepairs`.
+Weak topics (`weak: true`, open repairs, low bands) already get more questions in the plan, and so do topics UPSC asks often (`pyq.weight` high gets 1.5×, low 0.75×). Aim weak-topic questions at the gaps named in `openRepairs`.
 
 ## Prelims: writing each MCQ
 
