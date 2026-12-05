@@ -7060,7 +7060,11 @@
       "economy"
     ],
     "caCapDate": "2027-07-01",
-    "caMagazineHours": 3
+    "caMagazineHours": 3,
+    "sundayReservedHours": 5,
+    "monthlyReviewHours": 4,
+    "quarterlyReviewHours": 5,
+    "reviewsFolderUrl": ""
   },
   "studyLogs": [],
   "version": 4,
