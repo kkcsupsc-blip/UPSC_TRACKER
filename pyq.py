@@ -1,8 +1,8 @@
 """PYQ database: UPSC previous-year questions tagged to tracker topics.
 
 data/pyq/pyq.json holds every Prelims GS-I and Mains (GS I-IV, Essay, Sociology) question from the official
-papers (upsc.gov.in), parsed from OCR, with the tracker topics each question tests. Subjects are tagged
-as you reach them (`subjectsTagged`); questions of other subjects carry no topics yet.
+papers (upsc.gov.in), parsed from OCR, with the tracker topics each question tests. Every subject is
+tagged (`subjectsTagged`). Essay questions, OCR fragments and off-syllabus items (sports, awards) carry no topics.
 
 Used for: each topic's PYQ weight and years, the trend map page, the PYQ lines in revisions, and the
 review question framer (which mirrors real PYQ patterns).
