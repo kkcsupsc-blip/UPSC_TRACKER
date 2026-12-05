@@ -413,9 +413,21 @@ $('#topic-search').addEventListener('input', drawSubjects);
 $('#topic-filter').addEventListener('change', drawSubjects);
 
 // ── Topic detail ────────────────────────────────────────────────────────────
+// Related topics on the topic page: other subjects first, each with why it is linked.
+function relatedSection(t) {
+  const pill = r => `<span class="pill" title="${esc(r.why)}"><span class="dot-status ${esc(r.status || '')}"></span><span class="topic-name" data-action="open-topic" data-id="${esc(r.id)}">${esc(r.name)}</span>
+    <button data-action="remove-related" data-id="${esc(t.id)}" data-other="${esc(r.id)}" aria-label="Remove link">×</button></span>`;
+  const groups = {};
+  t.related.forEach(r => { (groups[r.subjectName] = groups[r.subjectName] || []).push(r); });
+  const cross = t.related.filter(r => r.crossSubject).length;
+  return `<div class="card-title" style="margin:14px 0 6px">Related topics <span class="muted small">${cross} in other subjects · ${t.related.length - cross} in ${esc(t.subjectName)}</span></div>
+    ${Object.entries(groups).map(([name, rows]) => `<div class="small muted" style="margin:6px 0 3px">${esc(name)}</div><div class="pill-list">${rows.map(pill).join('')}</div>`).join('') || '<div class="muted small">None yet.</div>'}
+    <form class="row" data-form="add-related" data-id="${esc(t.id)}" style="margin-top:6px">${topicOptions()}<input class="form-input" name="topic" list="topic-list" placeholder="Link another topic" style="flex:3"><button class="btn btn-sm">Link</button></form>
+    <div class="muted small" style="margin-top:4px">Hover a topic to see why it is linked. The <span class="topic-name" data-action="go-links">Topic Links</span> page shows the whole map.</div>`;
+}
 async function openTopic(id) {
   let t;
-  try { t = await api(`/api/topics/${encodeURIComponent(id)}`); } catch (e) { toast(e.message, 'warning'); return; }
+  try { [t] = await Promise.all([api(`/api/topics/${encodeURIComponent(id)}`), topicIndex.length ? null : loadTopicIndex()]); } catch (e) { toast(e.message, 'warning'); return; }
   const actions = [];
   if (t.status === 'not-started' || t.status === 'parked') actions.push(`<button class="btn btn-primary btn-sm" data-action="start" data-id="${esc(t.id)}">${t.status === 'parked' ? 'Unpark & resume' : 'Start learning'}</button>`);
   if (t.status === 'learning') {
@@ -441,6 +453,7 @@ async function openTopic(id) {
     <div class="row" style="margin:10px 0">${actions.join('')}</div>
     ${practiceSection(t)}
     ${pyqSection(t)}
+    ${relatedSection(t)}
     <div class="card-title" style="margin:14px 0 6px">Revision history</div>${history}
     <div class="card-title" style="margin:14px 0 6px">Learning log</div>
     ${t.logs.length ? `<div class="table-wrap"><table class="history"><tbody>${t.logs.map(l => `<tr><td>${fmtDate(l.date)}</td><td>${fmtHours(l.hours)}</td><td class="muted">${esc(l.source || '')}</td>
@@ -870,6 +883,60 @@ RENDER.reviews = async () => {
   $('[data-review-pick]').addEventListener('change', e => { reviewDate = e.target.value; RENDER.reviews(); });
 };
 
+// ── Topic links: the eagle view ─────────────────────────────────────────────
+let linksSubject = null, linksPair = null, linksQuery = '';
+const LINK_SHORT = { economy: 'Economy', environment: 'Environment', geography: 'Geography', 'modern-history': 'Modern History', polity: 'Polity',
+  'sociology-1': 'Sociology P1', 'sociology-2': 'Sociology P2', 'international-relations': 'IR', 'ancient-medieval-culture': 'Ancient & Culture',
+  'science-technology': 'S&T', 'society-social-justice': 'Society & SJ', ethics: 'Ethics', 'internal-security': 'Security & DM', 'world-post-independence': 'World & Post-47' };
+RENDER.links = async () => {
+  let r;
+  try { r = await api('/api/links'); } catch (e) { $('#links-body').innerHTML = `<div class="card">${esc(e.message)}</div>`; return; }
+  const name = Object.fromEntries(r.subjects.map(s => [s.id, s.name]));
+  const short = id => LINK_SHORT[id] || name[id] || id;
+  const byId = Object.fromEntries(r.topics.map(t => [t.id, t]));
+  const ids = r.subjects.map(s => s.id);
+  const off = ids.flatMap(a => ids.filter(b => b !== a).map(b => r.matrix[a][b]));
+  const max = Math.max(1, ...off);
+  const cross = r.topics.reduce((n, t) => n + t.related.filter(o => byId[o].subjectId !== t.subjectId).length, 0) / 2;
+  const cell = (a, b) => {
+    const v = r.matrix[a][b];
+    if (a === b) return `<td class="hm self" title="${esc(name[a])}: ${v} links inside the subject">${v}</td>`;
+    if (!v) return '<td class="hm"></td>';
+    const key = [a, b].sort().join('|');
+    return `<td class="hm${linksPair === key ? ' open' : ''}" data-action="links-pair" data-id="${esc(key)}" style="cursor:pointer;background:rgba(212,175,55,${(0.15 + 0.85 * v / max).toFixed(2)})" title="${esc(name[a])} ↔ ${esc(name[b])}: ${v} links">${v}</td>`;
+  };
+  const grid = `<div class="table-wrap"><table class="pyq-map links-map"><thead><tr><th></th>${ids.map(id => `<th class="vert" title="${esc(name[id])}">${esc(short(id))}</th>`).join('')}</tr></thead><tbody>
+    ${ids.map(a => `<tr><td><b>${esc(name[a])}</b></td>${ids.map(b => cell(a, b)).join('')}</tr>`).join('')}</tbody></table></div>`;
+  const chip = t => `<span class="pill"><span class="dot-status ${esc(t.status || '')}"></span><span class="topic-name" data-action="open-topic" data-id="${esc(t.id)}">${esc(t.name)}</span><span class="muted">${esc(short(t.subjectId))}</span></span>`;
+  let pairBox = '';
+  if (linksPair) {
+    const [a, b] = linksPair.split('|');
+    const rows = r.topics.filter(t => t.subjectId === a).flatMap(t => t.related.filter(o => byId[o].subjectId === b).map(o => [t, byId[o]]));
+    pairBox = `<div class="card"><div class="spread"><div class="card-title">${esc(name[a])} ↔ ${esc(name[b])} · ${rows.length} links</div><button class="btn btn-sm" data-action="links-pair" data-id="">Close</button></div>
+      <div class="table-wrap"><table class="history"><tbody>${rows.map(([x, y]) => `<tr><td>${chip(x)}</td><td class="muted">↔</td><td>${chip(y)}</td></tr>`).join('')}</tbody></table></div></div>`;
+  }
+  const q = linksQuery.toLowerCase();
+  const themes = r.themes.filter(th => (!linksSubject || th.subjects.includes(linksSubject))
+    && (!q || th.name.toLowerCase().includes(q) || th.topics.some(t => t.name.toLowerCase().includes(q))));
+  const learned = th => th.topics.filter(t => t.status === 'learned').length;
+  const tabs = `<button class="btn btn-sm${!linksSubject ? ' btn-primary' : ''}" data-action="links-subject" data-id="">All subjects</button>` +
+    r.subjects.map(s => `<button class="btn btn-sm${s.id === linksSubject ? ' btn-primary' : ''}" data-action="links-subject" data-id="${esc(s.id)}">${esc(s.name)}</button>`).join('');
+  $('#links-body').innerHTML = `<div class="card"><div class="kpis">
+      <div class="kpi"><span class="big">${r.topics.length}</span><span class="muted small">topics, all linked</span></div>
+      <div class="kpi"><span class="big">${r.pairs}</span><span class="muted small">links in all</span></div>
+      <div class="kpi"><span class="big">${cross}</span><span class="muted small">cross-subject links</span></div>
+      <div class="kpi"><span class="big">${r.themes.length}</span><span class="muted small">themes that cut across subjects</span></div></div>
+      <div class="muted small" style="margin-top:8px">Links come from three places: the Pre-requisites and Inter-dependencies rows of each topic architecture, topics tagged together on one UPSC question, and cross-subject themes built from what Prelims and Mains ask together. Open any topic to see its links and why.</div></div>
+    <div class="card"><div class="card-title" style="margin-bottom:8px">Subject × subject</div>${grid}
+      <div class="muted small" style="margin-top:8px">Each cell counts the links between two subjects. Darker cells are tighter bridges. Click a cell to list its topic pairs. The diagonal counts links inside one subject.</div></div>
+    ${pairBox}
+    <div class="card"><div class="card-title" style="margin-bottom:8px">Themes (${themes.length})</div>
+      <div class="row" style="margin-bottom:8px;flex-wrap:wrap">${tabs}</div>
+      <form class="row" data-form="links-search" style="margin-bottom:10px"><input class="form-input" name="q" value="${esc(linksQuery)}" placeholder="Find a theme or topic, e.g. monsoon, caste, cyber" style="flex:3"><button class="btn btn-sm btn-primary">Find</button>${linksQuery ? '<button type="button" class="btn btn-sm" data-action="links-clear">Clear</button>' : ''}</form>
+      ${themes.map(th => `<div class="theme-card"><div class="spread"><b>${esc(th.name)}</b><span class="muted small">${learned(th)}/${th.topics.length} learned · ${th.subjects.map(s => esc(short(s))).join(' · ')}</span></div>
+        <div class="pill-list" style="margin-top:6px">${th.topics.map(chip).join('')}</div></div>`).join('') || '<div class="muted small">No theme matches.</div>'}</div>`;
+};
+
 // ── PYQ map ─────────────────────────────────────────────────────────────────
 let pyqSubject = null, pyqOpen = null, pyqQuery = '';
 let pyqSort = (() => { try { return localStorage.getItem('upsc-pyq-sort') || 'weight'; } catch (e) { return 'weight'; } })();
@@ -1297,6 +1364,11 @@ const ACTIONS = {
   detail: el => openTopic(el.dataset.id),
   'mains-import': () => openMainsImport(),
   'open-topic': el => openTopic(el.dataset.id),
+  'remove-related': async el => { if (await act(api(`/api/topics/${encodeURIComponent(el.dataset.id)}`, 'PUT', { removeRelated: el.dataset.other }), 'Link removed')) openTopic(el.dataset.id); },
+  'go-links': () => { closeModal(); showPage('links'); },
+  'links-subject': el => { linksSubject = el.dataset.id || null; linksPair = null; RENDER.links(); },
+  'links-pair': el => { linksPair = el.dataset.id || null; RENDER.links(); },
+  'links-clear': () => { linksQuery = ''; RENDER.links(); },
   'pyq-subject': el => { pyqSubject = el.dataset.id; pyqOpen = null; RENDER.pyq(); },
   'pyq-sort': el => { pyqSort = el.dataset.id; try { localStorage.setItem('upsc-pyq-sort', pyqSort); } catch (e) { /* ignore */ } RENDER.pyq(); },
   'pyq-topic': el => { pyqOpen = pyqOpen === el.dataset.id ? null : el.dataset.id; RENDER.pyq(); },
@@ -1410,6 +1482,12 @@ function parseResources(text) {
 }
 
 const FORMS = {
+  'add-related': async (form, f) => {
+    const other = topicIdFromLabel(f.topic || '');
+    if (!other) { toast('Pick a topic from the list', 'warning'); return; }
+    if (await act(api(`/api/topics/${encodeURIComponent(form.dataset.id)}`, 'PUT', { addRelated: other }), 'Linked')) openTopic(form.dataset.id);
+  },
+  'links-search': (form, f) => { linksQuery = (f.q || '').trim(); RENDER.links(); },
   retrieval: async (form, f) => {
     const payload = { minutes: f.minutes || revisionElapsedMinutes(form.dataset.id), ...practicePayload(f) };
     if ($('[name^="mc-"]', form)) payload.mainsCheck = Object.keys(f).filter(k => k.startsWith('mc-') && f[k]).map(k => k.slice(3));

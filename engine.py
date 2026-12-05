@@ -1553,6 +1553,71 @@ def add_subject_batches(data, files=None):
     return changed
 
 
+TOPIC_LINK_FILES = (os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "topic_links_2026_12.json"),)
+LINK_REASONS = {"architecture": "Named in the topic architecture", "pyq": "Asked together in a UPSC question"}
+
+
+def load_topic_links(files=None):
+    """Published related-topic maps merged into one: {"themes": [...], "links": {topicId: {otherId: reason}}}."""
+    files = TOPIC_LINK_FILES if files is None else files
+    merged = {"themes": [], "links": {}}
+    for path in files:
+        try:
+            with open(path, encoding="utf-8") as handle:
+                batch = json.load(handle)
+        except (OSError, ValueError):
+            continue
+        merged["themes"].extend(batch.get("themes", []))
+        for topic_id, others in batch.get("links", {}).items():
+            known = merged["links"].setdefault(topic_id, {})
+            for other, reason in others.items():
+                known.setdefault(other, reason)
+    return merged
+
+
+def link_reason(reason):
+    """Plain words for a stored link reason."""
+    if not reason:
+        return "Added by you"
+    if reason.startswith("theme:"):
+        return "Theme: " + reason[len("theme:"):]
+    return LINK_REASONS.get(reason, reason)
+
+
+def add_topic_links(data, files=None):
+    """Merge each published related-topic map once into the tracker's relatedTopicIds. Returns True when changed.
+
+    Links are only added, never removed, so links the user made stay. A batch is recorded in data["linkBatches"]
+    the first time it is applied, so a link the user removes later is not added back. Links to topics that are
+    not in the tracker are skipped.
+    """
+    if not data.get("subjects"):
+        return False
+    files = TOPIC_LINK_FILES if files is None else files
+    applied = data.setdefault("linkBatches", [])
+    changed = False
+    for path in files:
+        try:
+            with open(path, encoding="utf-8") as handle:
+                batch = json.load(handle)
+        except (OSError, ValueError):
+            continue
+        if batch.get("batch") in applied:
+            continue
+        topics = {topic["id"]: topic for _, topic in all_topics(data)}
+        for topic_id, others in batch.get("links", {}).items():
+            topic = topics.get(topic_id)
+            if not topic:
+                continue
+            related = topic.setdefault("relatedTopicIds", [])
+            for other in others:
+                if other in topics and other != topic_id and other not in related:
+                    related.append(other)
+        applied.append(batch.get("batch"))
+        changed = True
+    return changed
+
+
 def enforce_single_active(data):
     """One active topic per stream (blueprint §5.6).
 

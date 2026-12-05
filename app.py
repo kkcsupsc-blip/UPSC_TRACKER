@@ -312,6 +312,7 @@ def load_data():
             return data
         changed = engine.migrate(data) or changed
         changed = engine.add_subject_batches(data) or changed
+        changed = engine.add_topic_links(data) or changed
         if changed:
             save_data(data)
         return data
@@ -903,6 +904,7 @@ def api_topic(topic_id):
         "nextMinutes": engine.stage_minutes(state["stage"], engine.learning_hours(data, topic_id, index=hours) or
                                             engine.subject_pace(data, subject, hours)[0]) if state else None,
         "prerequisites": [{"id": p, "name": by_id[p]["name"], "status": by_id[p].get("status")} for p in topic.get("prerequisiteIds", []) if p in by_id],
+        "related": related_view(data, topic),
         "repairs": repairs,
         "caNotes": [n for n in data.get("caNotes", []) if topic_id in n.get("topicIds", [])],
         "mainsCheckItems": [{"key": key, "label": label} for key, label in engine.MAINS_CHECK],
@@ -1435,8 +1437,62 @@ def api_edit_topic(topic_id):
         topic.setdefault("links", []).append({"id": new_id(), "url": url[:500], "title": str(payload["link"].get("title", ""))[:200]})
     if "removeLink" in payload:
         topic["links"] = [l for l in topic.get("links", []) if l.get("id") != payload["removeLink"]]
+    if "addRelated" in payload or "removeRelated" in payload:
+        other_id = payload.get("addRelated") or payload.get("removeRelated")
+        topics = {t["id"]: t for _, t in engine.all_topics(data)}
+        if other_id not in topics or other_id == topic_id:
+            raise ApiError("Pick another topic from your tracker")
+        for a, b in ((topic, other_id), (topics[other_id], topic_id)):
+            related = [r for r in a.get("relatedTopicIds", []) if r != b]
+            a["relatedTopicIds"] = related + [b] if "addRelated" in payload else related
     save_data(data)
     return jsonify({"ok": True})
+
+
+def related_view(data, topic):
+    """The topic's related topics, other subjects first: [{id, name, subjectId, subjectName, status, why}]."""
+    published = engine.load_topic_links()["links"].get(topic["id"], {})
+    where = {t["id"]: (s, t) for s, t in engine.all_topics(data)}
+    own = where.get(topic["id"], (None, None))[0]
+    rows = []
+    for other_id in topic.get("relatedTopicIds", []):
+        if other_id not in where:
+            continue
+        subject, other = where[other_id]
+        rows.append({"id": other_id, "name": other["name"], "subjectId": subject["id"], "subjectName": subject["name"],
+                     "status": other.get("status"), "why": engine.link_reason(published.get(other_id)),
+                     "crossSubject": own is not None and subject["id"] != own["id"]})
+    order = {s["id"]: i for i, s in enumerate(data.get("subjects", []))}
+    rows.sort(key=lambda r: (not r["crossSubject"], order.get(r["subjectId"], 99), r["id"]))
+    return rows
+
+
+@app.route("/api/links")
+def api_links():
+    """Eagle view of the topic links: subject × subject link counts, the cross-subject themes, and every topic's links."""
+    data = load_data()
+    subjects = [s for s in data.get("subjects", []) if s.get("topics")]
+    where = {t["id"]: (s["id"], t) for s in subjects for t in s["topics"]}
+    ids = [s["id"] for s in subjects]
+    matrix = {a: {b: 0 for b in ids} for a in ids}
+    pairs = set()
+    for topic_id, (sid, topic) in where.items():
+        for other in topic.get("relatedTopicIds", []):
+            if other in where and (other, topic_id) not in pairs:
+                pairs.add((topic_id, other))
+                osid = where[other][0]
+                matrix[sid][osid] += 1
+                if osid != sid:
+                    matrix[osid][sid] += 1
+    brief = lambda tid: {"id": tid, "name": where[tid][1]["name"], "subjectId": where[tid][0], "status": where[tid][1].get("status")}
+    themes = []
+    for theme in engine.load_topic_links()["themes"]:
+        members = [brief(t) for t in theme.get("topicIds", []) if t in where]
+        if len(members) > 1:
+            themes.append({"name": theme["name"], "topics": members, "subjects": sorted({m["subjectId"] for m in members}, key=ids.index)})
+    topics = [dict(brief(tid), related=[o for o in t.get("relatedTopicIds", []) if o in where]) for tid, (_, t) in where.items()]
+    return jsonify({"subjects": [{"id": s["id"], "name": s["name"], "topics": len(s["topics"])} for s in subjects],
+                    "matrix": matrix, "pairs": len(pairs), "themes": themes, "topics": topics})
 
 
 @app.route("/api/topics/<topic_id>", methods=["DELETE"])
@@ -1448,6 +1504,7 @@ def api_delete_topic(topic_id):
     data["repairs"] = [r for r in data["repairs"] if r.get("topicId") != topic_id]
     for _, other in engine.all_topics(data):
         other["prerequisiteIds"] = [p for p in other.get("prerequisiteIds", []) if p != topic_id]
+        other["relatedTopicIds"] = [p for p in other.get("relatedTopicIds", []) if p != topic_id]
     save_data(data)
     return jsonify({"ok": True})
 

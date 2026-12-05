@@ -23,9 +23,12 @@ class ApiTests(unittest.TestCase):
         # The seed is the original 211-topic tracker; batch additions have their own tests.
         self.batches = engine.SUBJECT_BATCH_FILES
         engine.SUBJECT_BATCH_FILES = ()
+        self.link_files = engine.TOPIC_LINK_FILES
+        engine.TOPIC_LINK_FILES = ()
 
     def tearDown(self):
         engine.SUBJECT_BATCH_FILES = self.batches
+        engine.TOPIC_LINK_FILES = self.link_files
 
     def call(self, method, url, payload=None, status=200):
         response = getattr(self.client, method)(url, json=payload)

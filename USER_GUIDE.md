@@ -108,6 +108,7 @@ Open the website in your phone's browser, then choose **Add to Home Screen** (Ch
 | **Roadmap** | Phase timeline, gates, target vs projected date per subject, capacity check, writing targets, all milestones |
 | **Calendar** | What is planned on future days and what you did on past days; mark days off |
 | **PYQ Map** | Every UPSC question 2016–2026 tagged to your topics: a topic × year heatmap, each topic's weight, and a search box for the whole database |
+| **Topic Links** | The eagle view of how topics connect: a subject × subject grid of links (click a cell for the topic pairs) and 162 themes that cut across subjects |
 | **Mains Answers** | Your answer-writing streak, the score trend per paper, rubric scores by month, the latest score cards and your weakest topics; import an evaluation from the Mains evaluator |
 | **Tests & Errors** | Record any test or mock, list mistakes (each becomes a repair), see answers per paper |
 | **Current Affairs** | Notes tagged to topics — they come back at that topic's next revision |
@@ -384,9 +385,10 @@ Your Sunday test is a **question paper built from what you actually did**. The *
 
 ### 10.4 The PYQ map and database
 
-The tracker holds **every Prelims GS-I and Mains question from 2016 to 2026** (GS I–IV, Essay, Sociology I and II): about 2,400 questions read from the official upsc.gov.in papers. Polity, Economy and Sociology Paper I are **tagged to your topics** (about 790 questions). Other subjects are stored and searchable, and get tagged when you reach them.
+The tracker holds **every Prelims GS-I and Mains question from 2016 to 2026** (GS I–IV, Essay, Sociology I and II): about 2,400 questions read from the official upsc.gov.in papers. **Every subject is tagged to your topics** (about 2,240 questions). Essay topics, a few unreadable scan fragments and off-syllabus items (sports, awards) are stored and searchable but carry no topic.
 
 - **PYQ Map page:** pick a subject to see a topic × year heatmap (darker = asked more that year). Click a topic to read all its questions, Prelims with options. The search box finds questions by words ("money bill", "repo rate", "Durkheim").
+- **Related topics:** every topic page lists its related topics, other subjects first. Hover one to see why it is linked: named in the topic architecture, asked together in a UPSC question, or part of a cross-subject theme. Remove a link with ×, or add your own with **Link another topic**. The review papers pair related topics for their link questions.
 - **Weight:** each topic is **high**, **medium** or **low**. Score = Prelims questions + 1.5 × Mains questions, with the last 5 years counting double; high is the top quarter of the subject's topics. You see it as a chip on Today, in Subjects and in topic details.
 - **In revisions:** a revision item shows the latest question UPSC asked on that topic. Answer it from memory as part of the revision. Topic details list all of the topic's PYQs.
 - **In review papers:** high-weight topics get more questions, and the question framer mirrors how UPSC asked each topic.

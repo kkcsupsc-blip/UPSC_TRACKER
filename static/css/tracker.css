@@ -343,3 +343,14 @@ textarea.mono { font-family: ui-monospace, Menlo, monospace; font-size: 12px; }
 .score-card .spread { align-items: flex-start; gap: 10px; flex-wrap: nowrap; }
 .score-card .spread > b { flex: 1; min-width: 0; }
 .score-card .spread > span:last-child { white-space: nowrap; }
+
+/* Topic links (eagle view) */
+.dot-status { width: 8px; height: 8px; border-radius: 50%; background: var(--text3); display: inline-block; flex-shrink: 0; }
+.dot-status.learning { background: var(--accent); }
+.dot-status.learned { background: var(--green); }
+.dot-status.parked { background: var(--blue); }
+table.links-map td.hm { cursor: default; }
+table.links-map td.hm.self { background: var(--bg3); color: var(--text3); font-weight: 400; }
+table.links-map td.hm.open { outline: 2px solid var(--accent); }
+table.links-map th.vert { writing-mode: vertical-rl; transform: rotate(180deg); font-size: 11px; white-space: nowrap; padding: 6px 2px; }
+.theme-card { border-top: 1px solid var(--bg4); padding: 10px 0; }
