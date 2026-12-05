@@ -235,6 +235,10 @@ class ApiTests(unittest.TestCase):
         self.assertEqual(settings["keyDates"]["lock"], "2028-04-19")
         self.call("put", "/api/settings", {"examDates": {"prelims": "2028-05-20", "mains": "2028-05-01"}}, status=400)
         self.call("put", "/api/settings", {"weekdayHours": 30}, status=400)
+        self.assertEqual(settings["settings"]["sundayReservedHours"], 5)
+        self.call("put", "/api/settings", {"sundayReservedHours": 3})
+        self.assertEqual(self.call("get", "/api/settings")["settings"]["sundayReservedHours"], 3)
+        self.call("put", "/api/settings", {"sundayReservedHours": 20}, status=400)
 
     def test_off_day_and_calendar(self):
         self.call("post", "/api/offdays/toggle", {"date": "2026-12-09"})

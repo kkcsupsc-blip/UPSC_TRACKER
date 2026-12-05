@@ -20,6 +20,7 @@ IST = timezone(timedelta(hours=5, minutes=30))
 DEFAULT_SETTINGS = {
     "weekdayHours": 4,
     "weekendHours": 8,
+    "sundayReservedHours": 5,   # set aside every Sunday for the user's own plan; no tracker work goes here
     "startDate": "2026-12-07",
     "examDates": {"prelims": "2028-05-28", "mains": "2028-08-25"},
     "examDatesProvisional": True,
@@ -80,7 +81,11 @@ LANE_LABELS = {
     "errlog": "Error log", "buffer": "Spillover buffer", "sweep": "Note sweep",
     "mock": "Mock exam", "csat": "CSAT", "review": "Post-mortem", "answers": "Answer writing",
     "essay": "Essay", "ethics": "Ethics case studies", "interview": "Interview prep",
+    "reserved": "Reserved block",
 }
+# Sunday lanes given up to the reserved block, first to last. The test or mock is kept longest.
+RESERVE_DROP_ORDER = ("buffer", "learn", "sweep", "errlog", "csat", "ca", "ethics", "review", "answers", "rev",
+                      "essay", "test", "mock", "interview")
 
 
 # ── Small helpers ───────────────────────────────────────────────────────────
@@ -582,6 +587,40 @@ def day_lanes(data, day, settings=None, kd=None, ca_state=None):
     if day in set(data.get("offDays", [])):
         return {**base, "mode": "off", "budget": 0, "lanes": {}}
     budget = int(round(float(settings["weekendHours" if weekend else "weekdayHours"]) * 60))
+    if weekday == 6:
+        reserved = sunday_reserved_minutes(settings, budget)
+        if reserved:
+            result = _day_lanes(data, day, settings, kd, ca_state, base, weekday, weekend, phase, budget)
+            return _reserve(result, reserved, budget)
+    return _day_lanes(data, day, settings, kd, ca_state, base, weekday, weekend, phase, budget)
+
+
+def sunday_reserved_minutes(settings, budget):
+    """Minutes of a Sunday set aside for the user's own plan (never more than the day has)."""
+    try:
+        hours = float(settings.get("sundayReservedHours", 0) or 0)
+    except (TypeError, ValueError):
+        hours = 0
+    return max(0, min(budget, int(round(hours * 60))))
+
+
+def _reserve(result, reserved, budget):
+    """Take `reserved` minutes out of a Sunday's lanes, dropping the least important lanes first."""
+    lanes = dict(result["lanes"])
+    # Time the day leaves unplanned (e.g. the short interview-phase days) is reserved first.
+    need = max(0, reserved - max(0, budget - sum(lanes.values())))
+    for lane in RESERVE_DROP_ORDER + tuple(k for k in lanes if k not in RESERVE_DROP_ORDER):
+        if need <= 0:
+            break
+        take = min(lanes.get(lane, 0), need)
+        if take:
+            lanes[lane] -= take
+            need -= take
+    lanes = {k: v for k, v in lanes.items() if v > 0}
+    return {**result, "budget": sum(lanes.values()), "lanes": lanes, "reservedMinutes": reserved}
+
+
+def _day_lanes(data, day, settings, kd, ca_state, base, weekday, weekend, phase, budget):
     if phase["id"] == "P6":
         return {**base, "mode": "interview", "budget": min(budget, 120),
                 "lanes": {"ca": 30, "interview": min(budget, 120) - 30}}
@@ -782,7 +821,10 @@ def build_plan(data, today=None, until=None):
             for lane, minutes in used_today.items():
                 if lane in lanes:
                     lanes[lane] = max(0, lanes[lane] - int(round(minutes)))
-        plan = {**lanes_info, "lanesPlanned": dict(lanes_info["lanes"]), "lanes": lanes, "items": [], "guard": {},
+        planned = dict(lanes_info["lanes"])
+        if lanes_info.get("reservedMinutes"):
+            planned["reserved"] = lanes_info["reservedMinutes"]
+        plan = {**lanes_info, "lanesPlanned": planned, "lanes": lanes, "items": [], "guard": {},
                 "loggedMinutes": int(round(sum(used_today.values()))) if is_today else 0}
 
         due_now = sorted([item for item in pending if item.due <= day], key=lambda i: (i.priority(), i.due))
@@ -982,6 +1024,10 @@ def _fixed_items(plan, lanes, day, kd, sweep_subjects, sweep_cursor, data):
         add("ethics", "Ethics case studies", ["5 case studies, timed"])
     if lanes.get("interview"):
         add("interview", "Interview preparation", ["DAF bank questions", "2-minute verbal answers on current issues"])
+    if plan.get("reservedMinutes"):
+        items.append({"lane": "reserved", "type": "reserved", "title": "Reserved block",
+                      "steps": ["Your own Sunday time: the tracker plans nothing here"],
+                      "minutes": plan["reservedMinutes"]})
     if lanes.get("buffer"):
         items.append({"lane": "buffer", "type": "fixed", "title": "Spillover buffer",
                       "steps": ["Finish anything missed this week", "If nothing was missed, this time is free"],

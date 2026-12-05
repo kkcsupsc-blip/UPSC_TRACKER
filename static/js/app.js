@@ -8,7 +8,7 @@ const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const STREAM = { gs: 'GS Core', s2: 'Stream 2' };
 const LANE = { rev: 'Revision', learn: 'Learning', ca: 'Current affairs', test: 'Sunday test', errlog: 'Error log', buffer: 'Spillover buffer',
-  sweep: 'Note sweep', mock: 'Mock exam', csat: 'CSAT', review: 'Post-mortem', answers: 'Answer writing', essay: 'Essay', ethics: 'Ethics', interview: 'Interview prep' };
+  sweep: 'Note sweep', mock: 'Mock exam', csat: 'CSAT', review: 'Post-mortem', answers: 'Answer writing', essay: 'Essay', ethics: 'Ethics', interview: 'Interview prep', reserved: 'Reserved block' };
 const PAPER = { GS1: 'GS 1', GS2: 'GS 2', GS3: 'GS 3', GS4: 'GS 4', OPT1: 'Sociology I', OPT2: 'Sociology II', ESSAY: 'Essay', PRELIMS: 'Prelims', CSAT: 'CSAT', LANG: 'Language' };
 const THEMES = [
   ['black-gold', 'Black & Gold', ['#0a0a0a', '#d4af37']], ['midnight-navy', 'Midnight Navy', ['#0f1117', '#6366f1']],
@@ -193,7 +193,7 @@ function planItem(item, { showDue = false } = {}) {
 }
 
 function lanesView(plan, { compact = false, only = null } = {}) {
-  const order = (only || ['rev', 'learn', 'sweep', 'answers', 'mock', 'csat', 'review', 'test', 'errlog', 'essay', 'ethics', 'ca', 'buffer', 'interview']);
+  const order = (only || ['rev', 'learn', 'sweep', 'answers', 'mock', 'csat', 'review', 'test', 'errlog', 'essay', 'ethics', 'ca', 'buffer', 'interview', 'reserved']);
   const groups = {};
   (plan.items || []).forEach(item => { (groups[item.lane] = groups[item.lane] || []).push(item); });
   const planned = plan.lanesPlanned || plan.lanes || {};
@@ -697,7 +697,7 @@ RENDER.calendar = async () => {
     else {
       const mode = day.mode && day.mode !== 'normal' ? `<span class="mode-tag mode-${esc(day.mode)}">${esc(day.mode)}</span>` : '';
       lines = `${mode}${day.done ? `<div class="cal-line keep" style="color:var(--green)">✓ ${day.done} done</div>` : ''}${day.retrievals ? `<div class="cal-line keep">${day.retrievals} retrieval${day.retrievals > 1 ? 's' : ''}</div>` : ''}
-        ${(day.learning || []).map(n => `<div class="cal-line">▸ ${esc(n)}</div>`).join('')}${day.test ? `<div class="cal-line">✎ ${esc(day.test)}</div>` : ''}${day.guard ? '<div class="cal-line" style="color:var(--orange)">recovery</div>' : ''}`;
+        ${(day.learning || []).map(n => `<div class="cal-line">▸ ${esc(n)}</div>`).join('')}${day.test ? `<div class="cal-line">✎ ${esc(day.test)}</div>` : ''}${day.reservedMinutes ? `<div class="cal-line">◇ Reserved ${fmtMins(day.reservedMinutes)}</div>` : ''}${day.guard ? '<div class="cal-line" style="color:var(--orange)">recovery</div>' : ''}`;
     }
     cells.push(`<div class="cal-cell${day.date === r.today ? ' today' : ''}${day.past ? ' past' : ''}${day.date === calSelected ? ' selected' : ''}" data-action="cal-day" data-date="${day.date}">
       <div class="cal-num"><span>${num}</span></div>${lines}${marker}</div>`);
@@ -829,8 +829,9 @@ RENDER.settings = async () => {
         <form data-form="settings"><div class="form-grid">
           <div class="form-group"><label class="form-label">Weekday hours</label><input class="form-input" name="weekdayHours" type="number" step="0.25" min="0" max="16" value="${s.weekdayHours}"></div>
           <div class="form-group"><label class="form-label">Saturday / Sunday hours (each)</label><input class="form-input" name="weekendHours" type="number" step="0.25" min="0" max="16" value="${s.weekendHours}"></div>
+          <div class="form-group"><label class="form-label">Sunday reserved hours</label><input class="form-input" name="sundayReservedHours" type="number" step="0.25" min="0" max="16" value="${s.sundayReservedHours ?? 5}"></div>
           <div class="form-group"><label class="form-label">Reset week every N weeks</label><input class="form-input" name="resetEvery" type="number" min="0" max="52" value="${s.resetEvery}"></div>
-        </div><div class="muted small" style="margin:8px 0">Lanes split automatically: weekdays 12.5% revision · 69% learning · 19% current affairs; Saturday 50/37.5/12.5; Sunday learning · test · error log · buffer.</div>
+        </div><div class="muted small" style="margin:8px 0">Lanes split automatically: weekdays 12.5% revision · 69% learning · 19% current affairs; Saturday 50/37.5/12.5; Sunday: the reserved hours come out first and the tracker plans nothing in them; the rest goes to the weekly test, then error log, learning and buffer if hours remain (0 = no reserved block).</div>
         <button class="btn btn-primary btn-sm">Save hours</button></form></div>
       <div class="card"><div class="card-title" style="margin-bottom:10px">Exam dates</div>
         <form data-form="settings"><div class="form-grid">
@@ -1210,7 +1211,7 @@ const FORMS = {
   },
   settings: async (form, f) => {
     const payload = {};
-    for (const key of ['weekdayHours', 'weekendHours', 'resetEvery', 'lockDays', 'cutoffDays', 'guardDays', 'startDate', 'phase1End', 'mainsGateDate', 'splitSwitchDate', 'paperALanguage']) if (key in f) payload[key] = f[key];
+    for (const key of ['weekdayHours', 'weekendHours', 'sundayReservedHours', 'resetEvery', 'lockDays', 'cutoffDays', 'guardDays', 'startDate', 'phase1End', 'mainsGateDate', 'splitSwitchDate', 'paperALanguage']) if (key in f) payload[key] = f[key];
     if ('prelims' in f) { payload.examDates = { prelims: f.prelims, mains: f.mains }; payload.examDatesProvisional = f.examDatesProvisional; }
     if (await act(api('/api/settings', 'PUT', payload), 'Saved — the plan reflowed')) refresh();
   },

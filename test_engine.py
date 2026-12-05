@@ -176,7 +176,44 @@ class LaneTests(unittest.TestCase):
         # Until Polity + Economy are learned (or the cap date), CA time goes to learning.
         self.assertEqual(self.lanes("2026-12-07")["lanes"], {"rev": 30, "learn": 210})
         self.assertEqual(self.lanes("2026-12-12")["lanes"], {"learn": 300, "rev": 180})
-        self.assertEqual(self.lanes("2026-12-13")["lanes"], {"learn": 120, "test": 180, "errlog": 60, "buffer": 120})
+        # Sunday: 5 of the 8 hours are reserved; the 3 left go to the weekly test.
+        sunday = self.lanes("2026-12-13")
+        self.assertEqual(sunday["lanes"], {"test": 180})
+        self.assertEqual((sunday["budget"], sunday["reservedMinutes"]), (180, 300))
+
+    def test_sunday_reserved_block(self):
+        # With no reserve, Sunday keeps its full template.
+        self.data["settings"]["sundayReservedHours"] = 0
+        sunday = self.lanes("2026-12-13")
+        self.assertEqual(sunday["lanes"], {"learn": 120, "test": 180, "errlog": 60, "buffer": 120})
+        self.assertNotIn("reservedMinutes", sunday)
+        # 2 hours reserved: the buffer goes first, then learning.
+        self.data["settings"]["sundayReservedHours"] = 2
+        self.assertEqual(self.lanes("2026-12-13")["lanes"], {"learn": 120, "test": 180, "errlog": 60})
+        self.data["settings"]["sundayReservedHours"] = 5
+        # Saturdays and weekdays are untouched.
+        self.assertEqual(self.lanes("2026-12-12")["lanes"], {"learn": 300, "rev": 180})
+        self.assertNotIn("reservedMinutes", self.lanes("2026-12-12"))
+        # Later phases keep the test or mock longest.
+        self.assertEqual(self.lanes("2028-04-30")["lanes"], {"mock": 120, "review": 60})
+        self.assertEqual(self.lanes("2028-06-04")["lanes"], {"essay": 180})
+        # Interview phase: the short day already leaves the hours free.
+        self.assertEqual(self.lanes("2028-09-10")["lanes"], {"ca": 30, "interview": 90})
+        # Never more than the day has; off days stay off.
+        self.data["settings"]["sundayReservedHours"] = 12
+        self.assertEqual(self.lanes("2026-12-13")["lanes"], {})
+        self.data["offDays"] = ["2026-12-13"]
+        self.assertEqual(self.lanes("2026-12-13")["mode"], "off")
+
+    def test_reserved_block_has_no_tracker_work(self):
+        plan = engine.build_plan(self.data, "2026-12-07")
+        for day in ("2026-12-13", "2027-03-07", "2027-07-04"):
+            info = plan["days"][day]
+            reserved = [i for i in info["items"] if i["lane"] == "reserved"]
+            self.assertEqual([(i["type"], i["minutes"]) for i in reserved], [("reserved", 300)])
+            self.assertEqual(info["lanesPlanned"]["reserved"], 300)
+            others = sum(i["minutes"] for i in info["items"] if i["lane"] != "reserved")
+            self.assertLessEqual(others, 180, day)
 
     def test_week_template_with_current_affairs_open(self):
         lanes = lambda day, state: engine.day_lanes(self.data, day, ca_state=state)["lanes"]
@@ -235,6 +272,8 @@ class PlanTests(unittest.TestCase):
         self.assertTrue(any(item.get("subjectId") == "sociology-1" for item in wednesday if item["lane"] == "learn"))
 
     def test_projection_meets_blueprint_targets(self):
+        # The blueprint targets were set before the Sunday reserved block existed.
+        self.data["settings"]["sundayReservedHours"] = 0
         projection = engine.build_plan(self.data, "2026-12-07")["projection"]
         by_id = {subject["id"]: subject for subject in projection["subjects"]}
         for subject_id in ("polity", "economy", "geography", "environment", "sociology-1", "sociology-2"):
@@ -243,6 +282,15 @@ class PlanTests(unittest.TestCase):
         self.assertTrue(projection["pool"]["fits"])
         gate = next(g for g in projection["gates"] if g["id"] == "mains-ready")
         self.assertEqual(gate["status"], "on-track")
+
+    def test_projection_with_sunday_reserved_block(self):
+        # The reserve slows Stream 2 (Sunday was its learning day) but GS subjects and the gates stay on track.
+        projection = engine.build_plan(self.data, "2026-12-07")["projection"]
+        by_id = {subject["id"]: subject for subject in projection["subjects"]}
+        for subject_id in ("polity", "economy", "geography", "environment", "modern-history"):
+            self.assertGreaterEqual(by_id[subject_id]["slackDays"], 0, subject_id)
+        self.assertTrue(projection["pool"]["fits"])
+        self.assertTrue(all(g["status"] == "on-track" for g in projection["gates"]))
 
     def test_active_topic_is_planned_but_never_auto_finished_today(self):
         topic = self.data["subjects"][4]["topics"][0]  # polity first topic

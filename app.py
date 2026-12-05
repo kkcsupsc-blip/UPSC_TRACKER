@@ -683,7 +683,8 @@ def api_calendar(year, month):
                              "learning": [i["topicName"] if i["type"] != "slot" else i["title"]
                                           for i in info["items"] if i["type"] in ("learning", "start", "slot")][:2],
                              "test": next((i["title"] for i in info["items"] if i["lane"] in ("test", "mock")), None),
-                             "guard": any(info.get("guard", {}).values())})
+                             "guard": any(info.get("guard", {}).values()),
+                             "reservedMinutes": info.get("reservedMinutes", 0)})
         cursor = engine.add_days(cursor, 1)
     markers = {kd[k]: label for k, label in (("cutoff", "Learning cutoff"), ("lock", "Hard Lock"), ("prelims", "Prelims"),
                                              ("mains", "Mains"), ("mainsGate", "Mains-ready gate"), ("start", "Foundation starts"))}
@@ -1487,6 +1488,8 @@ def api_save_settings():
         settings["weekdayHours"] = number(payload["weekdayHours"], "Weekday hours", 0, 16)
     if "weekendHours" in payload:
         settings["weekendHours"] = number(payload["weekendHours"], "Weekend hours", 0, 16)
+    if "sundayReservedHours" in payload:
+        settings["sundayReservedHours"] = number(payload["sundayReservedHours"], "Sunday reserved hours", 0, 16)
     if "examDates" in payload:
         exams = payload["examDates"]
         prelims = valid_date(exams.get("prelims"), "Prelims date", allow_future=True)
