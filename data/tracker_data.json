@@ -7031,6 +7031,3386 @@
           "reason": "Repair an argument/evidence gap; retain Paper I theory links and data dates"
         }
       ]
+    },
+    {
+      "id": "international-relations",
+      "name": "International Relations",
+      "color": "#818cf8",
+      "createdAt": "2026-12-06",
+      "sourceDocument": "IR/UPSC_International_Relations_Topic_Architecture.pdf",
+      "strategy": {
+        "profile": "ir"
+      },
+      "topics": [
+        {
+          "id": "international-relations-1-1",
+          "name": "Evolution of India's Foreign Policy: Non-Alignment to Multi-Alignment",
+          "examType": "both",
+          "status": "not-started",
+          "createdAt": "2026-12-06",
+          "notes": "Topic 1.1 | Layer 1: FOUNDATIONS OF INDIA'S FOREIGN POLICY | PDF page 3",
+          "source": {
+            "document": "IR/UPSC_International_Relations_Topic_Architecture.pdf",
+            "code": "1.1",
+            "name": "Evolution of India's Foreign Policy: Non-Alignment to Multi-Alignment",
+            "page": 3,
+            "layerNumber": 1,
+            "layerName": "FOUNDATIONS OF INDIA'S FOREIGN POLICY"
+          },
+          "sheet": {
+            "front": false,
+            "back": false
+          },
+          "blurtPct": null,
+          "retrievals": [],
+          "parkedReason": null,
+          "noteUrl": null,
+          "mainsReady": null,
+          "practice": [],
+          "links": [],
+          "relatedTopicIds": [],
+          "prerequisiteIds": [],
+          "learningSeconds": 0,
+          "timerStartedAt": null
+        },
+        {
+          "id": "international-relations-1-2",
+          "name": "Instruments of Foreign Policy: Diplomacy, Soft Power & the Indian Diaspora",
+          "examType": "both",
+          "status": "not-started",
+          "createdAt": "2026-12-06",
+          "notes": "Topic 1.2 | Layer 1: FOUNDATIONS OF INDIA'S FOREIGN POLICY | PDF page 4",
+          "source": {
+            "document": "IR/UPSC_International_Relations_Topic_Architecture.pdf",
+            "code": "1.2",
+            "name": "Instruments of Foreign Policy: Diplomacy, Soft Power & the Indian Diaspora",
+            "page": 4,
+            "layerNumber": 1,
+            "layerName": "FOUNDATIONS OF INDIA'S FOREIGN POLICY"
+          },
+          "sheet": {
+            "front": false,
+            "back": false
+          },
+          "blurtPct": null,
+          "retrievals": [],
+          "parkedReason": null,
+          "noteUrl": null,
+          "mainsReady": null,
+          "practice": [],
+          "links": [],
+          "relatedTopicIds": [],
+          "prerequisiteIds": [],
+          "learningSeconds": 0,
+          "timerStartedAt": null
+        },
+        {
+          "id": "international-relations-2-1",
+          "name": "India–Pakistan & India–Afghanistan",
+          "examType": "both",
+          "status": "not-started",
+          "createdAt": "2026-12-06",
+          "notes": "Topic 2.1 | Layer 2: INDIA AND ITS NEIGHBOURHOOD | PDF page 5",
+          "source": {
+            "document": "IR/UPSC_International_Relations_Topic_Architecture.pdf",
+            "code": "2.1",
+            "name": "India–Pakistan & India–Afghanistan",
+            "page": 5,
+            "layerNumber": 2,
+            "layerName": "INDIA AND ITS NEIGHBOURHOOD"
+          },
+          "sheet": {
+            "front": false,
+            "back": false
+          },
+          "blurtPct": null,
+          "retrievals": [],
+          "parkedReason": null,
+          "noteUrl": null,
+          "mainsReady": null,
+          "practice": [],
+          "links": [],
+          "relatedTopicIds": [],
+          "prerequisiteIds": [],
+          "learningSeconds": 0,
+          "timerStartedAt": null
+        },
+        {
+          "id": "international-relations-2-2",
+          "name": "India–China: Border, Trade & the Belt and Road in South Asia",
+          "examType": "both",
+          "status": "not-started",
+          "createdAt": "2026-12-06",
+          "notes": "Topic 2.2 | Layer 2: INDIA AND ITS NEIGHBOURHOOD | PDF page 6",
+          "source": {
+            "document": "IR/UPSC_International_Relations_Topic_Architecture.pdf",
+            "code": "2.2",
+            "name": "India–China: Border, Trade & the Belt and Road in South Asia",
+            "page": 6,
+            "layerNumber": 2,
+            "layerName": "INDIA AND ITS NEIGHBOURHOOD"
+          },
+          "sheet": {
+            "front": false,
+            "back": false
+          },
+          "blurtPct": null,
+          "retrievals": [],
+          "parkedReason": null,
+          "noteUrl": null,
+          "mainsReady": null,
+          "practice": [],
+          "links": [],
+          "relatedTopicIds": [],
+          "prerequisiteIds": [],
+          "learningSeconds": 0,
+          "timerStartedAt": null
+        },
+        {
+          "id": "international-relations-2-3",
+          "name": "India–Nepal, Bhutan & Bangladesh",
+          "examType": "both",
+          "status": "not-started",
+          "createdAt": "2026-12-06",
+          "notes": "Topic 2.3 | Layer 2: INDIA AND ITS NEIGHBOURHOOD | PDF page 6",
+          "source": {
+            "document": "IR/UPSC_International_Relations_Topic_Architecture.pdf",
+            "code": "2.3",
+            "name": "India–Nepal, Bhutan & Bangladesh",
+            "page": 6,
+            "layerNumber": 2,
+            "layerName": "INDIA AND ITS NEIGHBOURHOOD"
+          },
+          "sheet": {
+            "front": false,
+            "back": false
+          },
+          "blurtPct": null,
+          "retrievals": [],
+          "parkedReason": null,
+          "noteUrl": null,
+          "mainsReady": null,
+          "practice": [],
+          "links": [],
+          "relatedTopicIds": [],
+          "prerequisiteIds": [],
+          "learningSeconds": 0,
+          "timerStartedAt": null
+        },
+        {
+          "id": "international-relations-2-4",
+          "name": "India–Sri Lanka, Maldives & Myanmar; Neighbourhood First",
+          "examType": "both",
+          "status": "not-started",
+          "createdAt": "2026-12-06",
+          "notes": "Topic 2.4 | Layer 2: INDIA AND ITS NEIGHBOURHOOD | PDF page 7",
+          "source": {
+            "document": "IR/UPSC_International_Relations_Topic_Architecture.pdf",
+            "code": "2.4",
+            "name": "India–Sri Lanka, Maldives & Myanmar; Neighbourhood First",
+            "page": 7,
+            "layerNumber": 2,
+            "layerName": "INDIA AND ITS NEIGHBOURHOOD"
+          },
+          "sheet": {
+            "front": false,
+            "back": false
+          },
+          "blurtPct": null,
+          "retrievals": [],
+          "parkedReason": null,
+          "noteUrl": null,
+          "mainsReady": null,
+          "practice": [],
+          "links": [],
+          "relatedTopicIds": [],
+          "prerequisiteIds": [],
+          "learningSeconds": 0,
+          "timerStartedAt": null
+        },
+        {
+          "id": "international-relations-3-1",
+          "name": "SAARC, BIMSTEC, ASEAN & the Act East Policy",
+          "examType": "both",
+          "status": "not-started",
+          "createdAt": "2026-12-06",
+          "notes": "Topic 3.1 | Layer 3: REGIONAL GROUPINGS AND THE INDO-PACIFIC | PDF page 8",
+          "source": {
+            "document": "IR/UPSC_International_Relations_Topic_Architecture.pdf",
+            "code": "3.1",
+            "name": "SAARC, BIMSTEC, ASEAN & the Act East Policy",
+            "page": 8,
+            "layerNumber": 3,
+            "layerName": "REGIONAL GROUPINGS AND THE INDO-PACIFIC"
+          },
+          "sheet": {
+            "front": false,
+            "back": false
+          },
+          "blurtPct": null,
+          "retrievals": [],
+          "parkedReason": null,
+          "noteUrl": null,
+          "mainsReady": null,
+          "practice": [],
+          "links": [],
+          "relatedTopicIds": [],
+          "prerequisiteIds": [],
+          "learningSeconds": 0,
+          "timerStartedAt": null
+        },
+        {
+          "id": "international-relations-3-2",
+          "name": "Indian Ocean & Indo-Pacific: Quad, IORA, SAGAR/MAHASAGAR, IPMDA & Maritime Security",
+          "examType": "both",
+          "status": "not-started",
+          "createdAt": "2026-12-06",
+          "notes": "Topic 3.2 | Layer 3: REGIONAL GROUPINGS AND THE INDO-PACIFIC | PDF page 7",
+          "source": {
+            "document": "IR/UPSC_International_Relations_Topic_Architecture.pdf",
+            "code": "3.2",
+            "name": "Indian Ocean & Indo-Pacific: Quad, IORA, SAGAR/MAHASAGAR, IPMDA & Maritime Security",
+            "page": 7,
+            "layerNumber": 3,
+            "layerName": "REGIONAL GROUPINGS AND THE INDO-PACIFIC"
+          },
+          "sheet": {
+            "front": false,
+            "back": false
+          },
+          "blurtPct": null,
+          "retrievals": [],
+          "parkedReason": null,
+          "noteUrl": null,
+          "mainsReady": null,
+          "practice": [],
+          "links": [],
+          "relatedTopicIds": [],
+          "prerequisiteIds": [],
+          "learningSeconds": 0,
+          "timerStartedAt": null
+        },
+        {
+          "id": "international-relations-4-1",
+          "name": "India–USA & India–Russia",
+          "examType": "both",
+          "status": "not-started",
+          "createdAt": "2026-12-06",
+          "notes": "Topic 4.1 | Layer 4: INDIA AND THE MAJOR POWERS | PDF page 10",
+          "source": {
+            "document": "IR/UPSC_International_Relations_Topic_Architecture.pdf",
+            "code": "4.1",
+            "name": "India–USA & India–Russia",
+            "page": 10,
+            "layerNumber": 4,
+            "layerName": "INDIA AND THE MAJOR POWERS"
+          },
+          "sheet": {
+            "front": false,
+            "back": false
+          },
+          "blurtPct": null,
+          "retrievals": [],
+          "parkedReason": null,
+          "noteUrl": null,
+          "mainsReady": null,
+          "practice": [],
+          "links": [],
+          "relatedTopicIds": [],
+          "prerequisiteIds": [],
+          "learningSeconds": 0,
+          "timerStartedAt": null
+        },
+        {
+          "id": "international-relations-4-2",
+          "name": "India–EU, UK, Japan & Australia",
+          "examType": "both",
+          "status": "not-started",
+          "createdAt": "2026-12-06",
+          "notes": "Topic 4.2 | Layer 4: INDIA AND THE MAJOR POWERS | PDF page 10",
+          "source": {
+            "document": "IR/UPSC_International_Relations_Topic_Architecture.pdf",
+            "code": "4.2",
+            "name": "India–EU, UK, Japan & Australia",
+            "page": 10,
+            "layerNumber": 4,
+            "layerName": "INDIA AND THE MAJOR POWERS"
+          },
+          "sheet": {
+            "front": false,
+            "back": false
+          },
+          "blurtPct": null,
+          "retrievals": [],
+          "parkedReason": null,
+          "noteUrl": null,
+          "mainsReady": null,
+          "practice": [],
+          "links": [],
+          "relatedTopicIds": [],
+          "prerequisiteIds": [],
+          "learningSeconds": 0,
+          "timerStartedAt": null
+        },
+        {
+          "id": "international-relations-4-3",
+          "name": "India–West Asia & Africa: Gulf, Israel, Iran & Connectivity Corridors (IMEC, INSTC, Chabahar)",
+          "examType": "both",
+          "status": "not-started",
+          "createdAt": "2026-12-06",
+          "notes": "Topic 4.3 | Layer 4: INDIA AND THE MAJOR POWERS | PDF page 11",
+          "source": {
+            "document": "IR/UPSC_International_Relations_Topic_Architecture.pdf",
+            "code": "4.3",
+            "name": "India–West Asia & Africa: Gulf, Israel, Iran & Connectivity Corridors (IMEC, INSTC, Chabahar)",
+            "page": 11,
+            "layerNumber": 4,
+            "layerName": "INDIA AND THE MAJOR POWERS"
+          },
+          "sheet": {
+            "front": false,
+            "back": false
+          },
+          "blurtPct": null,
+          "retrievals": [],
+          "parkedReason": null,
+          "noteUrl": null,
+          "mainsReady": null,
+          "practice": [],
+          "links": [],
+          "relatedTopicIds": [],
+          "prerequisiteIds": [],
+          "learningSeconds": 0,
+          "timerStartedAt": null
+        },
+        {
+          "id": "international-relations-4-4",
+          "name": "India–Central Asia, Latin America & the Global South",
+          "examType": "mains",
+          "status": "not-started",
+          "createdAt": "2026-12-06",
+          "notes": "Topic 4.4 | Layer 4: INDIA AND THE MAJOR POWERS | PDF page 11",
+          "source": {
+            "document": "IR/UPSC_International_Relations_Topic_Architecture.pdf",
+            "code": "4.4",
+            "name": "India–Central Asia, Latin America & the Global South",
+            "page": 11,
+            "layerNumber": 4,
+            "layerName": "INDIA AND THE MAJOR POWERS"
+          },
+          "sheet": {
+            "front": false,
+            "back": false
+          },
+          "blurtPct": null,
+          "retrievals": [],
+          "parkedReason": null,
+          "noteUrl": null,
+          "mainsReady": null,
+          "practice": [],
+          "links": [],
+          "relatedTopicIds": [],
+          "prerequisiteIds": [],
+          "learningSeconds": 0,
+          "timerStartedAt": null
+        },
+        {
+          "id": "international-relations-5-1",
+          "name": "United Nations, UNSC Reform & Peacekeeping",
+          "examType": "both",
+          "status": "not-started",
+          "createdAt": "2026-12-06",
+          "notes": "Topic 5.1 | Layer 5: GLOBAL INSTITUTIONS AND FORA | PDF page 13",
+          "source": {
+            "document": "IR/UPSC_International_Relations_Topic_Architecture.pdf",
+            "code": "5.1",
+            "name": "United Nations, UNSC Reform & Peacekeeping",
+            "page": 13,
+            "layerNumber": 5,
+            "layerName": "GLOBAL INSTITUTIONS AND FORA"
+          },
+          "sheet": {
+            "front": false,
+            "back": false
+          },
+          "blurtPct": null,
+          "retrievals": [],
+          "parkedReason": null,
+          "noteUrl": null,
+          "mainsReady": null,
+          "practice": [],
+          "links": [],
+          "relatedTopicIds": [],
+          "prerequisiteIds": [],
+          "learningSeconds": 0,
+          "timerStartedAt": null
+        },
+        {
+          "id": "international-relations-5-2",
+          "name": "Global Groupings: G20, BRICS, SCO, G7 & the Commonwealth",
+          "examType": "both",
+          "status": "not-started",
+          "createdAt": "2026-12-06",
+          "notes": "Topic 5.2 | Layer 5: GLOBAL INSTITUTIONS AND FORA | PDF page 11",
+          "source": {
+            "document": "IR/UPSC_International_Relations_Topic_Architecture.pdf",
+            "code": "5.2",
+            "name": "Global Groupings: G20, BRICS, SCO, G7 & the Commonwealth",
+            "page": 11,
+            "layerNumber": 5,
+            "layerName": "GLOBAL INSTITUTIONS AND FORA"
+          },
+          "sheet": {
+            "front": false,
+            "back": false
+          },
+          "blurtPct": null,
+          "retrievals": [],
+          "parkedReason": null,
+          "noteUrl": null,
+          "mainsReady": null,
+          "practice": [],
+          "links": [],
+          "relatedTopicIds": [],
+          "prerequisiteIds": [],
+          "learningSeconds": 0,
+          "timerStartedAt": null
+        },
+        {
+          "id": "international-relations-5-3",
+          "name": "Effect of Developed Countries' Policies & Politics on India's Interests",
+          "examType": "mains",
+          "status": "not-started",
+          "createdAt": "2026-12-06",
+          "notes": "Topic 5.3 | Layer 5: GLOBAL INSTITUTIONS AND FORA | PDF page 14",
+          "source": {
+            "document": "IR/UPSC_International_Relations_Topic_Architecture.pdf",
+            "code": "5.3",
+            "name": "Effect of Developed Countries' Policies & Politics on India's Interests",
+            "page": 14,
+            "layerNumber": 5,
+            "layerName": "GLOBAL INSTITUTIONS AND FORA"
+          },
+          "sheet": {
+            "front": false,
+            "back": false
+          },
+          "blurtPct": null,
+          "retrievals": [],
+          "parkedReason": null,
+          "noteUrl": null,
+          "mainsReady": null,
+          "practice": [],
+          "links": [],
+          "relatedTopicIds": [],
+          "prerequisiteIds": [],
+          "learningSeconds": 0,
+          "timerStartedAt": null
+        }
+      ],
+      "resources": [
+        {
+          "tier": "foundation",
+          "title": "NCERT Class 12 Contemporary World Politics",
+          "scope": "Vocabulary: the UN, groupings, the post-Cold War order",
+          "reason": ""
+        },
+        {
+          "tier": "spine",
+          "title": "MEA bilateral briefs and the MEA Annual Report",
+          "scope": "One page per neighbour, major partner and grouping",
+          "reason": ""
+        },
+        {
+          "tier": "depth",
+          "title": "Shivshankar Menon, Choices (selectively); ORF / Gateway House / MP-IDSA briefs",
+          "scope": "Mains arguments and frameworks for the current topic",
+          "reason": "Use for a Mains argument gap; editorials feed each topic's running page"
+        }
+      ],
+      "notes": "Main numbered topics only, in source-document order.",
+      "stream": "gs",
+      "order": 6,
+      "budgetHours": 40,
+      "paper": "GS2",
+      "targetDate": "2027-12-04",
+      "mainsGate": true,
+      "ntfyTopic": ""
+    },
+    {
+      "id": "ancient-medieval-culture",
+      "name": "Ancient, Medieval History and Art & Culture",
+      "color": "#eab308",
+      "createdAt": "2026-12-06",
+      "sourceDocument": "ancient_medieval_art_culture/UPSC_Ancient_Medieval_Art_Culture_Topic_Architecture.pdf",
+      "strategy": {
+        "profile": "culture"
+      },
+      "topics": [
+        {
+          "id": "ancient-medieval-culture-1-1",
+          "name": "Sources of Ancient Indian History & Prehistoric Cultures",
+          "examType": "prelims",
+          "status": "not-started",
+          "createdAt": "2026-12-06",
+          "notes": "Topic 1.1 | Layer 1: ANCIENT INDIA: SOURCES AND EARLY CULTURES | PDF page 3",
+          "source": {
+            "document": "ancient_medieval_art_culture/UPSC_Ancient_Medieval_Art_Culture_Topic_Architecture.pdf",
+            "code": "1.1",
+            "name": "Sources of Ancient Indian History & Prehistoric Cultures",
+            "page": 3,
+            "layerNumber": 1,
+            "layerName": "ANCIENT INDIA: SOURCES AND EARLY CULTURES"
+          },
+          "sheet": {
+            "front": false,
+            "back": false
+          },
+          "blurtPct": null,
+          "retrievals": [],
+          "parkedReason": null,
+          "noteUrl": null,
+          "mainsReady": null,
+          "practice": [],
+          "links": [],
+          "relatedTopicIds": [],
+          "prerequisiteIds": [],
+          "learningSeconds": 0,
+          "timerStartedAt": null
+        },
+        {
+          "id": "ancient-medieval-culture-1-2",
+          "name": "Harappan Civilisation",
+          "examType": "both",
+          "status": "not-started",
+          "createdAt": "2026-12-06",
+          "notes": "Topic 1.2 | Layer 1: ANCIENT INDIA: SOURCES AND EARLY CULTURES | PDF page 4",
+          "source": {
+            "document": "ancient_medieval_art_culture/UPSC_Ancient_Medieval_Art_Culture_Topic_Architecture.pdf",
+            "code": "1.2",
+            "name": "Harappan Civilisation",
+            "page": 4,
+            "layerNumber": 1,
+            "layerName": "ANCIENT INDIA: SOURCES AND EARLY CULTURES"
+          },
+          "sheet": {
+            "front": false,
+            "back": false
+          },
+          "blurtPct": null,
+          "retrievals": [],
+          "parkedReason": null,
+          "noteUrl": null,
+          "mainsReady": null,
+          "practice": [],
+          "links": [],
+          "relatedTopicIds": [],
+          "prerequisiteIds": [],
+          "learningSeconds": 0,
+          "timerStartedAt": null
+        },
+        {
+          "id": "ancient-medieval-culture-1-3",
+          "name": "Vedic Age: Society, Polity, Religion & Literature",
+          "examType": "prelims",
+          "status": "not-started",
+          "createdAt": "2026-12-06",
+          "notes": "Topic 1.3 | Layer 1: ANCIENT INDIA: SOURCES AND EARLY CULTURES | PDF page 4",
+          "source": {
+            "document": "ancient_medieval_art_culture/UPSC_Ancient_Medieval_Art_Culture_Topic_Architecture.pdf",
+            "code": "1.3",
+            "name": "Vedic Age: Society, Polity, Religion & Literature",
+            "page": 4,
+            "layerNumber": 1,
+            "layerName": "ANCIENT INDIA: SOURCES AND EARLY CULTURES"
+          },
+          "sheet": {
+            "front": false,
+            "back": false
+          },
+          "blurtPct": null,
+          "retrievals": [],
+          "parkedReason": null,
+          "noteUrl": null,
+          "mainsReady": null,
+          "practice": [],
+          "links": [],
+          "relatedTopicIds": [],
+          "prerequisiteIds": [],
+          "learningSeconds": 0,
+          "timerStartedAt": null
+        },
+        {
+          "id": "ancient-medieval-culture-2-1",
+          "name": "Mahajanapadas, Rise of Magadha, Buddhism & Jainism",
+          "examType": "both",
+          "status": "not-started",
+          "createdAt": "2026-12-06",
+          "notes": "Topic 2.1 | Layer 2: ANCIENT INDIA: STATES AND EMPIRES | PDF page 6",
+          "source": {
+            "document": "ancient_medieval_art_culture/UPSC_Ancient_Medieval_Art_Culture_Topic_Architecture.pdf",
+            "code": "2.1",
+            "name": "Mahajanapadas, Rise of Magadha, Buddhism & Jainism",
+            "page": 6,
+            "layerNumber": 2,
+            "layerName": "ANCIENT INDIA: STATES AND EMPIRES"
+          },
+          "sheet": {
+            "front": false,
+            "back": false
+          },
+          "blurtPct": null,
+          "retrievals": [],
+          "parkedReason": null,
+          "noteUrl": null,
+          "mainsReady": null,
+          "practice": [],
+          "links": [],
+          "relatedTopicIds": [],
+          "prerequisiteIds": [],
+          "learningSeconds": 0,
+          "timerStartedAt": null
+        },
+        {
+          "id": "ancient-medieval-culture-2-2",
+          "name": "Mauryan Empire & Ashoka's Dhamma",
+          "examType": "both",
+          "status": "not-started",
+          "createdAt": "2026-12-06",
+          "notes": "Topic 2.2 | Layer 2: ANCIENT INDIA: STATES AND EMPIRES | PDF page 7",
+          "source": {
+            "document": "ancient_medieval_art_culture/UPSC_Ancient_Medieval_Art_Culture_Topic_Architecture.pdf",
+            "code": "2.2",
+            "name": "Mauryan Empire & Ashoka's Dhamma",
+            "page": 7,
+            "layerNumber": 2,
+            "layerName": "ANCIENT INDIA: STATES AND EMPIRES"
+          },
+          "sheet": {
+            "front": false,
+            "back": false
+          },
+          "blurtPct": null,
+          "retrievals": [],
+          "parkedReason": null,
+          "noteUrl": null,
+          "mainsReady": null,
+          "practice": [],
+          "links": [],
+          "relatedTopicIds": [],
+          "prerequisiteIds": [],
+          "learningSeconds": 0,
+          "timerStartedAt": null
+        },
+        {
+          "id": "ancient-medieval-culture-2-3",
+          "name": "Post-Mauryan Kingdoms, Sangam Age & Indo-Roman Trade",
+          "examType": "prelims",
+          "status": "not-started",
+          "createdAt": "2026-12-06",
+          "notes": "Topic 2.3 | Layer 2: ANCIENT INDIA: STATES AND EMPIRES | PDF page 7",
+          "source": {
+            "document": "ancient_medieval_art_culture/UPSC_Ancient_Medieval_Art_Culture_Topic_Architecture.pdf",
+            "code": "2.3",
+            "name": "Post-Mauryan Kingdoms, Sangam Age & Indo-Roman Trade",
+            "page": 7,
+            "layerNumber": 2,
+            "layerName": "ANCIENT INDIA: STATES AND EMPIRES"
+          },
+          "sheet": {
+            "front": false,
+            "back": false
+          },
+          "blurtPct": null,
+          "retrievals": [],
+          "parkedReason": null,
+          "noteUrl": null,
+          "mainsReady": null,
+          "practice": [],
+          "links": [],
+          "relatedTopicIds": [],
+          "prerequisiteIds": [],
+          "learningSeconds": 0,
+          "timerStartedAt": null
+        },
+        {
+          "id": "ancient-medieval-culture-2-4",
+          "name": "Gupta Age: Polity, Economy, Science & Literature",
+          "examType": "both",
+          "status": "not-started",
+          "createdAt": "2026-12-06",
+          "notes": "Topic 2.4 | Layer 2: ANCIENT INDIA: STATES AND EMPIRES | PDF page 8",
+          "source": {
+            "document": "ancient_medieval_art_culture/UPSC_Ancient_Medieval_Art_Culture_Topic_Architecture.pdf",
+            "code": "2.4",
+            "name": "Gupta Age: Polity, Economy, Science & Literature",
+            "page": 8,
+            "layerNumber": 2,
+            "layerName": "ANCIENT INDIA: STATES AND EMPIRES"
+          },
+          "sheet": {
+            "front": false,
+            "back": false
+          },
+          "blurtPct": null,
+          "retrievals": [],
+          "parkedReason": null,
+          "noteUrl": null,
+          "mainsReady": null,
+          "practice": [],
+          "links": [],
+          "relatedTopicIds": [],
+          "prerequisiteIds": [],
+          "learningSeconds": 0,
+          "timerStartedAt": null
+        },
+        {
+          "id": "ancient-medieval-culture-2-5",
+          "name": "Early Medieval Kingdoms: Harsha, Pallavas, Chalukyas, Rashtrakutas & Cholas",
+          "examType": "prelims",
+          "status": "not-started",
+          "createdAt": "2026-12-06",
+          "notes": "Topic 2.5 | Layer 2: ANCIENT INDIA: STATES AND EMPIRES | PDF page 8",
+          "source": {
+            "document": "ancient_medieval_art_culture/UPSC_Ancient_Medieval_Art_Culture_Topic_Architecture.pdf",
+            "code": "2.5",
+            "name": "Early Medieval Kingdoms: Harsha, Pallavas, Chalukyas, Rashtrakutas & Cholas",
+            "page": 8,
+            "layerNumber": 2,
+            "layerName": "ANCIENT INDIA: STATES AND EMPIRES"
+          },
+          "sheet": {
+            "front": false,
+            "back": false
+          },
+          "blurtPct": null,
+          "retrievals": [],
+          "parkedReason": null,
+          "noteUrl": null,
+          "mainsReady": null,
+          "practice": [],
+          "links": [],
+          "relatedTopicIds": [],
+          "prerequisiteIds": [],
+          "learningSeconds": 0,
+          "timerStartedAt": null
+        },
+        {
+          "id": "ancient-medieval-culture-3-1",
+          "name": "Delhi Sultanate: Polity, Administration & Economy",
+          "examType": "prelims",
+          "status": "not-started",
+          "createdAt": "2026-12-06",
+          "notes": "Topic 3.1 | Layer 3: MEDIEVAL INDIA | PDF page 10",
+          "source": {
+            "document": "ancient_medieval_art_culture/UPSC_Ancient_Medieval_Art_Culture_Topic_Architecture.pdf",
+            "code": "3.1",
+            "name": "Delhi Sultanate: Polity, Administration & Economy",
+            "page": 10,
+            "layerNumber": 3,
+            "layerName": "MEDIEVAL INDIA"
+          },
+          "sheet": {
+            "front": false,
+            "back": false
+          },
+          "blurtPct": null,
+          "retrievals": [],
+          "parkedReason": null,
+          "noteUrl": null,
+          "mainsReady": null,
+          "practice": [],
+          "links": [],
+          "relatedTopicIds": [],
+          "prerequisiteIds": [],
+          "learningSeconds": 0,
+          "timerStartedAt": null
+        },
+        {
+          "id": "ancient-medieval-culture-3-2",
+          "name": "Vijayanagara, Bahmani & Regional Kingdoms",
+          "examType": "prelims",
+          "status": "not-started",
+          "createdAt": "2026-12-06",
+          "notes": "Topic 3.2 | Layer 3: MEDIEVAL INDIA | PDF page 10",
+          "source": {
+            "document": "ancient_medieval_art_culture/UPSC_Ancient_Medieval_Art_Culture_Topic_Architecture.pdf",
+            "code": "3.2",
+            "name": "Vijayanagara, Bahmani & Regional Kingdoms",
+            "page": 10,
+            "layerNumber": 3,
+            "layerName": "MEDIEVAL INDIA"
+          },
+          "sheet": {
+            "front": false,
+            "back": false
+          },
+          "blurtPct": null,
+          "retrievals": [],
+          "parkedReason": null,
+          "noteUrl": null,
+          "mainsReady": null,
+          "practice": [],
+          "links": [],
+          "relatedTopicIds": [],
+          "prerequisiteIds": [],
+          "learningSeconds": 0,
+          "timerStartedAt": null
+        },
+        {
+          "id": "ancient-medieval-culture-3-3",
+          "name": "Bhakti & Sufi Movements",
+          "examType": "both",
+          "status": "not-started",
+          "createdAt": "2026-12-06",
+          "notes": "Topic 3.3 | Layer 3: MEDIEVAL INDIA | PDF page 8",
+          "source": {
+            "document": "ancient_medieval_art_culture/UPSC_Ancient_Medieval_Art_Culture_Topic_Architecture.pdf",
+            "code": "3.3",
+            "name": "Bhakti & Sufi Movements",
+            "page": 8,
+            "layerNumber": 3,
+            "layerName": "MEDIEVAL INDIA"
+          },
+          "sheet": {
+            "front": false,
+            "back": false
+          },
+          "blurtPct": null,
+          "retrievals": [],
+          "parkedReason": null,
+          "noteUrl": null,
+          "mainsReady": null,
+          "practice": [],
+          "links": [],
+          "relatedTopicIds": [],
+          "prerequisiteIds": [],
+          "learningSeconds": 0,
+          "timerStartedAt": null
+        },
+        {
+          "id": "ancient-medieval-culture-3-4",
+          "name": "Mughal Empire: Polity, Mansabdari, Administration & Economy",
+          "examType": "both",
+          "status": "not-started",
+          "createdAt": "2026-12-06",
+          "notes": "Topic 3.4 | Layer 3: MEDIEVAL INDIA | PDF page 11",
+          "source": {
+            "document": "ancient_medieval_art_culture/UPSC_Ancient_Medieval_Art_Culture_Topic_Architecture.pdf",
+            "code": "3.4",
+            "name": "Mughal Empire: Polity, Mansabdari, Administration & Economy",
+            "page": 11,
+            "layerNumber": 3,
+            "layerName": "MEDIEVAL INDIA"
+          },
+          "sheet": {
+            "front": false,
+            "back": false
+          },
+          "blurtPct": null,
+          "retrievals": [],
+          "parkedReason": null,
+          "noteUrl": null,
+          "mainsReady": null,
+          "practice": [],
+          "links": [],
+          "relatedTopicIds": [],
+          "prerequisiteIds": [],
+          "learningSeconds": 0,
+          "timerStartedAt": null
+        },
+        {
+          "id": "ancient-medieval-culture-3-5",
+          "name": "Shivaji & the Maratha State",
+          "examType": "prelims",
+          "status": "not-started",
+          "createdAt": "2026-12-06",
+          "notes": "Topic 3.5 | Layer 3: MEDIEVAL INDIA | PDF page 12",
+          "source": {
+            "document": "ancient_medieval_art_culture/UPSC_Ancient_Medieval_Art_Culture_Topic_Architecture.pdf",
+            "code": "3.5",
+            "name": "Shivaji & the Maratha State",
+            "page": 12,
+            "layerNumber": 3,
+            "layerName": "MEDIEVAL INDIA"
+          },
+          "sheet": {
+            "front": false,
+            "back": false
+          },
+          "blurtPct": null,
+          "retrievals": [],
+          "parkedReason": null,
+          "noteUrl": null,
+          "mainsReady": null,
+          "practice": [],
+          "links": [],
+          "relatedTopicIds": [],
+          "prerequisiteIds": [],
+          "learningSeconds": 0,
+          "timerStartedAt": null
+        },
+        {
+          "id": "ancient-medieval-culture-4-1",
+          "name": "Harappan, Mauryan & Post-Mauryan Art: Stupas, Rock-cut Caves, Gandhara, Mathura & Amaravati",
+          "examType": "both",
+          "status": "not-started",
+          "createdAt": "2026-12-06",
+          "notes": "Topic 4.1 | Layer 4: ART & CULTURE: ARCHITECTURE AND SCULPTURE | PDF page 13",
+          "source": {
+            "document": "ancient_medieval_art_culture/UPSC_Ancient_Medieval_Art_Culture_Topic_Architecture.pdf",
+            "code": "4.1",
+            "name": "Harappan, Mauryan & Post-Mauryan Art: Stupas, Rock-cut Caves, Gandhara, Mathura & Amaravati",
+            "page": 13,
+            "layerNumber": 4,
+            "layerName": "ART & CULTURE: ARCHITECTURE AND SCULPTURE"
+          },
+          "sheet": {
+            "front": false,
+            "back": false
+          },
+          "blurtPct": null,
+          "retrievals": [],
+          "parkedReason": null,
+          "noteUrl": null,
+          "mainsReady": null,
+          "practice": [],
+          "links": [],
+          "relatedTopicIds": [],
+          "prerequisiteIds": [],
+          "learningSeconds": 0,
+          "timerStartedAt": null
+        },
+        {
+          "id": "ancient-medieval-culture-4-2",
+          "name": "Temple Architecture: Nagara, Dravida & Vesara",
+          "examType": "both",
+          "status": "not-started",
+          "createdAt": "2026-12-06",
+          "notes": "Topic 4.2 | Layer 4: ART & CULTURE: ARCHITECTURE AND SCULPTURE | PDF page 14",
+          "source": {
+            "document": "ancient_medieval_art_culture/UPSC_Ancient_Medieval_Art_Culture_Topic_Architecture.pdf",
+            "code": "4.2",
+            "name": "Temple Architecture: Nagara, Dravida & Vesara",
+            "page": 14,
+            "layerNumber": 4,
+            "layerName": "ART & CULTURE: ARCHITECTURE AND SCULPTURE"
+          },
+          "sheet": {
+            "front": false,
+            "back": false
+          },
+          "blurtPct": null,
+          "retrievals": [],
+          "parkedReason": null,
+          "noteUrl": null,
+          "mainsReady": null,
+          "practice": [],
+          "links": [],
+          "relatedTopicIds": [],
+          "prerequisiteIds": [],
+          "learningSeconds": 0,
+          "timerStartedAt": null
+        },
+        {
+          "id": "ancient-medieval-culture-4-3",
+          "name": "Indo-Islamic & Colonial Architecture",
+          "examType": "both",
+          "status": "not-started",
+          "createdAt": "2026-12-06",
+          "notes": "Topic 4.3 | Layer 4: ART & CULTURE: ARCHITECTURE AND SCULPTURE | PDF page 14",
+          "source": {
+            "document": "ancient_medieval_art_culture/UPSC_Ancient_Medieval_Art_Culture_Topic_Architecture.pdf",
+            "code": "4.3",
+            "name": "Indo-Islamic & Colonial Architecture",
+            "page": 14,
+            "layerNumber": 4,
+            "layerName": "ART & CULTURE: ARCHITECTURE AND SCULPTURE"
+          },
+          "sheet": {
+            "front": false,
+            "back": false
+          },
+          "blurtPct": null,
+          "retrievals": [],
+          "parkedReason": null,
+          "noteUrl": null,
+          "mainsReady": null,
+          "practice": [],
+          "links": [],
+          "relatedTopicIds": [],
+          "prerequisiteIds": [],
+          "learningSeconds": 0,
+          "timerStartedAt": null
+        },
+        {
+          "id": "ancient-medieval-culture-5-1",
+          "name": "Indian Painting: Murals (Ajanta, Bagh), Miniatures & Folk Painting",
+          "examType": "both",
+          "status": "not-started",
+          "createdAt": "2026-12-06",
+          "notes": "Topic 5.1 | Layer 5: ART & CULTURE: PAINTING AND PERFORMING ARTS | PDF page 15",
+          "source": {
+            "document": "ancient_medieval_art_culture/UPSC_Ancient_Medieval_Art_Culture_Topic_Architecture.pdf",
+            "code": "5.1",
+            "name": "Indian Painting: Murals (Ajanta, Bagh), Miniatures & Folk Painting",
+            "page": 15,
+            "layerNumber": 5,
+            "layerName": "ART & CULTURE: PAINTING AND PERFORMING ARTS"
+          },
+          "sheet": {
+            "front": false,
+            "back": false
+          },
+          "blurtPct": null,
+          "retrievals": [],
+          "parkedReason": null,
+          "noteUrl": null,
+          "mainsReady": null,
+          "practice": [],
+          "links": [],
+          "relatedTopicIds": [],
+          "prerequisiteIds": [],
+          "learningSeconds": 0,
+          "timerStartedAt": null
+        },
+        {
+          "id": "ancient-medieval-culture-5-2",
+          "name": "Classical Dance Forms",
+          "examType": "prelims",
+          "status": "not-started",
+          "createdAt": "2026-12-06",
+          "notes": "Topic 5.2 | Layer 5: ART & CULTURE: PAINTING AND PERFORMING ARTS | PDF page 15",
+          "source": {
+            "document": "ancient_medieval_art_culture/UPSC_Ancient_Medieval_Art_Culture_Topic_Architecture.pdf",
+            "code": "5.2",
+            "name": "Classical Dance Forms",
+            "page": 15,
+            "layerNumber": 5,
+            "layerName": "ART & CULTURE: PAINTING AND PERFORMING ARTS"
+          },
+          "sheet": {
+            "front": false,
+            "back": false
+          },
+          "blurtPct": null,
+          "retrievals": [],
+          "parkedReason": null,
+          "noteUrl": null,
+          "mainsReady": null,
+          "practice": [],
+          "links": [],
+          "relatedTopicIds": [],
+          "prerequisiteIds": [],
+          "learningSeconds": 0,
+          "timerStartedAt": null
+        },
+        {
+          "id": "ancient-medieval-culture-5-3",
+          "name": "Music: Hindustani, Carnatic, Folk & Musical Instruments",
+          "examType": "prelims",
+          "status": "not-started",
+          "createdAt": "2026-12-06",
+          "notes": "Topic 5.3 | Layer 5: ART & CULTURE: PAINTING AND PERFORMING ARTS | PDF page 16",
+          "source": {
+            "document": "ancient_medieval_art_culture/UPSC_Ancient_Medieval_Art_Culture_Topic_Architecture.pdf",
+            "code": "5.3",
+            "name": "Music: Hindustani, Carnatic, Folk & Musical Instruments",
+            "page": 16,
+            "layerNumber": 5,
+            "layerName": "ART & CULTURE: PAINTING AND PERFORMING ARTS"
+          },
+          "sheet": {
+            "front": false,
+            "back": false
+          },
+          "blurtPct": null,
+          "retrievals": [],
+          "parkedReason": null,
+          "noteUrl": null,
+          "mainsReady": null,
+          "practice": [],
+          "links": [],
+          "relatedTopicIds": [],
+          "prerequisiteIds": [],
+          "learningSeconds": 0,
+          "timerStartedAt": null
+        },
+        {
+          "id": "ancient-medieval-culture-5-4",
+          "name": "Theatre, Puppetry, Martial Arts & Folk Traditions",
+          "examType": "prelims",
+          "status": "not-started",
+          "createdAt": "2026-12-06",
+          "notes": "Topic 5.4 | Layer 5: ART & CULTURE: PAINTING AND PERFORMING ARTS | PDF page 16",
+          "source": {
+            "document": "ancient_medieval_art_culture/UPSC_Ancient_Medieval_Art_Culture_Topic_Architecture.pdf",
+            "code": "5.4",
+            "name": "Theatre, Puppetry, Martial Arts & Folk Traditions",
+            "page": 16,
+            "layerNumber": 5,
+            "layerName": "ART & CULTURE: PAINTING AND PERFORMING ARTS"
+          },
+          "sheet": {
+            "front": false,
+            "back": false
+          },
+          "blurtPct": null,
+          "retrievals": [],
+          "parkedReason": null,
+          "noteUrl": null,
+          "mainsReady": null,
+          "practice": [],
+          "links": [],
+          "relatedTopicIds": [],
+          "prerequisiteIds": [],
+          "learningSeconds": 0,
+          "timerStartedAt": null
+        },
+        {
+          "id": "ancient-medieval-culture-6-1",
+          "name": "Indian Philosophy: Six Schools, Buddhist, Jain & Charvaka Thought",
+          "examType": "both",
+          "status": "not-started",
+          "createdAt": "2026-12-06",
+          "notes": "Topic 6.1 | Layer 6: ART & CULTURE: PHILOSOPHY, LANGUAGE AND SCIENCE | PDF page 17",
+          "source": {
+            "document": "ancient_medieval_art_culture/UPSC_Ancient_Medieval_Art_Culture_Topic_Architecture.pdf",
+            "code": "6.1",
+            "name": "Indian Philosophy: Six Schools, Buddhist, Jain & Charvaka Thought",
+            "page": 17,
+            "layerNumber": 6,
+            "layerName": "ART & CULTURE: PHILOSOPHY, LANGUAGE AND SCIENCE"
+          },
+          "sheet": {
+            "front": false,
+            "back": false
+          },
+          "blurtPct": null,
+          "retrievals": [],
+          "parkedReason": null,
+          "noteUrl": null,
+          "mainsReady": null,
+          "practice": [],
+          "links": [],
+          "relatedTopicIds": [],
+          "prerequisiteIds": [],
+          "learningSeconds": 0,
+          "timerStartedAt": null
+        },
+        {
+          "id": "ancient-medieval-culture-6-2",
+          "name": "Languages & Literature: Sanskrit, Pali, Prakrit, Tamil & Classical Languages",
+          "examType": "prelims",
+          "status": "not-started",
+          "createdAt": "2026-12-06",
+          "notes": "Topic 6.2 | Layer 6: ART & CULTURE: PHILOSOPHY, LANGUAGE AND SCIENCE | PDF page 17",
+          "source": {
+            "document": "ancient_medieval_art_culture/UPSC_Ancient_Medieval_Art_Culture_Topic_Architecture.pdf",
+            "code": "6.2",
+            "name": "Languages & Literature: Sanskrit, Pali, Prakrit, Tamil & Classical Languages",
+            "page": 17,
+            "layerNumber": 6,
+            "layerName": "ART & CULTURE: PHILOSOPHY, LANGUAGE AND SCIENCE"
+          },
+          "sheet": {
+            "front": false,
+            "back": false
+          },
+          "blurtPct": null,
+          "retrievals": [],
+          "parkedReason": null,
+          "noteUrl": null,
+          "mainsReady": null,
+          "practice": [],
+          "links": [],
+          "relatedTopicIds": [],
+          "prerequisiteIds": [],
+          "learningSeconds": 0,
+          "timerStartedAt": null
+        },
+        {
+          "id": "ancient-medieval-culture-6-3",
+          "name": "Science & Technology in Ancient and Medieval India (Panini, Aryabhata, Ayurveda)",
+          "examType": "prelims",
+          "status": "not-started",
+          "createdAt": "2026-12-06",
+          "notes": "Topic 6.3 | Layer 6: ART & CULTURE: PHILOSOPHY, LANGUAGE AND SCIENCE | PDF page 18",
+          "source": {
+            "document": "ancient_medieval_art_culture/UPSC_Ancient_Medieval_Art_Culture_Topic_Architecture.pdf",
+            "code": "6.3",
+            "name": "Science & Technology in Ancient and Medieval India (Panini, Aryabhata, Ayurveda)",
+            "page": 18,
+            "layerNumber": 6,
+            "layerName": "ART & CULTURE: PHILOSOPHY, LANGUAGE AND SCIENCE"
+          },
+          "sheet": {
+            "front": false,
+            "back": false
+          },
+          "blurtPct": null,
+          "retrievals": [],
+          "parkedReason": null,
+          "noteUrl": null,
+          "mainsReady": null,
+          "practice": [],
+          "links": [],
+          "relatedTopicIds": [],
+          "prerequisiteIds": [],
+          "learningSeconds": 0,
+          "timerStartedAt": null
+        },
+        {
+          "id": "ancient-medieval-culture-7-1",
+          "name": "Fairs, Festivals, Crafts, GI Tags & Intangible Heritage",
+          "examType": "prelims",
+          "status": "not-started",
+          "createdAt": "2026-12-06",
+          "notes": "Topic 7.1 | Layer 7: HERITAGE | PDF page 19",
+          "source": {
+            "document": "ancient_medieval_art_culture/UPSC_Ancient_Medieval_Art_Culture_Topic_Architecture.pdf",
+            "code": "7.1",
+            "name": "Fairs, Festivals, Crafts, GI Tags & Intangible Heritage",
+            "page": 19,
+            "layerNumber": 7,
+            "layerName": "HERITAGE"
+          },
+          "sheet": {
+            "front": false,
+            "back": false
+          },
+          "blurtPct": null,
+          "retrievals": [],
+          "parkedReason": null,
+          "noteUrl": null,
+          "mainsReady": null,
+          "practice": [],
+          "links": [],
+          "relatedTopicIds": [],
+          "prerequisiteIds": [],
+          "learningSeconds": 0,
+          "timerStartedAt": null
+        },
+        {
+          "id": "ancient-medieval-culture-7-2",
+          "name": "Heritage Conservation: UNESCO Sites, ASI, Cultural Institutions & Schemes",
+          "examType": "both",
+          "status": "not-started",
+          "createdAt": "2026-12-06",
+          "notes": "Topic 7.2 | Layer 7: HERITAGE | PDF page 19",
+          "source": {
+            "document": "ancient_medieval_art_culture/UPSC_Ancient_Medieval_Art_Culture_Topic_Architecture.pdf",
+            "code": "7.2",
+            "name": "Heritage Conservation: UNESCO Sites, ASI, Cultural Institutions & Schemes",
+            "page": 19,
+            "layerNumber": 7,
+            "layerName": "HERITAGE"
+          },
+          "sheet": {
+            "front": false,
+            "back": false
+          },
+          "blurtPct": null,
+          "retrievals": [],
+          "parkedReason": null,
+          "noteUrl": null,
+          "mainsReady": null,
+          "practice": [],
+          "links": [],
+          "relatedTopicIds": [],
+          "prerequisiteIds": [],
+          "learningSeconds": 0,
+          "timerStartedAt": null
+        }
+      ],
+      "resources": [
+        {
+          "tier": "foundation",
+          "title": "Old NCERT (R.S. Sharma, Satish Chandra) or Tamil Nadu Class 11; NCERT Class 11 An Introduction to Indian Art",
+          "scope": "Skeleton for the current period or art form",
+          "reason": ""
+        },
+        {
+          "tier": "spine",
+          "title": "R.S. Sharma, India's Ancient Past; Satish Chandra (medieval); NIOS Indian Culture and Heritage + CCRT",
+          "scope": "One source per area, revised three times",
+          "reason": ""
+        },
+        {
+          "tier": "depth",
+          "title": "Upinder Singh (Mauryas, Guptas, early medieval South India); Nitin Singhania for lookups only",
+          "scope": "Only PYQ-hit themes",
+          "reason": "Prelims 2026 went past NCERT (Panini, Bagh caves)"
+        }
+      ],
+      "notes": "Main numbered topics only, in source-document order.",
+      "stream": "gs",
+      "order": 7,
+      "budgetHours": 90,
+      "paper": "GS1",
+      "targetDate": "2028-02-24",
+      "mainsGate": false,
+      "ntfyTopic": ""
+    },
+    {
+      "id": "science-technology",
+      "name": "Science & Technology",
+      "color": "#22d3ee",
+      "createdAt": "2026-12-06",
+      "sourceDocument": "SCIENCE_AND_TECHNOLOGY/UPSC_Science_Technology_Topic_Architecture.pdf",
+      "strategy": {
+        "profile": "scitech"
+      },
+      "topics": [
+        {
+          "id": "science-technology-1-1",
+          "name": "Cell Biology, Genetics & Human Body Basics",
+          "examType": "prelims",
+          "status": "not-started",
+          "createdAt": "2026-12-06",
+          "notes": "Topic 1.1 | Layer 1: LIFE-SCIENCE BASICS | PDF page 3",
+          "source": {
+            "document": "SCIENCE_AND_TECHNOLOGY/UPSC_Science_Technology_Topic_Architecture.pdf",
+            "code": "1.1",
+            "name": "Cell Biology, Genetics & Human Body Basics",
+            "page": 3,
+            "layerNumber": 1,
+            "layerName": "LIFE-SCIENCE BASICS"
+          },
+          "sheet": {
+            "front": false,
+            "back": false
+          },
+          "blurtPct": null,
+          "retrievals": [],
+          "parkedReason": null,
+          "noteUrl": null,
+          "mainsReady": null,
+          "practice": [],
+          "links": [],
+          "relatedTopicIds": [],
+          "prerequisiteIds": [],
+          "learningSeconds": 0,
+          "timerStartedAt": null
+        },
+        {
+          "id": "science-technology-1-2",
+          "name": "Diseases, Immunity, Vaccines & Public Health Technology",
+          "examType": "both",
+          "status": "not-started",
+          "createdAt": "2026-12-06",
+          "notes": "Topic 1.2 | Layer 1: LIFE-SCIENCE BASICS | PDF page 4",
+          "source": {
+            "document": "SCIENCE_AND_TECHNOLOGY/UPSC_Science_Technology_Topic_Architecture.pdf",
+            "code": "1.2",
+            "name": "Diseases, Immunity, Vaccines & Public Health Technology",
+            "page": 4,
+            "layerNumber": 1,
+            "layerName": "LIFE-SCIENCE BASICS"
+          },
+          "sheet": {
+            "front": false,
+            "back": false
+          },
+          "blurtPct": null,
+          "retrievals": [],
+          "parkedReason": null,
+          "noteUrl": null,
+          "mainsReady": null,
+          "practice": [],
+          "links": [],
+          "relatedTopicIds": [],
+          "prerequisiteIds": [],
+          "learningSeconds": 0,
+          "timerStartedAt": null
+        },
+        {
+          "id": "science-technology-2-1",
+          "name": "Biotechnology: Genetic Engineering, CRISPR, Genomics & Stem Cells",
+          "examType": "both",
+          "status": "not-started",
+          "createdAt": "2026-12-06",
+          "notes": "Topic 2.1 | Layer 2: BIOTECHNOLOGY | PDF page 5",
+          "source": {
+            "document": "SCIENCE_AND_TECHNOLOGY/UPSC_Science_Technology_Topic_Architecture.pdf",
+            "code": "2.1",
+            "name": "Biotechnology: Genetic Engineering, CRISPR, Genomics & Stem Cells",
+            "page": 5,
+            "layerNumber": 2,
+            "layerName": "BIOTECHNOLOGY"
+          },
+          "sheet": {
+            "front": false,
+            "back": false
+          },
+          "blurtPct": null,
+          "retrievals": [],
+          "parkedReason": null,
+          "noteUrl": null,
+          "mainsReady": null,
+          "practice": [],
+          "links": [],
+          "relatedTopicIds": [],
+          "prerequisiteIds": [],
+          "learningSeconds": 0,
+          "timerStartedAt": null
+        },
+        {
+          "id": "science-technology-2-2",
+          "name": "Biotech Applications & Regulation: Health, Agriculture & the Bio-economy (BioE3)",
+          "examType": "both",
+          "status": "not-started",
+          "createdAt": "2026-12-06",
+          "notes": "Topic 2.2 | Layer 2: BIOTECHNOLOGY | PDF page 6",
+          "source": {
+            "document": "SCIENCE_AND_TECHNOLOGY/UPSC_Science_Technology_Topic_Architecture.pdf",
+            "code": "2.2",
+            "name": "Biotech Applications & Regulation: Health, Agriculture & the Bio-economy (BioE3)",
+            "page": 6,
+            "layerNumber": 2,
+            "layerName": "BIOTECHNOLOGY"
+          },
+          "sheet": {
+            "front": false,
+            "back": false
+          },
+          "blurtPct": null,
+          "retrievals": [],
+          "parkedReason": null,
+          "noteUrl": null,
+          "mainsReady": null,
+          "practice": [],
+          "links": [],
+          "relatedTopicIds": [],
+          "prerequisiteIds": [],
+          "learningSeconds": 0,
+          "timerStartedAt": null
+        },
+        {
+          "id": "science-technology-3-1",
+          "name": "Semiconductors, 5G/6G, Internet Technology & Digital Public Infrastructure",
+          "examType": "both",
+          "status": "not-started",
+          "createdAt": "2026-12-06",
+          "notes": "Topic 3.1 | Layer 3: COMPUTING AND EMERGING TECHNOLOGY | PDF page 7",
+          "source": {
+            "document": "SCIENCE_AND_TECHNOLOGY/UPSC_Science_Technology_Topic_Architecture.pdf",
+            "code": "3.1",
+            "name": "Semiconductors, 5G/6G, Internet Technology & Digital Public Infrastructure",
+            "page": 7,
+            "layerNumber": 3,
+            "layerName": "COMPUTING AND EMERGING TECHNOLOGY"
+          },
+          "sheet": {
+            "front": false,
+            "back": false
+          },
+          "blurtPct": null,
+          "retrievals": [],
+          "parkedReason": null,
+          "noteUrl": null,
+          "mainsReady": null,
+          "practice": [],
+          "links": [],
+          "relatedTopicIds": [],
+          "prerequisiteIds": [],
+          "learningSeconds": 0,
+          "timerStartedAt": null
+        },
+        {
+          "id": "science-technology-3-2",
+          "name": "Artificial Intelligence, Robotics, Blockchain & IoT",
+          "examType": "both",
+          "status": "not-started",
+          "createdAt": "2026-12-06",
+          "notes": "Topic 3.2 | Layer 3: COMPUTING AND EMERGING TECHNOLOGY | PDF page 8",
+          "source": {
+            "document": "SCIENCE_AND_TECHNOLOGY/UPSC_Science_Technology_Topic_Architecture.pdf",
+            "code": "3.2",
+            "name": "Artificial Intelligence, Robotics, Blockchain & IoT",
+            "page": 8,
+            "layerNumber": 3,
+            "layerName": "COMPUTING AND EMERGING TECHNOLOGY"
+          },
+          "sheet": {
+            "front": false,
+            "back": false
+          },
+          "blurtPct": null,
+          "retrievals": [],
+          "parkedReason": null,
+          "noteUrl": null,
+          "mainsReady": null,
+          "practice": [],
+          "links": [],
+          "relatedTopicIds": [],
+          "prerequisiteIds": [],
+          "learningSeconds": 0,
+          "timerStartedAt": null
+        },
+        {
+          "id": "science-technology-3-3",
+          "name": "Quantum Technology & the National Quantum Mission",
+          "examType": "both",
+          "status": "not-started",
+          "createdAt": "2026-12-06",
+          "notes": "Topic 3.3 | Layer 3: COMPUTING AND EMERGING TECHNOLOGY | PDF page 8",
+          "source": {
+            "document": "SCIENCE_AND_TECHNOLOGY/UPSC_Science_Technology_Topic_Architecture.pdf",
+            "code": "3.3",
+            "name": "Quantum Technology & the National Quantum Mission",
+            "page": 8,
+            "layerNumber": 3,
+            "layerName": "COMPUTING AND EMERGING TECHNOLOGY"
+          },
+          "sheet": {
+            "front": false,
+            "back": false
+          },
+          "blurtPct": null,
+          "retrievals": [],
+          "parkedReason": null,
+          "noteUrl": null,
+          "mainsReady": null,
+          "practice": [],
+          "links": [],
+          "relatedTopicIds": [],
+          "prerequisiteIds": [],
+          "learningSeconds": 0,
+          "timerStartedAt": null
+        },
+        {
+          "id": "science-technology-4-1",
+          "name": "Space Technology: Launch Vehicles, Satellites & Orbits",
+          "examType": "both",
+          "status": "not-started",
+          "createdAt": "2026-12-06",
+          "notes": "Topic 4.1 | Layer 4: SPACE | PDF page 9",
+          "source": {
+            "document": "SCIENCE_AND_TECHNOLOGY/UPSC_Science_Technology_Topic_Architecture.pdf",
+            "code": "4.1",
+            "name": "Space Technology: Launch Vehicles, Satellites & Orbits",
+            "page": 9,
+            "layerNumber": 4,
+            "layerName": "SPACE"
+          },
+          "sheet": {
+            "front": false,
+            "back": false
+          },
+          "blurtPct": null,
+          "retrievals": [],
+          "parkedReason": null,
+          "noteUrl": null,
+          "mainsReady": null,
+          "practice": [],
+          "links": [],
+          "relatedTopicIds": [],
+          "prerequisiteIds": [],
+          "learningSeconds": 0,
+          "timerStartedAt": null
+        },
+        {
+          "id": "science-technology-4-2",
+          "name": "Indian Space Programme: ISRO Missions, IN-SPACe & Space Policy",
+          "examType": "both",
+          "status": "not-started",
+          "createdAt": "2026-12-06",
+          "notes": "Topic 4.2 | Layer 4: SPACE | PDF page 10",
+          "source": {
+            "document": "SCIENCE_AND_TECHNOLOGY/UPSC_Science_Technology_Topic_Architecture.pdf",
+            "code": "4.2",
+            "name": "Indian Space Programme: ISRO Missions, IN-SPACe & Space Policy",
+            "page": 10,
+            "layerNumber": 4,
+            "layerName": "SPACE"
+          },
+          "sheet": {
+            "front": false,
+            "back": false
+          },
+          "blurtPct": null,
+          "retrievals": [],
+          "parkedReason": null,
+          "noteUrl": null,
+          "mainsReady": null,
+          "practice": [],
+          "links": [],
+          "relatedTopicIds": [],
+          "prerequisiteIds": [],
+          "learningSeconds": 0,
+          "timerStartedAt": null
+        },
+        {
+          "id": "science-technology-5-1",
+          "name": "Nuclear Technology & India's Nuclear Programme",
+          "examType": "both",
+          "status": "not-started",
+          "createdAt": "2026-12-06",
+          "notes": "Topic 5.1 | Layer 5: ENERGY AND MATERIALS TECHNOLOGY | PDF page 11",
+          "source": {
+            "document": "SCIENCE_AND_TECHNOLOGY/UPSC_Science_Technology_Topic_Architecture.pdf",
+            "code": "5.1",
+            "name": "Nuclear Technology & India's Nuclear Programme",
+            "page": 11,
+            "layerNumber": 5,
+            "layerName": "ENERGY AND MATERIALS TECHNOLOGY"
+          },
+          "sheet": {
+            "front": false,
+            "back": false
+          },
+          "blurtPct": null,
+          "retrievals": [],
+          "parkedReason": null,
+          "noteUrl": null,
+          "mainsReady": null,
+          "practice": [],
+          "links": [],
+          "relatedTopicIds": [],
+          "prerequisiteIds": [],
+          "learningSeconds": 0,
+          "timerStartedAt": null
+        },
+        {
+          "id": "science-technology-5-2",
+          "name": "Green Hydrogen, Batteries, EVs & New Materials (Nanotech, Graphene)",
+          "examType": "both",
+          "status": "not-started",
+          "createdAt": "2026-12-06",
+          "notes": "Topic 5.2 | Layer 5: ENERGY AND MATERIALS TECHNOLOGY | PDF page 12",
+          "source": {
+            "document": "SCIENCE_AND_TECHNOLOGY/UPSC_Science_Technology_Topic_Architecture.pdf",
+            "code": "5.2",
+            "name": "Green Hydrogen, Batteries, EVs & New Materials (Nanotech, Graphene)",
+            "page": 12,
+            "layerNumber": 5,
+            "layerName": "ENERGY AND MATERIALS TECHNOLOGY"
+          },
+          "sheet": {
+            "front": false,
+            "back": false
+          },
+          "blurtPct": null,
+          "retrievals": [],
+          "parkedReason": null,
+          "noteUrl": null,
+          "mainsReady": null,
+          "practice": [],
+          "links": [],
+          "relatedTopicIds": [],
+          "prerequisiteIds": [],
+          "learningSeconds": 0,
+          "timerStartedAt": null
+        },
+        {
+          "id": "science-technology-6-1",
+          "name": "Defence Technology: Missiles, Drones & Indigenisation",
+          "examType": "both",
+          "status": "not-started",
+          "createdAt": "2026-12-06",
+          "notes": "Topic 6.1 | Layer 6: DEFENCE, IPR AND POLICY | PDF page 13",
+          "source": {
+            "document": "SCIENCE_AND_TECHNOLOGY/UPSC_Science_Technology_Topic_Architecture.pdf",
+            "code": "6.1",
+            "name": "Defence Technology: Missiles, Drones & Indigenisation",
+            "page": 13,
+            "layerNumber": 6,
+            "layerName": "DEFENCE, IPR AND POLICY"
+          },
+          "sheet": {
+            "front": false,
+            "back": false
+          },
+          "blurtPct": null,
+          "retrievals": [],
+          "parkedReason": null,
+          "noteUrl": null,
+          "mainsReady": null,
+          "practice": [],
+          "links": [],
+          "relatedTopicIds": [],
+          "prerequisiteIds": [],
+          "learningSeconds": 0,
+          "timerStartedAt": null
+        },
+        {
+          "id": "science-technology-6-2",
+          "name": "Intellectual Property Rights, S&T Policy, Institutions & Missions",
+          "examType": "both",
+          "status": "not-started",
+          "createdAt": "2026-12-06",
+          "notes": "Topic 6.2 | Layer 6: DEFENCE, IPR AND POLICY | PDF page 13",
+          "source": {
+            "document": "SCIENCE_AND_TECHNOLOGY/UPSC_Science_Technology_Topic_Architecture.pdf",
+            "code": "6.2",
+            "name": "Intellectual Property Rights, S&T Policy, Institutions & Missions",
+            "page": 13,
+            "layerNumber": 6,
+            "layerName": "DEFENCE, IPR AND POLICY"
+          },
+          "sheet": {
+            "front": false,
+            "back": false
+          },
+          "blurtPct": null,
+          "retrievals": [],
+          "parkedReason": null,
+          "noteUrl": null,
+          "mainsReady": null,
+          "practice": [],
+          "links": [],
+          "relatedTopicIds": [],
+          "prerequisiteIds": [],
+          "learningSeconds": 0,
+          "timerStartedAt": null
+        },
+        {
+          "id": "science-technology-6-3",
+          "name": "Achievements of Indians in S&T & Indigenisation of Technology",
+          "examType": "mains",
+          "status": "not-started",
+          "createdAt": "2026-12-06",
+          "notes": "Topic 6.3 | Layer 6: DEFENCE, IPR AND POLICY | PDF page 14",
+          "source": {
+            "document": "SCIENCE_AND_TECHNOLOGY/UPSC_Science_Technology_Topic_Architecture.pdf",
+            "code": "6.3",
+            "name": "Achievements of Indians in S&T & Indigenisation of Technology",
+            "page": 14,
+            "layerNumber": 6,
+            "layerName": "DEFENCE, IPR AND POLICY"
+          },
+          "sheet": {
+            "front": false,
+            "back": false
+          },
+          "blurtPct": null,
+          "retrievals": [],
+          "parkedReason": null,
+          "noteUrl": null,
+          "mainsReady": null,
+          "practice": [],
+          "links": [],
+          "relatedTopicIds": [],
+          "prerequisiteIds": [],
+          "learningSeconds": 0,
+          "timerStartedAt": null
+        }
+      ],
+      "resources": [
+        {
+          "tier": "foundation",
+          "title": "NCERT Science Classes 9-10, biology chapters only",
+          "scope": "Life-science gap only; skip for computing, space, energy, defence",
+          "reason": ""
+        },
+        {
+          "tier": "spine",
+          "title": "Ravi P. Agrahari, Courseware on Science & Technology, 9th ed. (McGraw Hill, 2025)",
+          "scope": "Topic chapters, then a one-page note: how it works + India's angle",
+          "reason": ""
+        },
+        {
+          "tier": "depth",
+          "title": "PIB (DST, MeitY, DBT, Space, Atomic Energy, IndiaAI), ISRO and IN-SPACe",
+          "scope": "Mission name, ministry, launch year, target, implementing body",
+          "reason": "The book ages fast; update India's angle from here"
+        }
+      ],
+      "notes": "Main numbered topics only, in source-document order.",
+      "stream": "gs",
+      "order": 8,
+      "budgetHours": 40,
+      "paper": "GS3",
+      "targetDate": "2028-03-14",
+      "mainsGate": false,
+      "ntfyTopic": ""
+    },
+    {
+      "id": "society-social-justice",
+      "name": "Indian Society and Social Justice",
+      "color": "#f97316",
+      "createdAt": "2026-12-06",
+      "sourceDocument": "INDIAN_SOCIETY/UPSC_Indian_Society_Social_Justice_Topic_Architecture.pdf",
+      "strategy": {
+        "profile": "society"
+      },
+      "topics": [
+        {
+          "id": "society-social-justice-1-1",
+          "name": "Salient Features of Indian Society & Diversity of India",
+          "examType": "both",
+          "status": "not-started",
+          "createdAt": "2026-12-06",
+          "notes": "Topic 1.1 | Layer 1: INDIAN SOCIETY (GS1) | PDF page 3",
+          "source": {
+            "document": "INDIAN_SOCIETY/UPSC_Indian_Society_Social_Justice_Topic_Architecture.pdf",
+            "code": "1.1",
+            "name": "Salient Features of Indian Society & Diversity of India",
+            "page": 3,
+            "layerNumber": 1,
+            "layerName": "INDIAN SOCIETY (GS1)"
+          },
+          "sheet": {
+            "front": false,
+            "back": false
+          },
+          "blurtPct": null,
+          "retrievals": [],
+          "parkedReason": null,
+          "noteUrl": null,
+          "mainsReady": null,
+          "practice": [],
+          "links": [],
+          "relatedTopicIds": [],
+          "prerequisiteIds": [],
+          "learningSeconds": 0,
+          "timerStartedAt": null
+        },
+        {
+          "id": "society-social-justice-1-2",
+          "name": "Role of Women, Women's Organisations & Gender Issues",
+          "examType": "both",
+          "status": "not-started",
+          "createdAt": "2026-12-06",
+          "notes": "Topic 1.2 | Layer 1: INDIAN SOCIETY (GS1) | PDF page 3",
+          "source": {
+            "document": "INDIAN_SOCIETY/UPSC_Indian_Society_Social_Justice_Topic_Architecture.pdf",
+            "code": "1.2",
+            "name": "Role of Women, Women's Organisations & Gender Issues",
+            "page": 3,
+            "layerNumber": 1,
+            "layerName": "INDIAN SOCIETY (GS1)"
+          },
+          "sheet": {
+            "front": false,
+            "back": false
+          },
+          "blurtPct": null,
+          "retrievals": [],
+          "parkedReason": null,
+          "noteUrl": null,
+          "mainsReady": null,
+          "practice": [],
+          "links": [],
+          "relatedTopicIds": [],
+          "prerequisiteIds": [],
+          "learningSeconds": 0,
+          "timerStartedAt": null
+        },
+        {
+          "id": "society-social-justice-1-3",
+          "name": "Population, Associated Issues & the Demographic Dividend",
+          "examType": "both",
+          "status": "not-started",
+          "createdAt": "2026-12-06",
+          "notes": "Topic 1.3 | Layer 1: INDIAN SOCIETY (GS1) | PDF page 4",
+          "source": {
+            "document": "INDIAN_SOCIETY/UPSC_Indian_Society_Social_Justice_Topic_Architecture.pdf",
+            "code": "1.3",
+            "name": "Population, Associated Issues & the Demographic Dividend",
+            "page": 4,
+            "layerNumber": 1,
+            "layerName": "INDIAN SOCIETY (GS1)"
+          },
+          "sheet": {
+            "front": false,
+            "back": false
+          },
+          "blurtPct": null,
+          "retrievals": [],
+          "parkedReason": null,
+          "noteUrl": null,
+          "mainsReady": null,
+          "practice": [],
+          "links": [],
+          "relatedTopicIds": [],
+          "prerequisiteIds": [],
+          "learningSeconds": 0,
+          "timerStartedAt": null
+        },
+        {
+          "id": "society-social-justice-1-4",
+          "name": "Poverty, Developmental Issues & Urbanisation: Problems and Remedies",
+          "examType": "both",
+          "status": "not-started",
+          "createdAt": "2026-12-06",
+          "notes": "Topic 1.4 | Layer 1: INDIAN SOCIETY (GS1) | PDF page 4",
+          "source": {
+            "document": "INDIAN_SOCIETY/UPSC_Indian_Society_Social_Justice_Topic_Architecture.pdf",
+            "code": "1.4",
+            "name": "Poverty, Developmental Issues & Urbanisation: Problems and Remedies",
+            "page": 4,
+            "layerNumber": 1,
+            "layerName": "INDIAN SOCIETY (GS1)"
+          },
+          "sheet": {
+            "front": false,
+            "back": false
+          },
+          "blurtPct": null,
+          "retrievals": [],
+          "parkedReason": null,
+          "noteUrl": null,
+          "mainsReady": null,
+          "practice": [],
+          "links": [],
+          "relatedTopicIds": [],
+          "prerequisiteIds": [],
+          "learningSeconds": 0,
+          "timerStartedAt": null
+        },
+        {
+          "id": "society-social-justice-1-5",
+          "name": "Effects of Globalisation on Indian Society",
+          "examType": "mains",
+          "status": "not-started",
+          "createdAt": "2026-12-06",
+          "notes": "Topic 1.5 | Layer 1: INDIAN SOCIETY (GS1) | PDF page 5",
+          "source": {
+            "document": "INDIAN_SOCIETY/UPSC_Indian_Society_Social_Justice_Topic_Architecture.pdf",
+            "code": "1.5",
+            "name": "Effects of Globalisation on Indian Society",
+            "page": 5,
+            "layerNumber": 1,
+            "layerName": "INDIAN SOCIETY (GS1)"
+          },
+          "sheet": {
+            "front": false,
+            "back": false
+          },
+          "blurtPct": null,
+          "retrievals": [],
+          "parkedReason": null,
+          "noteUrl": null,
+          "mainsReady": null,
+          "practice": [],
+          "links": [],
+          "relatedTopicIds": [],
+          "prerequisiteIds": [],
+          "learningSeconds": 0,
+          "timerStartedAt": null
+        },
+        {
+          "id": "society-social-justice-1-6",
+          "name": "Social Empowerment, Communalism, Regionalism & Secularism",
+          "examType": "mains",
+          "status": "not-started",
+          "createdAt": "2026-12-06",
+          "notes": "Topic 1.6 | Layer 1: INDIAN SOCIETY (GS1) | PDF page 5",
+          "source": {
+            "document": "INDIAN_SOCIETY/UPSC_Indian_Society_Social_Justice_Topic_Architecture.pdf",
+            "code": "1.6",
+            "name": "Social Empowerment, Communalism, Regionalism & Secularism",
+            "page": 5,
+            "layerNumber": 1,
+            "layerName": "INDIAN SOCIETY (GS1)"
+          },
+          "sheet": {
+            "front": false,
+            "back": false
+          },
+          "blurtPct": null,
+          "retrievals": [],
+          "parkedReason": null,
+          "noteUrl": null,
+          "mainsReady": null,
+          "practice": [],
+          "links": [],
+          "relatedTopicIds": [],
+          "prerequisiteIds": [],
+          "learningSeconds": 0,
+          "timerStartedAt": null
+        },
+        {
+          "id": "society-social-justice-2-1",
+          "name": "Vulnerable Sections: Schemes, Laws, Institutions & Bodies (SC/ST, Minorities, Disabled, Elderly, Children)",
+          "examType": "both",
+          "status": "not-started",
+          "createdAt": "2026-12-06",
+          "notes": "Topic 2.1 | Layer 2: SOCIAL JUSTICE (GS2) | PDF page 7",
+          "source": {
+            "document": "INDIAN_SOCIETY/UPSC_Indian_Society_Social_Justice_Topic_Architecture.pdf",
+            "code": "2.1",
+            "name": "Vulnerable Sections: Schemes, Laws, Institutions & Bodies (SC/ST, Minorities, Disabled, Elderly, Children)",
+            "page": 7,
+            "layerNumber": 2,
+            "layerName": "SOCIAL JUSTICE (GS2)"
+          },
+          "sheet": {
+            "front": false,
+            "back": false
+          },
+          "blurtPct": null,
+          "retrievals": [],
+          "parkedReason": null,
+          "noteUrl": null,
+          "mainsReady": null,
+          "practice": [],
+          "links": [],
+          "relatedTopicIds": [],
+          "prerequisiteIds": [],
+          "learningSeconds": 0,
+          "timerStartedAt": null
+        },
+        {
+          "id": "society-social-justice-2-2",
+          "name": "Health: Policy, Institutions & Human Resources",
+          "examType": "both",
+          "status": "not-started",
+          "createdAt": "2026-12-06",
+          "notes": "Topic 2.2 | Layer 2: SOCIAL JUSTICE (GS2) | PDF page 8",
+          "source": {
+            "document": "INDIAN_SOCIETY/UPSC_Indian_Society_Social_Justice_Topic_Architecture.pdf",
+            "code": "2.2",
+            "name": "Health: Policy, Institutions & Human Resources",
+            "page": 8,
+            "layerNumber": 2,
+            "layerName": "SOCIAL JUSTICE (GS2)"
+          },
+          "sheet": {
+            "front": false,
+            "back": false
+          },
+          "blurtPct": null,
+          "retrievals": [],
+          "parkedReason": null,
+          "noteUrl": null,
+          "mainsReady": null,
+          "practice": [],
+          "links": [],
+          "relatedTopicIds": [],
+          "prerequisiteIds": [],
+          "learningSeconds": 0,
+          "timerStartedAt": null
+        },
+        {
+          "id": "society-social-justice-2-3",
+          "name": "Education: NEP 2020, Institutions & Human Resources",
+          "examType": "both",
+          "status": "not-started",
+          "createdAt": "2026-12-06",
+          "notes": "Topic 2.3 | Layer 2: SOCIAL JUSTICE (GS2) | PDF page 8",
+          "source": {
+            "document": "INDIAN_SOCIETY/UPSC_Indian_Society_Social_Justice_Topic_Architecture.pdf",
+            "code": "2.3",
+            "name": "Education: NEP 2020, Institutions & Human Resources",
+            "page": 8,
+            "layerNumber": 2,
+            "layerName": "SOCIAL JUSTICE (GS2)"
+          },
+          "sheet": {
+            "front": false,
+            "back": false
+          },
+          "blurtPct": null,
+          "retrievals": [],
+          "parkedReason": null,
+          "noteUrl": null,
+          "mainsReady": null,
+          "practice": [],
+          "links": [],
+          "relatedTopicIds": [],
+          "prerequisiteIds": [],
+          "learningSeconds": 0,
+          "timerStartedAt": null
+        },
+        {
+          "id": "society-social-justice-2-4",
+          "name": "Hunger, Nutrition & Social Security",
+          "examType": "both",
+          "status": "not-started",
+          "createdAt": "2026-12-06",
+          "notes": "Topic 2.4 | Layer 2: SOCIAL JUSTICE (GS2) | PDF page 9",
+          "source": {
+            "document": "INDIAN_SOCIETY/UPSC_Indian_Society_Social_Justice_Topic_Architecture.pdf",
+            "code": "2.4",
+            "name": "Hunger, Nutrition & Social Security",
+            "page": 9,
+            "layerNumber": 2,
+            "layerName": "SOCIAL JUSTICE (GS2)"
+          },
+          "sheet": {
+            "front": false,
+            "back": false
+          },
+          "blurtPct": null,
+          "retrievals": [],
+          "parkedReason": null,
+          "noteUrl": null,
+          "mainsReady": null,
+          "practice": [],
+          "links": [],
+          "relatedTopicIds": [],
+          "prerequisiteIds": [],
+          "learningSeconds": 0,
+          "timerStartedAt": null
+        },
+        {
+          "id": "society-social-justice-2-5",
+          "name": "SHGs, NGOs, Civil Society & Development Processes",
+          "examType": "mains",
+          "status": "not-started",
+          "createdAt": "2026-12-06",
+          "notes": "Topic 2.5 | Layer 2: SOCIAL JUSTICE (GS2) | PDF page 9",
+          "source": {
+            "document": "INDIAN_SOCIETY/UPSC_Indian_Society_Social_Justice_Topic_Architecture.pdf",
+            "code": "2.5",
+            "name": "SHGs, NGOs, Civil Society & Development Processes",
+            "page": 9,
+            "layerNumber": 2,
+            "layerName": "SOCIAL JUSTICE (GS2)"
+          },
+          "sheet": {
+            "front": false,
+            "back": false
+          },
+          "blurtPct": null,
+          "retrievals": [],
+          "parkedReason": null,
+          "noteUrl": null,
+          "mainsReady": null,
+          "practice": [],
+          "links": [],
+          "relatedTopicIds": [],
+          "prerequisiteIds": [],
+          "learningSeconds": 0,
+          "timerStartedAt": null
+        }
+      ],
+      "resources": [
+        {
+          "tier": "foundation",
+          "title": "NCERT Class 12 Indian Society; NCERT Class 12 Politics in India since Independence",
+          "scope": "Concepts and institutions the current topic needs",
+          "reason": ""
+        },
+        {
+          "tier": "spine",
+          "title": "Sociology Paper 2 notes tagged GS1 (Society); India Year Book + ministry annual reports (Social Justice)",
+          "scope": "No new book for Society; one card per scheme for Social Justice",
+          "reason": ""
+        },
+        {
+          "tier": "depth",
+          "title": "2nd ARC, NITI Aayog, PRS; NFHS-6, PLFS, Census 2027",
+          "scope": "Frameworks and one dated fact per answer",
+          "reason": "Mains examples and scheme facts"
+        }
+      ],
+      "notes": "Main numbered topics only, in source-document order.",
+      "stream": "s2",
+      "order": 3,
+      "budgetHours": 35,
+      "paper": "GS1",
+      "targetDate": "2027-10-23",
+      "mainsGate": true,
+      "ntfyTopic": ""
+    },
+    {
+      "id": "ethics",
+      "name": "Ethics, Integrity and Aptitude",
+      "color": "#c084fc",
+      "createdAt": "2026-12-06",
+      "sourceDocument": "ETHICS/UPSC_Ethics_Integrity_Aptitude_Topic_Architecture.pdf",
+      "strategy": {
+        "profile": "ethics"
+      },
+      "topics": [
+        {
+          "id": "ethics-1-1",
+          "name": "Essence, Determinants, Consequences & Dimensions of Ethics",
+          "examType": "mains",
+          "status": "not-started",
+          "createdAt": "2026-12-06",
+          "notes": "Topic 1.1 | Layer 1: ETHICS AND HUMAN INTERFACE | PDF page 3",
+          "source": {
+            "document": "ETHICS/UPSC_Ethics_Integrity_Aptitude_Topic_Architecture.pdf",
+            "code": "1.1",
+            "name": "Essence, Determinants, Consequences & Dimensions of Ethics",
+            "page": 3,
+            "layerNumber": 1,
+            "layerName": "ETHICS AND HUMAN INTERFACE"
+          },
+          "sheet": {
+            "front": false,
+            "back": false
+          },
+          "blurtPct": null,
+          "retrievals": [],
+          "parkedReason": null,
+          "noteUrl": null,
+          "mainsReady": null,
+          "practice": [],
+          "links": [],
+          "relatedTopicIds": [],
+          "prerequisiteIds": [],
+          "learningSeconds": 0,
+          "timerStartedAt": null
+        },
+        {
+          "id": "ethics-1-2",
+          "name": "Ethics in Private & Public Relationships; Human Values and Their Inculcation",
+          "examType": "mains",
+          "status": "not-started",
+          "createdAt": "2026-12-06",
+          "notes": "Topic 1.2 | Layer 1: ETHICS AND HUMAN INTERFACE | PDF page 3",
+          "source": {
+            "document": "ETHICS/UPSC_Ethics_Integrity_Aptitude_Topic_Architecture.pdf",
+            "code": "1.2",
+            "name": "Ethics in Private & Public Relationships; Human Values and Their Inculcation",
+            "page": 3,
+            "layerNumber": 1,
+            "layerName": "ETHICS AND HUMAN INTERFACE"
+          },
+          "sheet": {
+            "front": false,
+            "back": false
+          },
+          "blurtPct": null,
+          "retrievals": [],
+          "parkedReason": null,
+          "noteUrl": null,
+          "mainsReady": null,
+          "practice": [],
+          "links": [],
+          "relatedTopicIds": [],
+          "prerequisiteIds": [],
+          "learningSeconds": 0,
+          "timerStartedAt": null
+        },
+        {
+          "id": "ethics-1-3",
+          "name": "Lessons from the Lives of Great Leaders, Reformers & Administrators",
+          "examType": "mains",
+          "status": "not-started",
+          "createdAt": "2026-12-06",
+          "notes": "Topic 1.3 | Layer 1: ETHICS AND HUMAN INTERFACE | PDF page 4",
+          "source": {
+            "document": "ETHICS/UPSC_Ethics_Integrity_Aptitude_Topic_Architecture.pdf",
+            "code": "1.3",
+            "name": "Lessons from the Lives of Great Leaders, Reformers & Administrators",
+            "page": 4,
+            "layerNumber": 1,
+            "layerName": "ETHICS AND HUMAN INTERFACE"
+          },
+          "sheet": {
+            "front": false,
+            "back": false
+          },
+          "blurtPct": null,
+          "retrievals": [],
+          "parkedReason": null,
+          "noteUrl": null,
+          "mainsReady": null,
+          "practice": [],
+          "links": [],
+          "relatedTopicIds": [],
+          "prerequisiteIds": [],
+          "learningSeconds": 0,
+          "timerStartedAt": null
+        },
+        {
+          "id": "ethics-2-1",
+          "name": "Attitude: Content, Structure, Function; Moral & Political Attitudes; Social Influence & Persuasion",
+          "examType": "mains",
+          "status": "not-started",
+          "createdAt": "2026-12-06",
+          "notes": "Topic 2.1 | Layer 2: ATTITUDE, APTITUDE AND EMOTIONAL INTELLIGENCE | PDF page 5",
+          "source": {
+            "document": "ETHICS/UPSC_Ethics_Integrity_Aptitude_Topic_Architecture.pdf",
+            "code": "2.1",
+            "name": "Attitude: Content, Structure, Function; Moral & Political Attitudes; Social Influence & Persuasion",
+            "page": 5,
+            "layerNumber": 2,
+            "layerName": "ATTITUDE, APTITUDE AND EMOTIONAL INTELLIGENCE"
+          },
+          "sheet": {
+            "front": false,
+            "back": false
+          },
+          "blurtPct": null,
+          "retrievals": [],
+          "parkedReason": null,
+          "noteUrl": null,
+          "mainsReady": null,
+          "practice": [],
+          "links": [],
+          "relatedTopicIds": [],
+          "prerequisiteIds": [],
+          "learningSeconds": 0,
+          "timerStartedAt": null
+        },
+        {
+          "id": "ethics-2-2",
+          "name": "Aptitude & Foundational Values for Civil Service",
+          "examType": "mains",
+          "status": "not-started",
+          "createdAt": "2026-12-06",
+          "notes": "Topic 2.2 | Layer 2: ATTITUDE, APTITUDE AND EMOTIONAL INTELLIGENCE | PDF page 5",
+          "source": {
+            "document": "ETHICS/UPSC_Ethics_Integrity_Aptitude_Topic_Architecture.pdf",
+            "code": "2.2",
+            "name": "Aptitude & Foundational Values for Civil Service",
+            "page": 5,
+            "layerNumber": 2,
+            "layerName": "ATTITUDE, APTITUDE AND EMOTIONAL INTELLIGENCE"
+          },
+          "sheet": {
+            "front": false,
+            "back": false
+          },
+          "blurtPct": null,
+          "retrievals": [],
+          "parkedReason": null,
+          "noteUrl": null,
+          "mainsReady": null,
+          "practice": [],
+          "links": [],
+          "relatedTopicIds": [],
+          "prerequisiteIds": [],
+          "learningSeconds": 0,
+          "timerStartedAt": null
+        },
+        {
+          "id": "ethics-2-3",
+          "name": "Emotional Intelligence: Concepts & Use in Administration",
+          "examType": "mains",
+          "status": "not-started",
+          "createdAt": "2026-12-06",
+          "notes": "Topic 2.3 | Layer 2: ATTITUDE, APTITUDE AND EMOTIONAL INTELLIGENCE | PDF page 6",
+          "source": {
+            "document": "ETHICS/UPSC_Ethics_Integrity_Aptitude_Topic_Architecture.pdf",
+            "code": "2.3",
+            "name": "Emotional Intelligence: Concepts & Use in Administration",
+            "page": 6,
+            "layerNumber": 2,
+            "layerName": "ATTITUDE, APTITUDE AND EMOTIONAL INTELLIGENCE"
+          },
+          "sheet": {
+            "front": false,
+            "back": false
+          },
+          "blurtPct": null,
+          "retrievals": [],
+          "parkedReason": null,
+          "noteUrl": null,
+          "mainsReady": null,
+          "practice": [],
+          "links": [],
+          "relatedTopicIds": [],
+          "prerequisiteIds": [],
+          "learningSeconds": 0,
+          "timerStartedAt": null
+        },
+        {
+          "id": "ethics-3-1",
+          "name": "Indian Moral Thinkers: Buddha, Kautilya, Gandhi, Vivekananda, Ambedkar & Others",
+          "examType": "mains",
+          "status": "not-started",
+          "createdAt": "2026-12-06",
+          "notes": "Topic 3.1 | Layer 3: MORAL THINKERS | PDF page 7",
+          "source": {
+            "document": "ETHICS/UPSC_Ethics_Integrity_Aptitude_Topic_Architecture.pdf",
+            "code": "3.1",
+            "name": "Indian Moral Thinkers: Buddha, Kautilya, Gandhi, Vivekananda, Ambedkar & Others",
+            "page": 7,
+            "layerNumber": 3,
+            "layerName": "MORAL THINKERS"
+          },
+          "sheet": {
+            "front": false,
+            "back": false
+          },
+          "blurtPct": null,
+          "retrievals": [],
+          "parkedReason": null,
+          "noteUrl": null,
+          "mainsReady": null,
+          "practice": [],
+          "links": [],
+          "relatedTopicIds": [],
+          "prerequisiteIds": [],
+          "learningSeconds": 0,
+          "timerStartedAt": null
+        },
+        {
+          "id": "ethics-3-2",
+          "name": "Western Ethical Theories: Utilitarianism, Kant, Rawls & Virtue Ethics",
+          "examType": "mains",
+          "status": "not-started",
+          "createdAt": "2026-12-06",
+          "notes": "Topic 3.2 | Layer 3: MORAL THINKERS | PDF page 7",
+          "source": {
+            "document": "ETHICS/UPSC_Ethics_Integrity_Aptitude_Topic_Architecture.pdf",
+            "code": "3.2",
+            "name": "Western Ethical Theories: Utilitarianism, Kant, Rawls & Virtue Ethics",
+            "page": 7,
+            "layerNumber": 3,
+            "layerName": "MORAL THINKERS"
+          },
+          "sheet": {
+            "front": false,
+            "back": false
+          },
+          "blurtPct": null,
+          "retrievals": [],
+          "parkedReason": null,
+          "noteUrl": null,
+          "mainsReady": null,
+          "practice": [],
+          "links": [],
+          "relatedTopicIds": [],
+          "prerequisiteIds": [],
+          "learningSeconds": 0,
+          "timerStartedAt": null
+        },
+        {
+          "id": "ethics-4-1",
+          "name": "Public Service Values: Status, Problems & Ethical Dilemmas in Government",
+          "examType": "mains",
+          "status": "not-started",
+          "createdAt": "2026-12-06",
+          "notes": "Topic 4.1 | Layer 4: ETHICS IN PUBLIC ADMINISTRATION | PDF page 9",
+          "source": {
+            "document": "ETHICS/UPSC_Ethics_Integrity_Aptitude_Topic_Architecture.pdf",
+            "code": "4.1",
+            "name": "Public Service Values: Status, Problems & Ethical Dilemmas in Government",
+            "page": 9,
+            "layerNumber": 4,
+            "layerName": "ETHICS IN PUBLIC ADMINISTRATION"
+          },
+          "sheet": {
+            "front": false,
+            "back": false
+          },
+          "blurtPct": null,
+          "retrievals": [],
+          "parkedReason": null,
+          "noteUrl": null,
+          "mainsReady": null,
+          "practice": [],
+          "links": [],
+          "relatedTopicIds": [],
+          "prerequisiteIds": [],
+          "learningSeconds": 0,
+          "timerStartedAt": null
+        },
+        {
+          "id": "ethics-4-2",
+          "name": "Laws, Rules, Regulations & Conscience; Accountability & Ethical Governance",
+          "examType": "mains",
+          "status": "not-started",
+          "createdAt": "2026-12-06",
+          "notes": "Topic 4.2 | Layer 4: ETHICS IN PUBLIC ADMINISTRATION | PDF page 9",
+          "source": {
+            "document": "ETHICS/UPSC_Ethics_Integrity_Aptitude_Topic_Architecture.pdf",
+            "code": "4.2",
+            "name": "Laws, Rules, Regulations & Conscience; Accountability & Ethical Governance",
+            "page": 9,
+            "layerNumber": 4,
+            "layerName": "ETHICS IN PUBLIC ADMINISTRATION"
+          },
+          "sheet": {
+            "front": false,
+            "back": false
+          },
+          "blurtPct": null,
+          "retrievals": [],
+          "parkedReason": null,
+          "noteUrl": null,
+          "mainsReady": null,
+          "practice": [],
+          "links": [],
+          "relatedTopicIds": [],
+          "prerequisiteIds": [],
+          "learningSeconds": 0,
+          "timerStartedAt": null
+        },
+        {
+          "id": "ethics-4-3",
+          "name": "Ethics in International Relations & Funding; Corporate Governance",
+          "examType": "mains",
+          "status": "not-started",
+          "createdAt": "2026-12-06",
+          "notes": "Topic 4.3 | Layer 4: ETHICS IN PUBLIC ADMINISTRATION | PDF page 10",
+          "source": {
+            "document": "ETHICS/UPSC_Ethics_Integrity_Aptitude_Topic_Architecture.pdf",
+            "code": "4.3",
+            "name": "Ethics in International Relations & Funding; Corporate Governance",
+            "page": 10,
+            "layerNumber": 4,
+            "layerName": "ETHICS IN PUBLIC ADMINISTRATION"
+          },
+          "sheet": {
+            "front": false,
+            "back": false
+          },
+          "blurtPct": null,
+          "retrievals": [],
+          "parkedReason": null,
+          "noteUrl": null,
+          "mainsReady": null,
+          "practice": [],
+          "links": [],
+          "relatedTopicIds": [],
+          "prerequisiteIds": [],
+          "learningSeconds": 0,
+          "timerStartedAt": null
+        },
+        {
+          "id": "ethics-5-1",
+          "name": "Concept of Public Service; Philosophical Basis of Governance & Probity; Information Sharing & RTI",
+          "examType": "mains",
+          "status": "not-started",
+          "createdAt": "2026-12-06",
+          "notes": "Topic 5.1 | Layer 5: PROBITY IN GOVERNANCE | PDF page 11",
+          "source": {
+            "document": "ETHICS/UPSC_Ethics_Integrity_Aptitude_Topic_Architecture.pdf",
+            "code": "5.1",
+            "name": "Concept of Public Service; Philosophical Basis of Governance & Probity; Information Sharing & RTI",
+            "page": 11,
+            "layerNumber": 5,
+            "layerName": "PROBITY IN GOVERNANCE"
+          },
+          "sheet": {
+            "front": false,
+            "back": false
+          },
+          "blurtPct": null,
+          "retrievals": [],
+          "parkedReason": null,
+          "noteUrl": null,
+          "mainsReady": null,
+          "practice": [],
+          "links": [],
+          "relatedTopicIds": [],
+          "prerequisiteIds": [],
+          "learningSeconds": 0,
+          "timerStartedAt": null
+        },
+        {
+          "id": "ethics-5-2",
+          "name": "Codes of Ethics, Codes of Conduct, Citizen's Charters & Work Culture",
+          "examType": "mains",
+          "status": "not-started",
+          "createdAt": "2026-12-06",
+          "notes": "Topic 5.2 | Layer 5: PROBITY IN GOVERNANCE | PDF page 11",
+          "source": {
+            "document": "ETHICS/UPSC_Ethics_Integrity_Aptitude_Topic_Architecture.pdf",
+            "code": "5.2",
+            "name": "Codes of Ethics, Codes of Conduct, Citizen's Charters & Work Culture",
+            "page": 11,
+            "layerNumber": 5,
+            "layerName": "PROBITY IN GOVERNANCE"
+          },
+          "sheet": {
+            "front": false,
+            "back": false
+          },
+          "blurtPct": null,
+          "retrievals": [],
+          "parkedReason": null,
+          "noteUrl": null,
+          "mainsReady": null,
+          "practice": [],
+          "links": [],
+          "relatedTopicIds": [],
+          "prerequisiteIds": [],
+          "learningSeconds": 0,
+          "timerStartedAt": null
+        },
+        {
+          "id": "ethics-5-3",
+          "name": "Quality of Service Delivery, Use of Public Funds & Challenges of Corruption",
+          "examType": "mains",
+          "status": "not-started",
+          "createdAt": "2026-12-06",
+          "notes": "Topic 5.3 | Layer 5: PROBITY IN GOVERNANCE | PDF page 12",
+          "source": {
+            "document": "ETHICS/UPSC_Ethics_Integrity_Aptitude_Topic_Architecture.pdf",
+            "code": "5.3",
+            "name": "Quality of Service Delivery, Use of Public Funds & Challenges of Corruption",
+            "page": 12,
+            "layerNumber": 5,
+            "layerName": "PROBITY IN GOVERNANCE"
+          },
+          "sheet": {
+            "front": false,
+            "back": false
+          },
+          "blurtPct": null,
+          "retrievals": [],
+          "parkedReason": null,
+          "noteUrl": null,
+          "mainsReady": null,
+          "practice": [],
+          "links": [],
+          "relatedTopicIds": [],
+          "prerequisiteIds": [],
+          "learningSeconds": 0,
+          "timerStartedAt": null
+        },
+        {
+          "id": "ethics-6-1",
+          "name": "Case Study Method: Frameworks, Stakeholders & Options",
+          "examType": "mains",
+          "status": "not-started",
+          "createdAt": "2026-12-06",
+          "notes": "Topic 6.1 | Layer 6: CASE STUDIES | PDF page 13",
+          "source": {
+            "document": "ETHICS/UPSC_Ethics_Integrity_Aptitude_Topic_Architecture.pdf",
+            "code": "6.1",
+            "name": "Case Study Method: Frameworks, Stakeholders & Options",
+            "page": 13,
+            "layerNumber": 6,
+            "layerName": "CASE STUDIES"
+          },
+          "sheet": {
+            "front": false,
+            "back": false
+          },
+          "blurtPct": null,
+          "retrievals": [],
+          "parkedReason": null,
+          "noteUrl": null,
+          "mainsReady": null,
+          "practice": [],
+          "links": [],
+          "relatedTopicIds": [],
+          "prerequisiteIds": [],
+          "learningSeconds": 0,
+          "timerStartedAt": null
+        },
+        {
+          "id": "ethics-6-2",
+          "name": "Emerging Ethics: AI, Data, Environment & Media",
+          "examType": "mains",
+          "status": "not-started",
+          "createdAt": "2026-12-06",
+          "notes": "Topic 6.2 | Layer 6: CASE STUDIES | PDF page 13",
+          "source": {
+            "document": "ETHICS/UPSC_Ethics_Integrity_Aptitude_Topic_Architecture.pdf",
+            "code": "6.2",
+            "name": "Emerging Ethics: AI, Data, Environment & Media",
+            "page": 13,
+            "layerNumber": 6,
+            "layerName": "CASE STUDIES"
+          },
+          "sheet": {
+            "front": false,
+            "back": false
+          },
+          "blurtPct": null,
+          "retrievals": [],
+          "parkedReason": null,
+          "noteUrl": null,
+          "mainsReady": null,
+          "practice": [],
+          "links": [],
+          "relatedTopicIds": [],
+          "prerequisiteIds": [],
+          "learningSeconds": 0,
+          "timerStartedAt": null
+        }
+      ],
+      "resources": [
+        {
+          "tier": "foundation",
+          "title": "Michael Sandel, Justice lectures (Harvard, free online)",
+          "scope": "Only where a moral theory is involved",
+          "reason": ""
+        },
+        {
+          "tier": "spine",
+          "title": "Niraj Kumar, Lexicon (or Subba Rao & Roy Chowdhury, 9th ed., 2026) - pick one",
+          "scope": "Precise definitions for the current topic",
+          "reason": ""
+        },
+        {
+          "tier": "depth",
+          "title": "2nd ARC 4th Report, Ethics in Governance (summary); AI and technology ethics cases",
+          "scope": "Probity, accountability and tech-ethics cases",
+          "reason": "GS4 2026 had a predictive-policing biometric case"
+        }
+      ],
+      "notes": "Main numbered topics only, in source-document order.",
+      "stream": "s2",
+      "order": 4,
+      "budgetHours": 60,
+      "paper": "GS4",
+      "targetDate": "2027-12-19",
+      "mainsGate": true,
+      "ntfyTopic": ""
+    },
+    {
+      "id": "internal-security",
+      "name": "Internal Security and Disaster Management",
+      "color": "#ef4444",
+      "createdAt": "2026-12-06",
+      "sourceDocument": "INTERNAL_SECURITY/UPSC_Internal_Security_Disaster_Management_Topic_Architecture.pdf",
+      "strategy": {
+        "profile": "security"
+      },
+      "topics": [
+        {
+          "id": "internal-security-1-1",
+          "name": "Development & the Spread of Extremism; Left-Wing Extremism",
+          "examType": "both",
+          "status": "not-started",
+          "createdAt": "2026-12-06",
+          "notes": "Topic 1.1 | Layer 1: INTERNAL SECURITY | PDF page 3",
+          "source": {
+            "document": "INTERNAL_SECURITY/UPSC_Internal_Security_Disaster_Management_Topic_Architecture.pdf",
+            "code": "1.1",
+            "name": "Development & the Spread of Extremism; Left-Wing Extremism",
+            "page": 3,
+            "layerNumber": 1,
+            "layerName": "INTERNAL SECURITY"
+          },
+          "sheet": {
+            "front": false,
+            "back": false
+          },
+          "blurtPct": null,
+          "retrievals": [],
+          "parkedReason": null,
+          "noteUrl": null,
+          "mainsReady": null,
+          "practice": [],
+          "links": [],
+          "relatedTopicIds": [],
+          "prerequisiteIds": [],
+          "learningSeconds": 0,
+          "timerStartedAt": null
+        },
+        {
+          "id": "internal-security-1-2",
+          "name": "Insurgency in the North-East and Jammu & Kashmir",
+          "examType": "both",
+          "status": "not-started",
+          "createdAt": "2026-12-06",
+          "notes": "Topic 1.2 | Layer 1: INTERNAL SECURITY | PDF page 4",
+          "source": {
+            "document": "INTERNAL_SECURITY/UPSC_Internal_Security_Disaster_Management_Topic_Architecture.pdf",
+            "code": "1.2",
+            "name": "Insurgency in the North-East and Jammu & Kashmir",
+            "page": 4,
+            "layerNumber": 1,
+            "layerName": "INTERNAL SECURITY"
+          },
+          "sheet": {
+            "front": false,
+            "back": false
+          },
+          "blurtPct": null,
+          "retrievals": [],
+          "parkedReason": null,
+          "noteUrl": null,
+          "mainsReady": null,
+          "practice": [],
+          "links": [],
+          "relatedTopicIds": [],
+          "prerequisiteIds": [],
+          "learningSeconds": 0,
+          "timerStartedAt": null
+        },
+        {
+          "id": "internal-security-1-3",
+          "name": "External State & Non-State Actors; Terrorism & Radicalisation",
+          "examType": "both",
+          "status": "not-started",
+          "createdAt": "2026-12-06",
+          "notes": "Topic 1.3 | Layer 1: INTERNAL SECURITY | PDF page 4",
+          "source": {
+            "document": "INTERNAL_SECURITY/UPSC_Internal_Security_Disaster_Management_Topic_Architecture.pdf",
+            "code": "1.3",
+            "name": "External State & Non-State Actors; Terrorism & Radicalisation",
+            "page": 4,
+            "layerNumber": 1,
+            "layerName": "INTERNAL SECURITY"
+          },
+          "sheet": {
+            "front": false,
+            "back": false
+          },
+          "blurtPct": null,
+          "retrievals": [],
+          "parkedReason": null,
+          "noteUrl": null,
+          "mainsReady": null,
+          "practice": [],
+          "links": [],
+          "relatedTopicIds": [],
+          "prerequisiteIds": [],
+          "learningSeconds": 0,
+          "timerStartedAt": null
+        },
+        {
+          "id": "internal-security-1-4",
+          "name": "Cyber Security, Communication Networks & Social Media",
+          "examType": "both",
+          "status": "not-started",
+          "createdAt": "2026-12-06",
+          "notes": "Topic 1.4 | Layer 1: INTERNAL SECURITY | PDF page 5",
+          "source": {
+            "document": "INTERNAL_SECURITY/UPSC_Internal_Security_Disaster_Management_Topic_Architecture.pdf",
+            "code": "1.4",
+            "name": "Cyber Security, Communication Networks & Social Media",
+            "page": 5,
+            "layerNumber": 1,
+            "layerName": "INTERNAL SECURITY"
+          },
+          "sheet": {
+            "front": false,
+            "back": false
+          },
+          "blurtPct": null,
+          "retrievals": [],
+          "parkedReason": null,
+          "noteUrl": null,
+          "mainsReady": null,
+          "practice": [],
+          "links": [],
+          "relatedTopicIds": [],
+          "prerequisiteIds": [],
+          "learningSeconds": 0,
+          "timerStartedAt": null
+        },
+        {
+          "id": "internal-security-1-5",
+          "name": "Money Laundering, Organised Crime & Terror Financing",
+          "examType": "both",
+          "status": "not-started",
+          "createdAt": "2026-12-06",
+          "notes": "Topic 1.5 | Layer 1: INTERNAL SECURITY | PDF page 5",
+          "source": {
+            "document": "INTERNAL_SECURITY/UPSC_Internal_Security_Disaster_Management_Topic_Architecture.pdf",
+            "code": "1.5",
+            "name": "Money Laundering, Organised Crime & Terror Financing",
+            "page": 5,
+            "layerNumber": 1,
+            "layerName": "INTERNAL SECURITY"
+          },
+          "sheet": {
+            "front": false,
+            "back": false
+          },
+          "blurtPct": null,
+          "retrievals": [],
+          "parkedReason": null,
+          "noteUrl": null,
+          "mainsReady": null,
+          "practice": [],
+          "links": [],
+          "relatedTopicIds": [],
+          "prerequisiteIds": [],
+          "learningSeconds": 0,
+          "timerStartedAt": null
+        },
+        {
+          "id": "internal-security-1-6",
+          "name": "Border Management & Coastal Security",
+          "examType": "both",
+          "status": "not-started",
+          "createdAt": "2026-12-06",
+          "notes": "Topic 1.6 | Layer 1: INTERNAL SECURITY | PDF page 6",
+          "source": {
+            "document": "INTERNAL_SECURITY/UPSC_Internal_Security_Disaster_Management_Topic_Architecture.pdf",
+            "code": "1.6",
+            "name": "Border Management & Coastal Security",
+            "page": 6,
+            "layerNumber": 1,
+            "layerName": "INTERNAL SECURITY"
+          },
+          "sheet": {
+            "front": false,
+            "back": false
+          },
+          "blurtPct": null,
+          "retrievals": [],
+          "parkedReason": null,
+          "noteUrl": null,
+          "mainsReady": null,
+          "practice": [],
+          "links": [],
+          "relatedTopicIds": [],
+          "prerequisiteIds": [],
+          "learningSeconds": 0,
+          "timerStartedAt": null
+        },
+        {
+          "id": "internal-security-1-7",
+          "name": "Security Forces, Agencies & Their Mandates; Security Laws (UAPA, AFSPA, NIA Act)",
+          "examType": "both",
+          "status": "not-started",
+          "createdAt": "2026-12-06",
+          "notes": "Topic 1.7 | Layer 1: INTERNAL SECURITY | PDF page 6",
+          "source": {
+            "document": "INTERNAL_SECURITY/UPSC_Internal_Security_Disaster_Management_Topic_Architecture.pdf",
+            "code": "1.7",
+            "name": "Security Forces, Agencies & Their Mandates; Security Laws (UAPA, AFSPA, NIA Act)",
+            "page": 6,
+            "layerNumber": 1,
+            "layerName": "INTERNAL SECURITY"
+          },
+          "sheet": {
+            "front": false,
+            "back": false
+          },
+          "blurtPct": null,
+          "retrievals": [],
+          "parkedReason": null,
+          "noteUrl": null,
+          "mainsReady": null,
+          "practice": [],
+          "links": [],
+          "relatedTopicIds": [],
+          "prerequisiteIds": [],
+          "learningSeconds": 0,
+          "timerStartedAt": null
+        },
+        {
+          "id": "internal-security-2-1",
+          "name": "Disaster Management Framework: DM Act, NDMA, NDRF & the Sendai Framework",
+          "examType": "both",
+          "status": "not-started",
+          "createdAt": "2026-12-06",
+          "notes": "Topic 2.1 | Layer 2: DISASTER MANAGEMENT | PDF page 7",
+          "source": {
+            "document": "INTERNAL_SECURITY/UPSC_Internal_Security_Disaster_Management_Topic_Architecture.pdf",
+            "code": "2.1",
+            "name": "Disaster Management Framework: DM Act, NDMA, NDRF & the Sendai Framework",
+            "page": 7,
+            "layerNumber": 2,
+            "layerName": "DISASTER MANAGEMENT"
+          },
+          "sheet": {
+            "front": false,
+            "back": false
+          },
+          "blurtPct": null,
+          "retrievals": [],
+          "parkedReason": null,
+          "noteUrl": null,
+          "mainsReady": null,
+          "practice": [],
+          "links": [],
+          "relatedTopicIds": [],
+          "prerequisiteIds": [],
+          "learningSeconds": 0,
+          "timerStartedAt": null
+        },
+        {
+          "id": "internal-security-2-2",
+          "name": "Disaster Types & Case Studies: Floods, Cyclones, Earthquakes, Heatwaves & Landslides",
+          "examType": "both",
+          "status": "not-started",
+          "createdAt": "2026-12-06",
+          "notes": "Topic 2.2 | Layer 2: DISASTER MANAGEMENT | PDF page 8",
+          "source": {
+            "document": "INTERNAL_SECURITY/UPSC_Internal_Security_Disaster_Management_Topic_Architecture.pdf",
+            "code": "2.2",
+            "name": "Disaster Types & Case Studies: Floods, Cyclones, Earthquakes, Heatwaves & Landslides",
+            "page": 8,
+            "layerNumber": 2,
+            "layerName": "DISASTER MANAGEMENT"
+          },
+          "sheet": {
+            "front": false,
+            "back": false
+          },
+          "blurtPct": null,
+          "retrievals": [],
+          "parkedReason": null,
+          "noteUrl": null,
+          "mainsReady": null,
+          "practice": [],
+          "links": [],
+          "relatedTopicIds": [],
+          "prerequisiteIds": [],
+          "learningSeconds": 0,
+          "timerStartedAt": null
+        }
+      ],
+      "resources": [
+        {
+          "tier": "foundation",
+          "title": "Polity and Geography notes already read (Art. 370, Schedules, borders, hazards)",
+          "scope": "Only where the topic needs a base",
+          "reason": ""
+        },
+        {
+          "tier": "spine",
+          "title": "Ashok Kumar & Vipul Anekant, Challenges to Internal Security of India; NDMA guidelines + NDMP",
+          "scope": "Security chapters; disaster framework and hazard guidelines",
+          "reason": ""
+        },
+        {
+          "tier": "depth",
+          "title": "MHA annual report, FATF updates, PIB; Sendai Framework, 2nd ARC 3rd Report (summary)",
+          "scope": "Current numbers and Mains frameworks",
+          "reason": "Topics repeat: LWE, borders, cyber, money laundering, preparedness"
+        }
+      ],
+      "notes": "Main numbered topics only, in source-document order.",
+      "stream": "s2",
+      "order": 5,
+      "budgetHours": 30,
+      "paper": "GS3",
+      "targetDate": "2028-01-13",
+      "mainsGate": false,
+      "ntfyTopic": ""
+    },
+    {
+      "id": "world-post-independence",
+      "name": "World History and Post-Independence India",
+      "color": "#94a3b8",
+      "createdAt": "2026-12-06",
+      "sourceDocument": "WORLD_HISTORY/UPSC_World_History_Post_Independence_Topic_Architecture.pdf",
+      "strategy": {
+        "profile": "worldhistory"
+      },
+      "topics": [
+        {
+          "id": "world-post-independence-1-1",
+          "name": "Industrial Revolution & the Rise of Capitalism",
+          "examType": "mains",
+          "status": "not-started",
+          "createdAt": "2026-12-06",
+          "notes": "Topic 1.1 | Layer 1: WORLD HISTORY | PDF page 3",
+          "source": {
+            "document": "WORLD_HISTORY/UPSC_World_History_Post_Independence_Topic_Architecture.pdf",
+            "code": "1.1",
+            "name": "Industrial Revolution & the Rise of Capitalism",
+            "page": 3,
+            "layerNumber": 1,
+            "layerName": "WORLD HISTORY"
+          },
+          "sheet": {
+            "front": false,
+            "back": false
+          },
+          "blurtPct": null,
+          "retrievals": [],
+          "parkedReason": null,
+          "noteUrl": null,
+          "mainsReady": null,
+          "practice": [],
+          "links": [],
+          "relatedTopicIds": [],
+          "prerequisiteIds": [],
+          "learningSeconds": 0,
+          "timerStartedAt": null
+        },
+        {
+          "id": "world-post-independence-1-2",
+          "name": "American & French Revolutions; Nationalism in Europe",
+          "examType": "mains",
+          "status": "not-started",
+          "createdAt": "2026-12-06",
+          "notes": "Topic 1.2 | Layer 1: WORLD HISTORY | PDF page 3",
+          "source": {
+            "document": "WORLD_HISTORY/UPSC_World_History_Post_Independence_Topic_Architecture.pdf",
+            "code": "1.2",
+            "name": "American & French Revolutions; Nationalism in Europe",
+            "page": 3,
+            "layerNumber": 1,
+            "layerName": "WORLD HISTORY"
+          },
+          "sheet": {
+            "front": false,
+            "back": false
+          },
+          "blurtPct": null,
+          "retrievals": [],
+          "parkedReason": null,
+          "noteUrl": null,
+          "mainsReady": null,
+          "practice": [],
+          "links": [],
+          "relatedTopicIds": [],
+          "prerequisiteIds": [],
+          "learningSeconds": 0,
+          "timerStartedAt": null
+        },
+        {
+          "id": "world-post-independence-1-3",
+          "name": "Colonisation & Decolonisation in Asia and Africa",
+          "examType": "mains",
+          "status": "not-started",
+          "createdAt": "2026-12-06",
+          "notes": "Topic 1.3 | Layer 1: WORLD HISTORY | PDF page 4",
+          "source": {
+            "document": "WORLD_HISTORY/UPSC_World_History_Post_Independence_Topic_Architecture.pdf",
+            "code": "1.3",
+            "name": "Colonisation & Decolonisation in Asia and Africa",
+            "page": 4,
+            "layerNumber": 1,
+            "layerName": "WORLD HISTORY"
+          },
+          "sheet": {
+            "front": false,
+            "back": false
+          },
+          "blurtPct": null,
+          "retrievals": [],
+          "parkedReason": null,
+          "noteUrl": null,
+          "mainsReady": null,
+          "practice": [],
+          "links": [],
+          "relatedTopicIds": [],
+          "prerequisiteIds": [],
+          "learningSeconds": 0,
+          "timerStartedAt": null
+        },
+        {
+          "id": "world-post-independence-1-4",
+          "name": "World Wars & the Redrawal of National Boundaries",
+          "examType": "both",
+          "status": "not-started",
+          "createdAt": "2026-12-06",
+          "notes": "Topic 1.4 | Layer 1: WORLD HISTORY | PDF page 4",
+          "source": {
+            "document": "WORLD_HISTORY/UPSC_World_History_Post_Independence_Topic_Architecture.pdf",
+            "code": "1.4",
+            "name": "World Wars & the Redrawal of National Boundaries",
+            "page": 4,
+            "layerNumber": 1,
+            "layerName": "WORLD HISTORY"
+          },
+          "sheet": {
+            "front": false,
+            "back": false
+          },
+          "blurtPct": null,
+          "retrievals": [],
+          "parkedReason": null,
+          "noteUrl": null,
+          "mainsReady": null,
+          "practice": [],
+          "links": [],
+          "relatedTopicIds": [],
+          "prerequisiteIds": [],
+          "learningSeconds": 0,
+          "timerStartedAt": null
+        },
+        {
+          "id": "world-post-independence-1-5",
+          "name": "Political Philosophies: Communism, Capitalism, Socialism & Fascism",
+          "examType": "mains",
+          "status": "not-started",
+          "createdAt": "2026-12-06",
+          "notes": "Topic 1.5 | Layer 1: WORLD HISTORY | PDF page 5",
+          "source": {
+            "document": "WORLD_HISTORY/UPSC_World_History_Post_Independence_Topic_Architecture.pdf",
+            "code": "1.5",
+            "name": "Political Philosophies: Communism, Capitalism, Socialism & Fascism",
+            "page": 5,
+            "layerNumber": 1,
+            "layerName": "WORLD HISTORY"
+          },
+          "sheet": {
+            "front": false,
+            "back": false
+          },
+          "blurtPct": null,
+          "retrievals": [],
+          "parkedReason": null,
+          "noteUrl": null,
+          "mainsReady": null,
+          "practice": [],
+          "links": [],
+          "relatedTopicIds": [],
+          "prerequisiteIds": [],
+          "learningSeconds": 0,
+          "timerStartedAt": null
+        },
+        {
+          "id": "world-post-independence-1-6",
+          "name": "Russian & Chinese Revolutions, the Cold War & After",
+          "examType": "mains",
+          "status": "not-started",
+          "createdAt": "2026-12-06",
+          "notes": "Topic 1.6 | Layer 1: WORLD HISTORY | PDF page 5",
+          "source": {
+            "document": "WORLD_HISTORY/UPSC_World_History_Post_Independence_Topic_Architecture.pdf",
+            "code": "1.6",
+            "name": "Russian & Chinese Revolutions, the Cold War & After",
+            "page": 5,
+            "layerNumber": 1,
+            "layerName": "WORLD HISTORY"
+          },
+          "sheet": {
+            "front": false,
+            "back": false
+          },
+          "blurtPct": null,
+          "retrievals": [],
+          "parkedReason": null,
+          "noteUrl": null,
+          "mainsReady": null,
+          "practice": [],
+          "links": [],
+          "relatedTopicIds": [],
+          "prerequisiteIds": [],
+          "learningSeconds": 0,
+          "timerStartedAt": null
+        },
+        {
+          "id": "world-post-independence-2-1",
+          "name": "Integration of Princely States & Linguistic Reorganisation of States",
+          "examType": "both",
+          "status": "not-started",
+          "createdAt": "2026-12-06",
+          "notes": "Topic 2.1 | Layer 2: POST-INDEPENDENCE INDIA | PDF page 6",
+          "source": {
+            "document": "WORLD_HISTORY/UPSC_World_History_Post_Independence_Topic_Architecture.pdf",
+            "code": "2.1",
+            "name": "Integration of Princely States & Linguistic Reorganisation of States",
+            "page": 6,
+            "layerNumber": 2,
+            "layerName": "POST-INDEPENDENCE INDIA"
+          },
+          "sheet": {
+            "front": false,
+            "back": false
+          },
+          "blurtPct": null,
+          "retrievals": [],
+          "parkedReason": null,
+          "noteUrl": null,
+          "mainsReady": null,
+          "practice": [],
+          "links": [],
+          "relatedTopicIds": [],
+          "prerequisiteIds": [],
+          "learningSeconds": 0,
+          "timerStartedAt": null
+        },
+        {
+          "id": "world-post-independence-2-2",
+          "name": "Nehruvian Era: Planning, Foreign Policy & Institution Building",
+          "examType": "mains",
+          "status": "not-started",
+          "createdAt": "2026-12-06",
+          "notes": "Topic 2.2 | Layer 2: POST-INDEPENDENCE INDIA | PDF page 6",
+          "source": {
+            "document": "WORLD_HISTORY/UPSC_World_History_Post_Independence_Topic_Architecture.pdf",
+            "code": "2.2",
+            "name": "Nehruvian Era: Planning, Foreign Policy & Institution Building",
+            "page": 6,
+            "layerNumber": 2,
+            "layerName": "POST-INDEPENDENCE INDIA"
+          },
+          "sheet": {
+            "front": false,
+            "back": false
+          },
+          "blurtPct": null,
+          "retrievals": [],
+          "parkedReason": null,
+          "noteUrl": null,
+          "mainsReady": null,
+          "practice": [],
+          "links": [],
+          "relatedTopicIds": [],
+          "prerequisiteIds": [],
+          "learningSeconds": 0,
+          "timerStartedAt": null
+        },
+        {
+          "id": "world-post-independence-2-3",
+          "name": "Wars, the Emergency & Political Change, 1962–1991",
+          "examType": "mains",
+          "status": "not-started",
+          "createdAt": "2026-12-06",
+          "notes": "Topic 2.3 | Layer 2: POST-INDEPENDENCE INDIA | PDF page 7",
+          "source": {
+            "document": "WORLD_HISTORY/UPSC_World_History_Post_Independence_Topic_Architecture.pdf",
+            "code": "2.3",
+            "name": "Wars, the Emergency & Political Change, 1962–1991",
+            "page": 7,
+            "layerNumber": 2,
+            "layerName": "POST-INDEPENDENCE INDIA"
+          },
+          "sheet": {
+            "front": false,
+            "back": false
+          },
+          "blurtPct": null,
+          "retrievals": [],
+          "parkedReason": null,
+          "noteUrl": null,
+          "mainsReady": null,
+          "practice": [],
+          "links": [],
+          "relatedTopicIds": [],
+          "prerequisiteIds": [],
+          "learningSeconds": 0,
+          "timerStartedAt": null
+        },
+        {
+          "id": "world-post-independence-2-4",
+          "name": "Movements after Independence: Land Reform, Green Revolution, Tribal & Linguistic",
+          "examType": "mains",
+          "status": "not-started",
+          "createdAt": "2026-12-06",
+          "notes": "Topic 2.4 | Layer 2: POST-INDEPENDENCE INDIA | PDF page 7",
+          "source": {
+            "document": "WORLD_HISTORY/UPSC_World_History_Post_Independence_Topic_Architecture.pdf",
+            "code": "2.4",
+            "name": "Movements after Independence: Land Reform, Green Revolution, Tribal & Linguistic",
+            "page": 7,
+            "layerNumber": 2,
+            "layerName": "POST-INDEPENDENCE INDIA"
+          },
+          "sheet": {
+            "front": false,
+            "back": false
+          },
+          "blurtPct": null,
+          "retrievals": [],
+          "parkedReason": null,
+          "noteUrl": null,
+          "mainsReady": null,
+          "practice": [],
+          "links": [],
+          "relatedTopicIds": [],
+          "prerequisiteIds": [],
+          "learningSeconds": 0,
+          "timerStartedAt": null
+        }
+      ],
+      "resources": [
+        {
+          "tier": "foundation",
+          "title": "Old NCERT Class 9-10 history, Class 11 Themes in World History; NCERT Class 12 Politics in India since Independence",
+          "scope": "NCERT is enough for most world-history questions",
+          "reason": ""
+        },
+        {
+          "tier": "spine",
+          "title": "Bipan Chandra et al., India Since Independence (selected chapters)",
+          "scope": "Post-independence standard",
+          "reason": ""
+        },
+        {
+          "tier": "depth",
+          "title": "Norman Lowe, Mastering Modern World History (gaps only); Guha, India After Gandhi (examples only)",
+          "scope": "Only for a specific gap",
+          "reason": "Keep it light: one or two Mains questions a year"
+        }
+      ],
+      "notes": "Main numbered topics only, in source-document order.",
+      "stream": "s2",
+      "order": 6,
+      "budgetHours": 35,
+      "paper": "GS1",
+      "targetDate": "2028-02-20",
+      "mainsGate": false,
+      "ntfyTopic": ""
     }
   ],
   "settings": {
@@ -7061,10 +10441,11 @@
     ],
     "caCapDate": "2027-07-01",
     "caMagazineHours": 3,
-    "sundayReservedHours": 5,
-    "monthlyReviewHours": 4,
-    "quarterlyReviewHours": 5,
-    "reviewsFolderUrl": ""
+    "sundayReservedHours": 1.5,
+    "monthlyReviewHours": 3,
+    "quarterlyReviewHours": 4,
+    "reviewsFolderUrl": "",
+    "reviewMinWeeks": 6
   },
   "studyLogs": [],
   "version": 4,
@@ -7118,5 +10499,8 @@
   "repairs": [],
   "tests": [],
   "caNotes": [],
-  "caMonthsDone": []
+  "caMonthsDone": [],
+  "subjectBatches": [
+    "2026-12-new-subjects"
+  ]
 }
