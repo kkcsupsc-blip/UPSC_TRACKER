@@ -83,9 +83,12 @@ class RealDatabaseTests(unittest.TestCase):
     def test_database_shape(self):
         data = pyq.load()
         self.assertGreater(len(data["questions"]), 2000)
-        self.assertEqual(set(data["subjectsTagged"]), {"polity", "economy", "sociology-1"})
         seed = json.load(open(os.path.join(HERE, "data", "upsc_subjects_seed.json"), encoding="utf-8"))
-        known = {t["id"] for s in seed["subjects"] for t in s.get("topics", [])}
+        added = json.load(open(os.path.join(HERE, "data", "subject_additions_2026_12.json"), encoding="utf-8"))
+        subjects = seed["subjects"] + added["subjects"]
+        known = {t["id"] for s in subjects for t in s.get("topics", [])}
+        # every GS subject and both sociology papers have a heatmap
+        self.assertEqual(set(data["subjectsTagged"]), {s["id"] for s in subjects})
         ids = set()
         for q in data["questions"]:
             self.assertNotIn(q["id"], ids)
@@ -93,6 +96,10 @@ class RealDatabaseTests(unittest.TestCase):
             self.assertIn(q["exam"], ("prelims", "mains"))
             for topic_id in q["topicIds"]:
                 self.assertIn(topic_id, known)
+            if q["topicIds"]:
+                self.assertIn(q["subjectId"], {pyq.subject_of(t) for t in q["topicIds"]})
+        for subject in data["subjectsTagged"]:
+            self.assertTrue(any(q["topicIds"] for q in data["questions"] if q["subjectId"] == subject), subject)
         for subject in ("polity", "economy", "sociology-1"):
             self.assertTrue(any(w == "high" for w in pyq.weights(subject).values()), subject)
 
