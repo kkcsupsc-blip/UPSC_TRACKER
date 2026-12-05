@@ -91,11 +91,28 @@ class SnapshotTests(unittest.TestCase):
         self.assertIsNone(sunday["questionPlan"]["prelims"])
         self.assertEqual(sunday["questionPlan"]["mains"]["total"], 8)    # 4 learned topics x 2
 
-    def test_empty_week(self):
+    def test_empty_week_gets_pyq_warmup(self):
         snap = review.snapshot(seed(), "2026-12-13")
         self.assertEqual(snap["topics"], [])
-        self.assertIsNone(snap["questionPlan"]["prelims"])
-        self.assertEqual(snap["questionPlan"]["time"]["totalMinutes"], 0)
+        self.assertTrue(snap["summary"]["noProgress"])
+        plan = snap["questionPlan"]
+        self.assertEqual(plan["mode"], "pyq-warmup")
+        self.assertEqual(plan["prelims"]["total"], 15)
+        self.assertEqual(len(set(plan["prelims"]["pyqIds"])), 15)
+        streams = {c["stream"] for c in snap["fallbackTopics"]}
+        self.assertEqual(streams, {"gs", "s2"})
+        self.assertTrue(all(i["pyqId"] for i in plan["mains"]["items"]))
+        self.assertGreater(plan["time"]["totalMinutes"], 0)
+
+    def test_no_progress_with_earlier_topics_revises_them(self):
+        data = seed()
+        topic = learn(data, "polity", 0, "2026-12-08", [("2026-12-09", 80)])
+        snap = review.snapshot(data, "2027-01-10")                   # weekly, nothing touched since
+        self.assertTrue(snap["summary"]["noProgress"])
+        plan = snap["questionPlan"]
+        self.assertEqual(plan["mode"], "maintenance")
+        self.assertEqual(plan["prelims"]["total"], 5)              # no 15-question floor for one old topic
+        self.assertEqual(plan["prelims"]["perTopic"][0]["topicId"], topic["id"])
 
     def test_no_review_day(self):
         self.assertIsNone(review.snapshot(self.data, "2026-12-15")["cycle"])
