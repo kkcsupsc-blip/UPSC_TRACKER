@@ -697,7 +697,7 @@ RENDER.calendar = async () => {
     else {
       const mode = day.mode && day.mode !== 'normal' ? `<span class="mode-tag mode-${esc(day.mode)}">${esc(day.mode)}</span>` : '';
       lines = `${mode}${day.done ? `<div class="cal-line keep" style="color:var(--green)">✓ ${day.done} done</div>` : ''}${day.retrievals ? `<div class="cal-line keep">${day.retrievals} retrieval${day.retrievals > 1 ? 's' : ''}</div>` : ''}
-        ${(day.learning || []).map(n => `<div class="cal-line">▸ ${esc(n)}</div>`).join('')}${day.test ? `<div class="cal-line">✎ ${esc(day.test)}</div>` : ''}${day.reservedMinutes ? `<div class="cal-line">◇ Reserved ${fmtMins(day.reservedMinutes)}</div>` : ''}${day.guard ? '<div class="cal-line" style="color:var(--orange)">recovery</div>' : ''}`;
+        ${(day.learning || []).map(n => `<div class="cal-line">▸ ${esc(n)}</div>`).join('')}${day.test ? `<div class="cal-line">✎ ${esc(day.test)}</div>` : ''}${day.reservedMinutes ? `<div class="cal-line">◇ ${esc(day.reservedLabel || 'Reserved')} ${fmtMins(day.reservedMinutes)}</div>` : ''}${day.guard ? '<div class="cal-line" style="color:var(--orange)">recovery</div>' : ''}`;
     }
     cells.push(`<div class="cal-cell${day.date === r.today ? ' today' : ''}${day.past ? ' past' : ''}${day.date === calSelected ? ' selected' : ''}" data-action="cal-day" data-date="${day.date}">
       <div class="cal-num"><span>${num}</span></div>${lines}${marker}</div>`);
@@ -777,6 +777,60 @@ RENDER.tests = async () => {
         <td><button class="btn btn-sm btn-danger" data-action="delete-test" data-id="${esc(t.id)}">Delete</button></td></tr>`).join('') || '<tr><td colspan="7" class="muted">No tests yet.</td></tr>'}</tbody></table></div></div>`;
 };
 
+// ── Reviews ─────────────────────────────────────────────────────────────────
+let reviewDate = null;
+const BAND_CLASS = { weak: 'bad', shaky: 'warn', developing: 'warn', good: 'good', strong: 'good' };
+RENDER.reviews = async () => {
+  let r;
+  try { r = await api('/api/reviews' + (reviewDate ? `?date=${reviewDate}` : '')); } catch (e) { $('#reviews-body').innerHTML = `<div class="card">${esc(e.message)}</div>`; return; }
+  const s = r.snapshot;
+  const options = [...(r.next ? [r.next] : []), ...r.past].map(x => `<option value="${x.date}"${x.date === s.date ? ' selected' : ''}>${fmtDate(x.date)} · ${esc(x.label)}${x.part === 'prelims' ? ' (Prelims)' : x.part === 'mains' ? ' (Mains)' : ''}${r.next && x.date === r.next.date ? ' — next' : ''}</option>`).join('');
+  const papers = (r.papers || []).filter(p => p.date === s.date);
+  const head = `<div class="card"><div class="spread"><div><div class="card-title">${s.cycle ? esc(s.label) : 'No review on this day'}${s.part === 'prelims' ? ' · Prelims paper' : s.part === 'mains' ? ' · Mains paper' : ''}</div>
+      <div class="muted small">${fmtDate(s.date)}${s.window ? ` · covers ${fmtDate(s.window.from, false)} – ${fmtDate(s.window.to, false)}` : ''}${s.preview ? ' · <span class="chip warn" style="padding:1px 8px">preview: activity so far</span>' : ''}</div></div>
+      <select class="form-input" style="max-width:320px" data-review-pick>${options}</select></div>
+    ${papers.length ? `<div class="row" style="margin-top:10px">${papers.map(p => `<a class="btn btn-sm btn-primary" href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.title)}</a>`).join('')}</div>`
+      : `<div class="muted small" style="margin-top:8px">${s.preview ? 'The question paper and answer key appear here at 6 AM on the review day.' : 'No paper linked for this review yet.'}${r.folderUrl ? ` <a href="${esc(r.folderUrl)}" target="_blank" rel="noopener">Open the reviews folder</a>` : ''}</div>`}</div>`;
+  if (!s.cycle) { $('#reviews-body').innerHTML = head; return; }
+  const sum = s.summary, q = s.questionPlan, t = q.time;
+  const stages = Object.entries(sum.stagesReached).map(([k, v]) => `${esc(k)} ×${v}`).join(' · ') || '—';
+  const kpis = `<div class="kpis">
+      <div class="kpi"><span class="big">${sum.topicsTouched}</span><span class="muted small">topics touched</span></div>
+      <div class="kpi"><span class="big">${sum.learned}</span><span class="muted small">finished learning</span></div>
+      <div class="kpi"><span class="big">${sum.revisions}</span><span class="muted small">revisions done</span></div>
+      <div class="kpi"><span class="big">${fmtHours(sum.learningHours)}</span><span class="muted small">learning logged</span></div>
+      <div class="kpi"><span class="big">${sum.totalLearned}</span><span class="muted small">learned in total</span></div></div>
+    <div class="muted small" style="margin-top:8px">Stages done: ${stages}${sum.weakTopics.length ? ` · <span style="color:var(--orange)">weak: ${sum.weakTopics.map(esc).join(', ')}</span>` : ''}</div>`;
+  const row = c => {
+    const a = c.activity || {};
+    const did = [a.learnedOn ? `finished ${fmtDate(a.learnedOn, false)}` : '', a.learningMinutes ? `${fmtMins(a.learningMinutes)} learning` : '',
+      ...(a.stages || []).map(x => `${esc(x.stage || '?')} ${fmtDate(x.date, false)}${x.prelims ? ` (${x.prelims.correct}/${x.prelims.attempted})` : ''}${x.mains ? ` (Mains ${x.mains.marks}/${x.mains.maxMarks})` : ''}${x.outcome === 'reset' ? ' ↺' : ''}`),
+      a.mainsChecks ? 'Mains check' : '', a.extraPractice ? `${a.extraPractice} extra practice` : ''].filter(Boolean).join(' · ');
+    return `<tr><td>${esc(c.name)}<div class="muted small">${esc(c.subjectName)}</div></td><td class="small">${did || '—'}</td>
+      <td>${c.nextStage ? esc(c.nextStage) : '—'}${c.nextDue ? `<div class="muted small">due ${fmtDate(c.nextDue, false)}</div>` : ''}</td>
+      <td>${c.prelimsBand ? `<span class="chip ${BAND_CLASS[c.prelimsBand] || ''}">${esc(c.prelimsBand)}</span>` : '—'}</td>
+      <td>${c.mainsBand ? `<span class="chip ${BAND_CLASS[c.mainsBand] || ''}">${esc(c.mainsBand)}</span>` : '—'}${c.mainsReady ? ' ✓' : ''}</td>
+      <td>${c.weak ? '<span class="chip bad">weak</span>' : ''}</td></tr>`;
+  };
+  const topics = `<div class="card"><div class="card-title" style="margin-bottom:8px">Topics touched</div><div class="table-wrap"><table><thead><tr><th>Topic</th><th>What you did</th><th>Next stage</th><th>Prelims</th><th>Mains</th><th></th></tr></thead>
+    <tbody>${s.topics.map(row).join('') || '<tr><td colspan="6" class="muted">Nothing logged in this window yet.</td></tr>'}</tbody></table></div></div>`;
+  const pre = q.prelims, mains = q.mains;
+  const plan = `<div class="card"><div class="card-title" style="margin-bottom:8px">Question plan</div>
+    ${pre ? `<div class="spread small"><span><b>${pre.total}</b> Prelims MCQs</span><span class="muted">${pre.crossTopic.count ? `${pre.crossTopic.count} cross-topic` : ''}</span></div>
+      <ul class="item-steps">${pre.perTopic.map(x => `<li>${esc(x.topicName)}: ${x.count} <span class="muted">(${x.formats.map(f => f.replace(/-/g, ' ')).join(', ')})</span></li>`).join('')}
+      ${pre.olderTopics.length ? `<li>Earlier topics: ${pre.olderTopics.reduce((n, x) => n + x.count, 0)} across ${pre.olderTopics.length}</li>` : ''}
+      ${pre.crossTopic.pairs.map(x => `<li>Link: ${x.names.map(esc).join(' ↔ ')}</li>`).join('')}</ul>` : ''}
+    ${mains ? `<div class="spread small" style="margin-top:8px"><span><b>${mains.total}</b> Mains questions</span><span class="muted">${mains.totalMarks} marks</span></div>
+      <ul class="item-steps">${mains.items.map(x => `<li>${x.marks} marks · ${x.topicNames.map(esc).join(' ↔ ')}</li>`).join('')}</ul>` : ''}
+    ${!pre && !mains ? '<div class="muted small">No questions yet: nothing learned in this window.</div>' : ''}
+    <div class="kpis" style="margin-top:10px">
+      <div class="kpi"><span class="big">${fmtMins(t.sitMinutes)}</span><span class="muted small">sit the paper</span></div>
+      <div class="kpi"><span class="big">${fmtMins(t.analyseMinutes)}</span><span class="muted small">analyse</span></div>
+      <div class="kpi"><span class="big">${fmtMins(t.fixNotesMinutes)}</span><span class="muted small">fix notes</span></div></div></div>`;
+  $('#reviews-body').innerHTML = `${head}<div class="card">${kpis}</div><div class="grid-2">${topics}${plan}</div>`;
+  $('[data-review-pick]').addEventListener('change', e => { reviewDate = e.target.value; RENDER.reviews(); });
+};
+
 // ── Current affairs ─────────────────────────────────────────────────────────
 let caTags = [];
 RENDER.ca = async () => {
@@ -830,6 +884,9 @@ RENDER.settings = async () => {
           <div class="form-group"><label class="form-label">Weekday hours</label><input class="form-input" name="weekdayHours" type="number" step="0.25" min="0" max="16" value="${s.weekdayHours}"></div>
           <div class="form-group"><label class="form-label">Saturday / Sunday hours (each)</label><input class="form-input" name="weekendHours" type="number" step="0.25" min="0" max="16" value="${s.weekendHours}"></div>
           <div class="form-group"><label class="form-label">Sunday reserved hours</label><input class="form-input" name="sundayReservedHours" type="number" step="0.25" min="0" max="16" value="${s.sundayReservedHours ?? 5}"></div>
+          <div class="form-group"><label class="form-label">Monthly review (last Sat) hours</label><input class="form-input" name="monthlyReviewHours" type="number" step="0.25" min="0" max="16" value="${s.monthlyReviewHours ?? 4}"></div>
+          <div class="form-group"><label class="form-label">Quarterly review (last Sat) hours</label><input class="form-input" name="quarterlyReviewHours" type="number" step="0.25" min="0" max="16" value="${s.quarterlyReviewHours ?? 5}"></div>
+          <div class="form-group"><label class="form-label">Reviews folder link (Google Drive)</label><input class="form-input" name="reviewsFolderUrl" type="url" placeholder="https://drive.google.com/..." value="${esc(s.reviewsFolderUrl || '')}"></div>
           <div class="form-group"><label class="form-label">Reset week every N weeks</label><input class="form-input" name="resetEvery" type="number" min="0" max="52" value="${s.resetEvery}"></div>
         </div><div class="muted small" style="margin:8px 0">Lanes split automatically: weekdays 12.5% revision · 69% learning · 19% current affairs; Saturday 50/37.5/12.5; Sunday: the reserved hours come out first and the tracker plans nothing in them; the rest goes to the weekly test, then error log, learning and buffer if hours remain (0 = no reserved block).</div>
         <button class="btn btn-primary btn-sm">Save hours</button></form></div>
@@ -1211,7 +1268,7 @@ const FORMS = {
   },
   settings: async (form, f) => {
     const payload = {};
-    for (const key of ['weekdayHours', 'weekendHours', 'sundayReservedHours', 'resetEvery', 'lockDays', 'cutoffDays', 'guardDays', 'startDate', 'phase1End', 'mainsGateDate', 'splitSwitchDate', 'paperALanguage']) if (key in f) payload[key] = f[key];
+    for (const key of ['weekdayHours', 'weekendHours', 'sundayReservedHours', 'monthlyReviewHours', 'quarterlyReviewHours', 'reviewsFolderUrl', 'resetEvery', 'lockDays', 'cutoffDays', 'guardDays', 'startDate', 'phase1End', 'mainsGateDate', 'splitSwitchDate', 'paperALanguage']) if (key in f) payload[key] = f[key];
     if ('prelims' in f) { payload.examDates = { prelims: f.prelims, mains: f.mains }; payload.examDatesProvisional = f.examDatesProvisional; }
     if (await act(api('/api/settings', 'PUT', payload), 'Saved — the plan reflowed')) refresh();
   },

@@ -239,6 +239,11 @@ class ApiTests(unittest.TestCase):
         self.call("put", "/api/settings", {"sundayReservedHours": 3})
         self.assertEqual(self.call("get", "/api/settings")["settings"]["sundayReservedHours"], 3)
         self.call("put", "/api/settings", {"sundayReservedHours": 20}, status=400)
+        self.call("put", "/api/settings", {"reviewsFolderUrl": "ftp://nope"}, status=400)
+        self.call("put", "/api/settings", {"reviewsFolderUrl": "https://drive.google.com/drive/folders/x"})
+        reviews = self.call("get", "/api/reviews")
+        self.assertEqual(reviews["folderUrl"], "https://drive.google.com/drive/folders/x")
+        self.assertIn(reviews["snapshot"]["cycle"], (None, "weekly", "biweekly", "monthly", "quarterly"))
 
     def test_off_day_and_calendar(self):
         self.call("post", "/api/offdays/toggle", {"date": "2026-12-09"})

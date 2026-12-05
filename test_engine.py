@@ -284,10 +284,10 @@ class PlanTests(unittest.TestCase):
         self.assertEqual(gate["status"], "on-track")
 
     def test_projection_with_sunday_reserved_block(self):
-        # The reserve slows Stream 2 (Sunday was its learning day) but GS subjects and the gates stay on track.
+        # The Sunday reserve and the monthly-review Saturdays slow learning; the early subjects and both gates stay on track.
         projection = engine.build_plan(self.data, "2026-12-07")["projection"]
         by_id = {subject["id"]: subject for subject in projection["subjects"]}
-        for subject_id in ("polity", "economy", "geography", "environment", "modern-history"):
+        for subject_id in ("polity", "economy"):
             self.assertGreaterEqual(by_id[subject_id]["slackDays"], 0, subject_id)
         self.assertTrue(projection["pool"]["fits"])
         self.assertTrue(all(g["status"] == "on-track" for g in projection["gates"]))

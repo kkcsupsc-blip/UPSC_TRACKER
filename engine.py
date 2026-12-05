@@ -21,6 +21,9 @@ DEFAULT_SETTINGS = {
     "weekdayHours": 4,
     "weekendHours": 8,
     "sundayReservedHours": 5,   # set aside every Sunday for the user's own plan; no tracker work goes here
+    "monthlyReviewHours": 4,    # taken from the month's last Saturday for the monthly review's Prelims paper
+    "quarterlyReviewHours": 5,  # the same Saturday in Mar, Jun, Sep and Dec (quarterly review)
+    "reviewsFolderUrl": "",     # Google Drive folder with the review papers (shown on the Reviews page)
     "startDate": "2026-12-07",
     "examDates": {"prelims": "2028-05-28", "mains": "2028-08-25"},
     "examDatesProvisional": True,
@@ -84,6 +87,7 @@ LANE_LABELS = {
     "reserved": "Reserved block",
 }
 # Sunday lanes given up to the reserved block, first to last. The test or mock is kept longest.
+SATURDAY_DROP_ORDER = ("learn", "sweep", "ca", "rev")
 RESERVE_DROP_ORDER = ("buffer", "learn", "sweep", "errlog", "csat", "ca", "ethics", "review", "answers", "rev",
                       "essay", "test", "mock", "interview")
 
@@ -592,6 +596,11 @@ def day_lanes(data, day, settings=None, kd=None, ca_state=None):
         if reserved:
             result = _day_lanes(data, day, settings, kd, ca_state, base, weekday, weekend, phase, budget)
             return _reserve(result, reserved, budget)
+    if weekday == 5:
+        reserved = review_saturday_minutes(day, settings, budget)
+        if reserved:
+            result = _day_lanes(data, day, settings, kd, ca_state, base, weekday, weekend, phase, budget)
+            return {**_reserve(result, reserved, budget, SATURDAY_DROP_ORDER), "review": True}
     return _day_lanes(data, day, settings, kd, ca_state, base, weekday, weekend, phase, budget)
 
 
@@ -604,12 +613,26 @@ def sunday_reserved_minutes(settings, budget):
     return max(0, min(budget, int(round(hours * 60))))
 
 
-def _reserve(result, reserved, budget):
+def review_saturday_minutes(day, settings, budget):
+    """Minutes the monthly / quarterly review takes from the month's last Saturday (0 on other days)."""
+    import review  # local import: review builds on this module
+    info = review.review_cycle(day, settings)
+    if not info or info["part"] != "prelims":
+        return 0
+    key = "quarterlyReviewHours" if info["cycle"] == "quarterly" else "monthlyReviewHours"
+    try:
+        hours = float(settings.get(key, 0) or 0)
+    except (TypeError, ValueError):
+        hours = 0
+    return max(0, min(budget, int(round(hours * 60))))
+
+
+def _reserve(result, reserved, budget, order=RESERVE_DROP_ORDER):
     """Take `reserved` minutes out of a Sunday's lanes, dropping the least important lanes first."""
     lanes = dict(result["lanes"])
     # Time the day leaves unplanned (e.g. the short interview-phase days) is reserved first.
     need = max(0, reserved - max(0, budget - sum(lanes.values())))
-    for lane in RESERVE_DROP_ORDER + tuple(k for k in lanes if k not in RESERVE_DROP_ORDER):
+    for lane in tuple(order) + tuple(k for k in lanes if k not in order):
         if need <= 0:
             break
         take = min(lanes.get(lane, 0), need)
@@ -995,11 +1018,17 @@ def _fixed_items(plan, lanes, day, kd, sweep_subjects, sweep_cursor, data):
         else:
             add("ca", "Current affairs · UPSC Key", ["Indian Express UPSC Key + the day's news, syllabus-mapped",
                                                      "Paste useful links onto their topics (topic → + CA link)"])
+    import review  # local import: review builds on this module
+    slot = review.review_slots(day, settings_of(data)) if weekday in (5, 6) else None
     if lanes.get("test"):
         test = sunday_test(day, kd)
         maintenance = [i["topicName"] for i in items if i.get("lane") == "test" and i.get("topicName")]
-        add("test", test["title"], test["parts"] + ([f"Include: {', '.join(maintenance[:12])}"] if maintenance else []),
-            paper=test.get("paper"))
+        include = [f"Include: {', '.join(maintenance[:12])}"] if maintenance else []
+        if slot:
+            add("test", slot["title"], slot["steps"] + [f"This week's format: {test['title']}"] + include,
+                paper=test.get("paper"), review=slot["cycle"])
+        else:
+            add("test", test["title"], test["parts"] + include, paper=test.get("paper"))
     if lanes.get("errlog"):
         add("errlog", "Error log", ["Log every mistake from the test", "Classify: concept / memory / misreading / structure",
                                     "Each one becomes a 15-min repair"])
@@ -1025,9 +1054,20 @@ def _fixed_items(plan, lanes, day, kd, sweep_subjects, sweep_cursor, data):
     if lanes.get("interview"):
         add("interview", "Interview preparation", ["DAF bank questions", "2-minute verbal answers on current issues"])
     if plan.get("reservedMinutes"):
-        items.append({"lane": "reserved", "type": "reserved", "title": "Reserved block",
-                      "steps": ["Your own Sunday time: the tracker plans nothing here"],
-                      "minutes": plan["reservedMinutes"]})
+        if slot and weekday == 5:
+            title, steps = slot["title"], slot["steps"]
+        elif slot and slot["part"] == "mains":
+            title = "Reserved block"
+            steps = ["First: compare your Mains answers with the answer key and log the errors (about 1 h)",
+                     "Then fix the gaps in your OneNote pages (about 1 h)", "The rest is your own time"]
+        elif slot:
+            title = "Reserved block"
+            steps = ["First: fix your OneNote pages for every error from today's paper (about 45–60 min)",
+                     "The rest is your own time: the tracker plans nothing here"]
+        else:
+            title, steps = "Reserved block", ["Your own Sunday time: the tracker plans nothing here"]
+        items.append({"lane": "reserved", "type": "reserved", "title": title, "steps": steps,
+                      "minutes": plan["reservedMinutes"], "review": slot["cycle"] if slot else None})
     if lanes.get("buffer"):
         items.append({"lane": "buffer", "type": "fixed", "title": "Spillover buffer",
                       "steps": ["Finish anything missed this week", "If nothing was missed, this time is free"],

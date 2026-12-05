@@ -28,6 +28,7 @@ from werkzeug.security import check_password_hash, generate_password_hash
 from werkzeug.utils import secure_filename
 
 import engine
+import review
 
 IST = engine.IST
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -684,11 +685,69 @@ def api_calendar(year, month):
                                           for i in info["items"] if i["type"] in ("learning", "start", "slot")][:2],
                              "test": next((i["title"] for i in info["items"] if i["lane"] in ("test", "mock")), None),
                              "guard": any(info.get("guard", {}).values()),
-                             "reservedMinutes": info.get("reservedMinutes", 0)})
+                             "reservedMinutes": info.get("reservedMinutes", 0),
+                             "reservedLabel": next((review.CYCLE_LABELS[i["review"]] for i in info["items"]
+                                                    if i["lane"] == "reserved" and i.get("review") and engine.d(cursor).weekday() == 5), None)})
         cursor = engine.add_days(cursor, 1)
     markers = {kd[k]: label for k, label in (("cutoff", "Learning cutoff"), ("lock", "Hard Lock"), ("prelims", "Prelims"),
                                              ("mains", "Mains"), ("mainsGate", "Mains-ready gate"), ("start", "Foundation starts"))}
     return jsonify({"days": days, "today": day, "markers": markers})
+
+
+_REVIEW_INDEX_PATH = "reviews/index.json"
+_review_index_cache = {"at": 0.0, "value": None}
+
+
+def review_index():
+    """Links to the question papers, written by the scheduled review run to the data branch.
+
+    Only links live in git (the PDFs are in Google Drive). Cached for 10 minutes.
+    """
+    if time.time() - _review_index_cache["at"] < 600 and _review_index_cache["value"] is not None:
+        return _review_index_cache["value"]
+    value = {"papers": [], "folderUrl": None}
+    result = _gh_api(f"contents/{_REVIEW_INDEX_PATH}?ref={GITHUB_BRANCH}")
+    if result and "content" in result:
+        try:
+            stored = json.loads(base64.b64decode(result["content"]).decode("utf-8"))
+            value["folderUrl"] = stored.get("folderUrl") if str(stored.get("folderUrl") or "").startswith("https://") else None
+            for paper in stored.get("papers", []):
+                url = str(paper.get("url") or "")
+                if url.startswith("https://") and paper.get("date"):
+                    value["papers"].append({"date": str(paper["date"])[:10], "cycle": paper.get("cycle"),
+                                            "title": str(paper.get("title") or "Paper")[:80], "url": url})
+        except (ValueError, AttributeError):
+            pass
+    _review_index_cache.update(at=time.time(), value=value)
+    return value
+
+
+@app.route("/api/reviews")
+def api_reviews():
+    """Review snapshot: the requested review date, today's review, or a preview of the next one."""
+    data = load_data()
+    settings = engine.settings_of(data)
+    day = today()
+    upcoming = review.next_review(day, settings)
+    past, cursor = [], engine.add_days(day, -1)
+    for _ in range(120):
+        if len(past) >= 12:
+            break
+        found = review.review_cycle(cursor, settings)
+        if found:
+            past.append({**found, "date": cursor, "label": review.CYCLE_LABELS[found["cycle"]]})
+        cursor = engine.add_days(cursor, -1)
+    requested = request.args.get("date")
+    if requested:
+        requested = valid_date(requested, allow_future=True)
+    target = requested or (upcoming["date"] if upcoming else day)
+    snap = review.snapshot(data, target, today=day)
+    snap["preview"] = target > day or (target == day and not review.review_cycle(day, settings))
+    if upcoming:
+        upcoming["label"] = review.CYCLE_LABELS[upcoming["cycle"]]
+    index = review_index()
+    return jsonify({"today": day, "next": upcoming, "past": past, "snapshot": snap,
+                    "papers": index["papers"], "folderUrl": index["folderUrl"] or settings.get("reviewsFolderUrl") or None})
 
 
 @app.route("/api/calendar/day/<day>")
@@ -1490,6 +1549,15 @@ def api_save_settings():
         settings["weekendHours"] = number(payload["weekendHours"], "Weekend hours", 0, 16)
     if "sundayReservedHours" in payload:
         settings["sundayReservedHours"] = number(payload["sundayReservedHours"], "Sunday reserved hours", 0, 16)
+    if "monthlyReviewHours" in payload:
+        settings["monthlyReviewHours"] = number(payload["monthlyReviewHours"], "Monthly review hours (Saturday)", 0, 16)
+    if "quarterlyReviewHours" in payload:
+        settings["quarterlyReviewHours"] = number(payload["quarterlyReviewHours"], "Quarterly review hours (Saturday)", 0, 16)
+    if "reviewsFolderUrl" in payload:
+        url = str(payload["reviewsFolderUrl"] or "").strip()
+        if url and not url.startswith("https://"):
+            raise ApiError("The reviews folder link must start with https://")
+        settings["reviewsFolderUrl"] = url[:500]
     if "examDates" in payload:
         exams = payload["examDates"]
         prelims = valid_date(exams.get("prelims"), "Prelims date", allow_future=True)
