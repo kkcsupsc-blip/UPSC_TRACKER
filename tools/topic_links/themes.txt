@@ -1,0 +1,163 @@
+# Theme name: topics (prefix:code). Every pair inside a theme is linked.
+Making of the Constitution: pol:1.1 pol:1.4 mh:3.2 mh:9.1 wpi:2.1
+Secularism & communal harmony: pol:1.2 ssj:1.6 s2:6.2 s2:9.2 amc:3.3
+Constitutional values & ideologies: pol:1.3 pol:1.2 eth:5.1 wpi:1.5
+Citizenship, migration & diaspora: pol:1.5 ir:1.2 geo:9.1 ssj:1.3
+Rights & justice: pol:2.1 pol:8.7 eth:4.2 ssj:2.1 s2:10.1
+Welfare state & DPSP: pol:2.2 pol:10.6 eco:8.1 ssj:2.4 wpi:2.2 eth:3.1
+Duties & civic values: pol:2.3 eth:1.2 eth:2.2
+Amendments, Emergency & basic structure: pol:2.4 pol:11.2 pol:6.4 wpi:2.3
+Digital rights & cyber space: pol:2.5 st:3.1 is:1.4 eco:2.6 eth:6.2
+Artificial intelligence & new tech: st:3.2 eth:6.2 eco:2.6 pol:10.2 s2:11.2
+Accountability & anti-corruption: pol:3.7 pol:8.6 pol:10.1 eth:4.2 eth:5.3 is:1.5
+Transparency & citizen-centric service: pol:8.7 pol:10.3 eth:5.2 eth:5.3
+Governor, President's rule & federal tension: pol:4.1 pol:6.2 pol:6.4 wpi:2.3 pol:3.1
+Budget & Parliament's financial control: pol:3.5 pol:3.6 pol:8.2 eco:3.1
+Green justice: pol:5.3 pol:5.4 env:7.1 env:7.2
+Criminal justice & policing: pol:5.5 is:1.7 eth:4.2 ssj:1.2
+Fiscal federalism: pol:6.3 pol:8.3 eco:3.2 eco:3.3 eco:3.4
+Tribal India: pol:6.5 s2:6.1 mh:5.3 env:3.3 ssj:2.1 is:1.1
+The North-East: pol:6.5 is:1.2 ir:2.4 ir:3.1 geo:5.1
+Rural local government: pol:7.1 s2:10.2 s2:4.1 ssj:2.5
+Cities & urban governance: pol:7.2 geo:9.2 ssj:1.4 s2:2.2 eco:6.2 env:5.2
+Cooperatives & rural institutions: pol:7.3 eco:4.3 eco:4.7 ssj:2.5
+Caste & electoral politics: pol:9.1 pol:9.4 s2:9.1 s2:3.2 eth:2.1
+Electoral reform & political funding: pol:8.1 pol:9.2 pol:9.3 pol:9.5 pol:9.4 eth:5.1 is:1.5
+Civil services & bureaucracy: pol:8.4 pol:10.4 eth:2.2 eth:2.3 eth:4.1 eth:5.1 s1:2.3 mh:3.1
+Vulnerable sections & reservation: pol:8.5 pol:10.6 ssj:2.1 s2:10.1 s2:3.2
+Good governance & e-governance: pol:10.1 pol:10.2 eth:5.2 eco:2.5 st:3.1
+Government schemes & policy design: pol:10.5 eco:1.3 ssj:2.5 pol:10.6
+Civil society & pressure groups: pol:10.7 ssj:2.5 s1:5.3 s2:11.1 eth:4.3
+Health: pol:10.8 ssj:2.2 st:1.1 st:1.2 st:2.2 eco:8.3
+Education: ssj:2.3 pol:10.8 eco:8.3 s1:4.4 mh:5.2 eth:1.2
+Hunger & nutrition: ssj:2.4 eco:4.6 eco:8.1 pol:10.8 geo:8.3 mh:4.3
+Comparative constitutions & revolutions: pol:11.1 wpi:1.2 mh:3.2
+Languages & linguistic states: amc:6.2 pol:11.3 wpi:2.1 s2:9.2
+Economy basics & social science: eco:1.1 eco:1.2 s1:1.3
+Planning & development models: eco:1.3 wpi:2.2 s2:7.2 s1:5.2 eco:8.4
+1991 reforms & globalisation: eco:1.4 eco:5.1 eco:1.5 wpi:2.3 s2:7.2 ssj:1.5 ir:1.1
+Financial crime & regulation: eco:2.2 eco:2.4 is:1.5 eth:5.3
+Financial inclusion: eco:2.5 ssj:2.5 ssj:1.2 pol:10.2 st:3.1
+Land & agrarian structure: eco:4.1 mh:4.1 s2:4.2 wpi:2.4 geo:8.3
+Monsoon, water & cropping: eco:4.2 geo:6.1 geo:6.3 geo:8.3 geo:7.1
+GM crops & agri biotech: eco:4.3 st:2.1 st:2.2 env:2.4
+MSP, food security & WTO: eco:4.5 eco:4.6 eco:7.4 ssj:2.4
+Fisheries & the blue economy: eco:4.7 geo:3.3 env:4.2 pol:7.3
+Industrialisation: eco:5.1 eco:5.4 geo:8.2 mh:4.2 wpi:1.1 s1:4.3
+Labour, MSMEs & jobs: eco:5.2 eco:8.2 s1:4.3 ssj:1.4
+Public sector & Nehruvian institutions: eco:5.3 wpi:2.2 mh:9.2
+Energy security: eco:6.1 st:5.1 st:5.2 env:6.2 geo:8.1 ir:4.3
+Transport, corridors & connectivity: eco:6.2 eco:6.3 geo:9.4 ir:4.3 ir:3.1 is:1.6
+Trade & the global economy: eco:7.1 eco:7.2 eco:7.3 eco:7.4 ir:5.3 ir:5.2 geo:10.2
+Poverty & inequality: eco:8.1 ssj:1.4 s2:8.1 s1:4.2 pol:10.8 geo:9.3
+Population & demographic dividend: eco:8.2 eco:8.3 ssj:1.3 geo:9.1 s2:2.1
+Sustainable development & green growth: eco:8.4 env:8.1 env:6.2 st:5.2
+Earthquakes, volcanoes & the Himalaya: geo:1.1 geo:1.2 geo:5.1 is:2.2
+Rocks, minerals & critical minerals: geo:1.3 geo:8.1 geo:10.1 st:5.2
+Landforms & land degradation: geo:1.4 geo:1.5 geo:5.2 env:5.3 geo:4.2
+Atmosphere, weather & climate: geo:2.1 geo:2.2 geo:2.3 geo:2.4 env:6.1 env:5.1
+Cyclones, floods & heatwaves: geo:2.3 geo:6.1 geo:9.5 is:2.2 env:4.2
+Oceans & maritime security: geo:3.3 geo:3.2 ir:3.2 is:1.6 st:6.2
+Coasts & islands: geo:5.4 env:4.2 ir:3.2 is:1.6 ir:2.4
+Biomes & ecosystems: geo:4.1 geo:4.3 env:1.1 env:1.3 env:2.1
+Peninsula & the Western Ghats: geo:5.3 env:4.3 amc:3.2
+Himalayan borders & ecology: geo:5.1 env:4.3 ir:2.2 ir:2.3 is:1.6
+Rivers & water disputes: geo:6.2 geo:6.3 ir:2.1 ir:2.3 env:5.2 amc:1.2
+Soils: geo:7.1 geo:4.2 env:5.3
+Forests: geo:7.2 env:4.1 s2:6.1 mh:5.3 env:3.3
+Protected areas & wildlife: geo:7.3 env:3.1 env:3.2 env:2.3 env:3.3
+Mining belts & Left-wing extremism: geo:8.1 is:1.1 s2:6.1 eco:8.1
+Disasters & resilience: geo:9.3 geo:9.5 is:2.1 is:2.2 env:6.1 st:4.1
+World resources & geopolitics: geo:10.1 geo:10.2 ir:4.3 ir:4.4 wpi:1.3
+Ecology basics: env:1.1 env:1.2 env:1.3 st:1.1 geo:4.1
+Biodiversity loss & invasive species: env:2.2 env:2.1 geo:4.3 env:3.2
+Access & benefit sharing & IPR: env:2.3 env:7.2 st:6.2 amc:7.1
+Pollution & public health: env:5.1 env:5.2 env:5.3 ssj:2.2 st:5.2
+Climate diplomacy: env:6.2 env:7.2 ir:5.2 eco:8.4 eth:4.3
+Mughal decline & regional powers: mh:1.1 amc:3.4 amc:3.5 mh:2.2
+European arrival & colonialism: mh:1.2 mh:2.1 wpi:1.3 wpi:1.1
+Colonial administration & the ICS: mh:3.1 mh:3.2 pol:1.1 pol:8.4
+Colonial land & agrarian change: mh:4.1 eco:4.1 s2:1.2 s2:4.2
+Colonial economy & the drain: mh:4.2 mh:4.3 wpi:1.1 s2:1.2 eco:5.1
+Revolt of 1857: mh:5.1 wpi:1.3 mh:3.2
+Social reform & women: mh:5.2 ssj:1.2 s2:8.2 s2:7.1 eth:3.1
+Peasant, tribal & Dalit movements: mh:5.3 s2:11.1 s2:6.1 s1:5.3 wpi:2.4
+Nationalism: mh:6.1 mh:6.2 mh:7.1 wpi:1.2
+Gandhi & the mass movements: mh:7.2 mh:7.3 eth:3.1 eth:1.3
+WWII, Quit India & the INA: mh:7.4 wpi:1.4
+Communalism & Partition: mh:8.1 mh:8.2 s2:9.2 wpi:2.1 ssj:1.6
+After Independence: mh:9.2 wpi:2.2 wpi:2.3 ir:1.1
+Modernity & the founders: s1:1.1 wpi:1.1 wpi:1.2 s1:5.1
+Research methods & field view: s1:1.2 s1:3.1 s1:3.2 s1:3.3 s2:4.1 s2:1.1
+Marx & class: s1:2.1 wpi:1.5 wpi:1.6 s2:1.1 s2:4.2
+Durkheim, religion & morality: s1:2.2 s2:6.2 s1:4.4 eth:1.1
+Weber, authority & bureaucracy: s1:2.3 pol:10.4 eth:5.1 s2:3.1
+Functionalism & interactionism: s1:2.4 s1:2.5 s2:1.1 s2:7.1 eth:2.1
+Core concepts & Indian diversity: s1:4.1 ssj:1.1 s2:2.2 amc:7.1
+Stratification & caste: s1:4.2 s2:8.1 s2:3.1 s2:3.2 amc:1.3
+Family, kinship & gender: s1:4.4 s2:5.1 s2:8.2 ssj:1.2 pol:10.6
+Social change & modernisation: s1:5.1 s1:5.2 s2:7.1 s2:7.2 ssj:1.5 eco:1.3
+Social movements: s1:5.3 s2:11.1 mh:5.3 ssj:2.5 wpi:2.4
+Contemporary social problems: s2:11.2 ssj:1.4 ssj:1.3 eth:6.2
+Panchayats & development: s2:10.2 pol:7.1 pol:10.5
+Foreign policy doctrine: ir:1.1 wpi:2.2 wpi:1.6 mh:9.2
+Soft power & Buddhist diplomacy: ir:1.2 amc:2.1 amc:7.2 amc:6.1
+Pakistan, Afghanistan & cross-border terror: ir:2.1 is:1.3 is:1.2 mh:8.2 wpi:2.3
+China: ir:2.2 is:1.6 geo:5.1 wpi:2.3 eco:7.1
+Nepal, Bhutan & Bangladesh: ir:2.3 geo:6.2 is:1.6 eco:6.1 wpi:2.3
+Act East & South-East Asia: ir:3.1 pol:6.5 amc:2.5 eco:7.4 ir:2.4
+Indian Ocean & Indo-Pacific: ir:3.2 geo:3.3 is:1.6 amc:2.5
+USA, Russia & strategic tech: ir:4.1 st:5.1 st:6.1 wpi:1.6
+Europe, Japan & Australia: ir:4.2 eco:7.4 eco:7.3 st:3.1
+West Asia, Africa & energy: ir:4.3 eco:6.1 geo:10.2 eco:7.2
+Global South & decolonisation: ir:4.4 geo:10.1 wpi:1.3
+UN, world wars & world order: ir:5.1 wpi:1.4 eth:4.3
+Developed-country policies & tech denial: ir:5.3 eco:7.1 eco:7.3 st:6.2
+Harappan civilisation: amc:1.1 amc:1.2 amc:4.1 amc:6.3 geo:6.2
+Vedic age & varna: amc:1.3 amc:6.1 s2:3.1 s2:1.1
+Buddhism & Jainism: amc:2.1 amc:6.1 eth:3.1 amc:4.1
+Mauryan state & Ashoka's dhamma: amc:2.2 eth:3.1 eth:1.3 pol:10.1
+Sangam age & Indo-Roman trade: amc:2.3 amc:6.2 amc:2.5 geo:6.1
+Ancient science & Indian achievers: amc:2.4 amc:6.3 st:6.3
+Chola maritime power: amc:2.5 ir:3.1 ir:3.2 amc:4.2
+Sultanate & Indo-Islamic architecture: amc:3.1 amc:4.3 amc:3.4 ssj:1.1
+Vijayanagara & temple architecture: amc:3.2 amc:4.2 geo:5.3
+Bhakti & Sufi: amc:3.3 eth:1.3 ssj:1.6 s2:6.2 mh:5.2
+Mughals & the arts: amc:3.4 mh:1.1 amc:4.3 amc:5.1
+Marathas: amc:3.5 mh:1.1 mh:2.2
+Performing arts & living traditions: amc:5.2 amc:5.3 amc:5.4 amc:7.1 amc:5.1 ssj:1.1
+Indian philosophy & ethics: amc:6.1 eth:3.1 eth:1.1
+GI tags & intangible heritage: amc:7.1 st:6.2 amc:7.2
+Heritage diplomacy: amc:7.2 ir:1.2
+Biotech & bioethics: st:2.1 env:2.4 eth:6.2 st:1.1
+Chips & digital public infrastructure: st:3.1 eco:2.6 eco:5.4 pol:10.2 is:1.4
+Quantum & cyber security: st:3.3 is:1.4 st:6.2
+Space for disasters & diplomacy: st:4.1 st:4.2 is:2.1 geo:9.5 ir:1.2
+Nuclear power & diplomacy: st:5.1 eco:6.1 ir:4.1
+EVs, hydrogen & clean tech: st:5.2 eco:6.1 env:6.2 env:5.1 geo:10.1
+Defence technology & indigenisation: st:6.1 is:1.7 is:1.6 ir:4.1 eco:5.4
+S&T policy & IPR: st:6.2 eco:7.4 env:2.3 amc:7.1
+Indian scientists & leaders: st:6.3 amc:6.3 eth:1.3
+Globalisation & society: ssj:1.5 s2:7.2 eco:1.4 s1:5.2
+Radicalisation & communalism: ssj:1.6 is:1.3 s2:9.2
+Ethics foundations: eth:1.1 amc:6.1 s1:2.2
+Values, family & education: eth:1.2 s1:4.4 ssj:2.3
+Western ethics & justice: eth:3.2 s2:10.1 wpi:1.5
+Ethics in international relations & business: eth:4.3 ir:5.1 env:6.2 eco:2.4
+Case-study method: eth:6.1 eth:4.1 eth:4.2 eth:5.3 pol:10.4
+Security laws & rights: is:1.7 pol:5.5 pol:2.1 is:1.2
+Disaster management framework: is:2.1 geo:9.5 env:6.2 st:4.1 pol:7.1
+Land reform & the Green Revolution: wpi:2.4 eco:4.1 eco:4.2 s2:4.2 env:3.3
+Inflation, monetary policy & global spillovers: eco:2.1 eco:2.3 eco:7.2 ir:5.3
+Farm marketing & farm laws: eco:4.4 eco:4.5 pol:6.1 pol:7.3
+Union executive & the coalition era: pol:3.1 pol:3.2 pol:3.3 wpi:2.3
+Legislatures & representation: pol:3.4 pol:4.3 ssj:1.2 s2:9.1
+Regional politics & state governments: pol:4.2 pol:4.3 s2:9.2 wpi:2.1
+Union territories & J&K: pol:4.4 pol:1.4 is:1.2
+Judiciary & constitutional morality: pol:5.1 pol:5.2 pol:5.4 eth:4.2 pol:2.1
+Federal division of powers: pol:6.1 pol:6.2 env:4.1 ssj:2.3
+Prehistory & archaeology: amc:1.1 amc:1.2 geo:1.1 amc:7.2
+Ancient maritime trade: amc:2.3 amc:2.5 geo:6.1 ir:3.2
+Medieval land revenue: amc:3.1 amc:3.4 mh:4.1
+Culture as soft power: amc:5.2 amc:5.3 amc:5.4 ir:1.2 ssj:1.1
+Ocean warming & El Nino: geo:3.1 geo:2.3 env:6.1 geo:3.3
