@@ -10,6 +10,8 @@ Nothing here touches Flask or the filesystem, so every rule is unit-testable.
 """
 
 import copy
+import json
+import os
 import math
 from datetime import date, datetime, timedelta, timezone
 
@@ -1512,6 +1514,43 @@ def migrate(data):
             _topic_shape(topic)
             changed = changed or len(topic) != before
     return enforce_single_active(data) or changed
+
+
+SUBJECT_BATCH_FILES = (os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "subject_additions_2026_12.json"),)
+
+
+def add_subject_batches(data, files=None):
+    """Add each published batch of new subjects once to an existing tracker. Returns True when something changed.
+
+    A batch is recorded in data["subjectBatches"] the first time it is applied, so a subject the user later
+    deletes is not added back. Subjects whose id already exists are never touched, and an empty tracker
+    (no subjects yet) is left alone.
+    """
+    if not data.get("subjects"):
+        return False
+    files = SUBJECT_BATCH_FILES if files is None else files
+    applied = data.setdefault("subjectBatches", [])
+    changed = False
+    for path in files:
+        try:
+            with open(path, encoding="utf-8") as handle:
+                batch = json.load(handle)
+        except (OSError, ValueError):
+            continue
+        if batch.get("batch") in applied:
+            continue
+        existing = {subject.get("id") for subject in data["subjects"]}
+        for subject in batch.get("subjects", []):
+            if subject.get("id") in existing:
+                continue
+            subject = copy.deepcopy(subject)
+            _subject_shape(subject, len(data["subjects"]))
+            for topic in subject["topics"]:
+                _topic_shape(topic)
+            data["subjects"].append(subject)
+        applied.append(batch.get("batch"))
+        changed = True
+    return changed
 
 
 def enforce_single_active(data):

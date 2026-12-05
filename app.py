@@ -311,6 +311,7 @@ def load_data():
             engine.migrate(data)
             return data
         changed = engine.migrate(data) or changed
+        changed = engine.add_subject_batches(data) or changed
         if changed:
             save_data(data)
         return data
