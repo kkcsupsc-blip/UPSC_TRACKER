@@ -108,6 +108,7 @@ Open the website in your phone's browser, then choose **Add to Home Screen** (Ch
 | **Roadmap** | Phase timeline, gates, target vs projected date per subject, capacity check, writing targets, all milestones |
 | **Calendar** | What is planned on future days and what you did on past days; mark days off |
 | **PYQ Map** | Every UPSC question 2016–2026 tagged to your topics: a topic × year heatmap, each topic's weight, and a search box for the whole database |
+| **Mains Answers** | Your answer-writing streak, the score trend per paper, rubric scores by month, the latest score cards and your weakest topics; import an evaluation from the Mains evaluator |
 | **Tests & Errors** | Record any test or mock, list mistakes (each becomes a repair), see answers per paper |
 | **Current Affairs** | Notes tagged to topics — they come back at that topic's next revision |
 | **Settings** | Hours, exam dates, plan structure, notifications, theme, backup/import |
@@ -390,6 +391,19 @@ The tracker holds **every Prelims GS-I and Mains question from 2016 to 2026** (G
 - **In revisions:** a revision item shows the latest question UPSC asked on that topic. Answer it from memory as part of the revision. Topic details list all of the topic's PYQs.
 - **In review papers:** high-weight topics get more questions, and the question framer mirrors how UPSC asked each topic.
 - The text comes from scanned papers read by OCR, so expect small spelling slips. A few questions could not be read cleanly and are not tagged.
+
+### 10.5 Mains answers: streak and score cards
+
+Every Mains answer you log becomes a **score card on its topic**. Score cards feed the topic's Mains grip, its next revision gap and the answers-per-paper count.
+
+- **From the Mains evaluator:** send it your question and answer. It gives you a PDF report and an **evaluation.json**. On **Mains Answers**, press **+ Import evaluation**, paste the JSON and press **Read it**. The tracker shows the score card and suggests the topic from the evaluator's topic and paper. Check the topic, add the PDF's Drive link if you like, and save.
+- **Without a report:** use **+ Log practice** on the topic. Enter the marks, and optionally the seven rubric scores under "Rubric scores".
+- **The rubric:** these are the evaluator's seven lines, 20 points in all: Demand (4), Structure (2), Content (5), Examples and data (3), Analysis (3), Conclusion (2), Presentation and word limit (1). The weakest line is marked on each card.
+- **Streak:** the number of days in a row with at least one answer. Off days don't break it. Today still counts until midnight, so the streak shows "write one today to keep it going" instead of resetting. The grid shows the last 16 weeks.
+- **Trend:** shows your weekly average % for each paper. Toppers usually score 45–55% of the marks.
+- **Rubric by month:** shows your average points on each rubric line, so you can see which habit is improving.
+- **Topics:** lists topics weakest first, with each topic's usual gap.
+- **Repairs:** a low answer (under 25%) opens the usual "rebuild the answer" repair. An answer from 25% to 40% that has a rubric opens a short repair for its weakest line, using the evaluator's first fix.
 
 ---
 

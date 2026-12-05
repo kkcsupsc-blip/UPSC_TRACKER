@@ -47,6 +47,45 @@ class ApiTests(unittest.TestCase):
         self.assertIn(topic["pyq"]["weight"], ("high", "medium", "low"))
         self.assertIn(topic["pyqWeight"], ("high", "medium", "low"))
 
+    def test_mains_score_card_import_and_overview(self):
+        evaluation = {
+            "meta": {"paper": "GS Paper II", "topic": "Preamble", "date": "5 Dec 2026", "max_marks": 15,
+                     "word_limit": 250, "words_written": 231, "question": "Discuss the Preamble as the key to the Constitution.",
+                     "directive": "Discuss: explain with examples"},
+            "score": {"awarded": 5.5, "band": "Below average", "verdict": "Thin on examples."},
+            "rubric": [{"parameter": "Demand of the question", "score": 3, "out_of": 4},
+                       {"parameter": "Structure", "score": 1.5, "out_of": 2},
+                       {"parameter": "Content coverage", "score": 3, "out_of": 5},
+                       {"parameter": "Examples and data", "score": 0.5, "out_of": 3},
+                       {"parameter": "Analysis", "score": 1.5, "out_of": 3},
+                       {"parameter": "Conclusion", "score": 1, "out_of": 2},
+                       {"parameter": "Presentation and word limit", "score": 1, "out_of": 1}],
+            "gaps": [{"issue": "No case law", "why": "...", "fix": "Cite Kesavananda Bharati and Berubari"}],
+        }
+        parsed = self.call("post", "/api/mains/parse", {"evaluation": json.dumps(evaluation)})
+        self.assertEqual(parsed["entry"]["card"]["paper"], "GS2")
+        self.assertEqual(parsed["entry"]["card"]["weakest"], "examples")
+        self.assertTrue(parsed["suggestions"])
+        self.assertEqual(parsed["suggestions"][0]["subjectId"], "polity")
+        self.call("post", "/api/mains/parse", {"evaluation": "{not json"}, status=400)
+        self.call("post", "/api/mains/import", {"evaluation": evaluation}, status=400)  # no topic picked
+        topic_id = parsed["suggestions"][0]["topicId"]
+        saved = self.call("post", "/api/mains/import", {"evaluation": evaluation, "topicId": topic_id})
+        self.assertEqual(saved["streak"]["current"], 1)
+        self.assertEqual(saved["practice"]["mains"]["answers"], 1)
+        self.assertTrue(any("examples" in note for note in saved["repairs"]))
+        overview = self.call("get", "/api/mains")
+        self.assertEqual(overview["total"], 1)
+        self.assertEqual(overview["carded"], 1)
+        self.assertEqual(overview["latest"][0]["card"]["rubric"]["examples"]["score"], 0.5)
+        self.assertEqual(overview["topics"][0]["usualGap"], "examples")
+        # A manual entry with a rubric from the practice form counts too.
+        self.call("post", f"/api/topics/{topic_id}/practice", {"mains": {"question": "Q", "marks": 7, "maxMarks": 15,
+                  "card": {"rubric": {"demand": 3, "structure": 2}, "source": "manual"}}})
+        self.assertEqual(self.call("get", "/api/mains")["carded"], 2)
+        self.call("post", f"/api/topics/{topic_id}/practice", {"mains": {"marks": 7, "maxMarks": 15,
+                  "card": {"rubric": {"demand": 9}}}}, status=400)
+
     def test_seed_is_migrated_on_first_load(self):
         dashboard = self.call("get", "/api/dashboard")
         self.assertEqual(dashboard["phase"]["id"], "P1")

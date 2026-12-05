@@ -28,6 +28,7 @@ from werkzeug.security import check_password_hash, generate_password_hash
 from werkzeug.utils import secure_filename
 
 import engine
+import mains as mains_cards
 import pyq
 import review
 
@@ -855,6 +856,63 @@ def api_pyq_search():
 DOCS = {"guide": ("Complete guide", "USER_GUIDE.md"), "strategy": ("Strategy", os.path.join("docs", "STRATEGY_2028.md"))}
 
 
+@app.route("/api/mains")
+def api_mains():
+    """Mains answers: streak, weekly trend per paper, rubric by month, latest score cards, topics weakest first."""
+    return jsonify(mains_cards.overview(load_data(), today()))
+
+
+def _evaluation_from(payload):
+    raw = payload.get("evaluation")
+    if isinstance(raw, str):
+        try:
+            raw = json.loads(raw)
+        except ValueError:
+            raise ApiError("That isn't valid JSON — paste the whole evaluation.json") from None
+    try:
+        return mains_cards.parse_evaluation(raw)
+    except ValueError as error:
+        raise ApiError(str(error)) from None
+
+
+@app.route("/api/mains/parse", methods=["POST"])
+def api_mains_parse():
+    """Read an evaluator report and suggest the topic it belongs to (nothing is saved)."""
+    data = load_data()
+    entry, hints = _evaluation_from(body())
+    suggestions = mains_cards.suggest_topics(data, hints["topic"], hints["paper"], entry["question"])
+    if hints["topicId"] and engine.find_topic(data, hints["topicId"])[1]:
+        subject, topic = engine.find_topic(data, hints["topicId"])
+        suggestions = [{"topicId": topic["id"], "name": topic["name"], "subjectId": subject["id"],
+                        "subjectName": subject["name"], "paper": subject.get("paper")}] + [
+            s for s in suggestions if s["topicId"] != topic["id"]]
+    return jsonify({"entry": entry, "hints": hints, "suggestions": suggestions,
+                    "rubricKeys": [{"key": k, "label": l, "points": p} for k, l, p in mains_cards.RUBRIC]})
+
+
+@app.route("/api/mains/import", methods=["POST"])
+def api_mains_import():
+    """Save an evaluator report as a score card on a topic (a Mains practice entry with the rubric)."""
+    data = load_data()
+    payload = body()
+    entry, _ = _evaluation_from(payload)
+    topic_id = str(payload.get("topicId") or "")
+    if not topic_id:
+        raise ApiError("Pick the topic this answer belongs to")
+    subject, topic = get_topic(data, topic_id)
+    report = mains_cards._url(payload.get("reportUrl"))
+    if report:
+        entry["card"]["reportUrl"] = report
+    if not entry["card"]:
+        entry.pop("card")
+    day = valid_date(payload.get("date") or today())
+    minutes = number(payload.get("minutes", 0) or 0, "Minutes", 0, 600)
+    notes = log_practice(data, subject, topic, day, None, entry, minutes)
+    save_data(data)
+    return jsonify({"ok": True, "practice": engine.practice_summary(topic, today()), "repairs": [n for _, n in notes],
+                    "streak": mains_cards.overview(data, today())["streak"]})
+
+
 @app.route("/api/docs/<name>")
 def api_docs(name):
     if name not in DOCS:
@@ -1058,6 +1116,7 @@ def api_retrieval(topic_id):
     payload = body()
     try:
         prelims, mains = engine.validate_practice(payload)
+        mains = with_card(mains, payload)
     except ValueError as error:
         raise ApiError(str(error)) from None
     score, score_type = engine.practice_score(prelims, mains), "practice"
@@ -1162,6 +1221,42 @@ def add_practice(topic, day, prelims, mains, retrieval_id=None):
     return added
 
 
+def with_card(mains, payload):
+    """Attach the optional score card (evaluator rubric, gaps, report link) to a Mains entry."""
+    block = (payload.get("mains") or {}).get("card") if isinstance(payload.get("mains"), dict) else None
+    if mains and block:
+        try:
+            card = mains_cards.validate_card(block)
+        except ValueError as error:
+            raise ApiError(str(error)) from None
+        if card:
+            mains["card"] = card
+    return mains
+
+
+def log_practice(data, subject, topic, day, prelims, mains, minutes=0):
+    """Store practice on the topic, log its minutes, and open repairs for weak results. Returns the repair notes."""
+    entries = add_practice(topic, day, prelims, mains)
+    if minutes:
+        data["studyLogs"].append({"id": new_id(), "topicId": topic["id"], "date": day, "hours": round(minutes / 60, 4),
+                                  "kind": "retrieval", "source": entries[0]["id"]})
+    notes = []
+    if prelims and engine.prelims_net(**prelims) < 35:
+        notes.append(("concept", f"Weak practice ({prelims['correct']}/{prelims['attempted']} correct) — re-read the topic's section and fix your notes"))
+    if mains and 100 * mains["marks"] / mains["maxMarks"] < 25:
+        notes.append(("structure", "Low Mains marks — rebuild the answer from your notes: directive, structure, four angles, two examples"))
+    weakest = (mains or {}).get("card", {}).get("weakest")
+    if mains and weakest and 25 <= 100 * mains["marks"] / mains["maxMarks"] < 40:
+        fix = ((mains.get("card") or {}).get("fixes") or [""])[0]
+        notes.append(("structure", f"Mains {mains_cards.RUBRIC_LABEL[weakest].lower()} was the weakest line — "
+                                   + (fix or "rewrite one paragraph of this answer fixing just that, then re-check")))
+    for category, note in notes:
+        data["repairs"].append({"id": new_id(), "topicId": topic["id"], "subjectId": subject["id"], "category": category,
+                                "note": note[:500], "created": day, "due": engine.add_days(day, 2), "done": False,
+                                "source": entries[0]["id"]})
+    return notes
+
+
 @app.route("/api/topics/<topic_id>/practice", methods=["POST"])
 def api_add_practice(topic_id):
     """Log practice any time (e.g. weekend PYQs or an answer) — updates the grip, not the revision schedule."""
@@ -1170,25 +1265,14 @@ def api_add_practice(topic_id):
     payload = body()
     try:
         prelims, mains = engine.validate_practice(payload)
+        mains = with_card(mains, payload)
     except ValueError as error:
         raise ApiError(str(error)) from None
     if not prelims and not mains:
         raise ApiError("Enter prelims questions (attempted / correct / wrong) or a Mains answer with its marks")
     day = valid_date(payload.get("date") or today())
-    entries = add_practice(topic, day, prelims, mains)
     minutes = number(payload.get("minutes", 0) or 0, "Minutes", 0, 600)
-    if minutes:
-        data["studyLogs"].append({"id": new_id(), "topicId": topic_id, "date": day, "hours": round(minutes / 60, 4),
-                                  "kind": "retrieval", "source": entries[0]["id"]})
-    notes = []
-    if prelims and engine.prelims_net(**prelims) < 35:
-        notes.append(("concept", f"Weak practice ({prelims['correct']}/{prelims['attempted']} correct) — re-read the topic's section and fix your notes"))
-    if mains and 100 * mains["marks"] / mains["maxMarks"] < 25:
-        notes.append(("structure", "Low Mains marks — rebuild the answer from your notes: directive, structure, four angles, two examples"))
-    for category, note in notes:
-        data["repairs"].append({"id": new_id(), "topicId": topic_id, "subjectId": subject["id"], "category": category,
-                                "note": note, "created": day, "due": engine.add_days(day, 2), "done": False,
-                                "source": entries[0]["id"]})
+    notes = log_practice(data, subject, topic, day, prelims, mains, minutes)
     save_data(data)
     return jsonify({"ok": True, "practice": engine.practice_summary(topic, today()), "repairs": [n for _, n in notes]})
 
