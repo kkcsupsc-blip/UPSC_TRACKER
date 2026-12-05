@@ -221,7 +221,7 @@ def _pyq_factor(card):
     return pyq.WEIGHT_FACTOR.get(hint.get("weight"), 1.0)
 
 
-def question_plan(cycle, part, touched, older):
+def question_plan(cycle, part, touched, older, floor=True):
     """How many questions of which kind, per topic, plus the time budget for the review."""
     prelims_rule = PRELIMS_RULES[cycle]
     pool = touched if cycle != "quarterly" else touched + older
@@ -231,7 +231,8 @@ def question_plan(cycle, part, touched, older):
     plan = {"prelims": None, "mains": None}
 
     if want_prelims and pool:
-        total = max(prelims_rule["min"], min(prelims_rule["max"], prelims_rule["perTopic"] * len(pool)))
+        # floor=False (maintenance papers): no minimum, so one old topic doesn't get 30 questions.
+        total = max(prelims_rule["min"] if floor else 5, min(prelims_rule["max"], prelims_rule["perTopic"] * len(pool)))
         if cycle == "monthly" and older:
             older_count = int(round(total * OLDER_SHARE["monthly"]))
         else:
@@ -339,15 +340,126 @@ def snapshot(data, day, cycle_info=None, today=None):
     phase = engine.phase_of(day, kd)
     test_format = engine.sunday_test(day, kd) if d(day).weekday() == 6 else None
     plan = question_plan(info["cycle"], info["part"], touched, older)
+    plan["mode"] = "progress"
+    fallback_cards = []
+    if not plan["prelims"] and not plan["mains"]:
+        # No progress in the window. Revise earlier topics if there are any; otherwise
+        # a PYQ warm-up on the topics coming up next, so the Sunday slot is never empty.
+        if older:
+            plan = question_plan(info["cycle"], info["part"], older, [], floor=False)
+            plan["mode"] = "maintenance"
+            fallback_cards = older
+        else:
+            upcoming = upcoming_cards(data, today, off, repairs)
+            plan = warmup_plan(info["cycle"], info["part"], upcoming)
+            fallback_cards = upcoming
+    summary["noProgress"] = not touched
     return {
         "date": day, "cycle": info["cycle"], "label": CYCLE_LABELS[info["cycle"]], "part": info["part"],
         "window": {"from": window[0], "to": window[1]}, "phase": phase,
         "sundayTestFormat": test_format, "afterPrelims": day >= kd["prelims"],
         "summary": summary, "topics": touched, "olderTopics": older if info["cycle"] in ("monthly", "quarterly") else [],
         "questionPlan": plan, "formats": PRELIMS_FORMATS,
-        "pyqPatterns": {sid: pyq.patterns(sid) for sid in sorted({c["subjectId"] for c in touched})
+        "fallbackTopics": fallback_cards,
+        "pyqPatterns": {sid: pyq.patterns(sid) for sid in sorted({c["subjectId"] for c in touched + fallback_cards})
                         if sid in pyq.load().get("subjectsTagged", [])},
     }
+
+
+WARMUP_PER_STREAM = 3      # topics coming up next, per stream
+WARMUP_PRELIMS = {"weekly": 15, "biweekly": 20, "monthly": 30, "quarterly": 30}
+WARMUP_MAINS = {"weekly": 2, "biweekly": 3, "monthly": 4, "quarterly": 4}
+
+
+def upcoming_cards(data, today, off, repairs):
+    """The next few topics in each stream that are not learned yet (the ones a warm-up should preview)."""
+    streams = []
+    for stream in ("gs", "s2"):
+        picked = []
+        for subject in engine.ordered_subjects(data, stream):
+            for topic in subject.get("topics", []):
+                if len(picked) >= WARMUP_PER_STREAM:
+                    break
+                if engine.is_learned(topic) or topic.get("status") == "parked":
+                    continue
+                picked.append(_topic_card(data, subject, topic, today, off, repairs))
+        streams.append(picked)
+    # Alternate the streams so a short paper still previews both.
+    cards = []
+    for index in range(WARMUP_PER_STREAM):
+        cards += [picked[index] for picked in streams if index < len(picked)]
+    return cards
+
+
+def warmup_plan(cycle, part, cards):
+    """Real PYQs on the upcoming topics, picked from the database: a preview of how UPSC asks them.
+
+    Used when nothing was learned or revised in the window and no earlier topic exists. The framer
+    reprints these exact questions (they are official), writes the answer key, and adds what to look
+    for while learning each topic.
+    """
+    plan = {"mode": "pyq-warmup", "prelims": None, "mains": None}
+    want_prelims = part in ("prelims", "both")
+    want_mains = part in ("mains", "both")
+    by_topic = {c["id"]: pyq.questions_for(c["id"]) for c in cards}
+    if want_prelims:
+        pools = {tid: [q for q in qs if q["exam"] == "prelims"] for tid, qs in by_topic.items()}
+        chosen = _round_robin(pools, WARMUP_PRELIMS[cycle])
+        if chosen:
+            names = {c["id"]: c for c in cards}
+            plan["prelims"] = {"total": len(chosen), "pyqIds": [q["id"] for q in chosen],
+                               "perTopic": [{"topicId": tid, "topicName": names[tid]["name"], "subjectName": names[tid]["subjectName"],
+                                             "count": sum(1 for q in chosen if tid in q["topicIds"] and q["id"] in ids),
+                                             "tier": "new", "formats": ["pyq"], "note": "official PYQ, not learned yet",
+                                             "pyqWeight": (names[tid].get("pyq") or {}).get("weight")}
+                                            for tid, ids in _ids_by_topic(chosen, pools).items()],
+                               "olderTopics": [], "crossTopic": {"count": 0, "pairs": []}}
+    if want_mains:
+        pools = {tid: [q for q in qs if q["exam"] == "mains"] for tid, qs in by_topic.items()}
+        chosen = _round_robin(pools, WARMUP_MAINS[cycle])
+        if chosen:
+            names = {c["id"]: c for c in cards}
+            items = []
+            for q in chosen:
+                marks = q.get("marks") or 10
+                if marks not in MAINS_SIT_MINUTES:
+                    marks = 15 if marks > 10 else 10
+                tids = [t for t in q["topicIds"] if t in names]
+                items.append({"topicIds": tids, "topicNames": [names[t]["name"] for t in tids],
+                              "subjectName": names[tids[0]]["subjectName"] if tids else "", "paper": q.get("paper"),
+                              "marks": marks, "words": 150 if marks == 10 else 250, "tier": "new", "pyqId": q["id"]})
+            plan["mains"] = {"total": len(items), "items": items, "totalMarks": sum(i["marks"] for i in items)}
+    mcqs = plan["prelims"]["total"] if plan["prelims"] else 0
+    mains_items = plan["mains"]["items"] if plan["mains"] else []
+    sit = mcqs * MCQ_SIT_MINUTES + sum(MAINS_SIT_MINUTES[i["marks"]] for i in mains_items)
+    analyse = mcqs * MCQ_ANALYSE_MINUTES + len(mains_items) * MAINS_ANALYSE_MINUTES
+    plan["time"] = {"sitMinutes": int(round(sit)), "analyseMinutes": int(round(analyse)), "fixNotesMinutes": 0,
+                    "totalMinutes": int(round(sit + analyse))}
+    return plan
+
+
+def _round_robin(pools, limit):
+    """Newest-first questions taken one topic at a time, without repeats."""
+    chosen, seen = [], set()
+    queues = {tid: list(qs) for tid, qs in pools.items()}
+    while len(chosen) < limit and any(queues.values()):
+        for tid in list(queues):
+            while queues[tid] and queues[tid][0]["id"] in seen:
+                queues[tid].pop(0)
+            if queues[tid] and len(chosen) < limit:
+                q = queues[tid].pop(0)
+                seen.add(q["id"])
+                chosen.append(q)
+    return chosen
+
+
+def _ids_by_topic(chosen, pools):
+    result = {}
+    for tid, qs in pools.items():
+        ids = {q["id"] for q in qs} & {q["id"] for q in chosen}
+        if ids:
+            result[tid] = ids
+    return result
 
 
 def review_slots(day, settings):
