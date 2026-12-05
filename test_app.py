@@ -12,6 +12,7 @@ os.environ["TRACKER_PASSWORD"] = "correct horse"
 os.environ.pop("GITHUB_TOKEN", None)
 
 import app as tracker  # noqa: E402
+import engine  # noqa: E402
 
 
 class ApiTests(unittest.TestCase):
@@ -19,6 +20,12 @@ class ApiTests(unittest.TestCase):
         shutil.copy(os.path.join(HERE, "data", "upsc_subjects_seed.json"), os.environ["TRACKER_DATA_FILE"])
         tracker.app.config.update(TESTING=True, LOGIN_DISABLED=True, TODAY="2026-12-07")
         self.client = tracker.app.test_client()
+        # The seed is the original 211-topic tracker; batch additions have their own tests.
+        self.batches = engine.SUBJECT_BATCH_FILES
+        engine.SUBJECT_BATCH_FILES = ()
+
+    def tearDown(self):
+        engine.SUBJECT_BATCH_FILES = self.batches
 
     def call(self, method, url, payload=None, status=200):
         response = getattr(self.client, method)(url, json=payload)

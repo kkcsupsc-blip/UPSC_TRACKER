@@ -20,8 +20,20 @@ progress-free copy of the same subjects.
 - Streams, order, budgets, target dates and papers follow [docs/STRATEGY_2028.md](../docs/STRATEGY_2028.md) §3; all are editable in the app.
 - No progress: every topic is `not-started`; logs, repairs, tests and notes are empty.
 - The topic list follows the PDF architecture; it is not a verified audit of the official syllabus.
-  Subjects without a source document (Ancient/Medieval/Art & Culture, S&T, IR, Society, Ethics,
-  Security, World/Post-Independence History, CSAT, Essay) are added in the app with **Subjects → Add subject**.
+- The seven remaining GS subjects (100 topics) live in [subject_additions_2026_12.json](subject_additions_2026_12.json),
+  built from the Dec 2026 topic architecture PDFs. The app adds them **once** to an existing tracker the next time it
+  loads (`engine.add_subject_batches`): subjects that already exist are never touched, progress is kept, and a subject
+  you delete afterwards is not added back. CSAT and Essay stay as plan lanes, not subjects.
+
+| Added subject (Dec 2026) | Topics | Stream | Budget | Paper |
+| --- | ---: | --- | ---: | --- |
+| International Relations | 15 | GS Core #6 | 40 h | GS 2 |
+| Ancient, Medieval History and Art & Culture | 25 | GS Core #7 | 90 h | GS 1 |
+| Science & Technology | 14 | GS Core #8 | 40 h | GS 3 |
+| Indian Society and Social Justice | 11 | Stream 2 #3 | 35 h | GS 1 |
+| Ethics, Integrity and Aptitude | 16 | Stream 2 #4 | 60 h | GS 4 |
+| Internal Security and Disaster Management | 9 | Stream 2 #5 | 30 h | GS 3 |
+| World History and Post-Independence India | 10 | Stream 2 #6 | 35 h | GS 1 |
 
 ## Rebuild
 

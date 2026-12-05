@@ -18,7 +18,8 @@ class PersistenceTests(unittest.TestCase):
     def setUp(self):
         self.path = tempfile.mktemp(dir=TMP, suffix=".json")
         self.patches = [mock.patch.object(tracker, "DATA_FILE", self.path),
-                        mock.patch.object(tracker, "GITHUB_TOKEN", ""), mock.patch.object(tracker, "GITHUB_REPO", "")]
+                        mock.patch.object(tracker, "GITHUB_TOKEN", ""), mock.patch.object(tracker, "GITHUB_REPO", ""),
+                        mock.patch.object(engine, "SUBJECT_BATCH_FILES", ())]
         for patch in self.patches:
             patch.start()
         tracker._first_load["pending"] = True
