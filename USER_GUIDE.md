@@ -89,7 +89,7 @@ Open the website in your phone's browser, then choose **Add to Home Screen** (Ch
 1. **Settings → Exam dates.** Enter Prelims and Mains. Leave *Dates are provisional* ticked until UPSC publishes its 2028 calendar (~mid-2027). The tracker derives:
    - **Hard Lock** = Prelims − 31 days (your free month — no new learning).
    - **Learning cutoff** = Hard Lock − 30 days (last new topic learned).
-2. **Settings → Study hours.** Weekdays **4**, Saturday/Sunday **8** each (36 h a week).
+2. **Settings → Study hours.** Weekdays **4**, Saturday/Sunday **8** each (36 h a week), with **5** of Sunday's hours reserved for your own plan.
 3. **Settings → Paper A language.** Your Indian-language paper for Mains.
 4. **Subjects.** Open each stream and check the order and each subject's **budget**. Polity first in GS Core, Sociology Paper I first in Stream 2.
 5. **Tests & Errors.** Take one full **CSAT** paper under exam conditions and record it. Your score decides how much CSAT practice you need (see §11.3).
@@ -107,6 +107,7 @@ Open the website in your phone's browser, then choose **Add to Home Screen** (Ch
 | **Subjects** | Both streams, budgets, every topic's status, health dot and next revision; add or reorder subjects; open topic details |
 | **Roadmap** | Phase timeline, gates, target vs projected date per subject, capacity check, writing targets, all milestones |
 | **Calendar** | What is planned on future days and what you did on past days; mark days off |
+| **PYQ Map** | Every UPSC question 2016–2026 tagged to your topics: a topic × year heatmap, each topic's weight, and a search box for the whole database |
 | **Tests & Errors** | Record any test or mock, list mistakes (each becomes a repair), see answers per paper |
 | **Current Affairs** | Notes tagged to topics — they come back at that topic's next revision |
 | **Settings** | Hours, exam dates, plan structure, notifications, theme, backup/import |
@@ -126,7 +127,7 @@ Keyboard: keys **1–9** switch screens, **Esc** closes a dialog.
 | Mon · Tue · Thu | 3 h 30 **GS Core** | 30 min | — |
 | Wed · Fri | 3 h 30 **Stream 2** | 30 min | — |
 | Sat | 5 h **GS Core** | 3 h revision batch | — |
-| Sun | 2 h **Stream 2** | — | 3 h test · 1 h error log · 2 h spillover |
+| Sun | — | — | 3 h **review paper** · **5 h reserved block** |
 
 **After current affairs opens:**
 
@@ -135,13 +136,15 @@ Keyboard: keys **1–9** switch screens, **Esc** closes a dialog.
 | Mon · Tue · Thu | 2 h 45 **GS Core** | 30 min | 45 min UPSC Key |
 | Wed · Fri | 2 h 45 **Stream 2** | 30 min | 45 min UPSC Key |
 | Sat | 4 h **GS Core** (alternates with Stream 2 from Sep 2027) | 3 h revision batch | 1 h consolidation — **2 h monthly-magazine catch-up** (3 h learning) until the skipped months are done |
-| Sun | 2 h **Stream 2** | — | 3 h test · 1 h error log · 2 h spillover |
+| Sun | — | — | 3 h **review paper** · **5 h reserved block** |
 
 - **Revision first** every day — retrieval works best when you are fresh.
 - **GS Core** = Polity → Economy → Geography → Environment → Modern History → IR → Ancient/Medieval/Art & Culture → S&T.
 - **Stream 2** = Sociology I → Sociology II → Society/Social Justice → Ethics → Security/Disaster Management → World/Post-Independence History.
 - Both streams prepare **Prelims and Mains together**. The two streams exist so you switch subjects across days (better memory) and so Sociology runs alongside GS.
-- **Sunday spillover (2 h):** finish anything you missed this week. If you missed nothing, it is free time.
+- **Sunday reserved block (5 h):** set aside for your own plan. The tracker never schedules learning, revision or anything else into it; it shows as **Reserved block** on Today and **◇ Reserved 5h** on the Calendar. The other 3 hours are the weekly test. Change the hours in **Settings → Study hours → Sunday reserved hours** (0 brings back the old Sunday: 2 h Stream 2 learning, 1 h error log, 2 h spillover). Because Sunday no longer has Stream 2 learning, Sociology finishes about 3–4 weeks later than before; GS subjects and the gates stay on track.
+- **Revisions due on a Sunday** wait until Monday's revision block, since Sunday has no revision time.
+- **Review weekends:** the month's last Saturday gives **4 h** (5 h in Mar, Jun, Sep and Dec) to the monthly or quarterly review's Prelims paper, taken from learning first. Saturday's revision block stays. See §10.3.
 - **Reset week:** every 10th week, weekdays drop to 75 min of light work (revision, plus UPSC Key once current affairs is open). Weekends stay normal. It shows as `reset` on Today and the Calendar.
 
 A weekday example if you work or attend college:
@@ -357,7 +360,36 @@ Go through every wrong answer and record it in **Tests & Errors** as one of:
 | **misreading** | you misread the question | missed "not" in "Which of the following is NOT…" |
 | **structure** | the answer was badly built | no introduction; one-dimensional body |
 
-Each becomes a repair due in two days. **Never re-read a whole chapter because of three mistakes** — fix the three.
+With the 5-hour Sunday reserved block, the tracker no longer schedules a separate error-log hour; do it inside your reserved block or right after the test. Each becomes a repair due in two days. **Never re-read a whole chapter because of three mistakes** — fix the three.
+
+### 10.3 Reviews: weekly, bi-weekly, monthly and quarterly papers
+
+Your Sunday test is a **question paper built from what you actually did**. The **Reviews** page shows each review: which topics you touched, which stages you finished, your practice bands, weak topics, and the question plan.
+
+| Review | When | Covers | Prelims | Mains | Time (sit · analyse · fix notes) |
+| --- | --- | --- | --- | --- | --- |
+| Weekly | most Sundays | the last 7 days | ~5 per topic (15–40) | 1 per learned topic, up to 4 | ~1 h–1 h 30 · 30–45 min · 45 min |
+| Bi-weekly | every 2nd Sunday | the last 14 days | ~4 per topic (30–50) | up to 5 | ~2 h · 45 min · 1 h |
+| Monthly | the month's last Saturday (Prelims) + Sunday (Mains) | the month, plus ~20% earlier topics | up to 100 | up to 10 | Sat ~4 h · Sun ~4 h |
+| Quarterly | the last weekend of Mar, Jun, Sep, Dec | everything learned, weak topics weighted | up to 100 (full mock) | up to 20 (full paper) | Sat ~5 h · Sun ~5 h |
+
+- **How questions follow your stage:** topics at R1/R3 get direct and two-statement MCQs and 10-mark questions. From R7 come "how many statements are correct", pair matching, Statement-I/II and 15-markers. From R30, assertion-reason, ordering and multi-dimensional questions.
+- **Cross-topic questions** link topics you've finished, across subjects too (10% of a weekly paper, 15% bi-weekly, 20% monthly, 30% quarterly). They only appear once you've covered two subjects.
+- **Weak topics** (low practice bands, open repairs, a recent reset) get double the questions. Topics UPSC asks often (PYQ weight **high**) get 1.5×, rarely asked ones 0.75×, and the questions copy the angles and formats of real PYQs (see §10.4).
+- **The papers** are made at **6 AM** on the review day by a scheduled run: a question paper PDF (with an answer grid) and a separate answer key with explanations, traps and Mains answer outlines. They go to your Google Drive folder, and the Reviews page links them.
+- **After the paper:** check with the key, log every wrong answer in Tests & Errors (each becomes a repair), then use the start of your reserved block to fix your OneNote pages. The answer key's "Fix in notes" lines tell you what to add.
+- **Evaluating your Mains answers** happens in Claude: upload your written answers with the answer key and ask for an evaluation.
+- Reviews run from the start date until the Hard Lock. After that, full mocks and note sweeps take over.
+
+### 10.4 The PYQ map and database
+
+The tracker holds **every Prelims GS-I and Mains question from 2016 to 2026** (GS I–IV, Essay, Sociology I and II): about 2,400 questions read from the official upsc.gov.in papers. Polity, Economy and Sociology Paper I are **tagged to your topics** (about 790 questions). Other subjects are stored and searchable, and get tagged when you reach them.
+
+- **PYQ Map page:** pick a subject to see a topic × year heatmap (darker = asked more that year). Click a topic to read all its questions, Prelims with options. The search box finds questions by words ("money bill", "repo rate", "Durkheim").
+- **Weight:** each topic is **high**, **medium** or **low**. Score = Prelims questions + 1.5 × Mains questions, with the last 5 years counting double; high is the top quarter of the subject's topics. You see it as a chip on Today, in Subjects and in topic details.
+- **In revisions:** a revision item shows the latest question UPSC asked on that topic. Answer it from memory as part of the revision. Topic details list all of the topic's PYQs.
+- **In review papers:** high-weight topics get more questions, and the question framer mirrors how UPSC asked each topic.
+- The text comes from scanned papers read by OCR, so expect small spelling slips. A few questions could not be read cleanly and are not tagged.
 
 ---
 
@@ -540,6 +572,9 @@ Do not wait for the Prelims result to start the Mains sprint.
 | --- | --- | --- |
 | Weekday hours | 4 | weekday budget: 12.5% revision, ~69% learning, ~19% current affairs (current affairs → learning until it opens) |
 | Saturday / Sunday hours (each) | 8 | Saturday 50% learning, 37.5% revision, 12.5% CA; Sunday learning, test, error log, buffer |
+| Monthly / quarterly review hours | 4 / 5 | taken from the month's last Saturday (learning first) for the review's Prelims paper; 0 turns it off |
+| Reviews folder link | — | your Google Drive folder of review papers, linked on the Reviews page |
+| Sunday reserved hours | 5 | taken out of Sunday first; nothing from the tracker goes in it. What's left keeps the test/mock first, then essay, post-mortem, error log, learning, buffer. 0 = no reserved block |
 | Reset week every N weeks | 10 | 0 turns reset weeks off |
 | Prelims / Mains | your dates | every derived date reflows |
 | Dates are provisional | on | shows a reminder on the Dashboard |

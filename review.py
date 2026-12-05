@@ -1,0 +1,373 @@
+"""Review cycles: weekly, bi-weekly, monthly and quarterly progress snapshots + question plans.
+
+Pure functions over the tracker data (no Flask). The app shows the snapshot on the Reviews page;
+the scheduled question-framer run (tools/review_snapshot.py + the upsc-question-framer skill)
+turns the same snapshot into a question paper and an answer key.
+
+Calendar (all dates IST):
+- Monthly weekend = the month's last Saturday and the Sunday after it. In Mar, Jun, Sep and Dec it is
+  the quarterly weekend instead. Saturday is the Prelims paper, Sunday the Mains paper.
+- Every other Sunday alternates weekly / bi-weekly (counted from the first Sunday on or after the start).
+- Reviews run from the start date until the Hard Lock; after that full mocks and note sweeps take over.
+"""
+
+from datetime import timedelta
+
+import engine
+import pyq
+from engine import add_days, d, iso
+
+CYCLES = ("weekly", "biweekly", "monthly", "quarterly")
+CYCLE_LABELS = {"weekly": "Weekly review", "biweekly": "Bi-weekly review", "monthly": "Monthly review",
+                "quarterly": "Quarterly review"}
+QUARTER_MONTHS = (3, 6, 9, 12)
+
+# Prelims MCQs: per topic in the window, clamped to (min, max). Monthly/quarterly mirror the real 100-question paper.
+PRELIMS_RULES = {
+    "weekly": {"perTopic": 5, "min": 15, "max": 40},
+    "biweekly": {"perTopic": 4, "min": 30, "max": 50},
+    "monthly": {"perTopic": 10, "min": 30, "max": 100},
+    "quarterly": {"perTopic": 8, "min": 50, "max": 100},
+}
+MAINS_MAX = {"weekly": 4, "biweekly": 5, "monthly": 10, "quarterly": 20}
+CROSS_SHARE = {"weekly": 0.10, "biweekly": 0.15, "monthly": 0.20, "quarterly": 0.30}
+OLDER_SHARE = {"monthly": 0.20}          # share of the monthly paper drawn from topics finished before the month
+FIX_NOTES_MINUTES = {"weekly": 45, "biweekly": 60, "monthly": 120, "quarterly": 150}
+MCQ_SIT_MINUTES = 1.2                     # 100 questions in 2 hours
+MCQ_ANALYSE_MINUTES = 0.6                 # go through each question, log the wrong ones
+MAINS_SIT_MINUTES = {10: 7, 15: 11}       # 150 / 250 words
+MAINS_ANALYSE_MINUTES = 5
+
+# Stage tiers decide question style.
+TIER_FORMATS = {
+    "new": ["direct", "two-statement"],
+    "consolidating": ["how-many-statements", "pair-matching", "statement-I-II", "two-statement"],
+    "mature": ["how-many-statements", "statement-I-II", "pair-matching", "assertion-reason", "ordering"],
+}
+PRELIMS_FORMATS = {
+    "direct": "Single correct answer (definition, fact, provision, location)",
+    "two-statement": "Two statements: 1 only / 2 only / both / neither",
+    "how-many-statements": "Three or four statements: how many are correct (only one / only two / all three / none)",
+    "statement-I-II": "Statement-I and Statement-II: both correct and II explains I / both correct, II does not explain I / I correct II wrong / I wrong II correct",
+    "pair-matching": "Three or four pairs: how many are correctly matched",
+    "assertion-reason": "Assertion (A) and Reason (R)",
+    "ordering": "Arrange in chronological / north-to-south / sequence order",
+    "cross-topic": "Statements or pairs that combine facts from two linked topics",
+}
+
+
+def _tier(stage):
+    if stage in (None, "L0", "R1", "R3"):
+        return "new"
+    if stage in ("R7", "R15", "RC1", "RC2"):
+        return "consolidating"
+    return "mature"  # R30 and maintenance (M1, M2...)
+
+
+def last_saturday(year, month):
+    first_next = d(f"{year + (month == 12):04d}-{month % 12 + 1:02d}-01")
+    day = first_next - timedelta(days=1)
+    while day.weekday() != 5:
+        day -= timedelta(days=1)
+    return day
+
+
+def review_cycle(day, settings):
+    """The review that falls on `day`: {"cycle", "part", "saturday"} or None.
+
+    part = "prelims" (monthly/quarterly Saturday), "mains" (their Sunday) or "both" (weekly/bi-weekly Sunday).
+    """
+    day = d(day)
+    kd = engine.key_dates(settings)
+    if iso(day) < settings["startDate"] or iso(day) >= kd["lock"] or day.weekday() not in (5, 6):
+        return None
+    saturday = day if day.weekday() == 5 else day - timedelta(days=1)
+    if saturday == last_saturday(saturday.year, saturday.month):
+        cycle = "quarterly" if saturday.month in QUARTER_MONTHS else "monthly"
+        return {"cycle": cycle, "part": "prelims" if day.weekday() == 5 else "mains", "saturday": iso(saturday)}
+    if day.weekday() != 6:
+        return None
+    start = d(settings["startDate"])
+    first_sunday = start + timedelta(days=(6 - start.weekday()) % 7)
+    weeks = (day - first_sunday).days // 7
+    return {"cycle": "biweekly" if weeks % 2 == 1 else "weekly", "part": "both", "saturday": iso(saturday)}
+
+
+def next_review(today, settings, horizon=70):
+    day = d(today)
+    for _ in range(horizon):
+        found = review_cycle(day, settings)
+        if found:
+            return {**found, "date": iso(day)}
+        day += timedelta(days=1)
+    return None
+
+
+def review_window(day, cycle_info):
+    """(first, last) dates whose activity the review covers. The review day itself is not included."""
+    cycle = cycle_info["cycle"]
+    saturday = d(cycle_info["saturday"])
+    if cycle == "weekly":
+        return add_days(day, -7), add_days(day, -1)
+    if cycle == "biweekly":
+        return add_days(day, -14), add_days(day, -1)
+    last = add_days(saturday, -1)
+    if cycle == "monthly":
+        return iso(saturday.replace(day=1)), last
+    quarter_start = saturday.replace(month=saturday.month - 2, day=1)
+    return iso(quarter_start), last
+
+
+def _in(day, window):
+    return bool(day) and window[0] <= day <= window[1]
+
+
+def _topic_activity(data, subject, topic, window, today, off):
+    """What happened to one topic inside the window, or None if nothing did."""
+    state = engine.lifecycle(topic, off) if engine.is_learned(topic) else None
+    history = {h.get("id"): h for h in (state["history"] if state else [])}
+    stages = []
+    for record in topic.get("retrievals", []):
+        if not _in(record.get("date"), window):
+            continue
+        entry = history.get(record.get("id"), {})
+        practice = [p for p in topic.get("practice", []) if p.get("id") in record.get("practiceIds", [])]
+        stages.append({"date": record["date"], "stage": entry.get("stage"), "outcome": entry.get("outcome"),
+                       "score": record.get("score"), "late": entry.get("late", 0),
+                       "prelims": next(({k: p[k] for k in ("attempted", "correct", "wrong")} for p in practice
+                                        if p.get("kind") == "prelims"), None),
+                       "mains": next(({k: p.get(k) for k in ("question", "marks", "maxMarks")} for p in practice
+                                      if p.get("kind") == "mains"), None)})
+    loose = [p for p in topic.get("practice", []) if _in(p.get("date"), window) and not p.get("retrievalId")]
+    minutes = sum(float(log.get("hours", 0) or 0) * 60 for log in data.get("studyLogs", [])
+                  if log.get("topicId") == topic["id"] and _in(log.get("date"), window))
+    learned_on = topic.get("completionDate") if _in(topic.get("completionDate"), window) else None
+    checks = [c for c in topic.get("mainsChecks", []) if _in(c.get("date"), window)]
+    if not (stages or loose or minutes >= 1 or learned_on or checks):
+        return None
+    return {"stages": sorted(stages, key=lambda s: s["date"]), "extraPractice": len(loose),
+            "learningMinutes": int(round(minutes)), "learnedOn": learned_on, "mainsChecks": len(checks)}
+
+
+def _topic_card(data, subject, topic, today, off, repairs):
+    state = engine.lifecycle(topic, off) if engine.is_learned(topic) else None
+    stage = state["stage"] if state else ("L0" if topic.get("status") == "learning" else None)
+    done_stages = [h["stage"] for h in state["history"]] if state else []
+    practice = engine.practice_summary(topic, today)
+    prelims_band = (practice.get("prelims") or {}).get("band")
+    mains_band = (practice.get("mains") or {}).get("band")
+    open_repairs = [r.get("note") or r.get("category") for r in repairs.get(topic["id"], [])]
+    recent = state["history"][-3:] if state else []
+    struggled = any(h.get("outcome") == "reset" or (h.get("score") is not None and float(h["score"]) < 50) for h in recent)
+    weak = prelims_band in ("weak", "shaky") or mains_band in ("weak", "developing") or bool(open_repairs) or struggled
+    source = topic.get("source") or {}
+    return {
+        "id": topic["id"], "name": topic["name"], "subjectId": subject["id"], "subjectName": subject["name"],
+        "stream": subject.get("stream"), "paper": subject.get("paper"), "examType": topic.get("examType", "both"),
+        "status": topic.get("status"), "learnedOn": topic.get("completionDate"),
+        "lastStageDone": done_stages[-1] if done_stages else None, "stagesDone": done_stages,
+        "nextStage": stage, "nextDue": state["due"] if state else None, "tier": _tier(done_stages[-1] if done_stages else stage),
+        "mainsReady": bool(topic.get("mainsReady")),
+        "prelimsGrip": (practice.get("prelims") or {}).get("grip"), "prelimsBand": prelims_band,
+        "mainsRecent": (practice.get("mains") or {}).get("recent"), "mainsBand": mains_band,
+        "openRepairs": open_repairs, "weak": weak,
+        "syllabusNote": topic.get("notes") or "", "sourceCode": source.get("code"), "layer": source.get("layerName"),
+        "relatedTopicIds": list(topic.get("relatedTopicIds", [])),
+        "caLinks": len(topic.get("links", [])),
+        "pyq": pyq.brief_for_plan(topic["id"], subject["id"]),
+    }
+
+
+def _allocate(total, weights):
+    """Split `total` across keys in proportion to weights (largest remainder)."""
+    if total <= 0 or not weights:
+        return {key: 0 for key in weights}
+    whole = sum(weights.values())
+    raw = {key: total * w / whole for key, w in weights.items()}
+    counts = {key: int(v) for key, v in raw.items()}
+    for key in sorted(raw, key=lambda k: raw[k] - counts[k], reverse=True)[: total - sum(counts.values())]:
+        counts[key] += 1
+    return counts
+
+
+def _cross_pairs(cards, limit):
+    """Pairs of linked topics for cross-topic questions: explicit links first, then different subjects."""
+    by_id = {c["id"]: c for c in cards}
+    pairs, seen = [], set()
+
+    def add(a, b):
+        key = tuple(sorted((a["id"], b["id"])))
+        if key not in seen and a["id"] != b["id"]:
+            seen.add(key)
+            pairs.append({"topics": list(key), "names": [by_id[key[0]]["name"], by_id[key[1]]["name"]],
+                          "reason": "linked in the tracker" if b["id"] in a["relatedTopicIds"] or a["id"] in b["relatedTopicIds"]
+                          else f"{by_id[key[0]]['subjectName']} × {by_id[key[1]]['subjectName']}"})
+
+    for card in cards:
+        for other in card["relatedTopicIds"]:
+            if other in by_id:
+                add(card, by_id[other])
+    ranked = sorted(cards, key=lambda c: ({"mature": 0, "consolidating": 1, "new": 2}[c["tier"]], c["name"]))
+    for i, a in enumerate(ranked):
+        for b in ranked[i + 1:]:
+            if a["subjectId"] != b["subjectId"]:
+                add(a, b)
+    return pairs[:limit]
+
+
+def _pyq_factor(card):
+    """Topics UPSC asks often (PYQ weight high) get 1.5x the questions; rarely asked ones 0.75x."""
+    hint = card.get("pyq") or {}
+    return pyq.WEIGHT_FACTOR.get(hint.get("weight"), 1.0)
+
+
+def question_plan(cycle, part, touched, older):
+    """How many questions of which kind, per topic, plus the time budget for the review."""
+    prelims_rule = PRELIMS_RULES[cycle]
+    pool = touched if cycle != "quarterly" else touched + older
+    learned_pool = [c for c in pool if c["learnedOn"]]
+    want_prelims = part in ("prelims", "both")
+    want_mains = part in ("mains", "both")
+    plan = {"prelims": None, "mains": None}
+
+    if want_prelims and pool:
+        total = max(prelims_rule["min"], min(prelims_rule["max"], prelims_rule["perTopic"] * len(pool)))
+        if cycle == "monthly" and older:
+            older_count = int(round(total * OLDER_SHARE["monthly"]))
+        else:
+            older_count = 0
+        subjects = {c["subjectId"] for c in pool + (older if older_count else [])}
+        cross_cards = [c for c in pool + (older if cycle in ("monthly", "quarterly") else []) if c["learnedOn"]]
+        cross = int(round(total * CROSS_SHARE[cycle])) if len(subjects) >= 2 and len(cross_cards) >= 2 else 0
+        main_count = total - older_count - cross
+        # Weak topics get double weight; topics still being learned get half.
+        weights = {c["id"]: (2 if c["weak"] else 1) * (0.5 if not c["learnedOn"] else 1) * _pyq_factor(c) for c in pool}
+        counts = _allocate(main_count, weights)
+        per_topic = [{"topicId": c["id"], "topicName": c["name"], "subjectName": c["subjectName"],
+                      "count": counts[c["id"]], "tier": c["tier"], "formats": TIER_FORMATS[c["tier"]],
+                      "note": "still being learned: only basics from the part covered" if not c["learnedOn"] else "",
+                      "pyqWeight": (c.get("pyq") or {}).get("weight")}
+                     for c in pool if counts.get(c["id"])]
+        older_part = []
+        if older_count:
+            older_weights = {c["id"]: (2 if c["weak"] else 1) * _pyq_factor(c) for c in older}
+            older_counts = _allocate(older_count, older_weights)
+            older_part = [{"topicId": c["id"], "topicName": c["name"], "subjectName": c["subjectName"],
+                           "count": older_counts[c["id"]], "tier": c["tier"], "formats": TIER_FORMATS[c["tier"]]}
+                          for c in older if older_counts.get(c["id"])]
+        pairs = _cross_pairs(cross_cards, max(1, cross)) if cross else []
+        plan["prelims"] = {"total": total, "perTopic": per_topic, "olderTopics": older_part,
+                           "crossTopic": {"count": cross, "pairs": pairs}}
+
+    if want_mains:
+        eligible = [c for c in pool if c["learnedOn"] and c["examType"] in ("both", "mains")]
+        if cycle in ("monthly", "quarterly"):
+            eligible += [c for c in older if c["examType"] in ("both", "mains") and c not in eligible]
+        cap = MAINS_MAX[cycle]
+        total = min(cap, len(eligible) * (1 if cycle in ("weekly", "biweekly") else 2))
+        if total:
+            subjects = {c["subjectId"] for c in eligible}
+            mature = [c for c in eligible if c["tier"] != "new"]
+            cross = int(round(total * CROSS_SHARE[cycle])) if len(subjects) >= 2 and len(mature) >= 2 else 0
+            weights = {c["id"]: (2 if c["weak"] else 1) * _pyq_factor(c) for c in eligible}
+            counts = _allocate(total - cross, weights)
+            items = []
+            for card in eligible:
+                for _ in range(counts.get(card["id"], 0)):
+                    marks = 10 if card["tier"] == "new" else 15
+                    items.append({"topicIds": [card["id"]], "topicNames": [card["name"]], "subjectName": card["subjectName"],
+                                  "paper": card["paper"], "marks": marks, "words": 150 if marks == 10 else 250,
+                                  "tier": card["tier"]})
+            for pair in _cross_pairs(mature, cross):
+                items.append({"topicIds": pair["topics"], "topicNames": pair["names"], "subjectName": pair["reason"],
+                              "paper": None, "marks": 15, "words": 250, "tier": "mature", "crossTopic": True})
+            if cycle == "quarterly" and len(items) == 20:
+                # A full paper: 10 ten-markers then 10 fifteen-markers.
+                items.sort(key=lambda i: i["marks"])
+                for index, item in enumerate(items):
+                    item["marks"], item["words"] = (10, 150) if index < 10 else (15, 250)
+            plan["mains"] = {"total": len(items), "items": items, "totalMarks": sum(i["marks"] for i in items)}
+
+    mcqs = plan["prelims"]["total"] if plan["prelims"] else 0
+    mains_items = plan["mains"]["items"] if plan["mains"] else []
+    sit = mcqs * MCQ_SIT_MINUTES + sum(MAINS_SIT_MINUTES[i["marks"]] for i in mains_items)
+    analyse = mcqs * MCQ_ANALYSE_MINUTES + len(mains_items) * MAINS_ANALYSE_MINUTES
+    fix = FIX_NOTES_MINUTES[cycle] // (2 if part in ("prelims", "mains") else 1) if (mcqs or mains_items) else 0
+    plan["time"] = {"sitMinutes": int(round(sit)), "analyseMinutes": int(round(analyse)), "fixNotesMinutes": fix,
+                    "totalMinutes": int(round(sit + analyse + fix))}
+    return plan
+
+
+def snapshot(data, day, cycle_info=None, today=None):
+    """Progress snapshot for the review on `day` (or a preview when no review falls on it)."""
+    settings = engine.settings_of(data)
+    kd = engine.key_dates(settings)
+    day = iso(day)
+    today = today or day
+    info = cycle_info or review_cycle(day, settings)
+    if not info:
+        return {"date": day, "cycle": None}
+    window = review_window(day, info)
+    off = frozenset(data.get("offDays", []))
+    repairs = {}
+    for repair in data.get("repairs", []):
+        if not repair.get("done") and repair.get("topicId"):
+            repairs.setdefault(repair["topicId"], []).append(repair)
+    touched, older = [], []
+    for subject, topic in engine.all_topics(data):
+        activity = _topic_activity(data, subject, topic, window, today, off)
+        if activity:
+            touched.append({**_topic_card(data, subject, topic, today, off, repairs), "activity": activity})
+        elif engine.is_learned(topic) and topic["completionDate"] < window[0]:
+            older.append(_topic_card(data, subject, topic, today, off, repairs))
+    summary = {
+        "topicsTouched": len(touched),
+        "learned": sum(1 for c in touched if c["activity"]["learnedOn"]),
+        "revisions": sum(len(c["activity"]["stages"]) for c in touched),
+        "learningHours": round(sum(c["activity"]["learningMinutes"] for c in touched) / 60, 1),
+        "weakTopics": [c["name"] for c in touched + older if c["weak"]],
+        "stagesReached": {},
+        "subjects": sorted({c["subjectName"] for c in touched}),
+        "totalLearned": sum(1 for _, t in engine.all_topics(data) if engine.is_learned(t)),
+        "tests": [{"date": t.get("date"), "kind": t.get("kind"), "score": t.get("score"), "maxScore": t.get("maxScore")}
+                  for t in data.get("tests", []) if _in(t.get("date"), window)],
+    }
+    for card in touched:
+        for stage in card["activity"]["stages"]:
+            if stage["stage"]:
+                summary["stagesReached"][stage["stage"]] = summary["stagesReached"].get(stage["stage"], 0) + 1
+    phase = engine.phase_of(day, kd)
+    test_format = engine.sunday_test(day, kd) if d(day).weekday() == 6 else None
+    plan = question_plan(info["cycle"], info["part"], touched, older)
+    return {
+        "date": day, "cycle": info["cycle"], "label": CYCLE_LABELS[info["cycle"]], "part": info["part"],
+        "window": {"from": window[0], "to": window[1]}, "phase": phase,
+        "sundayTestFormat": test_format, "afterPrelims": day >= kd["prelims"],
+        "summary": summary, "topics": touched, "olderTopics": older if info["cycle"] in ("monthly", "quarterly") else [],
+        "questionPlan": plan, "formats": PRELIMS_FORMATS,
+        "pyqPatterns": {sid: pyq.patterns(sid) for sid in sorted({c["subjectId"] for c in touched})
+                        if sid in pyq.load().get("subjectsTagged", [])},
+    }
+
+
+def review_slots(day, settings):
+    """Calendar text for a review day: what the test lane and the reserved block hold."""
+    info = review_cycle(day, settings)
+    if not info:
+        return None
+    label = CYCLE_LABELS[info["cycle"]]
+    if info["part"] == "prelims":
+        return {**info, "label": label, "title": f"{label}: Prelims paper",
+                "steps": ["Open Reviews → this review's question paper (PDF)",
+                          "Sit the Prelims paper under time (about 2 h for 100 questions)",
+                          "Check with the answer key; log every wrong answer in Tests & Errors (about 1 h)",
+                          "Fix the gaps in your OneNote pages (about 1 h)"]}
+    if info["part"] == "mains":
+        return {**info, "label": label, "title": f"{label}: Mains paper",
+                "steps": ["Open Reviews → this review's Mains questions (PDF)",
+                          "Write the answers under time (7 min per 10-marker, 11 min per 15-marker)",
+                          "Then, in your reserved block: compare with the answer key, log errors and fix notes"]}
+    return {**info, "label": label, "title": f"{label} paper",
+            "steps": ["Open Reviews → this week's question paper (PDF)",
+                      "Sit it under time: MCQs first, then the Mains answers",
+                      "Check with the answer key and log every wrong answer in Tests & Errors"]}

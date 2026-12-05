@@ -8,7 +8,7 @@ const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const STREAM = { gs: 'GS Core', s2: 'Stream 2' };
 const LANE = { rev: 'Revision', learn: 'Learning', ca: 'Current affairs', test: 'Sunday test', errlog: 'Error log', buffer: 'Spillover buffer',
-  sweep: 'Note sweep', mock: 'Mock exam', csat: 'CSAT', review: 'Post-mortem', answers: 'Answer writing', essay: 'Essay', ethics: 'Ethics', interview: 'Interview prep' };
+  sweep: 'Note sweep', mock: 'Mock exam', csat: 'CSAT', review: 'Post-mortem', answers: 'Answer writing', essay: 'Essay', ethics: 'Ethics', interview: 'Interview prep', reserved: 'Reserved block' };
 const PAPER = { GS1: 'GS 1', GS2: 'GS 2', GS3: 'GS 3', GS4: 'GS 4', OPT1: 'Sociology I', OPT2: 'Sociology II', ESSAY: 'Essay', PRELIMS: 'Prelims', CSAT: 'CSAT', LANG: 'Language' };
 const THEMES = [
   ['black-gold', 'Black & Gold', ['#0a0a0a', '#d4af37']], ['midnight-navy', 'Midnight Navy', ['#0f1117', '#6366f1']],
@@ -166,6 +166,18 @@ function activeCard(topic) {
     </div></div>`;
 }
 
+// ── PYQ helpers ─────────────────────────────────────────────────────────────
+const PYQ_CLASS = { high: 'pyq-high', medium: 'pyq-medium', low: 'pyq-low' };
+function pyqChip(weight, total, title = 'How often UPSC asked this topic, 2016–2026') {
+  if (!weight) return '';
+  return ` <span class="chip ${PYQ_CLASS[weight]}" style="padding:1px 8px" title="${esc(title)}">PYQ ${esc(weight)}${total !== undefined ? ` · ${total}` : ''}</span>`;
+}
+function pyqQuestion(q, { full = false } = {}) {
+  const head = `${q.year} ${q.exam === 'prelims' ? 'Prelims' : `Mains ${esc(q.paper || '')}`}${q.marks ? ` · ${q.marks} marks` : ''}${q.format && q.exam === 'prelims' ? ` · ${esc(q.format.replace(/-/g, ' '))}` : ''}`;
+  const opts = full && q.options && q.options.some(Boolean) ? `<ol type="a" class="pyq-opts">${q.options.map(o => `<li>${esc(o)}</li>`).join('')}</ol>` : '';
+  return `<div class="pyq-q"><div class="muted small">${head}</div><div class="small">${esc(q.text)}</div>${opts}</div>`;
+}
+
 function planItem(item, { showDue = false } = {}) {
   const sub = [item.subjectName, item.topicName && item.type !== 'learning' && item.type !== 'start' ? item.topicName : null].filter(Boolean).map(esc).join(' · ');
   const steps = (item.steps || []).length ? `<ul class="item-steps">${item.steps.map(s => `<li>${esc(s)}</li>`).join('')}</ul>` : '';
@@ -187,13 +199,14 @@ function planItem(item, { showDue = false } = {}) {
   }
   if (item.noteUrl) actions += `<a class="btn btn-sm" href="${esc(item.noteUrl)}" target="_blank" rel="noopener">Open note</a>`;
   return `<div class="item${item.overdueDays > 0 ? ' overdue' : ''}${item.answer ? ' answer' : ''}">
-    <div class="item-main"><div class="item-title">${esc(item.title)}${item.answer ? ' <span class="chip warn" style="padding:1px 8px">✎ writing</span>' : ''}${item.caCount ? ` <span class="chip" style="padding:1px 8px" title="Current-affairs links on this topic">📰 ${item.caCount}</span>` : ''}</div>
-      <div class="item-sub">${sub}${showDue && item.due ? ` · due ${fmtDate(item.due, false)}` : ''}${overdue}</div>${steps}</div>
+    <div class="item-main"><div class="item-title">${esc(item.title)}${item.answer ? ' <span class="chip warn" style="padding:1px 8px">✎ writing</span>' : ''}${item.caCount ? ` <span class="chip" style="padding:1px 8px" title="Current-affairs links on this topic">📰 ${item.caCount}</span>` : ''}${item.pyq ? pyqChip(item.pyq.weight, item.pyq.total) : ''}</div>
+      <div class="item-sub">${sub}${showDue && item.due ? ` · due ${fmtDate(item.due, false)}` : ''}${overdue}</div>${steps}
+      ${item.type === 'retrieval' && item.pyq && item.pyq.latest ? `<div class="pyq-line small" title="Answer this from memory as part of the revision">Last asked ${item.pyq.latest.year} ${item.pyq.latest.exam === 'prelims' ? 'Prelims' : `Mains ${esc(item.pyq.latest.paper || '')}`}: ${esc(item.pyq.latest.text)}${item.pyq.latest.text.length >= 220 ? '…' : ''}</div>` : ''}</div>
     <div class="item-actions"><span class="mins">${fmtMins(item.minutes)}</span>${actions}</div></div>`;
 }
 
 function lanesView(plan, { compact = false, only = null } = {}) {
-  const order = (only || ['rev', 'learn', 'sweep', 'answers', 'mock', 'csat', 'review', 'test', 'errlog', 'essay', 'ethics', 'ca', 'buffer', 'interview']);
+  const order = (only || ['rev', 'learn', 'sweep', 'answers', 'mock', 'csat', 'review', 'test', 'errlog', 'essay', 'ethics', 'ca', 'buffer', 'interview', 'reserved']);
   const groups = {};
   (plan.items || []).forEach(item => { (groups[item.lane] = groups[item.lane] || []).push(item); });
   const planned = plan.lanesPlanned || plan.lanes || {};
@@ -303,7 +316,7 @@ RENDER.today = async () => {
   const week = `<div class="card"><div class="card-title" style="margin-bottom:8px">Next 7 days</div><div class="grid-3">${d.week.map(w =>
     `<div class="small"><b>${fmtDate(w.date, false)}</b> <span class="mode-tag mode-${esc(w.mode)}">${esc(w.mode)}</span><div class="muted">${fmtMins(w.budget)} · ${w.items} task${w.items === 1 ? '' : 's'}</div></div>`).join('')}</div></div>`;
   const focus = ['rev', 'learn', 'sweep', 'answers', 'mock'];
-  const rest = ['csat', 'review', 'test', 'errlog', 'essay', 'ethics', 'ca', 'buffer', 'interview'];
+  const rest = ['csat', 'review', 'test', 'reserved', 'errlog', 'essay', 'ethics', 'ca', 'buffer', 'interview'];
   $('#today-body').innerHTML = (plan.mode === 'off' ? `<div class="card">Declared off day. Nothing is scheduled and nothing turns red because of it.</div>` : '')
     + (guard.length ? `<div class="guard-banner"><b>Recovery mode (${guard.join(', ')}):</b> learning in that stream pauses and its time clears revision first.</div>` : '')
     + `<div class="today-layout"><div class="today-main">${actives}${lanesView(plan, { only: focus })}</div>
@@ -388,7 +401,7 @@ function topicRow(t, s, today) {
   else if (t.status === 'parked') action = `<button class="btn btn-sm" data-action="start" data-id="${esc(t.id)}">Unpark</button>`;
   else if (t.next && t.next.due <= today) action = `<button class="btn btn-sm btn-primary" data-action="retrieval" data-id="${esc(t.id)}">${esc(t.next.stage)}</button>`;
   return `<tr><td><span class="dot ${t.health}"></span></td>
-    <td><span class="topic-name" data-action="detail" data-id="${esc(t.id)}">${t.code ? `<span class="muted small">${esc(t.code)}</span> ` : ''}${esc(t.name)}</span>${t.examType !== 'both' ? ` <span class="muted small">(${esc(t.examType)})</span>` : ''}</td>
+    <td><span class="topic-name" data-action="detail" data-id="${esc(t.id)}">${t.code ? `<span class="muted small">${esc(t.code)}</span> ` : ''}${esc(t.name)}</span>${t.examType !== 'both' ? ` <span class="muted small">(${esc(t.examType)})</span>` : ''}${t.pyqWeight === 'high' ? pyqChip('high') : ''}</td>
     <td><span class="status ${esc(t.status)}">${esc(t.status.replace('-', ' '))}</span>${t.grip && t.grip.prelims ? ` <span class="small" style="color:${BAND_COLOR[t.grip.prelims.band]}" title="Prelims grip">${t.grip.prelims.grip}%</span>` : ''}</td>
     <td class="hide-sm">${t.hours ? fmtHours(t.hours) : '—'}</td><td>${next}</td><td class="row-actions">${action}${t.status !== 'not-started' ? `<button class="btn btn-sm" data-action="log-practice" data-id="${esc(t.id)}" title="Log practice">+ Practice</button>` : ''}</td></tr>`;
 }
@@ -423,6 +436,7 @@ async function openTopic(id) {
       <ul class="item-steps">${t.task.steps.map(s => `<li>${esc(s)}</li>`).join('')}</ul></div>` : ''}
     <div class="row" style="margin:10px 0">${actions.join('')}</div>
     ${practiceSection(t)}
+    ${pyqSection(t)}
     <div class="card-title" style="margin:14px 0 6px">Revision history</div>${history}
     <div class="card-title" style="margin:14px 0 6px">Learning log</div>
     ${t.logs.length ? `<div class="table-wrap"><table class="history"><tbody>${t.logs.map(l => `<tr><td>${fmtDate(l.date)}</td><td>${fmtHours(l.hours)}</td><td class="muted">${esc(l.source || '')}</td>
@@ -457,6 +471,18 @@ async function openTopic(id) {
         <button type="button" class="btn btn-sm btn-danger" data-action="reset-topic" data-id="${esc(t.id)}">Reset progress</button>
         <button type="button" class="btn btn-sm btn-danger" data-action="delete-topic" data-id="${esc(t.id)}">Delete topic</button></div></form>
     <div class="modal-actions"><button class="btn" data-action="close">Close</button></div>`, true);
+}
+
+function pyqSection(t) {
+  const p = t.pyq;
+  if (!p) return '';
+  const years = obj => Object.entries(obj).sort((a, b) => b[0] - a[0]).map(([y, n]) => `${y}${n > 1 ? ` ×${n}` : ''}`).join(', ');
+  const pre = Object.values(p.prelims).reduce((a, b) => a + b, 0), mains = Object.values(p.mains).reduce((a, b) => a + b, 0);
+  const list = [...p.latestPrelims, ...p.latestMains].sort((a, b) => b.year - a.year);
+  return `<div class="card-title" style="margin:14px 0 6px">Previous-year questions${pyqChip(p.weight, p.total)}</div>
+    ${p.total ? `<div class="small">${pre ? `Prelims ${pre}: ${years(p.prelims)}` : 'No Prelims question yet'}${mains ? ` · Mains ${mains}: ${years(p.mains)}` : ''}</div>
+      <details style="margin-top:6px"><summary class="small">Show the ${list.length} question${list.length === 1 ? '' : 's'}</summary>${list.map(q => pyqQuestion(q, { full: true })).join('')}</details>`
+      : '<div class="muted small">Not asked in 2016–2026 papers. Still revise it, but it gets fewer review questions.</div>'}`;
 }
 
 // ── Practice: prelims questions + Mains answers (revisions and "Log practice") ─
@@ -697,7 +723,7 @@ RENDER.calendar = async () => {
     else {
       const mode = day.mode && day.mode !== 'normal' ? `<span class="mode-tag mode-${esc(day.mode)}">${esc(day.mode)}</span>` : '';
       lines = `${mode}${day.done ? `<div class="cal-line keep" style="color:var(--green)">✓ ${day.done} done</div>` : ''}${day.retrievals ? `<div class="cal-line keep">${day.retrievals} retrieval${day.retrievals > 1 ? 's' : ''}</div>` : ''}
-        ${(day.learning || []).map(n => `<div class="cal-line">▸ ${esc(n)}</div>`).join('')}${day.test ? `<div class="cal-line">✎ ${esc(day.test)}</div>` : ''}${day.guard ? '<div class="cal-line" style="color:var(--orange)">recovery</div>' : ''}`;
+        ${(day.learning || []).map(n => `<div class="cal-line">▸ ${esc(n)}</div>`).join('')}${day.test ? `<div class="cal-line">✎ ${esc(day.test)}</div>` : ''}${day.reservedMinutes ? `<div class="cal-line">◇ ${esc(day.reservedLabel || 'Reserved')} ${fmtMins(day.reservedMinutes)}</div>` : ''}${day.guard ? '<div class="cal-line" style="color:var(--orange)">recovery</div>' : ''}`;
     }
     cells.push(`<div class="cal-cell${day.date === r.today ? ' today' : ''}${day.past ? ' past' : ''}${day.date === calSelected ? ' selected' : ''}" data-action="cal-day" data-date="${day.date}">
       <div class="cal-num"><span>${num}</span></div>${lines}${marker}</div>`);
@@ -777,6 +803,115 @@ RENDER.tests = async () => {
         <td><button class="btn btn-sm btn-danger" data-action="delete-test" data-id="${esc(t.id)}">Delete</button></td></tr>`).join('') || '<tr><td colspan="7" class="muted">No tests yet.</td></tr>'}</tbody></table></div></div>`;
 };
 
+// ── Reviews ─────────────────────────────────────────────────────────────────
+let reviewDate = null;
+const BAND_CLASS = { weak: 'bad', shaky: 'warn', developing: 'warn', good: 'good', strong: 'good' };
+RENDER.reviews = async () => {
+  let r;
+  try { r = await api('/api/reviews' + (reviewDate ? `?date=${reviewDate}` : '')); } catch (e) { $('#reviews-body').innerHTML = `<div class="card">${esc(e.message)}</div>`; return; }
+  const s = r.snapshot;
+  const options = [...(r.next ? [r.next] : []), ...r.past].map(x => `<option value="${x.date}"${x.date === s.date ? ' selected' : ''}>${fmtDate(x.date)} · ${esc(x.label)}${x.part === 'prelims' ? ' (Prelims)' : x.part === 'mains' ? ' (Mains)' : ''}${r.next && x.date === r.next.date ? ' — next' : ''}</option>`).join('');
+  const papers = (r.papers || []).filter(p => p.date === s.date);
+  const head = `<div class="card"><div class="spread"><div><div class="card-title">${s.cycle ? esc(s.label) : 'No review on this day'}${s.part === 'prelims' ? ' · Prelims paper' : s.part === 'mains' ? ' · Mains paper' : ''}</div>
+      <div class="muted small">${fmtDate(s.date)}${s.window ? ` · covers ${fmtDate(s.window.from, false)} – ${fmtDate(s.window.to, false)}` : ''}${s.preview ? ' · <span class="chip warn" style="padding:1px 8px">preview: activity so far</span>' : ''}</div></div>
+      <select class="form-input" style="max-width:320px" data-review-pick>${options}</select></div>
+    ${papers.length ? `<div class="row" style="margin-top:10px">${papers.map(p => `<a class="btn btn-sm btn-primary" href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.title)}</a>`).join('')}</div>`
+      : `<div class="muted small" style="margin-top:8px">${s.preview ? 'The question paper and answer key appear here at 6 AM on the review day.' : 'No paper linked for this review yet.'}${r.folderUrl ? ` <a href="${esc(r.folderUrl)}" target="_blank" rel="noopener">Open the reviews folder</a>` : ''}</div>`}</div>`;
+  if (!s.cycle) { $('#reviews-body').innerHTML = head; return; }
+  const sum = s.summary, q = s.questionPlan, t = q.time;
+  const stages = Object.entries(sum.stagesReached).map(([k, v]) => `${esc(k)} ×${v}`).join(' · ') || '—';
+  const kpis = `<div class="kpis">
+      <div class="kpi"><span class="big">${sum.topicsTouched}</span><span class="muted small">topics touched</span></div>
+      <div class="kpi"><span class="big">${sum.learned}</span><span class="muted small">finished learning</span></div>
+      <div class="kpi"><span class="big">${sum.revisions}</span><span class="muted small">revisions done</span></div>
+      <div class="kpi"><span class="big">${fmtHours(sum.learningHours)}</span><span class="muted small">learning logged</span></div>
+      <div class="kpi"><span class="big">${sum.totalLearned}</span><span class="muted small">learned in total</span></div></div>
+    <div class="muted small" style="margin-top:8px">Stages done: ${stages}${sum.weakTopics.length ? ` · <span style="color:var(--orange)">weak: ${sum.weakTopics.map(esc).join(', ')}</span>` : ''}</div>`;
+  const row = c => {
+    const a = c.activity || {};
+    const did = [a.learnedOn ? `finished ${fmtDate(a.learnedOn, false)}` : '', a.learningMinutes ? `${fmtMins(a.learningMinutes)} learning` : '',
+      ...(a.stages || []).map(x => `${esc(x.stage || '?')} ${fmtDate(x.date, false)}${x.prelims ? ` (${x.prelims.correct}/${x.prelims.attempted})` : ''}${x.mains ? ` (Mains ${x.mains.marks}/${x.mains.maxMarks})` : ''}${x.outcome === 'reset' ? ' ↺' : ''}`),
+      a.mainsChecks ? 'Mains check' : '', a.extraPractice ? `${a.extraPractice} extra practice` : ''].filter(Boolean).join(' · ');
+    return `<tr><td>${esc(c.name)}<div class="muted small">${esc(c.subjectName)}</div></td><td class="small">${did || '—'}</td>
+      <td>${c.nextStage ? esc(c.nextStage) : '—'}${c.nextDue ? `<div class="muted small">due ${fmtDate(c.nextDue, false)}</div>` : ''}</td>
+      <td>${c.prelimsBand ? `<span class="chip ${BAND_CLASS[c.prelimsBand] || ''}">${esc(c.prelimsBand)}</span>` : '—'}</td>
+      <td>${c.mainsBand ? `<span class="chip ${BAND_CLASS[c.mainsBand] || ''}">${esc(c.mainsBand)}</span>` : '—'}${c.mainsReady ? ' ✓' : ''}</td>
+      <td>${c.weak ? '<span class="chip bad">weak</span>' : ''}</td></tr>`;
+  };
+  const topics = `<div class="card"><div class="card-title" style="margin-bottom:8px">Topics touched</div><div class="table-wrap"><table><thead><tr><th>Topic</th><th>What you did</th><th>Next stage</th><th>Prelims</th><th>Mains</th><th></th></tr></thead>
+    <tbody>${s.topics.map(row).join('') || '<tr><td colspan="6" class="muted">Nothing logged in this window yet.</td></tr>'}</tbody></table></div></div>`;
+  const pre = q.prelims, mains = q.mains;
+  const plan = `<div class="card"><div class="card-title" style="margin-bottom:8px">Question plan</div>
+    ${pre ? `<div class="spread small"><span><b>${pre.total}</b> Prelims MCQs</span><span class="muted">${pre.crossTopic.count ? `${pre.crossTopic.count} cross-topic` : ''}</span></div>
+      <ul class="item-steps">${pre.perTopic.map(x => `<li>${esc(x.topicName)}: ${x.count} <span class="muted">(${x.formats.map(f => f.replace(/-/g, ' ')).join(', ')})</span>${x.pyqWeight === 'high' ? pyqChip('high') : ''}</li>`).join('')}
+      ${pre.olderTopics.length ? `<li>Earlier topics: ${pre.olderTopics.reduce((n, x) => n + x.count, 0)} across ${pre.olderTopics.length}</li>` : ''}
+      ${pre.crossTopic.pairs.map(x => `<li>Link: ${x.names.map(esc).join(' ↔ ')}</li>`).join('')}</ul>` : ''}
+    ${mains ? `<div class="spread small" style="margin-top:8px"><span><b>${mains.total}</b> Mains questions</span><span class="muted">${mains.totalMarks} marks</span></div>
+      <ul class="item-steps">${mains.items.map(x => `<li>${x.marks} marks · ${x.topicNames.map(esc).join(' ↔ ')}</li>`).join('')}</ul>` : ''}
+    ${!pre && !mains ? '<div class="muted small">No questions yet: nothing learned in this window.</div>' : ''}
+    <div class="kpis" style="margin-top:10px">
+      <div class="kpi"><span class="big">${fmtMins(t.sitMinutes)}</span><span class="muted small">sit the paper</span></div>
+      <div class="kpi"><span class="big">${fmtMins(t.analyseMinutes)}</span><span class="muted small">analyse</span></div>
+      <div class="kpi"><span class="big">${fmtMins(t.fixNotesMinutes)}</span><span class="muted small">fix notes</span></div></div></div>`;
+  $('#reviews-body').innerHTML = `${head}<div class="card">${kpis}</div><div class="grid-2">${topics}${plan}</div>`;
+  $('[data-review-pick]').addEventListener('change', e => { reviewDate = e.target.value; RENDER.reviews(); });
+};
+
+// ── PYQ map ─────────────────────────────────────────────────────────────────
+let pyqSubject = null, pyqOpen = null, pyqQuery = '';
+let pyqSort = (() => { try { return localStorage.getItem('upsc-pyq-sort') || 'weight'; } catch (e) { return 'weight'; } })();
+RENDER.pyq = async () => {
+  let r;
+  try { r = await api('/api/pyq'); } catch (e) { $('#pyq-body').innerHTML = `<div class="card">${esc(e.message)}</div>`; return; }
+  const tagged = r.map.filter(m => m.tagged);
+  if (!pyqSubject || !r.map.some(m => m.subjectId === pyqSubject)) pyqSubject = (tagged[0] || r.map[0] || {}).subjectId;
+  const m = r.map.find(x => x.subjectId === pyqSubject);
+  const st = r.stats;
+  const tabs = r.map.map(x => `<button class="btn btn-sm${x.subjectId === pyqSubject ? ' btn-primary' : ''}" data-action="pyq-subject" data-id="${esc(x.subjectId)}">${esc(x.name)}${x.tagged ? '' : ' ·'}</button>`).join('');
+  let grid = '';
+  if (m && m.tagged) {
+    const max = Math.max(1, ...m.rows.flatMap(row => m.years.map(y => (row.prelims[y] || 0) + (row.mains[y] || 0))));
+    const cell = (row, y) => {
+      const p = row.prelims[y] || 0, n = row.mains[y] || 0, v = p + n;
+      if (!v) return '<td class="hm"></td>';
+      const a = 0.18 + 0.82 * v / max;
+      return `<td class="hm" style="background:rgba(212,175,55,${a.toFixed(2)})" title="${y}: ${p} Prelims, ${n} Mains">${v}</td>`;
+    };
+    const rank = { high: 0, medium: 1, low: 2 };
+    const rows = pyqSort === 'syllabus' ? m.rows.slice()
+      : m.rows.slice().sort((a, b) => (rank[a.weight] - rank[b.weight]) || b.total - a.total || a.name.localeCompare(b.name));
+    grid = `<div class="table-wrap"><table class="pyq-map"><thead><tr><th>Topic</th><th>Weight</th>${m.years.map(y => `<th>${String(y).slice(2)}</th>`).join('')}<th>All</th></tr></thead><tbody>
+      ${rows.map(row => `<tr class="${row.topicId === pyqOpen ? 'open' : ''}"><td><span class="topic-name" data-action="pyq-topic" data-id="${esc(row.topicId)}">${esc(row.name)}</span></td>
+        <td>${row.total ? pyqChip(row.weight) : '<span class="muted small">none</span>'}</td>${m.years.map(y => cell(row, y)).join('')}<td><b>${row.total}</b></td></tr>
+        ${row.topicId === pyqOpen ? `<tr><td colspan="${m.years.length + 3}"><div id="pyq-open">Loading…</div></td></tr>` : ''}`).join('')}</tbody></table></div>
+      ${m.untaggedCount ? `<div class="muted small" style="margin-top:6px">${m.untaggedCount} more ${esc(m.name)} question${m.untaggedCount === 1 ? '' : 's'} could not be read cleanly enough to tag.</div>` : ''}`;
+  } else if (m) {
+    grid = `<div class="muted small">${esc(m.name)} is not tagged yet. Its questions are in the database (search below) and get tagged when you reach the subject.</div>`;
+  }
+  const sortPick = m && m.tagged ? `<div class="row small" style="margin-bottom:8px"><span class="muted">Order:</span>
+      <button class="btn btn-sm${pyqSort === 'weight' ? ' btn-primary' : ''}" data-action="pyq-sort" data-id="weight">By weight</button>
+      <button class="btn btn-sm${pyqSort === 'syllabus' ? ' btn-primary' : ''}" data-action="pyq-sort" data-id="syllabus">Subject order</button></div>` : '';
+  $('#pyq-body').innerHTML = `<div class="card"><div class="kpis">
+      <div class="kpi"><span class="big">${st.questions}</span><span class="muted small">questions, ${st.years[0] || ''}–${st.years[st.years.length - 1] || ''}</span></div>
+      <div class="kpi"><span class="big">${st.prelims}</span><span class="muted small">Prelims GS-I</span></div>
+      <div class="kpi"><span class="big">${st.mains}</span><span class="muted small">Mains (GS, Essay, Sociology)</span></div>
+      <div class="kpi"><span class="big">${st.tagged}</span><span class="muted small">tagged to your topics</span></div></div>
+      <div class="muted small" style="margin-top:8px">${esc(r.source)}</div></div>
+    <div class="card"><div class="row" style="margin-bottom:10px;flex-wrap:wrap">${tabs}</div>${sortPick}${grid}
+      <div class="muted small" style="margin-top:8px">Darker cells: asked more that year. Weight: high = top quarter of the subject's topics (Mains counts 1.5×, the last 5 years count double). High-weight topics get 1.5× the questions in your review papers.</div></div>
+    <div class="card"><div class="card-title" style="margin-bottom:8px">Search the PYQ database</div>
+      <form class="row" data-form="pyq-search"><input class="form-input" name="q" value="${esc(pyqQuery)}" placeholder="Words in the question, e.g. money bill, repo rate, Durkheim" style="flex:3">
+        <select class="form-input" name="exam" style="flex:1"><option value="">Prelims + Mains</option><option value="prelims">Prelims</option><option value="mains">Mains</option></select>
+        <button class="btn btn-sm btn-primary">Search</button></form><div id="pyq-results"></div></div>`;
+  if (pyqOpen) loadPyqTopic(pyqOpen);
+};
+async function loadPyqTopic(id) {
+  let r;
+  try { r = await api(`/api/pyq/search?topic=${encodeURIComponent(id)}`); } catch (e) { return; }
+  const box = $('#pyq-open');
+  if (box) box.innerHTML = r.questions.map(q => pyqQuestion(q, { full: true })).join('') || '<span class="muted small">No questions.</span>';
+}
+
 // ── Current affairs ─────────────────────────────────────────────────────────
 let caTags = [];
 RENDER.ca = async () => {
@@ -829,8 +964,12 @@ RENDER.settings = async () => {
         <form data-form="settings"><div class="form-grid">
           <div class="form-group"><label class="form-label">Weekday hours</label><input class="form-input" name="weekdayHours" type="number" step="0.25" min="0" max="16" value="${s.weekdayHours}"></div>
           <div class="form-group"><label class="form-label">Saturday / Sunday hours (each)</label><input class="form-input" name="weekendHours" type="number" step="0.25" min="0" max="16" value="${s.weekendHours}"></div>
+          <div class="form-group"><label class="form-label">Sunday reserved hours</label><input class="form-input" name="sundayReservedHours" type="number" step="0.25" min="0" max="16" value="${s.sundayReservedHours ?? 5}"></div>
+          <div class="form-group"><label class="form-label">Monthly review (last Sat) hours</label><input class="form-input" name="monthlyReviewHours" type="number" step="0.25" min="0" max="16" value="${s.monthlyReviewHours ?? 4}"></div>
+          <div class="form-group"><label class="form-label">Quarterly review (last Sat) hours</label><input class="form-input" name="quarterlyReviewHours" type="number" step="0.25" min="0" max="16" value="${s.quarterlyReviewHours ?? 5}"></div>
+          <div class="form-group"><label class="form-label">Reviews folder link (Google Drive)</label><input class="form-input" name="reviewsFolderUrl" type="url" placeholder="https://drive.google.com/..." value="${esc(s.reviewsFolderUrl || '')}"></div>
           <div class="form-group"><label class="form-label">Reset week every N weeks</label><input class="form-input" name="resetEvery" type="number" min="0" max="52" value="${s.resetEvery}"></div>
-        </div><div class="muted small" style="margin:8px 0">Lanes split automatically: weekdays 12.5% revision · 69% learning · 19% current affairs; Saturday 50/37.5/12.5; Sunday learning · test · error log · buffer.</div>
+        </div><div class="muted small" style="margin:8px 0">Lanes split automatically: weekdays 12.5% revision · 69% learning · 19% current affairs; Saturday 50/37.5/12.5; Sunday: the reserved hours come out first and the tracker plans nothing in them; the rest goes to the weekly test, then error log, learning and buffer if hours remain (0 = no reserved block).</div>
         <button class="btn btn-primary btn-sm">Save hours</button></form></div>
       <div class="card"><div class="card-title" style="margin-bottom:10px">Exam dates</div>
         <form data-form="settings"><div class="form-grid">
@@ -1025,6 +1164,9 @@ const ACTIONS = {
   'doc-jump': el => { const target = $(`#doc-${el.dataset.id}`); if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' }); },
   'toggle-subject': el => { expanded.has(el.dataset.id) ? expanded.delete(el.dataset.id) : expanded.add(el.dataset.id); try { localStorage.setItem('upsc-expanded', JSON.stringify([...expanded])); } catch (e) { /* ignore */ } drawSubjects(); },
   detail: el => openTopic(el.dataset.id),
+  'pyq-subject': el => { pyqSubject = el.dataset.id; pyqOpen = null; RENDER.pyq(); },
+  'pyq-sort': el => { pyqSort = el.dataset.id; try { localStorage.setItem('upsc-pyq-sort', pyqSort); } catch (e) { /* ignore */ } RENDER.pyq(); },
+  'pyq-topic': el => { pyqOpen = pyqOpen === el.dataset.id ? null : el.dataset.id; RENDER.pyq(); },
   start: async el => { if (await act(api(`/api/topics/${encodeURIComponent(el.dataset.id)}/start`, 'POST'), 'Timer running')) { closeModal(); refresh(); } },
   pause: async el => {
     const r = await act(api(`/api/topics/${encodeURIComponent(el.dataset.id)}/pause`, 'POST'));
@@ -1170,6 +1312,12 @@ const FORMS = {
   },
   park: async (form, f) => { if (await act(api(`/api/topics/${encodeURIComponent(form.dataset.id)}/park`, 'POST', f), 'Parked')) { closeModal(); refresh(); } },
   log: async (form, f) => { if (await act(api(`/api/topics/${encodeURIComponent(form.dataset.id)}/log`, 'POST', f), 'Logged')) { closeModal(); refresh(); } },
+  'pyq-search': async (form, f) => {
+    pyqQuery = f.q || '';
+    let r;
+    try { r = await api(`/api/pyq/search?q=${encodeURIComponent(pyqQuery)}&exam=${encodeURIComponent(f.exam || '')}${pyqSubject ? `&subject=${encodeURIComponent(pyqSubject)}` : ''}`); } catch (e) { toast(e.message, 'warning'); return; }
+    $('#pyq-results').innerHTML = `<div class="muted small" style="margin:8px 0">${r.total} found${r.total > r.questions.length ? `, showing the newest ${r.questions.length}` : ''}</div>` + r.questions.map(q => pyqQuestion(q, { full: true })).join('');
+  },
   'edit-topic': async (form, f) => { if (await act(api(`/api/topics/${encodeURIComponent(form.dataset.id)}`, 'PUT', f), 'Saved')) { openTopic(form.dataset.id); refresh(); } },
   'add-link': async (form, f) => { if (await act(api(`/api/topics/${encodeURIComponent(form.dataset.id)}`, 'PUT', { link: f }), 'Link added')) openTopic(form.dataset.id); },
   repair: async (form, f) => {
@@ -1210,7 +1358,7 @@ const FORMS = {
   },
   settings: async (form, f) => {
     const payload = {};
-    for (const key of ['weekdayHours', 'weekendHours', 'resetEvery', 'lockDays', 'cutoffDays', 'guardDays', 'startDate', 'phase1End', 'mainsGateDate', 'splitSwitchDate', 'paperALanguage']) if (key in f) payload[key] = f[key];
+    for (const key of ['weekdayHours', 'weekendHours', 'sundayReservedHours', 'monthlyReviewHours', 'quarterlyReviewHours', 'reviewsFolderUrl', 'resetEvery', 'lockDays', 'cutoffDays', 'guardDays', 'startDate', 'phase1End', 'mainsGateDate', 'splitSwitchDate', 'paperALanguage']) if (key in f) payload[key] = f[key];
     if ('prelims' in f) { payload.examDates = { prelims: f.prelims, mains: f.mains }; payload.examDatesProvisional = f.examDatesProvisional; }
     if (await act(api('/api/settings', 'PUT', payload), 'Saved — the plan reflowed')) refresh();
   },

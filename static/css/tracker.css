@@ -299,3 +299,15 @@
 }
 @media (min-width: 2400px) { :root { --z: 1.22; --sidebar-w: 280px; } }
 @media (min-width: 3000px) { :root { --z: 1.32; --sidebar-w: 300px; } }
+
+/* PYQ */
+.chip.pyq-high { background: var(--orange-bg); color: var(--orange); }
+.chip.pyq-medium { background: var(--blue-bg); color: var(--blue); }
+.chip.pyq-low { background: var(--bg3); color: var(--text3); }
+.pyq-line { margin-top: 6px; padding: 6px 10px; border-left: 3px solid var(--orange); background: var(--bg3); border-radius: 6px; color: var(--text2); }
+.pyq-q { padding: 8px 0; border-bottom: 1px solid var(--bg4); }
+.pyq-q:last-child { border-bottom: 0; }
+.pyq-opts { margin: 4px 0 0 18px; font-size: 12px; color: var(--text2); }
+table.pyq-map th, table.pyq-map td { padding: 4px 6px; font-size: 12px; }
+table.pyq-map td.hm { text-align: center; min-width: 26px; color: #111; font-weight: 600; }
+table.pyq-map tr.open td { background: var(--bg3); }

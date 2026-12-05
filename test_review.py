@@ -1,0 +1,164 @@
+import json
+import os
+import subprocess
+import sys
+import tempfile
+import unittest
+
+import engine
+import review
+from test_engine import seed
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+
+
+def learn(data, subject_id, index, day, retrievals=(), hours=3):
+    subject = next(s for s in data["subjects"] if s["id"] == subject_id)
+    topic = subject["topics"][index]
+    topic.update(status="learned", completionDate=day)
+    topic["retrievals"] = [{"id": f"{topic['id']}-{k}", "date": d, "score": score, "seq": k}
+                           for k, (d, score) in enumerate(retrievals)]
+    data["studyLogs"].append({"id": topic["id"] + "-log", "topicId": topic["id"], "date": day, "hours": hours, "kind": "learning"})
+    return topic
+
+
+class CycleTests(unittest.TestCase):
+    def setUp(self):
+        self.settings = engine.settings_of(seed())
+
+    def cycle(self, day):
+        found = review.review_cycle(day, self.settings)
+        return (found["cycle"], found["part"]) if found else None
+
+    def test_calendar(self):
+        self.assertIsNone(self.cycle("2026-12-06"))                 # before the start
+        self.assertEqual(self.cycle("2026-12-13"), ("weekly", "both"))
+        self.assertEqual(self.cycle("2026-12-20"), ("biweekly", "both"))
+        self.assertIsNone(self.cycle("2026-12-19"))                 # ordinary Saturday
+        self.assertEqual(self.cycle("2026-12-26"), ("quarterly", "prelims"))
+        self.assertEqual(self.cycle("2026-12-27"), ("quarterly", "mains"))
+        self.assertEqual(self.cycle("2027-01-30"), ("monthly", "prelims"))
+        self.assertEqual(self.cycle("2027-01-31"), ("monthly", "mains"))
+        # Month ending on a Saturday: its Sunday falls in the next month but belongs to the monthly weekend.
+        self.assertEqual(self.cycle("2027-07-31"), ("monthly", "prelims"))
+        self.assertEqual(self.cycle("2027-08-01"), ("monthly", "mains"))
+        self.assertIsNone(self.cycle("2028-04-30"))                 # after the Hard Lock: mocks take over
+        self.assertEqual(review.next_review("2026-12-07", self.settings)["date"], "2026-12-13")
+
+    def test_windows(self):
+        self.assertEqual(review.review_window("2026-12-13", review.review_cycle("2026-12-13", self.settings)), ("2026-12-06", "2026-12-12"))
+        self.assertEqual(review.review_window("2026-12-20", review.review_cycle("2026-12-20", self.settings)), ("2026-12-06", "2026-12-19"))
+        self.assertEqual(review.review_window("2027-01-31", review.review_cycle("2027-01-31", self.settings)), ("2027-01-01", "2027-01-29"))
+        self.assertEqual(review.review_window("2027-03-27", review.review_cycle("2027-03-27", self.settings)), ("2027-01-01", "2027-03-26"))
+
+
+class SnapshotTests(unittest.TestCase):
+    def setUp(self):
+        self.data = seed()
+        learn(self.data, "polity", 0, "2026-12-08", [("2026-12-09", 80), ("2026-12-11", 45)])
+        learn(self.data, "polity", 1, "2026-12-10", [("2026-12-11", 90)])
+        learn(self.data, "sociology-1", 0, "2026-12-09", [("2026-12-10", 70)])
+        learn(self.data, "polity", 2, "2026-11-20", [("2026-11-21", 80), ("2026-11-24", 80), ("2026-12-01", 85)])
+
+    def test_weekly_snapshot_and_plan(self):
+        snap = review.snapshot(self.data, "2026-12-13")
+        self.assertEqual((snap["cycle"], snap["part"]), ("weekly", "both"))
+        names = {t["id"] for t in snap["topics"]}
+        self.assertEqual(names, {"polity-1-1", "polity-1-2", "sociology-1-1-1"})   # polity-1-3 had nothing this week
+        self.assertEqual(snap["summary"]["learned"], 3)
+        self.assertEqual(snap["summary"]["revisions"], 4)
+        self.assertEqual(snap["summary"]["weakTopics"], ["Historical Background of the Constitution"])  # scored 45 at R3
+        prelims = snap["questionPlan"]["prelims"]
+        self.assertEqual(prelims["total"], 15)                           # 3 topics x 5, the weekly minimum
+        self.assertEqual(sum(t["count"] for t in prelims["perTopic"]) + prelims["crossTopic"]["count"], 15)
+        weak = next(t for t in prelims["perTopic"] if t["topicId"] == "polity-1-1")
+        self.assertGreater(weak["count"], next(t for t in prelims["perTopic"] if t["topicId"] == "polity-1-2")["count"])
+        self.assertEqual(prelims["crossTopic"]["count"], 2)              # 10% when 2+ subjects were touched
+        mains = snap["questionPlan"]["mains"]
+        self.assertEqual(mains["total"], 3)
+        self.assertTrue(all(i["marks"] == 10 for i in mains["items"]))   # new topics get 10-markers
+        time = snap["questionPlan"]["time"]
+        self.assertEqual(time["fixNotesMinutes"], 45)
+        self.assertEqual(time["sitMinutes"], round(15 * 1.2 + 3 * 7))
+
+    def test_quarterly_uses_everything_learned(self):
+        snap = review.snapshot(self.data, "2026-12-26")
+        self.assertEqual((snap["cycle"], snap["part"]), ("quarterly", "prelims"))
+        prelims = snap["questionPlan"]["prelims"]
+        self.assertEqual(prelims["total"], 50)                           # quarterly minimum
+        self.assertIsNone(snap["questionPlan"]["mains"])                 # Saturday is the Prelims paper
+        sunday = review.snapshot(self.data, "2026-12-27")
+        self.assertIsNone(sunday["questionPlan"]["prelims"])
+        self.assertEqual(sunday["questionPlan"]["mains"]["total"], 8)    # 4 learned topics x 2
+
+    def test_empty_week(self):
+        snap = review.snapshot(seed(), "2026-12-13")
+        self.assertEqual(snap["topics"], [])
+        self.assertIsNone(snap["questionPlan"]["prelims"])
+        self.assertEqual(snap["questionPlan"]["time"]["totalMinutes"], 0)
+
+    def test_no_review_day(self):
+        self.assertIsNone(review.snapshot(self.data, "2026-12-15")["cycle"])
+
+    def test_cli(self):
+        with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False) as handle:
+            json.dump(self.data, handle)
+        try:
+            out = subprocess.run([sys.executable, os.path.join(HERE, "tools", "review_snapshot.py"), "--data", handle.name,
+                                  "--date", "2026-12-13"], capture_output=True, text=True, check=True).stdout
+            self.assertEqual(json.loads(out)["cycle"], "weekly")
+            out = subprocess.run([sys.executable, os.path.join(HERE, "tools", "review_snapshot.py"), "--data", handle.name,
+                                  "--date", "2026-12-15", "--cycle", "weekly"], capture_output=True, text=True, check=True).stdout
+            self.assertEqual(json.loads(out)["cycle"], "weekly")
+        finally:
+            os.unlink(handle.name)
+
+
+class CalendarTests(unittest.TestCase):
+    def test_review_saturday_and_sunday(self):
+        data = seed()
+        plan = engine.build_plan(data, "2026-12-07", until="2027-02-01")
+        sat = plan["days"]["2027-01-30"]
+        self.assertEqual(sat["reservedMinutes"], 240)                   # monthly: 4 h from the last Saturday
+        self.assertEqual(engine.day_lanes(data, "2027-01-30")["lanes"], {"learn": 60, "rev": 180})
+        self.assertEqual(engine.day_lanes(data, "2026-12-26")["lanes"], {"rev": 180})   # quarterly: 5 h
+        reserved = next(i for i in sat["items"] if i["lane"] == "reserved")
+        self.assertEqual(reserved["title"], "Monthly review: Prelims paper")
+        sunday = plan["days"]["2026-12-13"]
+        test = next(i for i in sunday["items"] if i["lane"] == "test" and i["type"] == "fixed")
+        self.assertEqual(test["title"], "Weekly review paper")
+        self.assertEqual(test["review"], "weekly")
+        self.assertIn("fix your OneNote pages", next(i for i in sunday["items"] if i["lane"] == "reserved")["steps"][0])
+        self.assertEqual(next(i for i in plan["days"]["2027-01-31"]["items"] if i["lane"] == "test" and i["type"] == "fixed")["title"],
+                         "Monthly review: Mains paper")
+        # Turning the Saturday hours off restores the normal Saturday.
+        data["settings"]["monthlyReviewHours"] = 0
+        self.assertEqual(engine.day_lanes(data, "2027-01-30")["lanes"], {"learn": 300, "rev": 180})
+
+
+class RenderTests(unittest.TestCase):
+    def test_example_paper_renders(self):
+        try:
+            import reportlab  # noqa: F401
+        except ImportError:
+            self.skipTest("reportlab not installed")
+        skill = os.path.join(HERE, ".claude", "skills", "upsc-question-framer")
+        with tempfile.TemporaryDirectory() as out:
+            result = subprocess.run([sys.executable, os.path.join(skill, "scripts", "render_pdf.py"),
+                                     os.path.join(skill, "examples", "weekly-paper.json"), "--out-dir", out],
+                                    capture_output=True, text=True, check=True)
+            paths = result.stdout.split()
+            self.assertEqual([os.path.basename(x) for x in paths], ["2026-12-13-weekly-paper.pdf", "2026-12-13-weekly-answer-key.pdf"])
+            for path in paths:
+                with open(path, "rb") as handle:
+                    self.assertEqual(handle.read(5), b"%PDF-")
+
+    def test_example_paper_is_balanced(self):
+        with open(os.path.join(HERE, ".claude", "skills", "upsc-question-framer", "examples", "weekly-paper.json"), encoding="utf-8") as handle:
+            paper = json.load(handle)
+        answers = [q["answer"] for q in paper["prelims"]]
+        self.assertTrue(all(answers.count(letter) <= 0.35 * len(answers) for letter in "abcd"))
+
+
+if __name__ == "__main__":
+    unittest.main()

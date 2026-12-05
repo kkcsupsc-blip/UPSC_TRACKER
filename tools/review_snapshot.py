@@ -1,0 +1,39 @@
+"""Print the review snapshot (progress + question plan) for a date as JSON.
+
+Usage: python tools/review_snapshot.py --data data/tracker_data.json [--date YYYY-MM-DD] [--cycle weekly]
+Exits with {"cycle": null} when no review falls on the date (unless --cycle forces one).
+Used by the scheduled question-framer run; the app shows the same snapshot on the Reviews page.
+"""
+import argparse
+import json
+import os
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+import engine  # noqa: E402
+import review  # noqa: E402
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--data", required=True)
+    parser.add_argument("--date", default=engine.today_ist())
+    parser.add_argument("--cycle", choices=review.CYCLES)
+    parser.add_argument("--part", choices=("prelims", "mains", "both"))
+    args = parser.parse_args()
+    with open(args.data, encoding="utf-8") as handle:
+        data = json.load(handle)
+    engine.migrate(data)
+    info = None
+    if args.cycle:
+        default_part = "both" if args.cycle in ("weekly", "biweekly") else "prelims"
+        found = review.review_cycle(args.date, engine.settings_of(data)) or {}
+        info = {"cycle": args.cycle, "part": args.part or default_part,
+                "saturday": found.get("saturday") or engine.add_days(args.date, -((engine.d(args.date).weekday() - 5) % 7))}
+    json.dump(review.snapshot(data, args.date, info), sys.stdout, indent=2, ensure_ascii=False)
+    print()
+
+
+if __name__ == "__main__":
+    main()

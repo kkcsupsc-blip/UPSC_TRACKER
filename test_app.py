@@ -33,6 +33,20 @@ class ApiTests(unittest.TestCase):
         self.call("post", f"/api/topics/{topic_id}/start")
         self.call("post", f"/api/topics/{topic_id}/finish", {"blurtPct": 60, "notesWritten": True, "hours": hours})
 
+    def test_pyq_map_search_and_topic(self):
+        result = self.call("get", "/api/pyq")
+        self.assertGreater(result["stats"]["questions"], 2000)
+        polity = next(m for m in result["map"] if m["subjectId"] == "polity")
+        self.assertTrue(polity["tagged"])
+        self.assertTrue(any(row["total"] for row in polity["rows"]))
+        found = self.call("get", "/api/pyq/search?q=money+bill&exam=prelims")
+        self.assertTrue(found["total"] >= 1)
+        self.assertTrue(all(q["exam"] == "prelims" for q in found["questions"]))
+        self.call("get", "/api/pyq/search?exam=other", status=400)
+        topic = self.call("get", "/api/topics/polity-3-5")
+        self.assertIn(topic["pyq"]["weight"], ("high", "medium", "low"))
+        self.assertIn(topic["pyqWeight"], ("high", "medium", "low"))
+
     def test_seed_is_migrated_on_first_load(self):
         dashboard = self.call("get", "/api/dashboard")
         self.assertEqual(dashboard["phase"]["id"], "P1")
@@ -235,6 +249,15 @@ class ApiTests(unittest.TestCase):
         self.assertEqual(settings["keyDates"]["lock"], "2028-04-19")
         self.call("put", "/api/settings", {"examDates": {"prelims": "2028-05-20", "mains": "2028-05-01"}}, status=400)
         self.call("put", "/api/settings", {"weekdayHours": 30}, status=400)
+        self.assertEqual(settings["settings"]["sundayReservedHours"], 5)
+        self.call("put", "/api/settings", {"sundayReservedHours": 3})
+        self.assertEqual(self.call("get", "/api/settings")["settings"]["sundayReservedHours"], 3)
+        self.call("put", "/api/settings", {"sundayReservedHours": 20}, status=400)
+        self.call("put", "/api/settings", {"reviewsFolderUrl": "ftp://nope"}, status=400)
+        self.call("put", "/api/settings", {"reviewsFolderUrl": "https://drive.google.com/drive/folders/x"})
+        reviews = self.call("get", "/api/reviews")
+        self.assertEqual(reviews["folderUrl"], "https://drive.google.com/drive/folders/x")
+        self.assertIn(reviews["snapshot"]["cycle"], (None, "weekly", "biweekly", "monthly", "quarterly"))
 
     def test_off_day_and_calendar(self):
         self.call("post", "/api/offdays/toggle", {"date": "2026-12-09"})
