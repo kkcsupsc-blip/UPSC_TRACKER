@@ -1,0 +1,28 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(git show origin/data:data/tracker_data.json)",
+      "Bash(git fetch origin data)",
+      "Bash(git checkout data)",
+      "Bash(git checkout -b data origin/data)",
+      "Bash(git checkout -B data origin/data)",
+      "Bash(git add reviews/index.json)",
+      "Bash(git commit -m *)",
+      "Bash(git rebase origin/data)",
+      "Bash(git push origin data)",
+      "Bash(git push origin HEAD:data)",
+      "Bash(python tools/review_snapshot.py *)",
+      "Bash(python3 tools/review_snapshot.py *)",
+      "Bash(python .claude/skills/upsc-question-framer/scripts/render_pdf.py *)",
+      "Bash(python3 .claude/skills/upsc-question-framer/scripts/render_pdf.py *)",
+      "Bash(sha256sum /home/user/reviews/*)",
+      "Bash(mkdir -p /home/user/reviews)"
+    ],
+    "deny": [
+      "Bash(git push --force *)",
+      "Bash(git push -f *)",
+      "Bash(git push --force-with-lease *)",
+      "Bash(git add data/*)"
+    ]
+  }
+}
