@@ -82,7 +82,7 @@ def review_cycle(day, settings):
     if iso(day) < settings["startDate"] or iso(day) >= kd["lock"] or day.weekday() not in (5, 6):
         return None
     saturday = day if day.weekday() == 5 else day - timedelta(days=1)
-    if saturday == last_saturday(saturday.year, saturday.month):
+    if saturday == last_saturday(saturday.year, saturday.month) and not _too_early(saturday, settings):
         cycle = "quarterly" if saturday.month in QUARTER_MONTHS else "monthly"
         return {"cycle": cycle, "part": "prelims" if day.weekday() == 5 else "mains", "saturday": iso(saturday)}
     if day.weekday() != 6:
@@ -91,6 +91,15 @@ def review_cycle(day, settings):
     first_sunday = start + timedelta(days=(6 - start.weekday()) % 7)
     weeks = (day - first_sunday).days // 7
     return {"cycle": "biweekly" if weeks % 2 == 1 else "weekly", "part": "both", "saturday": iso(saturday)}
+
+
+def _too_early(saturday, settings):
+    """A monthly / quarterly review needs a few weeks of study behind it; before that it stays a normal weekend."""
+    try:
+        weeks = float(settings.get("reviewMinWeeks", 6) or 0)
+    except (TypeError, ValueError):
+        weeks = 6
+    return (saturday - d(settings["startDate"])).days < weeks * 7
 
 
 def next_review(today, settings, horizon=70):

@@ -79,7 +79,7 @@ Open the website in your phone's browser, then choose **Add to Home Screen** (Ch
 ### 2.3 Your data is safe
 
 - The first time the new version starts, your old data is converted automatically. Nothing you studied is lost.
-- With GitHub sync on, every change is copied to the `data` branch in the background.
+- With GitHub sync on, every change is copied to the `data` branch in the background. That covers everything you enter: topics, timers and study logs, retrievals, Mains score cards, tests and errors, current affairs and settings (it is one file, `data/tracker_data.json`). Review-paper links live on the same branch in `reviews/index.json`. A failed backup is retried automatically, and Today shows when it last succeeded. If the app starts and can't read the backup from GitHub, it shows a **Backup problem** note and refuses to save for a minute or so rather than overwrite your backup with an old copy.
 - **Settings → Download backup** saves everything as one JSON file. Do it every Sunday.
 
 ---
@@ -89,7 +89,7 @@ Open the website in your phone's browser, then choose **Add to Home Screen** (Ch
 1. **Settings → Exam dates.** Enter Prelims and Mains. Leave *Dates are provisional* ticked until UPSC publishes its 2028 calendar (~mid-2027). The tracker derives:
    - **Hard Lock** = Prelims − 31 days (your free month — no new learning).
    - **Learning cutoff** = Hard Lock − 30 days (last new topic learned).
-2. **Settings → Study hours.** Weekdays **4**, Saturday/Sunday **8** each (36 h a week), with **5** of Sunday's hours reserved for your own plan.
+2. **Settings → Study hours.** Weekdays **4**, Saturday/Sunday **8** each (36 h a week), with **1.5** of Sunday's hours reserved for your own plan.
 3. **Settings → Paper A language.** Your Indian-language paper for Mains.
 4. **Subjects.** Open each stream and check the order and each subject's **budget**. Polity first in GS Core, Sociology Paper I first in Stream 2.
 5. **Tests & Errors.** Take one full **CSAT** paper under exam conditions and record it. Your score decides how much CSAT practice you need (see §11.3).
@@ -128,7 +128,7 @@ Keyboard: keys **1–9** switch screens, **Esc** closes a dialog.
 | Mon · Tue · Thu | 3 h 30 **GS Core** | 30 min | — |
 | Wed · Fri | 3 h 30 **Stream 2** | 30 min | — |
 | Sat | 5 h **GS Core** | 3 h revision batch | — |
-| Sun | — | — | 3 h **review paper** · **5 h reserved block** |
+| Sun | 2 h **Stream 2** | — | 3 h **review paper** · 1 h error log · 30 min spillover · **1 h 30 reserved block** |
 
 **After current affairs opens:**
 
@@ -137,15 +137,15 @@ Keyboard: keys **1–9** switch screens, **Esc** closes a dialog.
 | Mon · Tue · Thu | 2 h 45 **GS Core** | 30 min | 45 min UPSC Key |
 | Wed · Fri | 2 h 45 **Stream 2** | 30 min | 45 min UPSC Key |
 | Sat | 4 h **GS Core** (alternates with Stream 2 from Sep 2027) | 3 h revision batch | 1 h consolidation — **2 h monthly-magazine catch-up** (3 h learning) until the skipped months are done |
-| Sun | — | — | 3 h **review paper** · **5 h reserved block** |
+| Sun | 2 h **Stream 2** | — | 3 h **review paper** · 1 h error log · 30 min spillover · **1 h 30 reserved block** |
 
 - **Revision first** every day — retrieval works best when you are fresh.
 - **GS Core** = Polity → Economy → Geography → Environment → Modern History → IR → Ancient/Medieval/Art & Culture → S&T.
 - **Stream 2** = Sociology I → Sociology II → Society/Social Justice → Ethics → Security/Disaster Management → World/Post-Independence History.
 - Both streams prepare **Prelims and Mains together**. The two streams exist so you switch subjects across days (better memory) and so Sociology runs alongside GS.
-- **Sunday reserved block (5 h):** set aside for your own plan. The tracker never schedules learning, revision or anything else into it; it shows as **Reserved block** on Today and **◇ Reserved 5h** on the Calendar. The other 3 hours are the weekly test. Change the hours in **Settings → Study hours → Sunday reserved hours** (0 brings back the old Sunday: 2 h Stream 2 learning, 1 h error log, 2 h spillover). Because Sunday no longer has Stream 2 learning, Sociology finishes about 3–4 weeks later than before; GS subjects and the gates stay on track.
-- **Revisions due on a Sunday** wait until Monday's revision block, since Sunday has no revision time.
-- **Review weekends:** the month's last Saturday gives **4 h** (5 h in Mar, Jun, Sep and Dec) to the monthly or quarterly review's Prelims paper, taken from learning first. Saturday's revision block stays. See §10.3.
+- **Sunday reserved block (1 h 30):** after the review paper, for checking it against the answer key and fixing your OneNote pages (about 45 min each); what's left is your own time. The tracker never schedules learning or revision into it; it shows as **Reserved block** on Today and **◇ Reserved 1h 30m** on the Calendar. It comes out of the spillover buffer, so Sunday keeps its 2 h of Stream 2 learning and Sociology stays on track. Change it in **Settings → Study hours → Sunday reserved hours** (0 = no reserved block). A 5 h block cost Sociology about 3–7 weeks.
+- **Revisions due on a Sunday** go into the 30-minute spillover first; anything left waits for Monday's revision block.
+- **Review weekends:** the month's last Saturday gives **3 h** (4 h in Mar, Jun, Sep and Dec) to the monthly or quarterly review's Prelims paper: a 2 h paper plus time to check it, taken from learning first. Saturday's revision block stays. There is no monthly or quarterly review in the first **6 weeks** (so not on 26–27 Dec 2026); those weekends keep the normal weekly paper. See §10.3.
 - **Reset week:** every 10th week, weekdays drop to 75 min of light work (revision, plus UPSC Key once current affairs is open). Weekends stay normal. It shows as `reset` on Today and the Calendar.
 
 A weekday example if you work or attend college:
@@ -361,7 +361,7 @@ Go through every wrong answer and record it in **Tests & Errors** as one of:
 | **misreading** | you misread the question | missed "not" in "Which of the following is NOT…" |
 | **structure** | the answer was badly built | no introduction; one-dimensional body |
 
-With the 5-hour Sunday reserved block, the tracker no longer schedules a separate error-log hour; do it inside your reserved block or right after the test. Each becomes a repair due in two days. **Never re-read a whole chapter because of three mistakes** — fix the three.
+Sunday has a 1-hour error-log slot right after the test. Each becomes a repair due in two days. **Never re-read a whole chapter because of three mistakes** — fix the three.
 
 ### 10.3 Reviews: weekly, bi-weekly, monthly and quarterly papers
 
@@ -371,8 +371,8 @@ Your Sunday test is a **question paper built from what you actually did**. The *
 | --- | --- | --- | --- | --- | --- |
 | Weekly | most Sundays | the last 7 days | ~5 per topic (15–40) | 1 per learned topic, up to 4 | ~1 h–1 h 30 · 30–45 min · 45 min |
 | Bi-weekly | every 2nd Sunday | the last 14 days | ~4 per topic (30–50) | up to 5 | ~2 h · 45 min · 1 h |
-| Monthly | the month's last Saturday (Prelims) + Sunday (Mains) | the month, plus ~20% earlier topics | up to 100 | up to 10 | Sat ~4 h · Sun ~4 h |
-| Quarterly | the last weekend of Mar, Jun, Sep, Dec | everything learned, weak topics weighted | up to 100 (full mock) | up to 20 (full paper) | Sat ~5 h · Sun ~5 h |
+| Monthly | the month's last Saturday (Prelims) + Sunday (Mains), from 6 weeks after the start | the month, plus ~20% earlier topics | up to 100 | up to 10 | Sat ~3 h · Sun 3 h paper + reserved block |
+| Quarterly | the last weekend of Mar, Jun, Sep, Dec, from 6 weeks after the start (first: Mar 2027) | everything learned, weak topics weighted | up to 100 (full mock) | up to 20 (full paper) | Sat ~4 h · Sun 3 h paper + reserved block |
 
 - **How questions follow your stage:** topics at R1/R3 get direct and two-statement MCQs and 10-mark questions. From R7 come "how many statements are correct", pair matching, Statement-I/II and 15-markers. From R30, assertion-reason, ordering and multi-dimensional questions.
 - **Cross-topic questions** link topics you've finished, across subjects too (10% of a weekly paper, 15% bi-weekly, 20% monthly, 30% quarterly). They only appear once you've covered two subjects.
@@ -586,9 +586,9 @@ Do not wait for the Prelims result to start the Mains sprint.
 | --- | --- | --- |
 | Weekday hours | 4 | weekday budget: 12.5% revision, ~69% learning, ~19% current affairs (current affairs → learning until it opens) |
 | Saturday / Sunday hours (each) | 8 | Saturday 50% learning, 37.5% revision, 12.5% CA; Sunday learning, test, error log, buffer |
-| Monthly / quarterly review hours | 4 / 5 | taken from the month's last Saturday (learning first) for the review's Prelims paper; 0 turns it off |
+| Monthly / quarterly review hours | 3 / 4 | taken from the month's last Saturday (learning first) for the review's Prelims paper; 0 turns it off |
 | Reviews folder link | — | your Google Drive folder of review papers, linked on the Reviews page |
-| Sunday reserved hours | 5 | taken out of Sunday first; nothing from the tracker goes in it. What's left keeps the test/mock first, then essay, post-mortem, error log, learning, buffer. 0 = no reserved block |
+| Sunday reserved hours | 1.5 | taken out of Sunday first; nothing from the tracker goes in it. What's left keeps the test/mock first, then essay, post-mortem, error log, learning, buffer. 0 = no reserved block |
 | Reset week every N weeks | 10 | 0 turns reset weeks off |
 | Prelims / Mains | your dates | every derived date reflows |
 | Dates are provisional | on | shows a reminder on the Dashboard |
