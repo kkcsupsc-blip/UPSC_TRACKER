@@ -487,6 +487,8 @@ function pyqSection(t) {
 
 // ── Practice: prelims questions + Mains answers (revisions and "Log practice") ─
 const BAND_COLOR = { strong: 'var(--green)', good: 'var(--teal)', shaky: 'var(--yellow)', developing: 'var(--yellow)', weak: 'var(--red)' };
+const RUBRIC_FIELDS = [['demand', 'Demand', 4], ['structure', 'Structure', 2], ['content', 'Content', 5], ['examples', 'Examples & data', 3], ['analysis', 'Analysis', 3], ['conclusion', 'Conclusion', 2], ['presentation', 'Presentation', 1]];
+const RUBRIC_KEYS_UI = RUBRIC_FIELDS.map(([key, label, points]) => ({ key, label, points }));
 function practiceFields(t, suggest) {
   const showPrelims = suggest === 'prelims' || suggest === 'both';
   const showMains = t.mainsRelevant && (suggest === 'mains' || suggest === 'both');
@@ -502,6 +504,8 @@ function practiceFields(t, suggest) {
         <div class="form-group"><label class="form-label">Marks</label><input class="form-input" name="mMarks" type="number" min="0" max="250" step="0.5"></div>
         <div class="form-group"><label class="form-label">Out of</label><select class="form-input" name="mMax"><option>10</option><option>15</option><option>20</option><option>125</option><option>250</option></select></div></div>
       <div class="form-group"><label class="form-label">Your analysis</label><textarea class="form-input" name="mComment" rows="2" placeholder="What was good, what was missing"></textarea></div>
+      <details class="rubric-entry"><summary class="small">Rubric scores (optional, from the evaluator's report)</summary><div class="form-grid rubric-grid" style="margin-top:6px">
+        ${RUBRIC_FIELDS.map(([k, label, pts]) => `<div class="form-group"><label class="form-label">${label} <span class="muted">/${pts}</span></label><input class="form-input" name="r-${k}" type="number" min="0" max="${pts}" step="0.5"></div>`).join('')}</div></details>
       <div class="small" data-mains-result></div></details>` : '';
   return prelims + mains;
 }
@@ -509,6 +513,11 @@ function practicePayload(f) {
   const payload = {};
   if (f.pAttempted !== '' || f.pCorrect !== '' || f.pWrong !== '') payload.prelims = { attempted: f.pAttempted, correct: f.pCorrect || 0, wrong: f.pWrong || 0 };
   if ((f.mQuestion || '').trim() || f.mMarks !== undefined && f.mMarks !== '') payload.mains = { question: f.mQuestion, marks: f.mMarks, maxMarks: f.mMax || 10, comment: f.mComment };
+  if (payload.mains) {
+    const rubric = {};
+    RUBRIC_FIELDS.forEach(([k]) => { if (f['r-' + k] !== undefined && f['r-' + k] !== '') rubric[k] = f['r-' + k]; });
+    if (Object.keys(rubric).length) payload.mains.card = { rubric, source: 'manual' };
+  }
   return payload;
 }
 function prelimsNet(a, c, w) { return a > 0 ? Math.round(1000 * (2 * c - (2 / 3) * w) / (2 * a)) / 10 : 0; }
@@ -647,7 +656,7 @@ function practiceSection(t) {
   const entries = (t.practiceEntries || []).slice(0, 12).map(e => `<div class="spread small practice-entry">
       <span>${fmtDate(e.date, false)} · ${e.kind === 'prelims'
         ? `Prelims ${e.correct}/${e.attempted} correct, ${e.wrong} wrong (net ${prelimsNet(e.attempted, e.correct, e.wrong)}%)`
-        : `Mains ${e.marks}/${e.maxMarks}${e.question ? ` — ${esc(e.question.slice(0, 90))}${e.question.length > 90 ? '…' : ''}` : ''}${e.comment ? `<div class="muted">${esc(e.comment)}</div>` : ''}`}</span>
+        : `Mains ${e.marks}/${e.maxMarks}${e.card?.band ? ` · ${esc(e.card.band)}` : ''}${e.question ? ` — ${esc(e.question.slice(0, 90))}${e.question.length > 90 ? '…' : ''}` : ''}${e.comment ? `<div class="muted">${esc(e.comment)}</div>` : ''}${rubricChips(e.card, RUBRIC_KEYS_UI)}${e.card?.reportUrl ? `<a href="${esc(e.card.reportUrl)}" target="_blank" rel="noopener">Report ↗</a>` : ''}`}</span>
       <button class="btn btn-sm" data-action="delete-practice" data-id="${esc(t.id)}" data-entry="${esc(e.id)}" aria-label="Delete entry">×</button></div>`).join('');
   return `<div class="card-title" style="margin:14px 0 6px">Practice</div>
     <div class="grid-2" style="gap:10px">${prelims}${mains}</div>
@@ -912,6 +921,124 @@ async function loadPyqTopic(id) {
   if (box) box.innerHTML = r.questions.map(q => pyqQuestion(q, { full: true })).join('') || '<span class="muted small">No questions.</span>';
 }
 
+// ── Mains answers: streak, score cards, trend ───────────────────────────────
+const SERIES_COLORS = ['#338ced', '#e76624', '#00a888', '#d28e05', '#e24d8b', '#0aac23', '#9887ef'];
+const mainsBand = pct => pct >= 50 ? 'strong' : pct >= 40 ? 'good' : pct >= 25 ? 'developing' : 'weak';
+const monthLabel = m => new Date(m + '-01T00:00:00').toLocaleDateString('en-IN', { month: 'short', year: '2-digit' });
+let mainsEval = null;   // the evaluation.json being imported
+let mainsPapers = {};   // paper → colour, fixed by first appearance so a paper keeps its colour
+function paperColor(paper) {
+  if (!(paper in mainsPapers)) mainsPapers[paper] = SERIES_COLORS[Object.keys(mainsPapers).length % SERIES_COLORS.length];
+  return mainsPapers[paper];
+}
+function rubricChips(card, keys) {
+  if (!card || !card.rubric) return '';
+  return `<div class="rubric-chips">${keys.filter(k => card.rubric[k.key]).map(k => {
+    const r = card.rubric[k.key], p = r.score / r.outOf;
+    const cls = p >= 0.7 ? 'ok' : p >= 0.45 ? 'mid' : 'low';
+    return `<span class="rchip ${cls}${card.weakest === k.key ? ' weakest' : ''}" title="${esc(k.label)}: ${r.score} of ${r.outOf}">${esc(k.label.split(' ')[0])} ${r.score}/${r.outOf}</span>`;
+  }).join('')}</div>`;
+}
+function scoreCard(c, keys, opts = {}) {
+  const band = mainsBand(c.percent);
+  return `<div class="score-card">
+    <div class="spread"><b>${opts.noTopic ? esc(c.question.slice(0, 80) || 'Mains answer') : `<span class="topic-name" data-action="open-topic" data-id="${esc(c.topicId)}">${esc(c.topicName)}</span>`}</b>
+      <span>${c.marks}/${c.maxMarks} · <b style="color:${BAND_COLOR[band]}">${Math.round(c.percent)}%</b></span></div>
+    <div class="muted small">${fmtDate(c.date, false)} · ${esc(c.paperName || c.paper || '')}${c.card.band ? ` · ${esc(c.card.band)}` : ''}${c.card.wordsWritten ? ` · ${c.card.wordsWritten}${c.card.wordLimit ? `/${c.card.wordLimit}` : ''} words` : ''}</div>
+    ${!opts.noTopic && c.question ? `<div class="small" style="margin-top:4px">Q: ${esc(c.question.slice(0, 160))}${c.question.length > 160 ? '…' : ''}</div>` : ''}
+    ${rubricChips(c.card, keys)}
+    ${c.card.weakest ? `<div class="small">Weakest: <b>${esc((keys.find(k => k.key === c.card.weakest) || {}).label || c.card.weakest)}</b>${c.card.fixes?.[0] ? ` — ${esc(c.card.fixes[0])}` : ''}</div>` : ''}
+    ${c.card.gaps?.length ? `<ul class="item-steps">${c.card.gaps.slice(0, 3).map(g => `<li>${esc(g)}</li>`).join('')}</ul>` : c.comment ? `<div class="small muted">${esc(c.comment)}</div>` : ''}
+    ${c.card.reportUrl ? `<a class="small" href="${esc(c.card.reportUrl)}" target="_blank" rel="noopener">Open the report ↗</a>` : ''}
+  </div>`;
+}
+function trendChart(series) {
+  const weeks = [...new Set(series.flatMap(s => s.points.map(p => p.week)))].sort();
+  if (!weeks.length) return '<div class="muted small">The trend appears once you log Mains answers.</div>';
+  const W = 760, H = 230, L = 40, R = 120, T = 14, B = 28;
+  const all = series.flatMap(s => s.points.map(p => p.percent));
+  const lo = Math.max(0, Math.floor((Math.min(...all) - 5) / 10) * 10), hi = Math.min(100, Math.ceil((Math.max(...all) + 5) / 10) * 10);
+  const x = i => weeks.length === 1 ? (L + W - R) / 2 : L + i * (W - L - R) / (weeks.length - 1);
+  const y = v => T + (hi - v) * (H - T - B) / Math.max(10, hi - lo);
+  const out = [`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Weekly average Mains score by paper">`];
+  for (let v = lo; v <= hi; v += 10) out.push(`<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--bg4)" stroke-width="1"/><text x="${L - 6}" y="${y(v) + 4}" fill="var(--text3)" font-size="11" text-anchor="end">${v}%</text>`);
+  const step = Math.max(1, Math.ceil(weeks.length / 6));
+  weeks.forEach((w, i) => { if (i % step === 0 || i === weeks.length - 1) out.push(`<text x="${x(i)}" y="${H - 8}" fill="var(--text3)" font-size="11" text-anchor="middle">${fmtDate(w, false)}</text>`); });
+  const labels = [];
+  series.forEach(s => {
+    const color = paperColor(s.paper);
+    const pts = s.points.map(p => [x(weeks.indexOf(p.week)), y(p.percent), p]);
+    if (pts.length > 1) out.push(`<polyline fill="none" stroke="${color}" stroke-width="2" stroke-linejoin="round" points="${pts.map(p => `${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' ')}"/>`);
+    pts.forEach(([px, py, p]) => out.push(`<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="5" fill="${color}" stroke="var(--bg2)" stroke-width="2"><title>${esc(s.name)} · week of ${fmtDate(p.week, false)}: ${p.percent}% (${p.answers} answer${p.answers === 1 ? '' : 's'})</title></circle>`));
+    const last = pts[pts.length - 1];
+    labels.push({ y: last[1], text: `${s.name} ${Math.round(last[2].percent)}%`, x: last[0] });
+  });
+  labels.sort((a, b) => a.y - b.y);
+  for (let i = 1; i < labels.length; i++) if (labels[i].y - labels[i - 1].y < 14) labels[i].y = labels[i - 1].y + 14;
+  labels.forEach(l => out.push(`<text x="${l.x + 10}" y="${l.y + 4}" fill="var(--text)" font-size="12">${esc(l.text)}</text>`));
+  out.push('</svg>');
+  const legend = series.length > 1 ? `<div class="legend small">${series.map(s => `<span><i style="background:${paperColor(s.paper)}"></i>${esc(s.name)}</span>`).join('')}</div>` : '';
+  return legend + out.join('');
+}
+function streakGrid(cal) {
+  const first = new Date(cal[0].date + 'T00:00:00').getDay(), lead = (first + 6) % 7;   // Monday-first rows
+  const cells = Array(lead).fill(null).concat(cal);
+  const weeks = [];
+  for (let i = 0; i < cells.length; i += 7) weeks.push(cells.slice(i, i + 7));
+  const shade = n => n >= 3 ? 'a3' : n === 2 ? 'a2' : n === 1 ? 'a1' : 'a0';
+  return `<div class="streak-grid" role="img" aria-label="Answers per day, last ${weeks.length} weeks">${weeks.map(w => `<div class="sg-col">${w.map(c => c
+    ? `<span class="sg ${c.off && !c.answers ? 'off' : shade(c.answers)}" title="${fmtDate(c.date, false)}: ${c.answers} answer${c.answers === 1 ? '' : 's'}${c.off ? ' (off day)' : ''}"></span>`
+    : '<span class="sg none"></span>').join('')}</div>`).join('')}</div>
+    <div class="muted small sg-key">Less <span class="sg a0"></span><span class="sg a1"></span><span class="sg a2"></span><span class="sg a3"></span> More · <span class="sg off"></span> off day (doesn't break the streak)</div>`;
+}
+RENDER.mains = async () => {
+  let r;
+  try { r = await api('/api/mains'); } catch (e) { $('#mains-body').innerHTML = `<div class="card">${esc(e.message)}</div>`; return; }
+  const keys = r.rubricKeys, st = r.streak;
+  const streakNote = st.today ? 'Today is done ✓' : st.current ? 'Write one today to keep it going' : 'Write one answer today to start a streak';
+  const importCard = `<div class="card"><div class="spread"><div class="card-title">Add an evaluated answer</div>
+      <button class="btn btn-sm btn-primary" data-action="mains-import">+ Import evaluation</button></div>
+    <div class="muted small" style="margin-top:6px">Send your answer to the Mains evaluator, then paste the <b>evaluation.json</b> it gives you here. The score card is tagged to the topic you pick: it counts toward the streak, the topic's Mains grip and its next revision. No report? Use <b>+ Log practice</b> on the topic and fill the rubric there.</div></div>`;
+  if (!r.total) {
+    $('#mains-body').innerHTML = `<div class="card"><div class="kpis"><div class="kpi"><span class="big">0</span><span class="muted small">day streak</span></div></div>
+      <div class="muted small" style="margin-top:8px">${streakNote}.</div>${streakGrid(r.calendar)}</div>${importCard}`;
+    return;
+  }
+  const delta = r.span ? `${Math.round(r.early)}% → ${Math.round(r.recent)}%` : '—';
+  const months = r.months;
+  const heat = months.length ? `<div class="table-wrap"><table class="rubric-heat"><thead><tr><th>Rubric line</th>${months.map(m => `<th>${monthLabel(m)}</th>`).join('')}</tr></thead><tbody>
+      ${r.rubric.map(row => `<tr><td>${esc(row.label)} <span class="muted small">/${row.points}</span></td>${row.months.map(c => c.percent === null ? '<td class="hm"></td>'
+        : `<td class="hm" style="background:rgba(51,140,237,${(0.12 + 0.75 * c.percent / 100).toFixed(2)})" title="${esc(row.label)}, ${monthLabel(c.month)}: average ${c.average} of ${row.points} (${Math.round(c.percent)}%)">${c.average}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+      <div class="muted small" style="margin-top:6px">Average points per answer on each line of the evaluator's rubric. Stronger blue = closer to full marks.</div>
+      ${r.weakest.length ? `<div class="small" style="margin-top:8px">Weakest line in your last ${Math.min(10, r.carded)} score cards: ${r.weakest.slice(0, 3).map(w => `<b>${esc(w.label)}</b> (${w.answers})`).join(', ')}</div>` : ''}`
+    : '<div class="muted small">Rubric scores appear once you import an evaluation or fill the rubric when logging an answer.</div>';
+  const topics = `<div class="table-wrap"><table class="table"><thead><tr><th>Topic</th><th>Answers</th><th>Average</th><th>Latest</th><th>Usual gap</th></tr></thead><tbody>
+    ${r.topics.slice(0, 15).map(t => `<tr><td><span class="topic-name" data-action="open-topic" data-id="${esc(t.topicId)}">${esc(t.name)}</span><div class="muted small">${esc(t.subjectName)}</div></td>
+      <td>${t.answers}</td><td><b style="color:${BAND_COLOR[mainsBand(t.average)]}">${Math.round(t.average)}%</b></td>
+      <td>${Math.round(t.latest)}%${t.change !== null ? ` <span class="muted small">${t.change > 0 ? '▲' : t.change < 0 ? '▼' : '→'} ${Math.abs(Math.round(t.change))}</span>` : ''}</td>
+      <td class="small">${esc(t.usualGapLabel || '—')}</td></tr>`).join('')}</tbody></table></div>`;
+  $('#mains-body').innerHTML = `<div class="card"><div class="kpis">
+      <div class="kpi"><span class="big">${st.current}</span><span class="muted small">day streak · best ${st.best}</span></div>
+      <div class="kpi"><span class="big">${r.thisWeek}</span><span class="muted small">answers this week · ${r.last30} in 30 days</span></div>
+      <div class="kpi"><span class="big">${r.total}</span><span class="muted small">answers · ${r.carded} with a score card</span></div>
+      <div class="kpi"><span class="big">${delta}</span><span class="muted small">${r.span ? `first ${r.span} vs last ${r.span}` : 'more answers needed'} · toppers ≈ 45–55%</span></div></div>
+      <div class="small" style="margin:8px 0 6px;color:${st.today ? 'var(--green)' : 'var(--yellow)'}">${streakNote}.</div>${streakGrid(r.calendar)}</div>
+    ${importCard}
+    <div class="card"><div class="card-title" style="margin-bottom:8px">Score trend (weekly average)</div>${trendChart(r.series)}</div>
+    <div class="grid-2"><div class="card"><div class="card-title" style="margin-bottom:8px">Rubric by month</div>${heat}</div>
+      <div class="card"><div class="card-title" style="margin-bottom:8px">Latest score cards</div>${r.latest.slice(0, 4).map(c => scoreCard(c, keys)).join('')}</div></div>
+    <div class="card"><div class="card-title" style="margin-bottom:8px">Topics by Mains score (weakest first)</div>${topics}</div>`;
+};
+async function openMainsImport() {
+  mainsEval = null;
+  openModal(`<div class="modal-title">Import an evaluation</div>
+    <form data-form="mains-parse">
+      <div class="form-group"><label class="form-label">evaluation.json from the Mains evaluator</label>
+        <textarea class="form-input mono" name="evaluation" rows="8" placeholder='{ "meta": { "paper": "GS Paper II", "topic": "...", ... }, "score": { "awarded": 6, ... }, "rubric": [ ... ] }'></textarea></div>
+      <div class="modal-actions"><button type="button" class="btn" data-action="close">Cancel</button><button class="btn btn-primary">Read it</button></div>
+    </form><div id="mains-preview"></div>`);
+}
+
 // ── Current affairs ─────────────────────────────────────────────────────────
 let caTags = [];
 RENDER.ca = async () => {
@@ -1164,6 +1291,8 @@ const ACTIONS = {
   'doc-jump': el => { const target = $(`#doc-${el.dataset.id}`); if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' }); },
   'toggle-subject': el => { expanded.has(el.dataset.id) ? expanded.delete(el.dataset.id) : expanded.add(el.dataset.id); try { localStorage.setItem('upsc-expanded', JSON.stringify([...expanded])); } catch (e) { /* ignore */ } drawSubjects(); },
   detail: el => openTopic(el.dataset.id),
+  'mains-import': () => openMainsImport(),
+  'open-topic': el => openTopic(el.dataset.id),
   'pyq-subject': el => { pyqSubject = el.dataset.id; pyqOpen = null; RENDER.pyq(); },
   'pyq-sort': el => { pyqSort = el.dataset.id; try { localStorage.setItem('upsc-pyq-sort', pyqSort); } catch (e) { /* ignore */ } RENDER.pyq(); },
   'pyq-topic': el => { pyqOpen = pyqOpen === el.dataset.id ? null : el.dataset.id; RENDER.pyq(); },
@@ -1297,6 +1426,34 @@ const FORMS = {
     toast(result.mainsReady ? 'Mains-ready ✓ — the Mains task is closed' : `Mains check ${result.ticked}/${result.total} — the rest stays as a task`, result.mainsReady ? 'success' : 'warning');
     closeModal(); refresh();
   },
+  'mains-parse': async (form, f) => {
+    let r;
+    try { r = await api('/api/mains/parse', 'POST', { evaluation: f.evaluation }); } catch (e) { toast(e.message, 'warning'); return; }
+    mainsEval = f.evaluation;
+    if (!topicIndex.length) { try { await loadTopicIndex(); } catch (e) { /* ignore */ } }
+    const e = r.entry, picks = r.suggestions;
+    const preview = { ...e, percent: 100 * e.marks / e.maxMarks, paperName: e.card.paper || r.hints.paper || '', topicName: '', topicId: '', date: localISO(), card: e.card };
+    $('#mains-preview').innerHTML = `<div class="card-title" style="margin:12px 0 6px">Score card</div>${scoreCard(preview, r.rubricKeys, { noTopic: true })}
+      <form data-form="mains-save" style="margin-top:10px">
+        <div class="form-group"><label class="form-label">Topic${r.hints.topic ? ` <span class="muted small">(evaluator said "${esc(r.hints.topic)}")</span>` : ''}</label>
+          ${picks.length ? `<select class="form-input" name="topicId">${picks.map(t => `<option value="${esc(t.topicId)}">${esc(t.subjectName)} · ${esc(t.name)}</option>`).join('')}<option value="">Another topic…</option></select>` : '<input type="hidden" name="topicId" value="">'}
+          <input class="form-input" name="topicLabel" list="topic-list" placeholder="${picks.length ? 'Or type another topic' : 'Type the topic'}" style="margin-top:6px">${topicOptions()}</div>
+        <div class="form-grid"><div class="form-group"><label class="form-label">Date written</label><input class="form-input" name="date" type="date" value="${localISO()}"></div>
+          <div class="form-group"><label class="form-label">Minutes (optional)</label><input class="form-input" name="minutes" type="number" min="0" max="600"></div></div>
+        <div class="form-group"><label class="form-label">Link to the PDF report (optional)</label><input class="form-input" name="reportUrl" placeholder="https://drive.google.com/..."></div>
+        <div class="modal-actions"><button type="button" class="btn" data-action="close">Cancel</button><button class="btn btn-primary">Save score card</button></div></form>`;
+  },
+  'mains-save': async (form, f) => {
+    const typed = f.topicLabel ? topicIdFromLabel(f.topicLabel) : null;
+    if (f.topicLabel && !typed) { toast('Pick a topic from the list', 'warning'); return; }
+    const topicId = typed || f.topicId;
+    if (!topicId) { toast('Pick the topic this answer belongs to', 'warning'); return; }
+    const result = await act(api('/api/mains/import', 'POST', { evaluation: mainsEval, topicId, date: f.date, minutes: f.minutes || 0, reportUrl: f.reportUrl }));
+    if (!result) return;
+    toast(`Score card saved · ${result.streak.current}-day streak${result.practice.mains ? ` · topic Mains ${result.practice.mains.recent}% (${result.practice.mains.band})` : ''}`);
+    (result.repairs || []).forEach(note => toast(note, 'warning'));
+    closeModal(); refresh();
+  },
   practice: async (form, f) => {
     const payload = { date: f.date, minutes: f.minutes || 0, ...practicePayload(f) };
     const result = await act(api(`/api/topics/${encodeURIComponent(form.dataset.id)}/practice`, 'POST', payload));
@@ -1383,7 +1540,7 @@ document.addEventListener('submit', event => {
 });
 document.addEventListener('keydown', event => {
   if (event.target.closest('input, textarea, select') || event.metaKey || event.ctrlKey || event.altKey) return;
-  const pages = ['dashboard', 'today', 'subjects', 'roadmap', 'calendar', 'tests', 'ca', 'settings', 'htmlpages'];
+  const pages = ['dashboard', 'today', 'subjects', 'roadmap', 'calendar', 'tests', 'ca', 'settings', 'htmlpages'];  // number keys; Mains is in the menu
   const index = Number(event.key) - 1;
   if (index >= 0 && index < pages.length) showPage(pages[index]);
 });
