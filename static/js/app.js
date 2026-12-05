@@ -859,6 +859,7 @@ RENDER.reviews = async () => {
 
 // ── PYQ map ─────────────────────────────────────────────────────────────────
 let pyqSubject = null, pyqOpen = null, pyqQuery = '';
+let pyqSort = (() => { try { return localStorage.getItem('upsc-pyq-sort') || 'weight'; } catch (e) { return 'weight'; } })();
 RENDER.pyq = async () => {
   let r;
   try { r = await api('/api/pyq'); } catch (e) { $('#pyq-body').innerHTML = `<div class="card">${esc(e.message)}</div>`; return; }
@@ -876,7 +877,9 @@ RENDER.pyq = async () => {
       const a = 0.18 + 0.82 * v / max;
       return `<td class="hm" style="background:rgba(212,175,55,${a.toFixed(2)})" title="${y}: ${p} Prelims, ${n} Mains">${v}</td>`;
     };
-    const rows = m.rows.slice().sort((a, b) => b.total - a.total || a.name.localeCompare(b.name));
+    const rank = { high: 0, medium: 1, low: 2 };
+    const rows = pyqSort === 'syllabus' ? m.rows.slice()
+      : m.rows.slice().sort((a, b) => (rank[a.weight] - rank[b.weight]) || b.total - a.total || a.name.localeCompare(b.name));
     grid = `<div class="table-wrap"><table class="pyq-map"><thead><tr><th>Topic</th><th>Weight</th>${m.years.map(y => `<th>${String(y).slice(2)}</th>`).join('')}<th>All</th></tr></thead><tbody>
       ${rows.map(row => `<tr class="${row.topicId === pyqOpen ? 'open' : ''}"><td><span class="topic-name" data-action="pyq-topic" data-id="${esc(row.topicId)}">${esc(row.name)}</span></td>
         <td>${row.total ? pyqChip(row.weight) : '<span class="muted small">none</span>'}</td>${m.years.map(y => cell(row, y)).join('')}<td><b>${row.total}</b></td></tr>
@@ -885,13 +888,16 @@ RENDER.pyq = async () => {
   } else if (m) {
     grid = `<div class="muted small">${esc(m.name)} is not tagged yet. Its questions are in the database (search below) and get tagged when you reach the subject.</div>`;
   }
+  const sortPick = m && m.tagged ? `<div class="row small" style="margin-bottom:8px"><span class="muted">Order:</span>
+      <button class="btn btn-sm${pyqSort === 'weight' ? ' btn-primary' : ''}" data-action="pyq-sort" data-id="weight">By weight</button>
+      <button class="btn btn-sm${pyqSort === 'syllabus' ? ' btn-primary' : ''}" data-action="pyq-sort" data-id="syllabus">Subject order</button></div>` : '';
   $('#pyq-body').innerHTML = `<div class="card"><div class="kpis">
       <div class="kpi"><span class="big">${st.questions}</span><span class="muted small">questions, ${st.years[0] || ''}–${st.years[st.years.length - 1] || ''}</span></div>
       <div class="kpi"><span class="big">${st.prelims}</span><span class="muted small">Prelims GS-I</span></div>
       <div class="kpi"><span class="big">${st.mains}</span><span class="muted small">Mains (GS, Essay, Sociology)</span></div>
       <div class="kpi"><span class="big">${st.tagged}</span><span class="muted small">tagged to your topics</span></div></div>
       <div class="muted small" style="margin-top:8px">${esc(r.source)}</div></div>
-    <div class="card"><div class="row" style="margin-bottom:10px;flex-wrap:wrap">${tabs}</div>${grid}
+    <div class="card"><div class="row" style="margin-bottom:10px;flex-wrap:wrap">${tabs}</div>${sortPick}${grid}
       <div class="muted small" style="margin-top:8px">Darker cells: asked more that year. Weight: high = top quarter of the subject's topics (Mains counts 1.5×, the last 5 years count double). High-weight topics get 1.5× the questions in your review papers.</div></div>
     <div class="card"><div class="card-title" style="margin-bottom:8px">Search the PYQ database</div>
       <form class="row" data-form="pyq-search"><input class="form-input" name="q" value="${esc(pyqQuery)}" placeholder="Words in the question, e.g. money bill, repo rate, Durkheim" style="flex:3">
@@ -1159,6 +1165,7 @@ const ACTIONS = {
   'toggle-subject': el => { expanded.has(el.dataset.id) ? expanded.delete(el.dataset.id) : expanded.add(el.dataset.id); try { localStorage.setItem('upsc-expanded', JSON.stringify([...expanded])); } catch (e) { /* ignore */ } drawSubjects(); },
   detail: el => openTopic(el.dataset.id),
   'pyq-subject': el => { pyqSubject = el.dataset.id; pyqOpen = null; RENDER.pyq(); },
+  'pyq-sort': el => { pyqSort = el.dataset.id; try { localStorage.setItem('upsc-pyq-sort', pyqSort); } catch (e) { /* ignore */ } RENDER.pyq(); },
   'pyq-topic': el => { pyqOpen = pyqOpen === el.dataset.id ? null : el.dataset.id; RENDER.pyq(); },
   start: async el => { if (await act(api(`/api/topics/${encodeURIComponent(el.dataset.id)}/start`, 'POST'), 'Timer running')) { closeModal(); refresh(); } },
   pause: async el => {
