@@ -176,10 +176,10 @@ class LaneTests(unittest.TestCase):
         # Until Polity + Economy are learned (or the cap date), CA time goes to learning.
         self.assertEqual(self.lanes("2026-12-07")["lanes"], {"rev": 30, "learn": 210})
         self.assertEqual(self.lanes("2026-12-12")["lanes"], {"learn": 300, "rev": 180})
-        # Sunday: 5 of the 8 hours are reserved; the 3 left go to the weekly test.
+        # Sunday: 1.5 of the 8 hours are reserved (taken from the buffer); learning, test and error log stay.
         sunday = self.lanes("2026-12-13")
-        self.assertEqual(sunday["lanes"], {"test": 180})
-        self.assertEqual((sunday["budget"], sunday["reservedMinutes"]), (180, 300))
+        self.assertEqual(sunday["lanes"], {"learn": 120, "test": 180, "errlog": 60, "buffer": 30})
+        self.assertEqual((sunday["budget"], sunday["reservedMinutes"]), (390, 90))
 
     def test_sunday_reserved_block(self):
         # With no reserve, Sunday keeps its full template.
@@ -210,10 +210,10 @@ class LaneTests(unittest.TestCase):
         for day in ("2026-12-13", "2027-03-07", "2027-07-04"):
             info = plan["days"][day]
             reserved = [i for i in info["items"] if i["lane"] == "reserved"]
-            self.assertEqual([(i["type"], i["minutes"]) for i in reserved], [("reserved", 300)])
-            self.assertEqual(info["lanesPlanned"]["reserved"], 300)
+            self.assertEqual([(i["type"], i["minutes"]) for i in reserved], [("reserved", 90)])
+            self.assertEqual(info["lanesPlanned"]["reserved"], 90)
             others = sum(i["minutes"] for i in info["items"] if i["lane"] != "reserved")
-            self.assertLessEqual(others, 180, day)
+            self.assertLessEqual(others, 390, day)
 
     def test_week_template_with_current_affairs_open(self):
         lanes = lambda day, state: engine.day_lanes(self.data, day, ca_state=state)["lanes"]
@@ -338,6 +338,19 @@ class PlanTests(unittest.TestCase):
 
 
 class MigrationTests(unittest.TestCase):
+    def test_review_hours_resize(self):
+        data = engine.default_data()
+        settings = data["settings"]
+        del settings["reviewMinWeeks"]
+        settings.update(sundayReservedHours=5, monthlyReviewHours=4, quarterlyReviewHours=6)
+        self.assertTrue(engine.migrate(data))
+        # Old defaults move to the new sizes; a value the user chose (quarterly 6 h) is kept.
+        self.assertEqual((settings["sundayReservedHours"], settings["monthlyReviewHours"], settings["quarterlyReviewHours"]), (1.5, 3, 6))
+        self.assertEqual(settings["reviewMinWeeks"], 6)
+        settings["sundayReservedHours"] = 5          # changed again later by the user: left alone
+        self.assertFalse(engine.migrate(data))
+        self.assertEqual(settings["sundayReservedHours"], 5)
+
     def test_v3_progress_is_preserved(self):
         v3 = {"version": 3, "settings": {"weekdayHours": 6, "examDates": {"prelims": "2028-05-20", "mains": ""},
                                          "planner": {}, "intervals": {}},

@@ -1,5 +1,5 @@
 // UPSC Tracker — Service Worker for PWA
-const CACHE_NAME = 'upsc-tracker-v13';
+const CACHE_NAME = 'upsc-tracker-v14';
 
 // Static assets to pre-cache on install
 const PRE_CACHE = [

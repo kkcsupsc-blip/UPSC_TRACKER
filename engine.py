@@ -20,9 +20,10 @@ IST = timezone(timedelta(hours=5, minutes=30))
 DEFAULT_SETTINGS = {
     "weekdayHours": 4,
     "weekendHours": 8,
-    "sundayReservedHours": 5,   # set aside every Sunday for the user's own plan; no tracker work goes here
-    "monthlyReviewHours": 4,    # taken from the month's last Saturday for the monthly review's Prelims paper
-    "quarterlyReviewHours": 5,  # the same Saturday in Mar, Jun, Sep and Dec (quarterly review)
+    "sundayReservedHours": 1.5,  # set aside every Sunday for the user's own plan; no tracker work goes here
+    "monthlyReviewHours": 3,    # taken from the month's last Saturday for the monthly review's Prelims paper
+    "quarterlyReviewHours": 4,  # the same Saturday in Mar, Jun, Sep and Dec (quarterly review)
+    "reviewMinWeeks": 6,        # no monthly / quarterly review until this many weeks after the start date
     "reviewsFolderUrl": "",     # Google Drive folder with the review papers (shown on the Reviews page)
     "startDate": "2026-12-07",
     "examDates": {"prelims": "2028-05-28", "mains": "2028-08-25"},
@@ -1058,11 +1059,11 @@ def _fixed_items(plan, lanes, day, kd, sweep_subjects, sweep_cursor, data):
             title, steps = slot["title"], slot["steps"]
         elif slot and slot["part"] == "mains":
             title = "Reserved block"
-            steps = ["First: compare your Mains answers with the answer key and log the errors (about 1 h)",
-                     "Then fix the gaps in your OneNote pages (about 1 h)", "The rest is your own time"]
+            steps = ["First: compare your Mains answers with the answer key and log the errors (about 45 min)",
+                     "Then fix the gaps in your OneNote pages (about 45 min)", "The rest is your own time"]
         elif slot:
             title = "Reserved block"
-            steps = ["First: fix your OneNote pages for every error from today's paper (about 45–60 min)",
+            steps = ["First: fix your OneNote pages for every error from today's paper (about 45 min)",
                      "The rest is your own time: the tracker plans nothing here"]
         else:
             title, steps = "Reserved block", ["Your own Sunday time: the tracker plans nothing here"]
@@ -1487,6 +1488,13 @@ def migrate(data):
     if not isinstance(data.get("settings"), dict):
         data["settings"] = copy.deepcopy(DEFAULT_SETTINGS)
         changed = True
+    if "reviewMinWeeks" not in data["settings"]:
+        # Dec 2026 resize: the old defaults (Sunday 5 h, monthly 4 h, quarterly 5 h) move to 1.5 / 3 / 4.
+        # Values the user changed themselves are kept.
+        for key, old, new in (("sundayReservedHours", 5, 1.5), ("monthlyReviewHours", 4, 3), ("quarterlyReviewHours", 5, 4)):
+            if data["settings"].get(key) == old:
+                data["settings"][key] = new
+                changed = True
     for key, value in DEFAULT_SETTINGS.items():
         if key not in data["settings"]:
             data["settings"][key] = copy.deepcopy(value)

@@ -22,6 +22,7 @@ class PersistenceTests(unittest.TestCase):
         for patch in self.patches:
             patch.start()
         tracker._first_load["pending"] = True
+        tracker._sync.update(restoreError=None, error=None, retryAt=0.0)
 
     def tearDown(self):
         for patch in self.patches:
@@ -86,6 +87,38 @@ class PersistenceTests(unittest.TestCase):
                     mock.patch.object(tracker, "_gh_fetch_data", return_value=remote), mock.patch.object(tracker, "_gh_push_async"):
                 self.assertEqual(tracker.load_data()["subjects"][0]["id"], "economy")
 
+    def test_unreachable_github_blocks_saves_until_restored(self):
+        # After a redeploy the local file is old; if GitHub can't be read it must not overwrite the backup.
+        stale = engine.default_data()
+        stale["subjects"] = [{"id": "stale", "name": "Old copy", "topics": []}]
+        self.write(stale)
+        remote = engine.default_data()
+        remote["subjects"] = [{"id": "real", "name": "Real data", "topics": []}]
+        with mock.patch.object(tracker, "GITHUB_TOKEN", "t"), mock.patch.object(tracker, "GITHUB_REPO", "o/r"), \
+                mock.patch.object(tracker, "_gh_push_async") as push:
+            with mock.patch.object(tracker, "_gh_fetch_data", side_effect=tracker.GithubUnavailable("HTTP 502")):
+                data = tracker.load_data()
+                self.assertEqual(data["subjects"][0]["id"], "stale")       # reads still work
+                with self.assertRaises(tracker.ApiError) as raised:
+                    tracker.save_data(data)
+                self.assertEqual(raised.exception.status, 503)
+                self.assertIn("backup", tracker.sync_status()["problem"])
+            push.assert_not_called()
+            tracker._sync["retryAt"] = 0.0
+            with mock.patch.object(tracker, "_gh_fetch_data", return_value=remote):
+                self.assertEqual(tracker.load_data()["subjects"][0]["id"], "real")
+            tracker.save_data(tracker.load_data())
+            self.assertIsNone(tracker.sync_status()["problem"])
+        self.assertEqual(self.read()["subjects"][0]["id"], "real")
+
+    def test_import_is_allowed_while_github_is_unreachable(self):
+        with mock.patch.object(tracker, "GITHUB_TOKEN", "t"), mock.patch.object(tracker, "GITHUB_REPO", "o/r"), \
+                mock.patch.object(tracker, "_gh_push_async"), \
+                mock.patch.object(tracker, "_gh_fetch_data", side_effect=tracker.GithubUnavailable("timeout")):
+            tracker.load_data()
+            tracker.save_data(engine.default_data(), restoring=True)
+        self.assertEqual(self.read()["version"], engine.DATA_VERSION)
+
     def test_save_before_first_load_blocks_stale_restore(self):
         tracker.save_data(engine.default_data())
         with mock.patch.object(tracker, "GITHUB_TOKEN", "t"), mock.patch.object(tracker, "GITHUB_REPO", "o/r"), \
@@ -130,7 +163,53 @@ class PersistenceTests(unittest.TestCase):
         self.assertEqual(len(self.read()["caNotes"]), 8)
 
 
+class GithubFileTests(unittest.TestCase):
+    def test_large_file_is_read_through_the_blobs_api(self):
+        import base64
+        content = base64.b64encode(json.dumps({"subjects": [1]}).encode()).decode()
+        calls = []
+
+        def api(endpoint, method="GET", body=None, strict=False):
+            calls.append(endpoint)
+            if endpoint.startswith("contents/"):
+                return {"sha": "abc", "content": "", "encoding": "none", "size": 2_000_000}
+            return {"content": content, "encoding": "base64"}
+
+        with mock.patch.object(tracker, "_gh_api", side_effect=api):
+            self.assertEqual(tracker._gh_fetch_data(), {"subjects": [1]})
+        self.assertEqual(calls[1], "git/blobs/abc")
+
+    def test_missing_file_is_not_an_error(self):
+        with mock.patch.object(tracker, "_gh_api", return_value=None):
+            self.assertIsNone(tracker._gh_fetch_data())
+
+    def test_refused_push_raises(self):
+        with mock.patch.object(tracker, "_gh_file", return_value=(None, "sha1")), \
+                mock.patch.object(tracker, "_gh_api", return_value=None):
+            with self.assertRaises(tracker.GithubUnavailable):
+                tracker._gh_push_data({"a": 1})
+
+
 class GithubWorkerTests(unittest.TestCase):
+    def test_failed_push_is_retried(self):
+        pushed = []
+
+        def push(snapshot):
+            pushed.append(snapshot["n"])
+            if len(pushed) == 1:
+                raise tracker.GithubUnavailable("HTTP 409")
+
+        with mock.patch.object(tracker, "GITHUB_TOKEN", "t"), mock.patch.object(tracker, "GITHUB_REPO", "o/r"), \
+                mock.patch.object(tracker, "PUSH_RETRY_SECONDS", (0,)), \
+                mock.patch.object(tracker, "_gh_push_data", side_effect=push):
+            tracker._gh_push_async({"n": 7})
+            thread = tracker._push_state["thread"]
+            if thread:
+                thread.join(5)
+        self.assertEqual(pushed, [7, 7])
+        self.assertIsNone(tracker._sync["error"])
+        self.assertIsNotNone(tracker._sync["lastPushAt"])
+
     def test_disabled_sync_starts_no_thread(self):
         with mock.patch.object(tracker, "GITHUB_TOKEN", ""), mock.patch.object(tracker.threading, "Thread") as thread:
             tracker._gh_push_async({"a": 1})
@@ -147,6 +226,7 @@ class GithubWorkerTests(unittest.TestCase):
                 raise RuntimeError("network")
 
         with mock.patch.object(tracker, "GITHUB_TOKEN", "t"), mock.patch.object(tracker, "GITHUB_REPO", "o/r"), \
+                mock.patch.object(tracker, "PUSH_RETRY_SECONDS", (0,)), \
                 mock.patch.object(tracker, "_gh_push_data", side_effect=push):
             data = {"n": 1}
             tracker._gh_push_async(data)

@@ -249,7 +249,11 @@ RENDER.dashboard = async () => {
       <td>${s.status === 'done' ? '<span class="chip good">done</span>' : slackChip(s.slackDays)}</td></tr>`;
   }).join('');
   // Blocks are laid out by CSS: one column on phones, two on tablets/laptops, three on wide monitors.
-  $('#dash-body').innerHTML = `<div class="dash">
+  const sync = d.sync || {};
+  const syncHtml = sync.enabled ? (sync.problem
+    ? `<div class="card" style="border-color:var(--orange);margin-bottom:12px"><b style="color:var(--orange)">Backup problem:</b> ${esc(sync.problem)}</div>`
+    : `<div class="muted small" style="margin-bottom:8px">Backed up to GitHub${sync.lastPushAt ? ` · last ${esc(fmtDate(sync.lastPushAt.slice(0, 10)))} ${esc(sync.lastPushAt.slice(11, 16))}` : ''}${sync.pending ? ' · saving…' : ''}</div>`) : '';
+  $('#dash-body').innerHTML = syncHtml + `<div class="dash">
     <div class="d-banner">
       <div class="phase-banner">
         <div class="spread"><h3>${esc(d.phase.id)} · ${esc(d.phase.name)}</h3><span class="mode-tag mode-${esc(plan.mode)}">${esc(plan.mode)} day</span></div>
@@ -1091,9 +1095,9 @@ RENDER.settings = async () => {
         <form data-form="settings"><div class="form-grid">
           <div class="form-group"><label class="form-label">Weekday hours</label><input class="form-input" name="weekdayHours" type="number" step="0.25" min="0" max="16" value="${s.weekdayHours}"></div>
           <div class="form-group"><label class="form-label">Saturday / Sunday hours (each)</label><input class="form-input" name="weekendHours" type="number" step="0.25" min="0" max="16" value="${s.weekendHours}"></div>
-          <div class="form-group"><label class="form-label">Sunday reserved hours</label><input class="form-input" name="sundayReservedHours" type="number" step="0.25" min="0" max="16" value="${s.sundayReservedHours ?? 5}"></div>
-          <div class="form-group"><label class="form-label">Monthly review (last Sat) hours</label><input class="form-input" name="monthlyReviewHours" type="number" step="0.25" min="0" max="16" value="${s.monthlyReviewHours ?? 4}"></div>
-          <div class="form-group"><label class="form-label">Quarterly review (last Sat) hours</label><input class="form-input" name="quarterlyReviewHours" type="number" step="0.25" min="0" max="16" value="${s.quarterlyReviewHours ?? 5}"></div>
+          <div class="form-group"><label class="form-label">Sunday reserved hours</label><input class="form-input" name="sundayReservedHours" type="number" step="0.25" min="0" max="16" value="${s.sundayReservedHours ?? 1.5}"></div>
+          <div class="form-group"><label class="form-label">Monthly review (last Sat) hours</label><input class="form-input" name="monthlyReviewHours" type="number" step="0.25" min="0" max="16" value="${s.monthlyReviewHours ?? 3}"></div>
+          <div class="form-group"><label class="form-label">Quarterly review (last Sat) hours</label><input class="form-input" name="quarterlyReviewHours" type="number" step="0.25" min="0" max="16" value="${s.quarterlyReviewHours ?? 4}"></div>
           <div class="form-group"><label class="form-label">Reviews folder link (Google Drive)</label><input class="form-input" name="reviewsFolderUrl" type="url" placeholder="https://drive.google.com/..." value="${esc(s.reviewsFolderUrl || '')}"></div>
           <div class="form-group"><label class="form-label">Reset week every N weeks</label><input class="form-input" name="resetEvery" type="number" min="0" max="52" value="${s.resetEvery}"></div>
         </div><div class="muted small" style="margin:8px 0">Lanes split automatically: weekdays 12.5% revision · 69% learning · 19% current affairs; Saturday 50/37.5/12.5; Sunday: the reserved hours come out first and the tracker plans nothing in them; the rest goes to the weekly test, then error log, learning and buffer if hours remain (0 = no reserved block).</div>

@@ -139,7 +139,16 @@ GITHUB_BRANCH = os.environ.get("GITHUB_BRANCH", "data")
 _GITHUB_FILE_PATH = "data/tracker_data.json"
 
 
-def _gh_api(endpoint, method="GET", body=None):
+class GithubUnavailable(Exception):
+    """GitHub could not be reached or refused the request (not the same as "file not there")."""
+
+
+def _gh_api(endpoint, method="GET", body=None, strict=False):
+    """Call the GitHub REST API. Returns the JSON, or None on any failure.
+
+    With strict=True a 404 still returns None ("not there") but any other failure raises
+    GithubUnavailable, so callers can tell "no backup yet" from "backup unreachable".
+    """
     if not GITHUB_TOKEN or not GITHUB_REPO:
         return None
     url = f"https://api.github.com/repos/{GITHUB_REPO}/{endpoint}"
@@ -152,33 +161,68 @@ def _gh_api(endpoint, method="GET", body=None):
     try:
         with urllib.request.urlopen(req, timeout=15) as resp:
             return json.loads(resp.read().decode())
+    except urllib.error.HTTPError as error:
+        print(f"[GitHub Sync] API error ({method} {endpoint}): HTTP {error.code}")
+        if strict and error.code != 404:
+            raise GithubUnavailable(f"HTTP {error.code}") from None
+        return None
     except Exception as error:  # network problems must never break the app
         print(f"[GitHub Sync] API error ({method} {endpoint}): {type(error).__name__}")
+        if strict:
+            raise GithubUnavailable(type(error).__name__) from None
         return None
+
+
+def _gh_file(path, strict=False):
+    """(json content, sha) of a file on the data branch, or (None, None) when it isn't there.
+
+    The contents API leaves `content` empty for files over 1 MB, so those are read through the blobs API.
+    """
+    result = _gh_api(f"contents/{path}?ref={GITHUB_BRANCH}", strict=strict)
+    if not result or "sha" not in result:
+        return None, None
+    raw = result.get("content") or ""
+    if not raw or result.get("encoding") == "none":
+        blob = _gh_api(f"git/blobs/{result['sha']}", strict=strict)
+        raw = (blob or {}).get("content") or ""
+        if not raw:
+            if strict:
+                raise GithubUnavailable("empty blob")
+            return None, result["sha"]
+    try:
+        return json.loads(base64.b64decode(raw).decode("utf-8")), result["sha"]
+    except ValueError:
+        if strict:
+            raise GithubUnavailable("unreadable backup") from None
+        return None, result["sha"]
 
 
 def _gh_fetch_data():
-    result = _gh_api(f"contents/{_GITHUB_FILE_PATH}?ref={GITHUB_BRANCH}")
-    if not result or "content" not in result:
-        return None
-    return json.loads(base64.b64decode(result["content"]).decode("utf-8"))
+    """The backed-up tracker data, None when there is no backup yet. Raises GithubUnavailable on errors."""
+    return _gh_file(_GITHUB_FILE_PATH, strict=True)[0]
 
 
 def _gh_push_data(snapshot):
-    existing = _gh_api(f"contents/{_GITHUB_FILE_PATH}?ref={GITHUB_BRANCH}")
+    """Write the snapshot to the data branch. Raises GithubUnavailable if GitHub didn't take it."""
+    _, sha = _gh_file(_GITHUB_FILE_PATH, strict=True)
     body = {"message": f"Auto-sync tracker data ({datetime.now(IST).strftime('%Y-%m-%d %H:%M IST')})",
             "content": base64.b64encode(json.dumps(snapshot, indent=2, ensure_ascii=False).encode("utf-8")).decode("ascii"),
             "branch": GITHUB_BRANCH}
-    if existing and "sha" in existing:
-        body["sha"] = existing["sha"]
-    _gh_api(f"contents/{_GITHUB_FILE_PATH}", method="PUT", body=body)
+    if sha:
+        body["sha"] = sha
+    if not _gh_api(f"contents/{_GITHUB_FILE_PATH}", method="PUT", body=body, strict=True):
+        raise GithubUnavailable("push not accepted")
 
 
 _push_state = {"thread": None, "queued": None}
 _push_lock = threading.Lock()
+# What the UI shows about the backup: last good push, and the last problem if it isn't solved yet.
+_sync = {"lastPushAt": None, "error": None, "restoreError": None, "retryAt": 0.0}
+PUSH_RETRY_SECONDS = (5, 15, 60, 120, 300)
 
 
 def _gh_push_worker():
+    attempt = 0
     while True:
         with _push_lock:
             snapshot = _push_state["queued"]
@@ -188,8 +232,17 @@ def _gh_push_worker():
                 return
         try:
             _gh_push_data(snapshot)
+            attempt = 0
+            _sync.update(lastPushAt=datetime.now(IST).isoformat(timespec="seconds"), error=None)
         except Exception as error:
             print(f"[GitHub Sync] Background push failed ({type(error).__name__})")
+            _sync["error"] = f"Backup to GitHub failed ({error}); retrying"
+            with _push_lock:
+                # Retry this snapshot unless a newer one is already waiting.
+                if _push_state["queued"] is None:
+                    _push_state["queued"] = snapshot
+            time.sleep(PUSH_RETRY_SECONDS[min(attempt, len(PUSH_RETRY_SECONDS) - 1)])
+            attempt += 1
 
 
 def _gh_push_async(data):
@@ -227,6 +280,9 @@ def _atomic_write(data):
             os.unlink(temporary)
 
 
+RESTORE_RETRY_SECONDS = 20
+
+
 def load_data():
     with _data_lock:
         changed = False
@@ -235,23 +291,50 @@ def load_data():
                 data = json.load(handle)
         except FileNotFoundError:
             data, changed = engine.default_data(), True
-        if _first_load["pending"] and GITHUB_TOKEN and GITHUB_REPO:
-            remote = _gh_fetch_data()
+        if _first_load["pending"] and GITHUB_TOKEN and GITHUB_REPO and time.time() >= _sync["retryAt"]:
+            try:
+                remote = _gh_fetch_data()
+            except GithubUnavailable as error:
+                # Never fall back to the local copy for writing: after a redeploy it is an old file, and the
+                # next save would push it over your real backup. Reads work; saves wait until GitHub answers.
+                _sync.update(restoreError=f"Couldn't load your backup from GitHub ({error})", retryAt=time.time() + RESTORE_RETRY_SECONDS)
+                engine.migrate(data)
+                return data
             if isinstance(remote, dict) and remote.get("subjects"):
                 data, changed = remote, True
                 print("[GitHub Sync] Restored latest data from GitHub")
-        _first_load["pending"] = False
+            _first_load["pending"] = False
+            _sync.update(restoreError=None, retryAt=0.0)
+        elif not (GITHUB_TOKEN and GITHUB_REPO):
+            _first_load["pending"] = False
+        if _sync["restoreError"] and _first_load["pending"]:
+            engine.migrate(data)
+            return data
         changed = engine.migrate(data) or changed
         if changed:
             save_data(data)
         return data
 
 
-def save_data(data):
+def save_data(data, restoring=False):
+    """Write locally and back up to GitHub. `restoring` = the user is replacing the data on purpose (import)."""
     with _data_lock:
+        if _sync["restoreError"] and _first_load["pending"] and not restoring:
+            raise ApiError("Not saved: the tracker couldn't load your backup from GitHub yet, so saving now could "
+                           "overwrite it. Try again in a minute.", 503)
         _atomic_write(data)
         _first_load["pending"] = False
+        _sync["restoreError"] = None
         _gh_push_async(data)
+
+
+def sync_status():
+    if not (GITHUB_TOKEN and GITHUB_REPO):
+        return {"enabled": False}
+    with _push_lock:
+        pending = _push_state["queued"] is not None or _push_state["thread"] is not None
+    return {"enabled": True, "lastPushAt": _sync["lastPushAt"], "pending": pending,
+            "problem": _sync["restoreError"] or _sync["error"]}
 
 
 def today():
@@ -518,7 +601,7 @@ def api_dashboard():
         "today": day, "phase": engine.phase_of(day, kd), "keyDates": kd,
         "examDatesProvisional": settings.get("examDatesProvisional", True),
         "countdown": {name: (engine.d(kd[name]) - engine.d(day)).days for name in ("prelims", "mains", "lock", "cutoff", "mainsGate")},
-        "todayPlan": real_view(plan["days"][day]), "projection": plan["projection"], "answers": engine.answers_by_paper(data),
+        "sync": sync_status(), "todayPlan": real_view(plan["days"][day]), "projection": plan["projection"], "answers": engine.answers_by_paper(data),
         "health": health, "subjects": [{k: s[k] for k in ("id", "name", "stream", "color", "health", "learned")} | {"topics": len(s["topics"])} for s in subjects],
         "active": active_topics(data), "milestones": upcoming, "nextUp": next_up,
         "openRepairs": sum(1 for r in data.get("repairs", []) if not r.get("done")),
@@ -1735,7 +1818,7 @@ def api_import():
         engine.migrate(payload)
     except (TypeError, ValueError, KeyError) as error:
         raise ApiError(f"Backup could not be read: {error}") from None
-    save_data(payload)
+    save_data(payload, restoring=True)
     return jsonify({"ok": True, "subjects": len(payload["subjects"])})
 
 

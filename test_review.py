@@ -35,8 +35,11 @@ class CycleTests(unittest.TestCase):
         self.assertEqual(self.cycle("2026-12-13"), ("weekly", "both"))
         self.assertEqual(self.cycle("2026-12-20"), ("biweekly", "both"))
         self.assertIsNone(self.cycle("2026-12-19"))                 # ordinary Saturday
-        self.assertEqual(self.cycle("2026-12-26"), ("quarterly", "prelims"))
-        self.assertEqual(self.cycle("2026-12-27"), ("quarterly", "mains"))
+        # Under 6 weeks after the start: no quarterly yet, the weekend stays normal.
+        self.assertIsNone(self.cycle("2026-12-26"))
+        self.assertEqual(self.cycle("2026-12-27"), ("weekly", "both"))
+        self.assertEqual(self.cycle("2027-03-27"), ("quarterly", "prelims"))
+        self.assertEqual(self.cycle("2027-03-28"), ("quarterly", "mains"))
         self.assertEqual(self.cycle("2027-01-30"), ("monthly", "prelims"))
         self.assertEqual(self.cycle("2027-01-31"), ("monthly", "mains"))
         # Month ending on a Saturday: its Sunday falls in the next month but belongs to the monthly weekend.
@@ -44,6 +47,8 @@ class CycleTests(unittest.TestCase):
         self.assertEqual(self.cycle("2027-08-01"), ("monthly", "mains"))
         self.assertIsNone(self.cycle("2028-04-30"))                 # after the Hard Lock: mocks take over
         self.assertEqual(review.next_review("2026-12-07", self.settings)["date"], "2026-12-13")
+        # The minimum is a setting; 0 brings back the first quarterly on 26 Dec.
+        self.assertEqual(review.review_cycle("2026-12-26", {**self.settings, "reviewMinWeeks": 0})["cycle"], "quarterly")
 
     def test_windows(self):
         self.assertEqual(review.review_window("2026-12-13", review.review_cycle("2026-12-13", self.settings)), ("2026-12-06", "2026-12-12"))
@@ -82,6 +87,7 @@ class SnapshotTests(unittest.TestCase):
         self.assertEqual(time["sitMinutes"], round(15 * 1.2 + 3 * 7))
 
     def test_quarterly_uses_everything_learned(self):
+        self.data["settings"]["reviewMinWeeks"] = 0
         snap = review.snapshot(self.data, "2026-12-26")
         self.assertEqual((snap["cycle"], snap["part"]), ("quarterly", "prelims"))
         prelims = snap["questionPlan"]["prelims"]
@@ -136,9 +142,10 @@ class CalendarTests(unittest.TestCase):
         data = seed()
         plan = engine.build_plan(data, "2026-12-07", until="2027-02-01")
         sat = plan["days"]["2027-01-30"]
-        self.assertEqual(sat["reservedMinutes"], 240)                   # monthly: 4 h from the last Saturday
-        self.assertEqual(engine.day_lanes(data, "2027-01-30")["lanes"], {"learn": 60, "rev": 180})
-        self.assertEqual(engine.day_lanes(data, "2026-12-26")["lanes"], {"rev": 180})   # quarterly: 5 h
+        self.assertEqual(sat["reservedMinutes"], 180)                   # monthly: 3 h from the last Saturday
+        self.assertEqual(engine.day_lanes(data, "2027-01-30")["lanes"], {"learn": 120, "rev": 180})
+        self.assertEqual(engine.day_lanes(data, "2026-12-26")["lanes"], {"learn": 300, "rev": 180})  # too early: normal
+        self.assertEqual(engine.day_lanes(data, "2027-03-27")["lanes"], {"learn": 60, "rev": 180})   # quarterly: 4 h
         reserved = next(i for i in sat["items"] if i["lane"] == "reserved")
         self.assertEqual(reserved["title"], "Monthly review: Prelims paper")
         sunday = plan["days"]["2026-12-13"]
