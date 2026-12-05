@@ -191,27 +191,52 @@ def _allocate(total, weights):
 
 
 def _cross_pairs(cards, limit):
-    """Pairs of linked topics for cross-topic questions: explicit links first, then different subjects."""
+    """Pairs of linked topics for cross-topic questions.
+
+    Explicit tracker links first, then pairs across subjects, then pairs across chapters of one subject.
+    Topics are spread out: no topic appears in a second pair until every topic that can pair has one.
+    """
     by_id = {c["id"]: c for c in cards}
-    pairs, seen = [], set()
+    tier_rank = {"mature": 0, "consolidating": 1, "new": 2}
 
-    def add(a, b):
-        key = tuple(sorted((a["id"], b["id"])))
-        if key not in seen and a["id"] != b["id"]:
-            seen.add(key)
-            pairs.append({"topics": list(key), "names": [by_id[key[0]]["name"], by_id[key[1]]["name"]],
-                          "reason": "linked in the tracker" if b["id"] in a["relatedTopicIds"] or a["id"] in b["relatedTopicIds"]
-                          else f"{by_id[key[0]]['subjectName']} × {by_id[key[1]]['subjectName']}"})
+    def chapter(card):
+        return card["id"].rsplit("-", 1)[0]
 
+    candidates, seen = [], set()
     for card in cards:
         for other in card["relatedTopicIds"]:
-            if other in by_id:
-                add(card, by_id[other])
-    ranked = sorted(cards, key=lambda c: ({"mature": 0, "consolidating": 1, "new": 2}[c["tier"]], c["name"]))
+            if other in by_id and other != card["id"]:
+                candidates.append((0, card, by_id[other]))
+    ranked = sorted(cards, key=lambda c: (tier_rank[c["tier"]], c["id"]))
     for i, a in enumerate(ranked):
         for b in ranked[i + 1:]:
             if a["subjectId"] != b["subjectId"]:
-                add(a, b)
+                candidates.append((1, a, b))
+            elif chapter(a) != chapter(b):
+                candidates.append((2, a, b))
+    candidates.sort(key=lambda x: x[0])
+    pairs, used = [], {}
+    max_use = 1
+    while len(pairs) < limit and max_use <= max(1, limit):
+        added = False
+        for priority, a, b in candidates:
+            if len(pairs) >= limit:
+                break
+            key = tuple(sorted((a["id"], b["id"])))
+            if key in seen or used.get(a["id"], 0) >= max_use or used.get(b["id"], 0) >= max_use:
+                continue
+            seen.add(key)
+            used[a["id"]] = used.get(a["id"], 0) + 1
+            used[b["id"]] = used.get(b["id"], 0) + 1
+            reason = ("linked in the tracker" if priority == 0 else
+                      f"{by_id[key[0]]['subjectName']} × {by_id[key[1]]['subjectName']}" if priority == 1 else
+                      f"within {by_id[key[0]]['subjectName']}")
+            pairs.append({"topics": list(key), "names": [by_id[key[0]]["name"], by_id[key[1]]["name"]], "reason": reason})
+            added = True
+        if not added or len(pairs) < limit:
+            max_use += 1
+        if not candidates:
+            break
     return pairs[:limit]
 
 
