@@ -1019,6 +1019,7 @@ function scoreCard(c, keys, opts = {}) {
     <div class="muted small">${fmtDate(c.date, false)} · ${esc(c.paperName || c.paper || '')}${c.card.band ? ` · ${esc(c.card.band)}` : ''}${c.card.wordsWritten ? ` · ${c.card.wordsWritten}${c.card.wordLimit ? `/${c.card.wordLimit}` : ''} words` : ''}</div>
     ${!opts.noTopic && c.question ? `<div class="small" style="margin-top:4px">Q: ${esc(c.question.slice(0, 160))}${c.question.length > 160 ? '…' : ''}</div>` : ''}
     ${rubricChips(c.card, keys)}
+    ${c.card.directiveAsked && c.card.directiveWritten ? `<div class="small">Directive: asked <b>${esc(c.card.directiveAsked)}</b>, answer read like <b style="color:${c.card.directiveAsked.toLowerCase().replace(/[^a-z]/g, '') === c.card.directiveWritten.toLowerCase().replace(/[^a-z]/g, '') ? 'var(--success, #2a7f62)' : 'var(--danger, #b83232)'}">${esc(c.card.directiveWritten)}</b></div>` : ''}
     ${c.card.weakest ? `<div class="small">Weakest: <b>${esc((keys.find(k => k.key === c.card.weakest) || {}).label || c.card.weakest)}</b>${c.card.fixes?.[0] ? ` — ${esc(c.card.fixes[0])}` : ''}</div>` : ''}
     ${c.card.gaps?.length ? `<ul class="item-steps">${c.card.gaps.slice(0, 3).map(g => `<li>${esc(g)}</li>`).join('')}</ul>` : c.comment ? `<div class="small muted">${esc(c.comment)}</div>` : ''}
     ${c.card.reportUrl ? `<a class="small" href="${esc(c.card.reportUrl)}" target="_blank" rel="noopener">Open the report ↗</a>` : ''}
@@ -1082,6 +1083,7 @@ RENDER.mains = async () => {
       ${r.rubric.map(row => `<tr><td>${esc(row.label)} <span class="muted small">/${row.points}</span></td>${row.months.map(c => c.percent === null ? '<td class="hm"></td>'
         : `<td class="hm" style="background:rgba(51,140,237,${(0.12 + 0.75 * c.percent / 100).toFixed(2)})" title="${esc(row.label)}, ${monthLabel(c.month)}: average ${c.average} of ${row.points} (${Math.round(c.percent)}%)">${c.average}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
       <div class="muted small" style="margin-top:6px">Average points per answer on each line of the evaluator's rubric. Stronger blue = closer to full marks.</div>
+      ${r.directives?.checked ? `<div class="small" style="margin-top:8px">Directive followed in <b>${r.directives.followed} of ${r.directives.checked}</b> recent answers${r.directives.slips.length ? `. Usual slips: ${r.directives.slips.slice(0, 3).map(s => `<b>${esc(s.asked)}</b> written as <b>${esc(s.wrote)}</b> (${s.answers})`).join(', ')}` : ''}.</div>` : ''}
       ${r.weakest.length ? `<div class="small" style="margin-top:8px">Weakest line in your last ${Math.min(10, r.carded)} score cards: ${r.weakest.slice(0, 3).map(w => `<b>${esc(w.label)}</b> (${w.answers})`).join(', ')}</div>` : ''}`
     : '<div class="muted small">Rubric scores appear once you import an evaluation or fill the rubric when logging an answer.</div>';
   const topics = `<div class="table-wrap"><table class="table"><thead><tr><th>Topic</th><th>Answers</th><th>Average</th><th>Latest</th><th>Usual gap</th></tr></thead><tbody>
