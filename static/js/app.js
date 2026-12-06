@@ -801,9 +801,10 @@ RENDER.tests = async () => {
   const names = Object.fromEntries(topicIndex.map(t => [t.id, t.label]));
   $('#tests-body').innerHTML = `${topicOptions()}
     <div class="grid-2">
-      <div class="card"><div class="card-title" style="margin-bottom:10px">Record a test</div>
+      <div class="card"><div class="card-title" style="margin-bottom:4px">Record a mock test</div>
+        <div class="muted small" style="margin-bottom:10px">For full papers you sit outside the tracker: a Prelims or CSAT mock, a full GS paper or a sectional from a test series. List what you got wrong and each one becomes a 15-minute repair on that topic. Single Mains answers go to <b>Mains Answers › Import evaluation</b> instead.</div>
         <form data-form="test"><div class="form-grid">
-          <div class="form-group"><label class="form-label">Type</label><select class="form-input" name="kind">${Object.entries(r.kinds).map(([k, v]) => `<option value="${k}">${esc(v.label)}</option>`).join('')}</select></div>
+          <div class="form-group"><label class="form-label">Type</label><select class="form-input" name="kind">${Object.entries(r.kinds).filter(([k]) => k !== 'answers').map(([k, v]) => `<option value="${k}">${esc(v.label)}</option>`).join('')}</select></div>
           <div class="form-group"><label class="form-label">Date</label><input class="form-input" name="date" type="date" value="${localISO()}"></div>
           <div class="form-group"><label class="form-label">Score</label><input class="form-input" name="score" type="number" step="0.01"></div>
           <div class="form-group"><label class="form-label">Out of</label><input class="form-input" name="maxScore" type="number" step="0.01"></div>
@@ -1028,12 +1029,12 @@ function scoreCard(c, keys, opts = {}) {
 function trendChart(series) {
   const weeks = [...new Set(series.flatMap(s => s.points.map(p => p.week)))].sort();
   if (!weeks.length) return '<div class="muted small">The trend appears once you log Mains answers.</div>';
-  const W = 760, H = 230, L = 40, R = 120, T = 14, B = 28;
+  const W = 820, H = 220, L = 40, R = 90, T = 14, B = 28;
   const all = series.flatMap(s => s.points.map(p => p.percent));
   const lo = Math.max(0, Math.floor((Math.min(...all) - 5) / 10) * 10), hi = Math.min(100, Math.ceil((Math.max(...all) + 5) / 10) * 10);
   const x = i => weeks.length === 1 ? (L + W - R) / 2 : L + i * (W - L - R) / (weeks.length - 1);
   const y = v => T + (hi - v) * (H - T - B) / Math.max(10, hi - lo);
-  const out = [`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Weekly average Mains score by paper">`];
+  const out = [`<svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block;max-width:${W}px" role="img" aria-label="Weekly average Mains score by paper">`];
   for (let v = lo; v <= hi; v += 10) out.push(`<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--bg4)" stroke-width="1"/><text x="${L - 6}" y="${y(v) + 4}" fill="var(--text3)" font-size="11" text-anchor="end">${v}%</text>`);
   const step = Math.max(1, Math.ceil(weeks.length / 6));
   weeks.forEach((w, i) => { if (i % step === 0 || i === weeks.length - 1) out.push(`<text x="${x(i)}" y="${H - 8}" fill="var(--text3)" font-size="11" text-anchor="middle">${fmtDate(w, false)}</text>`); });
@@ -1050,8 +1051,7 @@ function trendChart(series) {
   for (let i = 1; i < labels.length; i++) if (labels[i].y - labels[i - 1].y < 14) labels[i].y = labels[i - 1].y + 14;
   labels.forEach(l => out.push(`<text x="${l.x + 10}" y="${l.y + 4}" fill="var(--text)" font-size="12">${esc(l.text)}</text>`));
   out.push('</svg>');
-  const legend = series.length > 1 ? `<div class="legend small">${series.map(s => `<span><i style="background:${paperColor(s.paper)}"></i>${esc(s.name)}</span>`).join('')}</div>` : '';
-  return legend + out.join('');
+  return out.join('');   // the line-end labels name each paper, so no separate legend
 }
 function streakGrid(cal) {
   const first = new Date(cal[0].date + 'T00:00:00').getDay(), lead = (first + 6) % 7;   // Monday-first rows
