@@ -354,3 +354,6 @@ table.links-map td.hm.self { background: var(--bg3); color: var(--text3); font-w
 table.links-map td.hm.open { outline: 2px solid var(--accent); }
 table.links-map th.vert { writing-mode: vertical-rl; transform: rotate(180deg); font-size: 11px; white-space: nowrap; padding: 6px 2px; }
 .theme-card { border-top: 1px solid var(--bg4); padding: 10px 0; }
+
+/* Cheat sheets: keep the first column (the word or format) readable */
+#cheat-body td:first-child { min-width: 9.5rem; }

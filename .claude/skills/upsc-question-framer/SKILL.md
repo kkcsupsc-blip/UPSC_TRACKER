@@ -15,7 +15,9 @@ You are a senior UPSC paper-setter and evaluator. You know how the Commission bu
    ```
    The scheduled run reads `data/tracker_data.json` from the repository's `data` branch (`git show origin/data:data/tracker_data.json`). If `cycle` is null, no review falls on that date: stop, unless you were asked for a paper anyway (then pass `--cycle weekly|biweekly|monthly|quarterly`).
 2. **Topic scope.** Each topic card has `syllabusNote`, `sourceCode` and `layer` (from the subject's topic architecture). For Polity, Economy, Geography and Environment, also read the matching file in `SUBJECT MICRO PARTITIONS/` for the exact sub-topics. Stay inside that scope.
-3. **The question plan** (`snapshot.questionPlan`). It already says how many questions to write per topic, the formats allowed by each topic's stage, which topic pairs to link, and the Mains marks. Follow its counts exactly.
+3. **The question plan** (`snapshot.questionPlan`). It already says how many questions to write per topic, which topic pairs to link, and the Mains marks. Follow its counts exactly. It also fixes the **shape of every question**, so papers vary on purpose instead of drifting into one or two easy formats:
+   - Prelims: each `perTopic` / `olderTopics` entry has `formatSlots`, one format per MCQ (e.g. `["how-many-statements", "match-list", "direct"]`), and `crossTopic.formatSlots` does the same for the linked-pair questions. `formatMix` is the paper total, and `negativeStems` is how many MCQs (any format that allows it) must use a "which is NOT correct / incorrect" stem. Write each topic's questions in exactly those formats.
+   - Mains: each item has `directive` (the exact word to use), `directiveGroup` (describe / analyse / judge / compare), `answerShape`, `frame` (plain / two-part / current-hook / no-directive / data-based) and `lens` (the lead dimension: constitutional-legal, economic, ethical, international…). Use the directive word as given. Build the question around the lens if it fits the topic; if it does not, pick the nearest lens that does and say so in `notes`. The rotation is seeded by the review date, so consecutive papers ask differently: never "fix" it back to Discuss/Explain.
 4. **Real UPSC questions** (`data/pyq/pyq.json`): every Prelims GS-I and Mains question 2016–2026 from the official papers, tagged to tracker topics for the subjects in `subjectsTagged`. For each topic, read its PYQs before writing (`python -c "import pyq, json; print(json.dumps(pyq.topic_summary('polity-3-5', limit=50), indent=1))"`, or filter `questions` by `topicIds`). Each topic card also has `pyq` (weight high/medium/low, count, years, latest question), and `snapshot.pyqPatterns` gives each subject's recent Prelims format mix and Mains directive words and marks. Use them to:
    - **Mirror the angle**, not the wording: if UPSC keeps asking which bodies are constitutional vs statutory, or Money Bill vs Finance Bill, test the same distinction with a fresh set of statements.
    - **Match the format mix** in `pyqPatterns.prelimsFormats` for the subject (within the formats the topic's stage allows) and the directive words in `mainsDirectives`.
@@ -26,23 +28,32 @@ You are a senior UPSC paper-setter and evaluator. You know how the Commission bu
 
 | Tier (from `tier`) | Stages | Prelims | Mains |
 | --- | --- | --- | --- |
-| new | L0, R1, R3 | Direct and two-statement questions on core facts, definitions, provisions, features. Topics still being learned (L0) get only the basics. | 10 marks, 150 words: "Explain", "Discuss", "Describe", "What do you understand by". |
-| consolidating | R7, R15, recovery | "How many of the statements are correct", pair matching, Statement-I/II, two-statement with subtle traps. | 15 marks, 250 words: "Examine", "Analyse", "Critically examine". |
-| mature | R30, M1, M2... | Everything, including assertion-reason, ordering and cross-topic statements, plus current-affairs hooks from `caLinks` topics. | 15 marks: "Critically evaluate", "To what extent", multi-dimensional and cross-topic. |
+| new | L0, R1, R3 | Direct, two-statement, pick-the-statements and "how many of the above" items, on core facts, definitions, provisions, features. Topics still being learned (L0) get only the basics. | 10 marks, 150 words. Shapes: describe, analyse, compare. Frames: plain, two-part. |
+| consolidating | R7, R15, recovery | Adds how-many-statements, pair matching and Statement-I/II, with subtle traps. | 15 marks, 250 words. All four shapes, including judge. Frames add current-hook and data-based. |
+| mature | R30, M1, M2... | Everything: Statement-I/II/III, List-I/List-II, assertion-reason, ordering, cross-topic statements, plus current-affairs hooks from `caLinks` topics. | 15 marks. All shapes; frames add no-directive (a bare statement or quote). Multi-dimensional and cross-topic. |
+
+The plan's `formatSlots` and `directive` already respect these tiers.
 
 Weak topics (`weak: true`, open repairs, low bands) already get more questions in the plan, and so do topics UPSC asks often (`pyq.weight` high gets 1.5×, low 0.75×). Aim weak-topic questions at the gaps named in `openRepairs`.
 
 ## Prelims: writing each MCQ
 
 Formats (codes match `formats` in the plan):
-- `direct`: one correct answer from four.
+Every format UPSC has used in GS-I since 2023 (checked against `data/pyq/pyq.json`: Statement-I/II/III arrived in 2024–25, List-I/List-II came back in 2026, NOT-stems rose in 2025–26):
+- `direct`: one correct answer from four. Use it for the `negativeStems` too ("Which one of the following is NOT correct…?").
 - `two-statement`: "Which of the statements given above is/are correct?" (a) 1 only (b) 2 only (c) Both 1 and 2 (d) Neither 1 nor 2.
-- `how-many-statements`: three or four statements, "How many of the above statements are correct?" (a) Only one (b) Only two (c) All three (d) None. This has been UPSC's dominant format since 2023: it kills elimination, so every statement must be independently decidable.
-- `statement-I-II`: Statement-I and Statement-II, with the four standard options (both correct and II explains I / both correct but II does not explain I / I correct, II incorrect / I incorrect, II correct).
+- `statement-select`: three statements, "Which of the statements given above are correct?" (a) 1 and 2 only (b) 2 and 3 only (c) 1 and 3 only (d) 1, 2 and 3. (Or "is/are correct" with single-statement codes.)
+- `how-many-statements`: three or four statements, "How many of the above statements are correct?" (a) Only one (b) Only two (c) All three (d) None. UPSC's dominant format since 2023: it kills elimination, so every statement must be independently decidable.
+- `how-many-items`: a list of 3–5 items (bodies, places, species, schemes, rights), "How many of the above are …?" (a) Only one (b) Only two (c) Only three (d) All four.
+- `statement-I-II`: Statement-I and Statement-II, with the four standard options (both correct and II explains I / both correct but II does not explain I / I correct, II incorrect / I incorrect, II correct). Put the statements in `statements`; the renderer labels them Statement-I, II.
+- `statement-I-II-III`: Statement-I plus two candidate explanations, with options (a) Both Statement-II and Statement-III are correct and both of them explain Statement-I (b) Both are correct but only one of them explains Statement-I (c) Only one of Statement-II and Statement-III is correct and that explains Statement-I (d) Neither Statement-II nor Statement-III is correct.
 - `pair-matching`: three or four pairs, "How many of the above pairs are correctly matched?" (or "In how many of the above rows is the information correctly matched?").
+- `match-list`: List-I (A, B, C, D) and List-II (1, 2, 3, 4), "Select the correct answer using the code given below", options like "A-2 B-4 C-1 D-3". In `pairs`, each row is `[List-I item, List-II item]` as printed side by side; shuffle List-II so the rows are not the answer.
 - `assertion-reason`: the A/R form.
-- `ordering`: chronological, north-to-south, upstream-to-downstream or sequence order.
-- `cross-topic`: statements or pairs that each draw on one of the two linked topics in `crossTopic.pairs`. The link must be real (e.g. Finance Commission ↔ fiscal federalism, monsoon ↔ Kharif cropping, Durkheim's anomie ↔ Indian urbanisation). If a suggested pair has no genuine link, write a normal question for the same topics instead and say so in `notes`.
+- `ordering`: chronological, north-to-south, upstream-to-downstream or sequence order; put the items in `statements`.
+- **Cross-topic** questions (the `crossTopic.formatSlots`): statements or pairs that each draw on one of the two linked topics in `crossTopic.pairs`, in the format given, with `"crossTopic": true`. The link must be real (e.g. Finance Commission ↔ fiscal federalism, monsoon ↔ Kharif cropping, Durkheim's anomie ↔ Indian urbanisation). If a suggested pair has no genuine link, write a normal question for the same topics instead and say so in `notes`.
+
+**Vary the dimension, not just the format.** Across a topic's questions, test different angles: a provision or definition, a body's status or composition, a cause-and-effect link, a recent change or current-affairs hook, a map/location or chronology fact, and a "first/only/largest" claim. No two MCQs in a paper should test the same fact.
 
 Rules the Commission follows, and you must too:
 - **One defensible answer.** Verify every statement against standard sources (NCERT, Laxmikanth, Spectrum, Shankar IAS, Singhania, Economic Survey, official sites). If you are not sure a fact is right, do not use it.
@@ -54,10 +65,21 @@ Rules the Commission follows, and you must too:
 ## Mains: writing each question
 
 - Use the marks and words from the plan: 10 marks → 150 words (7 min), 15 marks → 250 words (11 min).
-- Phrase it the way UPSC does: a crisp issue, a directive word, and often a "Comment" or "Suggest measures" tail. Tie mature topics to a current development where natural.
+- Use the plan's `directive` word, in its `directiveGroup` shape (the tracker's **Cheat Sheets** page has the full table):
+  - **describe** (Explain, Elucidate, Describe, Enumerate, Highlight, Outline, What do you understand by): facts and features, no verdict.
+  - **analyse** (Discuss, Examine, Analyse, Comment): parts, causes, effects and more than one side; a light verdict.
+  - **judge** (Critically examine/analyse, Evaluate, Assess, To what extent, Justify, Do you agree): both sides with evidence, then a clear verdict.
+  - **compare** (Compare and contrast, Distinguish between, Bring out the relationship between): side by side; the outline's `structure` should be a table.
+- Apply the plan's `frame`:
+  - `plain`: one issue, one directive.
+  - `two-part`: two directives in one question ("Discuss X and suggest measures", "Examine X. What are the challenges?"). The outline must split the body under two headings with roughly equal words.
+  - `current-hook`: open with a recent development, report or judgment (state its year) and ask about the underlying issue.
+  - `no-directive`: a statement or quote with no directive word (`directive` is null). The outline treats it as "Critically examine".
+  - `data-based`: build the question on a figure, index rank or survey finding the answer must interpret (state the source and year).
+- Phrase it the way UPSC does: a crisp issue, the directive word, and often a "Comment" or "Suggest measures" tail.
 - Map it to the paper (`paper`: GS1/GS2/GS3/GS4, OPT1/OPT2 for Sociology). Sociology questions should ask for thinkers, concepts and Indian application.
 - `crossTopic: true` items must genuinely need both topics ("Examine X in the light of Y").
-- For every question, write the **answer outline** an evaluator would use: the demand of the directive, an intro line, 4–6 body dimensions (constitutional, social, economic, political, ethical, governance, environmental, as relevant), 2–3 examples/data/judgments/reports, a way forward, and a conclusion line.
+- For every question, write the **answer outline** an evaluator would use: the demand of the directive, a one-line `structure` (the answer's shape: e.g. "two headings, equal words", "table of 4 rows", "for / against / verdict"), an intro line, 4–6 body dimensions led by the plan's `lens` (constitutional, social, economic, political, ethical, governance, environmental, as relevant), 2–3 examples/data/judgments/reports, a way forward, and a conclusion line.
 
 ## Output: paper.json
 
@@ -79,9 +101,10 @@ Write one JSON file with exactly this shape, then render it:
   ],
   "mains": [
     {"n": 1, "topicIds": ["polity-1-1"], "topic": "Historical Background of the Constitution", "paper": "GS2",
-     "marks": 10, "words": 150, "directive": "Discuss", "crossTopic": false,
+     "marks": 10, "words": 150, "directive": "Discuss", "directiveGroup": "analyse", "frame": "plain",
+     "lens": "constitutional-legal", "crossTopic": false,
      "question": "...",
-     "outline": {"demand": "...", "intro": "...", "body": ["...", "..."], "examples": ["..."], "wayForward": "...", "conclusion": "..."}}
+     "outline": {"demand": "...", "structure": "...", "intro": "...", "body": ["...", "..."], "examples": ["..."], "wayForward": "...", "conclusion": "..."}}
   ],
   "notesChecklist": ["After the paper: the five facts most likely missing from your notes."]
 }
@@ -100,6 +123,8 @@ This writes `out/<date>-<cycle>-paper.pdf` (questions with an answer grid, no an
 ## Before you deliver: check
 
 - Counts match the plan: total MCQs, per topic, cross-topic, Mains count and marks.
+- Every MCQ's `format` matches its slot in `formatSlots`, the paper's format counts match `formatMix`, and `negativeStems` MCQs use a NOT/incorrect stem. The renderer refuses a paper where one format is over 40%.
+- Every Mains question uses its plan `directive` (or none, for `no-directive`), its `frame`, and an outline whose `structure` fits the directive's shape.
 - Every MCQ has exactly one correct option, and you re-derived each answer.
 - The answer letters are balanced, and the how-many true counts vary.
 - Nothing is outside the topic's scope or stage.

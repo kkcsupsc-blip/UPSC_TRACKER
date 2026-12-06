@@ -53,10 +53,17 @@ def clean(text):
             text = text.replace(char, plain)
     return text
 FORMAT_LABELS = {
-    "direct": "Single answer", "two-statement": "Two statements", "how-many-statements": "How many correct",
-    "statement-I-II": "Statement-I / II", "pair-matching": "Pair matching", "assertion-reason": "Assertion-Reason",
-    "ordering": "Ordering", "cross-topic": "Cross-topic",
+    "direct": "Single answer", "two-statement": "Two statements", "statement-select": "Pick the statements",
+    "how-many-statements": "How many correct", "how-many-items": "How many of the above",
+    "statement-I-II": "Statement-I / II", "statement-I-II-III": "Statement-I / II / III", "pair-matching": "Pair matching",
+    "match-list": "List-I / List-II", "assertion-reason": "Assertion-Reason", "ordering": "Ordering",
+    "cross-topic": "Cross-topic",
 }
+ROMAN = ["I", "II", "III", "IV"]
+SHAPES = {"describe": "describe: facts and features, no verdict", "analyse": "analyse: parts, links, more than one side",
+          "judge": "judge: both sides with evidence, then a verdict", "compare": "compare: side by side, ideally a table"}
+FRAMES = {"plain": "single issue", "two-part": "two parts: separate headings, equal words",
+          "current-hook": "current development", "no-directive": "no directive word", "data-based": "data or report based"}
 CYCLE_LABELS = {"weekly": "Weekly review", "biweekly": "Bi-weekly review", "monthly": "Monthly review",
                 "quarterly": "Quarterly review"}
 
@@ -96,10 +103,20 @@ def header(paper, kind):
 
 def mcq_block(q, with_key=False):
     flow = [rich(f"<b>{q.get('n')}.</b> {escape(q.get('stem') or '')}", "q")]
+    labelled = str(q.get("format") or "").startswith("statement-I")
     for i, statement in enumerate(q.get("statements") or [], 1):
-        flow.append(p(f"{i}. {statement}", "item"))
+        label = f"Statement-{ROMAN[i - 1]}:" if labelled and i <= len(ROMAN) else f"{i}."
+        flow.append(p(f"{label} {statement}", "item"))
     pairs = q.get("pairs") or []
-    if pairs:
+    if pairs and q.get("format") == "match-list":
+        # List-I is lettered A, B, C...; List-II is numbered; each row of `pairs` is [List-I item, List-II item].
+        rows = [[rich("<b>List-I</b>"), rich("<b>List-II</b>")]]
+        rows += [[p(f"{chr(65 + i)}. {left}"), p(f"{i + 1}. {right}")] for i, (left, right) in enumerate(pairs)]
+        table = Table(rows, colWidths=[78 * mm, 78 * mm], hAlign="LEFT")
+        table.setStyle(TableStyle([("GRID", (0, 0), (-1, -1), 0.4, colors.grey), ("VALIGN", (0, 0), (-1, -1), "TOP"),
+                                   ("LEFTPADDING", (0, 0), (-1, -1), 4)]))
+        flow += [Spacer(1, 2), table]
+    elif pairs:
         rows = [[p(f"{i}. {left}"), p(right)] for i, (left, right) in enumerate(pairs, 1)]
         table = Table(rows, colWidths=[78 * mm, 78 * mm], hAlign="LEFT")
         table.setStyle(TableStyle([("GRID", (0, 0), (-1, -1), 0.4, colors.grey), ("VALIGN", (0, 0), (-1, -1), "TOP"),
@@ -136,7 +153,15 @@ def mains_block(q, with_key=False):
             p(f"{q.get('marks')} marks · {q.get('words')} words · {q.get('paper') or ''} · {q.get('topic') or ''}"
               + (" · cross-topic" if q.get("crossTopic") else ""), "meta")]
     outline = q.get("outline") or {}
+    if with_key and (q.get("directiveGroup") or q.get("frame")):
+        directive = q.get("directive") or "no directive word: answer as Critically examine"
+        shape = SHAPES.get(q.get("directiveGroup"), "")
+        frame = FRAMES.get(q.get("frame"), "")
+        flow.append(rich(f"<b>Directive:</b> {escape(directive)}" + (f" ({escape(shape)})" if shape else "")
+                         + (f" · <b>Frame:</b> {escape(frame)}" if frame else ""), "key"))
     if with_key and outline:
+        if outline.get("structure"):
+            flow.append(rich(f"<b>Structure:</b> {escape(str(outline['structure']))}", "key"))
         for label, field in (("Demand", "demand"), ("Intro", "intro")):
             if outline.get(field):
                 flow.append(rich(f"<b>{label}:</b> {escape(str(outline[field]))}", "key"))
@@ -203,6 +228,9 @@ def validate(paper):
     for q in paper.get("mains") or []:
         if q.get("marks") not in (10, 15, 20, 125):
             problems.append(f"Mains {q.get('n')}: unusual marks {q.get('marks')}")
+    fmts = [q.get("format") for q in paper.get("prelims") or []]
+    if len(fmts) >= 10 and max(fmts.count(f) for f in set(fmts)) > 0.4 * len(fmts):
+        problems.append("Prelims: one format is over 40% of the paper; follow formatSlots from the plan")
     return problems
 
 
