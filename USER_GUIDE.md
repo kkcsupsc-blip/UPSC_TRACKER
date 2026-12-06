@@ -6,6 +6,23 @@ This is the full manual for the tracker. It explains **what to do every day, eve
 
 ---
 
+## What's new (December 2026)
+
+A quick list of everything that changed recently, with where to read more.
+
+| Change | In plain words | See |
+| --- | --- | --- |
+| **All 14 subjects are in** | The seven remaining GS subjects (IR, Ancient/Medieval/Art & Culture, S&T, Society, Ethics, Internal Security/DM, World/Post-Independence History) were added for you: **14 subjects, 311 topics**. Your progress on the first seven was not touched. CSAT is not a subject with topics; it is its own time block in the plan | §13.5, §11.3 |
+| **Sunday reserved block is 1 h 30** | Sunday keeps 1 h 30 for checking the review paper and fixing your notes, and the rest of that block is yours. It used to be 5 h, which pushed Sociology back by weeks | §5 |
+| **Review papers every weekend** | A scheduled task makes your question paper and answer key as PDFs at **2:59 AM IST** on Saturdays and Sundays, puts them in the **UPSC Reviews** folder on your Google Drive and lists them on the **Reviews** page. Formats and Mains directive words change from paper to paper. If you haven't studied anything yet, you get a **warm-up paper of real PYQs** on the topics coming next | §10.3 |
+| **PYQ Map for every subject** | Every UPSC question from 2016 to 2026 is tagged to your topics in all 14 subjects. Each topic gets a heatmap row and a weight (high / medium / low) | §10.4 |
+| **Topic links and the eagle view** | Each topic lists related topics, mostly from other subjects (about 2,100 links). The **Topic Links** page shows how whole subjects connect | §10.6 |
+| **Mains evaluator and score cards** | Send a question and your answer to the Mains evaluator in Claude, then import only the small **…-tracker.json** it gives you. Each answer becomes a score card on its topic, with streak, trends, rubric and a **directive check** that tracks your directive slips | §10.5 |
+| **Cheat Sheets page** | Directive words, answer structures, the GS4 case-study skeleton and every Prelims MCQ format, on one page | §10.7 |
+| **Safer backup** | Every change goes to the `data` branch on GitHub. A failed backup retries by itself, and the app won't overwrite your backup with an old copy | §2.3 |
+
+---
+
 ## 1. What the tracker does for you
 
 | Question | Where the answer is |
@@ -17,6 +34,10 @@ This is the full manual for the tracker. It explains **what to do every day, eve
 | Is my memory of each topic healthy? | **Dashboard → Memory health**, **Subjects** (coloured dots) |
 | Am I writing enough answers in every paper? | **Dashboard → Answers written**, **Roadmap → writing targets** |
 | What must I fix from my mistakes? | **Tests & Errors → Open repairs**, and repairs on **Today** |
+| What did UPSC ask on this topic, and how often? | **PYQ Map**, and the PYQ list in each topic |
+| Which weekend paper do I sit, and where is it? | **Reviews** (links to the PDFs on Google Drive) |
+| How are my Mains answers improving, and which directives do I get wrong? | **Mains Answers** |
+| Which topics connect to this one? | Topic details → **Related topics**, and **Topic Links** |
 
 Three things the tracker deliberately does **not** do:
 
@@ -79,7 +100,8 @@ Open the website in your phone's browser, then choose **Add to Home Screen** (Ch
 ### 2.3 Your data is safe
 
 - The first time the new version starts, your old data is converted automatically. Nothing you studied is lost.
-- With GitHub sync on, every change is copied to the `data` branch in the background. That covers everything you enter: topics, timers and study logs, retrievals, Mains score cards, tests and errors, current affairs and settings (it is one file, `data/tracker_data.json`). Review-paper links live on the same branch in `reviews/index.json`. A failed backup is retried automatically, and Today shows when it last succeeded. If the app starts and can't read the backup from GitHub, it shows a **Backup problem** note and refuses to save for a minute or so rather than overwrite your backup with an old copy.
+- With GitHub sync on, every change is copied to the `data` branch in the background. That covers everything you enter: topics, timers and study logs, retrievals, Mains score cards, tests and errors, current affairs and settings (it is one file, `data/tracker_data.json`). Review-paper links live on the same branch in `reviews/index.json`. A failed backup is retried automatically (first after a few seconds, then less often, up to every 5 minutes), and Today shows **Backed up to GitHub · last …** when it last succeeded. If the app starts and can't read the backup from GitHub (for example right after Render redeploys), it shows a **Backup problem** note: you can still look at everything, but saving is refused and the app tries GitHub again every 20 seconds. This stops it from overwriting your real backup with an old copy. Wait a minute and refresh; if the note stays, check `GITHUB_TOKEN` on Render.
+- The review-paper task writes only `reviews/index.json` on the `data` branch. It never touches your progress file.
 - **Settings → Download backup** saves everything as one JSON file. Do it every Sunday.
 
 ---
@@ -91,10 +113,11 @@ Open the website in your phone's browser, then choose **Add to Home Screen** (Ch
    - **Learning cutoff** = Hard Lock − 30 days (last new topic learned).
 2. **Settings → Study hours.** Weekdays **4**, Saturday/Sunday **8** each (36 h a week), with **1.5** of Sunday's hours reserved for your own plan.
 3. **Settings → Paper A language.** Your Indian-language paper for Mains.
-4. **Subjects.** Open each stream and check the order and each subject's **budget**. Polity first in GS Core, Sociology Paper I first in Stream 2.
+4. **Subjects.** All 14 subjects are already loaded (311 topics). Open each stream and check the order and each subject's **budget**. Polity first in GS Core, Sociology Paper I first in Stream 2.
 5. **Tests & Errors.** Take one full **CSAT** paper under exam conditions and record it. Your score decides how much CSAT practice you need (see §11.3).
 6. **Settings → Notifications** (optional). Install the free *ntfy* app, choose a private topic name, enter it, and press *Send test*.
-7. **Settings → Download backup.**
+7. **Settings → Reviews folder link** (optional). Paste the link to your **UPSC Reviews** folder on Google Drive so the Reviews page can open it.
+8. **Settings → Download backup.**
 
 ---
 
@@ -107,17 +130,18 @@ Open the website in your phone's browser, then choose **Add to Home Screen** (Ch
 | **Subjects** | Both streams, budgets, every topic's status, health dot and next revision; add or reorder subjects; open topic details |
 | **Roadmap** | Phase timeline, gates, target vs projected date per subject, capacity check, writing targets, all milestones |
 | **Calendar** | What is planned on future days and what you did on past days; mark days off |
-| **PYQ Map** | Every UPSC question 2016–2026 tagged to your topics: a topic × year heatmap, each topic's weight, and a search box for the whole database |
+| **Reviews** | This weekend's review: what you covered, the question plan (formats, directive words), and links to the question paper and answer key on Google Drive |
+| **PYQ Map** | Every UPSC question 2016–2026 tagged to your topics in all 14 subjects: a topic × year heatmap (sort by weight or in subject order), each topic's weight, and a search box for the whole database |
 | **Topic Links** | The eagle view of how topics connect: a subject × subject grid of links (click a cell for the topic pairs) and 162 themes that cut across subjects |
-| **Mains Answers** | Your answer-writing streak, the score trend per paper, rubric scores by month, the latest score cards and your weakest topics; import an evaluation from the Mains evaluator |
-| **Tests & Errors** | Record any test or mock, list mistakes (each becomes a repair), see answers per paper |
+| **Mains Answers** | Your answer-writing streak, the score trend per paper, rubric scores by month, how often you followed the directive, a week-by-week view, and topics by score subject-wise with every score card; import the evaluator's tracker JSONs (several at once) |
+| **Tests & Errors** | Record a mock test or full paper, list mistakes (each becomes a repair), see answers per paper |
 | **Current Affairs** | Notes tagged to topics — they come back at that topic's next revision |
 | **Settings** | Hours, exam dates, plan structure, notifications, theme, backup/import |
 | **HTML Pages** | Upload and open your micro-partition pages |
 | **Cheat Sheets** | Static reference: Mains directive words in four shapes, the two directive traps, intro/body/conclusion types, the GS4 case-study skeleton, and every Prelims MCQ format with how to attack it |
 | **Guide** | This manual and the strategy |
 
-Keyboard: keys **1–9** switch screens, **Esc** closes a dialog.
+Keyboard: keys **1–9** switch to the first nine screens in the menu, **Esc** closes a dialog.
 
 ---
 
@@ -380,34 +404,68 @@ Your Sunday test is a **question paper built from what you actually did**. The *
 - **Every paper varies on purpose.** The plan sets the format of every MCQ so the paper mirrors UPSC's 2023–26 mix (all 11 formats appear once a paper has room; short papers rotate the rare ones in week by week), plus a few "which is NOT correct" stems. Each Mains question gets its directive word (rotating across the four shapes: describe, analyse, judge, compare), a frame (plain, two-part, current hook, no directive, data-based) and a lead dimension (constitutional, economic, ethical, international…). The Reviews page shows these next to each item. The **Cheat Sheets** page explains every directive word and format.
 - **Cross-topic questions** link topics you've finished, across subjects too (10% of a weekly paper, 15% bi-weekly, 20% monthly, 30% quarterly). They only appear once you've covered two subjects.
 - **Weak topics** (low practice bands, open repairs, a recent reset) get double the questions. Topics UPSC asks often (PYQ weight **high**) get 1.5×, rarely asked ones 0.75×, and the questions copy the angles and formats of real PYQs (see §10.4).
-- **The papers** are made at **6 AM** on the review day by a scheduled run: a question paper PDF (with an answer grid) and a separate answer key with explanations, traps and Mains answer outlines. They go to your Google Drive folder, and the Reviews page links them.
+- **Where the papers come from:** a scheduled task in Claude runs at **2:59 AM IST every Saturday and Sunday**. It reads your progress from the backup, checks whether a review falls that day (if not, it does nothing), and makes two PDFs: the **question paper** (with an answer grid) and a separate **answer key** with explanations, traps, "Fix in notes" lines and Mains answer outlines. Both go to your Google Drive in **UPSC Reviews / <date> <name>** (for example *UPSC Reviews / 2026-12-13 Weekly review*). The **Reviews** page lists the links as soon as they are ready, so open them from there when you wake up. Most Saturdays have no paper; Saturday papers appear only on monthly and quarterly weekends.
+- **Weeks with nothing new still get a paper.** If you learned or revised nothing in the window, the paper becomes a **maintenance paper** on topics you learned earlier. If you haven't learned any topic yet (the first few papers, such as 13 Dec 2026), it is a **warm-up paper**: real UPSC PYQs on the next three topics in each stream, reprinted as UPSC asked them, so you see what to look for before you study those topics. Warm-up papers keep the PYQs' own formats, so they are mostly single-answer questions.
 - **After the paper:** check with the key, log every wrong answer in Tests & Errors (each becomes a repair), then use the start of your reserved block to fix your OneNote pages. The answer key's "Fix in notes" lines tell you what to add.
-- **Evaluating your Mains answers** happens in Claude: upload your written answers with the answer key and ask for an evaluation.
+- **Evaluating your Mains answers:** send each Mains question and your answer to the Mains evaluator and import the result (§10.5).
 - Reviews run from the start date until the Hard Lock. After that, full mocks and note sweeps take over.
 
 ### 10.4 The PYQ map and database
 
 The tracker holds **every Prelims GS-I and Mains question from 2016 to 2026** (GS I–IV, Essay, Sociology I and II): about 2,400 questions read from the official upsc.gov.in papers. **Every subject is tagged to your topics** (about 2,240 questions). Essay topics, a few unreadable scan fragments and off-syllabus items (sports, awards) are stored and searchable but carry no topic.
 
-- **PYQ Map page:** pick a subject to see a topic × year heatmap (darker = asked more that year). Click a topic to read all its questions, Prelims with options. The search box finds questions by words ("money bill", "repo rate", "Durkheim").
-- **Related topics:** every topic page lists its related topics, other subjects first. Hover one to see why it is linked: named in the topic architecture, asked together in a UPSC question, or part of a cross-subject theme. Remove a link with ×, or add your own with **Link another topic**. The review papers pair related topics for their link questions.
+- **PYQ Map page:** pick any of the 14 subjects to see a topic × year heatmap (darker = asked more that year). Sort it **by weight** to see what UPSC asks most, or **in subject order** to follow your study sequence. Click a topic to read all its questions, Prelims with options. The search box finds questions by words ("money bill", "repo rate", "Durkheim").
 - **Weight:** each topic is **high**, **medium** or **low**. Score = Prelims questions + 1.5 × Mains questions, with the last 5 years counting double; high is the top quarter of the subject's topics. You see it as a chip on Today, in Subjects and in topic details.
 - **In revisions:** a revision item shows the latest question UPSC asked on that topic. Answer it from memory as part of the revision. Topic details list all of the topic's PYQs.
 - **In review papers:** high-weight topics get more questions, and the question framer mirrors how UPSC asked each topic.
 - The text comes from scanned papers read by OCR, so expect small spelling slips. A few questions could not be read cleanly and are not tagged.
+- The database has **Prelims GS Paper I only**, not CSAT papers.
 
 ### 10.5 Mains answers: streak and score cards
 
 Every Mains answer you log becomes a **score card on its topic**. Score cards feed the topic's Mains grip, its next revision gap and the answers-per-paper count.
 
-- **From the Mains evaluator:** send it your question and answer. It gives you a PDF report and an **evaluation.json**. On **Mains Answers**, press **+ Import evaluation**, paste the JSON and press **Read it**. The tracker shows the score card and suggests the topic from the evaluator's topic and paper. Check the topic, add the PDF's Drive link if you like, and save.
+**The Mains evaluator workflow, step by step:**
+
+1. **Write the answer** by hand or typed, within the time and word limit (7 min for 150 words, 11 min for 250).
+2. **Send it to the evaluator.** In Claude, send the question and your answer (typed text or a clear photo of the page). The **upsc-mains-evaluator** skill marks it on UPSC's real, strict scale.
+3. **You get back:**
+   - a **PDF report**: marks and band, the seven rubric lines, what is missing, one or two model answers, the **directive check**, and how the answer would change under other directive words;
+   - a small file named like **2026-12-05-gs2-federalism-tracker.json**. This is the only file the tracker needs. (There may also be a bigger "full" JSON that built the PDF; ignore it.)
+4. **Import it.** On **Mains Answers**, press **+ Import evaluation**, open the **…-tracker.json**, copy everything in it, paste it in the box and press **Read it**. Wrote several answers in one sitting? Paste all their tracker JSONs one after another in the same box. (If the evaluator printed the JSON in chat instead of a file, copy that.)
+5. **Check and save.** You get one row per answer. The evaluator tags each answer with its tracker topic, so that topic is already picked and marked *(tagged by the evaluator)*; the date and the report's Google Drive link are filled in too. Just confirm (change the topic if it's wrong) and press **Save**, or **Save all N score cards** for a whole sitting.
+6. **Fix your notes** using the report's top fixes. The weakest rubric line may open a short repair (see *Repairs* below).
+
+- **Directive check:** the evaluator says which directive the question asked (for example *Critically examine*) and what your answer actually reads like (for example *Describe*). Each score card shows "Directive: asked X, answer read like Y": **green** when they match, **red** when they don't. The Mains page adds it up over your last 10 checked answers: "Directive followed in 7 of 10 recent answers. Usual slips: **Discuss** written as **Enumerate** (2)". If the same slip keeps coming back, open **Cheat Sheets** and reread that directive word. Older evaluations without a check import as before.
 - **Without a report:** use **+ Log practice** on the topic. Enter the marks, and optionally the seven rubric scores under "Rubric scores".
 - **The rubric:** these are the evaluator's seven lines, 20 points in all: Demand (4), Structure (2), Content (5), Examples and data (3), Analysis (3), Conclusion (2), Presentation and word limit (1). The weakest line is marked on each card.
 - **Streak:** the number of days in a row with at least one answer. Off days don't break it. Today still counts until midnight, so the streak shows "write one today to keep it going" instead of resetting. The grid shows the last 16 weeks.
 - **Trend:** shows your weekly average % for each paper. Toppers usually score 45–55% of the marks.
 - **Rubric by month:** shows your average points on each rubric line, so you can see which habit is improving.
-- **Topics:** lists topics weakest first, with each topic's usual gap.
+- **Week by week:** a week picker, like on the Reviews page. For any week it shows how many answers you wrote, your average overall and per paper, directives followed and slips, the weakest rubric lines, and every score card from that week.
+- **Topics by Mains score:** grouped by subject, weakest subject first. Open a subject to see its topics, and open a topic to see every score card on it, each with an **Open the report** link.
 - **Repairs:** a low answer (under 25%) opens the usual "rebuild the answer" repair. An answer from 25% to 40% that has a rubric opens a short repair for its weakest line, using the evaluator's first fix.
+
+### 10.6 Topic links and the eagle view
+
+UPSC loves questions that join two subjects (federalism and fiscal transfers, climate change and food security). So every one of the 311 topics now has **related topics**: about 2,100 links in all, mostly across subjects.
+
+- **On each topic:** topic details → **Related topics**, grouped by subject, other subjects first. Hover a link to see why it is there: it was named in the topic architecture, UPSC asked the two together in one question, or they share a cross-subject theme. Remove a link with **×**, or add your own with **Link another topic**. Your own links are never removed by an update.
+- **Topic Links page (eagle view):** a subject × subject grid. Each cell shows how many links join the two subjects; darker means more. Click a cell to see the actual topic pairs. Below it are **162 themes** that cut across subjects (search them, e.g. "water", "federalism"), each with its topics.
+- **How to use it:** when you finish a topic, glance at its related topics and add one line to your OneNote page connecting them. At R15, use a link for your "so what" example.
+- **In review papers:** the cross-topic questions pair related topics first, then topics from different subjects, then different chapters.
+
+### 10.7 Cheat Sheets
+
+A fixed reference page (it doesn't change with your progress), with its own contents list and search:
+
+- **The exam habit:** circle the directive, underline the qualifiers, count the parts of the question.
+- **The four answer shapes:** *Describe* = facts; *Analyse* = parts and links; *Judge* = both sides plus a verdict; *Compare* = a table. One table per shape lists each directive word, what it asks and how to write it.
+- **The two traps:** no directive word means *critically examine*; two directive words mean separate headings with roughly equal words.
+- **Answer structure:** introduction types, body patterns, value additions, conclusion types, and a **GS4 case-study skeleton**.
+- **Prelims:** every MCQ format UPSC uses, how to attack each, trap words, classic swaps, and the maths of negative marking.
+
+Keep it open when you check a review paper or read an evaluator report.
 
 ---
 
@@ -415,7 +473,9 @@ Every Mains answer you log becomes a **score card on its topic**. Score cards fe
 
 ### 11.1 Recording a test
 
-**Tests & Errors → Record a test:** type, date, score and maximum, minutes, number of answers written (leave *auto* for full papers), the paper for sectionals, and the mistakes. Delete a test to remove its repairs too.
+**Tests & Errors → Record a mock test** is for full papers from a test series: Prelims and CSAT mocks, full GS papers, essays and sectionals. Enter the type, date, score and maximum, minutes, number of answers written (leave *auto* for full papers), the paper for sectionals, and the mistakes; each mistake becomes a 15-minute repair. Delete a test to remove its repairs too.
+
+**Single Mains answers don't go here.** Import them on **Mains Answers** (§10.5). The old "Answer practice" type is gone from the form; old entries of that type still show in the history.
 
 ### 11.2 Answer counting
 
@@ -428,7 +488,7 @@ Answers are counted per paper (GS1–4, Sociology I/II, Essay) from:
 
 ### 11.3 CSAT
 
-CSAT is qualifying at 33%, but failing it ends the attempt. After the diagnostic:
+CSAT is qualifying at 33%, but failing it ends the attempt. In the tracker it is **its own lane**, not a subject with topics: you won't see CSAT on the Subjects page or the PYQ Map. Instead it shows up as time blocks: **CSAT practice** in the Sunday sectionals from March 2028, and **CSAT papers** in the lock month (weekends at 2:30, plus Tuesday and Thursday). Record every CSAT paper in **Tests & Errors** as a CSAT test. After the diagnostic:
 
 | Diagnostic | Plan |
 | --- | --- |
@@ -487,7 +547,7 @@ Example — link: the UPSC Key article on the Supreme Court's timeline for gover
 
 ### 13.2 Why budgets instead of estimates
 
-Nobody can know in advance how long a topic will take, and adding up 211 guesses inflates the total. Expert figures like "~2,200 hours is enough" work because each subject gets a **share** and the scope is kept inside it: one standard source, the micro-partition, no extra PDFs. So the tracker never asks for a per-topic estimate. After you finish **3 topics in a subject**, its forecast switches from the budget guide to your **real average**.
+Nobody can know in advance how long a topic will take, and adding up 311 guesses inflates the total. Expert figures like "~2,200 hours is enough" work because each subject gets a **share** and the scope is kept inside it: one standard source, the micro-partition, no extra PDFs. So the tracker never asks for a per-topic estimate. After you finish **3 topics in a subject**, its forecast switches from the budget guide to your **real average**.
 
 ### 13.3 Budget burn
 
@@ -508,21 +568,25 @@ The first real check comes after about **10 Polity topics (mid-January 2027)**.
 - **+ Topics:** paste new topics, one per line, in study order.
 - **Delete:** removes the subject and all its progress (type DELETE to confirm).
 
-### 13.5 Adding the remaining subjects
+### 13.5 All 14 subjects (311 topics)
 
-**Subjects → + Add subject**, then paste the topic list. Suggested setup from the strategy:
+The seven remaining GS subjects were **added for you** in December 2026 from the topic architectures, with their topics, layers, bounded sources, budgets, targets and papers. Nothing about your first seven subjects or your progress changed. If you delete one of these subjects later, it is not added back.
 
-| Subject | Stream & position | Budget | Paper | Target | Mains-ready gate |
-| --- | --- | --- | --- | --- | --- |
-| International Relations | GS Core, after Modern History | 40 h | GS 2 | 4 Dec 2027 | yes |
-| Ancient + Medieval + Art & Culture | GS Core, after IR | 90 h | GS 1 | 24 Feb 2028 | no |
-| Science & Technology | GS Core, last | 40 h | GS 3 | 14 Mar 2028 | no |
-| Indian Society + Social Justice | Stream 2, after Sociology II | 35 h | GS 1 | 23 Oct 2027 | yes |
-| Ethics (GS4) | Stream 2, next | 60 h | GS 4 | 19 Dec 2027 | yes |
-| Internal Security + Disaster Mgmt | Stream 2, next | 30 h | GS 3 | 13 Jan 2028 | no |
-| World + Post-Independence History | Stream 2, last | 35 h | GS 1 | 20 Feb 2028 | no |
+| Stream | Order | Subject | Topics | Budget | Paper | Target | Mains-ready gate |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| GS Core | 1–5 | Polity, Economy, Geography, Environment, Modern History | (from the start) | | | | |
+| GS Core | 6 | International Relations | 15 | 40 h | GS 2 | 4 Dec 2027 | yes |
+| GS Core | 7 | Ancient, Medieval History and Art & Culture | 25 | 90 h | GS 1 | 24 Feb 2028 | no |
+| GS Core | 8 | Science & Technology | 14 | 40 h | GS 3 | 14 Mar 2028 | no |
+| Stream 2 | 1–2 | Sociology I, Sociology II | (from the start) | | | | |
+| Stream 2 | 3 | Indian Society and Social Justice | 11 | 35 h | GS 1 | 23 Oct 2027 | yes |
+| Stream 2 | 4 | Ethics, Integrity and Aptitude | 16 | 60 h | GS 4 | 19 Dec 2027 | yes |
+| Stream 2 | 5 | Internal Security and Disaster Management | 9 | 30 h | GS 3 | 13 Jan 2028 | no |
+| Stream 2 | 6 | World History and Post-Independence India | 10 | 35 h | GS 1 | 20 Feb 2028 | no |
 
-After adding, check **Roadmap → Capacity**: *budgets fit* must stay green.
+**CSAT** and **Essay** are not subjects: they are lanes in the plan (§11.3, §10.1).
+
+**What it did to the plan** (checked on your data when they were added): the learning budget grew from 735 h to about 1,065 h, against about 1,325 h available. Learning is projected to finish around 20 Feb 2028 (cutoff 20 Mar 2028), and the Mains-ready gate around 14 Dec 2027 (gate 31 Dec 2027). Keep an eye on **Roadmap → Capacity**: *budgets fit* must stay green.
 
 ---
 
@@ -573,7 +637,8 @@ Do not wait for the Prelims result to start the Mains sprint.
 1. **Roadmap:** both gates green? any subject late? budget burn under ~110%?
 2. **Dashboard → Memory health:** red topics first.
 3. **Tests & Errors:** clear open repairs.
-4. **Settings → Download backup.**
+4. **Mains Answers:** is the streak alive? any directive slip repeating?
+5. **Settings → Download backup.**
 
 **First Sunday of the month (15 minutes):**
 
@@ -591,7 +656,7 @@ Do not wait for the Prelims result to start the Mains sprint.
 | Weekday hours | 4 | weekday budget: 12.5% revision, ~69% learning, ~19% current affairs (current affairs → learning until it opens) |
 | Saturday / Sunday hours (each) | 8 | Saturday 50% learning, 37.5% revision, 12.5% CA; Sunday learning, test, error log, buffer |
 | Monthly / quarterly review hours | 3 / 4 | taken from the month's last Saturday (learning first) for the review's Prelims paper; 0 turns it off |
-| Reviews folder link | — | your Google Drive folder of review papers, linked on the Reviews page |
+| Reviews folder link | — | your **UPSC Reviews** folder on Google Drive, linked on the Reviews page (the paper links themselves come from the scheduled task) |
 | Sunday reserved hours | 1.5 | taken out of Sunday first; nothing from the tracker goes in it. What's left keeps the test/mock first, then essay, post-mortem, error log, learning, buffer. 0 = no reserved block |
 | Reset week every N weeks | 10 | 0 turns reset weeks off |
 | Prelims / Mains | your dates | every derived date reflows |
@@ -648,6 +713,16 @@ Dates must stay in order: start < phase 1 end < Mains-ready gate < cutoff < Hard
 
 **The website on my phone shows old pages.** Pull to refresh; the app updates itself on the next load.
 
+**Today says "Backup problem" and I can't save.** The app couldn't read your backup from GitHub when it started, so it refuses to save rather than overwrite it. Wait a minute and refresh; it retries every 20 seconds. If it stays, check `GITHUB_TOKEN`, `GITHUB_REPO` and `GITHUB_BRANCH` on Render.
+
+**The Reviews page has no paper for this weekend.** The papers appear after the 2:59 AM IST run on a review day. Weekly papers are on Sundays; Saturday papers come only on monthly and quarterly weekends. If a review day's paper is still missing in the morning, open your **UPSC Reviews** folder on Google Drive, or ask Claude to check the scheduled task.
+
+**The Mains import says "That isn't valid JSON" or "no score.awarded".** Paste the whole **…-tracker.json**, from the first `{` to the last `}`. A PDF, a screenshot or part of the file won't work.
+
+**My weekend paper is all single-answer questions.** It is a warm-up paper of real PYQs (you haven't learned a topic in the window yet). Normal papers mix all the formats.
+
+**Where do I see CSAT?** CSAT has no topics, so it isn't on Subjects or the PYQ Map. It appears as CSAT blocks on Today in its phases, and you record papers in Tests & Errors (§11.3).
+
 ---
 
 ## 21. Glossary
@@ -674,3 +749,12 @@ Dates must stay in order: start < phase 1 end < Mains-ready gate < cutoff < Hard
 | **Grip** | How well you know a topic, from your recent prelims results (UPSC net score) and Mains marks |
 | **UPSC net score** | +2 per correct, −⅔ per wrong, as a % of the maximum for the questions attempted |
 | **Mains check / Mains-ready ✓** | The confirmation that a topic's notes have everything a Mains answer needs |
+| **Reserved block** | Sunday's 1 h 30 that the tracker never fills: check the review paper, fix notes, then your own time |
+| **Review paper** | The weekend question paper and answer key built from what you studied, made at 2:59 AM IST and linked on the Reviews page |
+| **Maintenance paper / warm-up paper** | A review paper for a week with nothing new: earlier topics (maintenance) or real PYQs on upcoming topics (warm-up) |
+| **PYQ weight** | High, medium or low: how often UPSC asks a topic, with recent years counting double |
+| **Lane** | A kind of time block in the day's plan (learning, revision, CSAT, essay, current affairs…). CSAT and Essay are lanes, not subjects |
+| **Related topic / theme** | A topic linked to another (often in a different subject); a theme is a group of linked topics across subjects |
+| **Score card** | One evaluated Mains answer saved on its topic, with marks, the seven rubric lines and the directive check |
+| **Directive / directive slip** | The command word of a Mains question (discuss, critically examine…); a slip is when the answer reads like a different directive |
+| **Tracker JSON** | The small `…-tracker.json` file from the Mains evaluator: the only file you import |

@@ -188,12 +188,12 @@ def rubric_percent(rubric):
 def parse_evaluation(evaluation):
     """The evaluator's evaluation.json → ({"question", "marks", "maxMarks", "comment", "card"}, hints)."""
     if not isinstance(evaluation, dict):
-        raise ValueError("Paste the evaluation.json the evaluator made (it starts with { \"meta\": ...)")
+        raise ValueError("Paste the …-tracker.json the evaluator made (it starts with { and has \"meta\" and \"score\")")
     meta = evaluation.get("meta") or {}
     score = evaluation.get("score") or {}
     check = evaluation.get("directive_check") if isinstance(evaluation.get("directive_check"), dict) else {}
     if not isinstance(meta, dict) or not isinstance(score, dict) or score.get("awarded") in (None, ""):
-        raise ValueError("This JSON has no score.awarded: is it the evaluator's evaluation.json?")
+        raise ValueError("This JSON has no score.awarded: is it the evaluator's …-tracker.json?")
     marks = _number(score.get("awarded"), "Marks")
     max_marks = _number(meta.get("max_marks") or meta.get("maxMarks") or 10, "Max marks")
     if not 0 < max_marks <= 250 or marks > max_marks:
