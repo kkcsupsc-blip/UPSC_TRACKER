@@ -88,7 +88,7 @@ Write one JSON file with exactly this shape, then render it:
 ```json
 {
   "title": "Weekly review paper",
-  "cycle": "weekly", "date": "2026-12-13", "part": "both",
+  "cycle": "weekly", "date": "2026-12-13", "part": "both", "mode": "normal",
   "window": {"from": "2026-12-06", "to": "2026-12-12"},
   "instructions": ["Prelims: 2 marks each, one-third negative marking for wrong answers.", "..."],
   "prelims": [
@@ -120,10 +120,14 @@ python .claude/skills/upsc-question-framer/scripts/render_pdf.py paper.json --ou
 
 This writes `out/<date>-<cycle>-paper.pdf` (questions with an answer grid, no answers) and `out/<date>-<cycle>-answer-key.pdf` (answers, explanations, traps and Mains outlines). Open the paper PDF and check a page or two before delivering.
 
+## Warm-up papers (`questionPlan.mode` is "pyq-warmup")
+
+When nothing was learned or revised in the window, the plan lists real PYQs on the upcoming topics instead of format slots (`prelims.pyqIds`, and a `pyqId` on each Mains item). Reprint those questions as UPSC set them (fix only obvious OCR errors), write the answer key, and add what to look for while learning each topic. Put `"mode": "pyq-warmup"` at the top of paper.json. Give each MCQ the standard format code it actually uses (`direct`, `two-statement`, `how-many-statements` and so on): do not relabel questions to spread the mix. The renderer skips the 40% format check for warm-up papers, because old PYQs are often mostly `direct`. The Mains items keep their original wording; write each outline for the directive word the question actually uses.
+
 ## Before you deliver: check
 
 - Counts match the plan: total MCQs, per topic, cross-topic, Mains count and marks.
-- Every MCQ's `format` matches its slot in `formatSlots`, the paper's format counts match `formatMix`, and `negativeStems` MCQs use a NOT/incorrect stem. The renderer refuses a paper where one format is over 40%.
+- Every MCQ's `format` matches its slot in `formatSlots`, the paper's format counts match `formatMix`, and `negativeStems` MCQs use a NOT/incorrect stem. The renderer refuses a paper where one format is over 40%, except a warm-up paper (below).
 - Every Mains question uses its plan `directive` (or none, for `no-directive`), its `frame`, and an outline whose `structure` fits the directive's shape.
 - Every MCQ has exactly one correct option, and you re-derived each answer.
 - The answer letters are balanced, and the how-many true counts vary.
