@@ -38,22 +38,167 @@ MCQ_ANALYSE_MINUTES = 0.6                 # go through each question, log the wr
 MAINS_SIT_MINUTES = {10: 7, 15: 11}       # 150 / 250 words
 MAINS_ANALYSE_MINUTES = 5
 
-# Stage tiers decide question style.
+# Stage tiers decide which Prelims formats a topic may get. Every format UPSC has used in GS-I
+# since 2023 is here (checked against data/pyq/pyq.json): Statement-I/II/III arrived in 2024-25,
+# List-I/List-II matching came back in 2026, "how many of the above" items and pairs since 2023.
 TIER_FORMATS = {
-    "new": ["direct", "two-statement"],
-    "consolidating": ["how-many-statements", "pair-matching", "statement-I-II", "two-statement"],
-    "mature": ["how-many-statements", "statement-I-II", "pair-matching", "assertion-reason", "ordering"],
+    "new": ["direct", "two-statement", "statement-select", "how-many-items"],
+    "consolidating": ["how-many-statements", "two-statement", "statement-select", "pair-matching", "statement-I-II",
+                      "how-many-items", "direct"],
+    "mature": ["how-many-statements", "statement-I-II", "statement-I-II-III", "pair-matching", "match-list",
+               "how-many-items", "statement-select", "assertion-reason", "ordering", "two-statement", "direct"],
 }
 PRELIMS_FORMATS = {
-    "direct": "Single correct answer (definition, fact, provision, location)",
+    "direct": "Single correct answer (definition, fact, provision, location); may use a NOT / incorrect stem",
     "two-statement": "Two statements: 1 only / 2 only / both / neither",
+    "statement-select": "Three statements, pick the code: 1 and 2 only / 2 and 3 only / 1 and 3 only / 1, 2 and 3",
     "how-many-statements": "Three or four statements: how many are correct (only one / only two / all three / none)",
+    "how-many-items": "A list of items (bodies, places, species, schemes): how many of the above fit the description",
     "statement-I-II": "Statement-I and Statement-II: both correct and II explains I / both correct, II does not explain I / I correct II wrong / I wrong II correct",
-    "pair-matching": "Three or four pairs: how many are correctly matched",
+    "statement-I-II-III": "Statement-I with Statements II and III: both explain I / only one explains I / only one is correct / neither is correct",
+    "pair-matching": "Three or four pairs (or rows): how many are correctly matched",
+    "match-list": "List-I with List-II, choose the A-B-C-D code",
     "assertion-reason": "Assertion (A) and Reason (R)",
     "ordering": "Arrange in chronological / north-to-south / sequence order",
     "cross-topic": "Statements or pairs that combine facts from two linked topics",
 }
+# Rough share of each format in UPSC GS-I 2023-2026. The plan sets a format for every MCQ so the
+# paper mirrors this mix, every allowed format shows up when the paper is long enough, and the rare
+# ones rotate in from week to week on short papers.
+FORMAT_SHARE = {
+    "how-many-statements": 24, "direct": 14, "two-statement": 11, "statement-I-II": 11, "statement-select": 8,
+    "how-many-items": 8, "pair-matching": 8, "statement-I-II-III": 6, "match-list": 4, "ordering": 3,
+    "assertion-reason": 3,
+}
+CROSS_FORMATS = ["how-many-statements", "pair-matching", "statement-select", "statement-I-II", "match-list"]
+NEGATIVE_STEM_SHARE = 0.08                # about 1 in 12 MCQs asks "which is NOT correct" (common in 2025-26)
+
+# Mains directive words, in four answer shapes. Each Mains item in the plan gets one, rotated so
+# every shape appears across a paper and every word across the weeks.
+DIRECTIVE_GROUPS = {
+    "describe": {"shape": "Facts: what it is, its features, no verdict",
+                 "words": ["Explain", "Elucidate", "Describe", "Enumerate", "Highlight", "Outline", "What do you understand by"]},
+    "analyse": {"shape": "Parts and links: more than one side, causes and effects, light verdict",
+                "words": ["Discuss", "Examine", "Analyse", "Comment"]},
+    "judge": {"shape": "Both sides with evidence, then a clear verdict",
+              "words": ["Critically examine", "Critically analyse", "Evaluate", "Assess", "To what extent",
+                        "Justify", "Do you agree"]},
+    "compare": {"shape": "Side by side: similarities, differences or the relationship, ideally a table",
+                "words": ["Compare and contrast", "Distinguish between", "Bring out the relationship between"]},
+}
+TIER_DIRECTIVE_GROUPS = {
+    "new": ["describe", "analyse", "compare"],
+    "consolidating": ["analyse", "judge", "compare", "describe"],
+    "mature": ["judge", "analyse", "compare", "describe"],
+}
+# How the question is framed, beyond the directive word.
+MAINS_FRAMES = {
+    "plain": "One issue, one directive",
+    "two-part": "Two directives (e.g. 'Discuss X and suggest measures'): equal words for each part, under separate headings",
+    "current-hook": "Anchored on a recent development, report or judgment",
+    "no-directive": "A statement or quote with no directive word: answer it as 'Critically examine'",
+    "data-based": "Built on a figure, index rank or survey finding the answer must interpret",
+}
+TIER_FRAMES = {
+    "new": ["plain", "two-part"],
+    "consolidating": ["plain", "two-part", "current-hook", "data-based"],
+    "mature": ["current-hook", "two-part", "no-directive", "data-based", "plain"],
+}
+# The lead dimension each question should be built around, rotated so a paper is not all "economic".
+MAINS_LENSES = ["constitutional-legal", "governance-administrative", "economic", "social", "political",
+                "environmental", "ethical", "international", "science-technology", "historical", "security"]
+
+
+def _rotate(items, seed):
+    items = list(items)
+    if not items:
+        return items
+    k = seed % len(items)
+    return items[k:] + items[:k]
+
+
+def _format_targets(total, available, seed):
+    """Integer count per format for `total` MCQs: at least one of each when it fits, the rest by FORMAT_SHARE."""
+    available = [f for f in FORMAT_SHARE if f in available]
+    if not total or not available:
+        return {}
+    if total < len(available):
+        # Not room for every format: keep the big ones, rotate the rest in by week.
+        core = [f for f in available if FORMAT_SHARE[f] >= 10][:total]
+        rest = _rotate([f for f in available if f not in core], seed)
+        return {f: 1 for f in (core + rest)[:total]}
+    targets = {f: 1 for f in available}
+    left = total - len(available)
+    weight = sum(FORMAT_SHARE[f] for f in available)
+    raw = {f: left * FORMAT_SHARE[f] / weight for f in available}
+    for f in available:
+        targets[f] += int(raw[f])
+    order = sorted(available, key=lambda f: (-(raw[f] - int(raw[f])), -FORMAT_SHARE[f]))
+    for f in order[:total - sum(targets.values())]:
+        targets[f] += 1
+    return targets
+
+
+def assign_formats(slots, seed=0):
+    """Give every MCQ slot a format. slots: list of (key, count, allowed formats).
+
+    Returns ({key: [format, ...]}, {format: count}). The paper follows the UPSC mix within what
+    each topic's stage allows, and a topic with several questions gets different formats.
+    """
+    total = sum(count for _, count, _ in slots)
+    available = {f for _, count, allowed in slots if count for f in allowed}
+    targets = _format_targets(total, available, seed)
+    used = {f: 0 for f in FORMAT_SHARE}
+    out = {key: [] for key, _, _ in slots}
+    # Topics with the fewest allowed formats choose first, one question at a time (round robin).
+    queue = sorted([s for s in slots if s[1]], key=lambda s: (len(s[2]), str(s[0])))
+    remaining = {key: count for key, count, _ in queue}
+    tie = {f: i for i, f in enumerate(_rotate(list(FORMAT_SHARE), seed))}
+    while any(remaining.values()):
+        for key, _, allowed in queue:
+            if not remaining[key]:
+                continue
+            mine = out[key]
+            pick = max(allowed, key=lambda f: (targets.get(f, 0) - used.get(f, 0) > 0, f not in mine,
+                                               targets.get(f, 0) - used.get(f, 0), -tie.get(f, 99)))
+            mine.append(pick)
+            used[pick] = used.get(pick, 0) + 1
+            remaining[key] -= 1
+    return out, {f: n for f, n in used.items() if n}
+
+
+def assign_directives(items, seed=0):
+    """Set directive, directiveGroup, frame and lens on each Mains plan item, rotating all three.
+
+    Every directive shape the items' stages allow appears before any repeats; the word inside a
+    shape and the frame and lens rotate with `seed`, so consecutive papers ask differently.
+    """
+    group_used = {g: 0 for g in DIRECTIVE_GROUPS}
+    frame_used = {f: 0 for f in MAINS_FRAMES}
+    group_tie = {g: i for i, g in enumerate(_rotate(list(DIRECTIVE_GROUPS), seed))}
+    frame_tie = {f: i for i, f in enumerate(_rotate(list(MAINS_FRAMES), seed))}
+    word_turn = {g: seed for g in DIRECTIVE_GROUPS}
+    lenses = _rotate(MAINS_LENSES, seed * 3)
+    order = sorted(range(len(items)), key=lambda i: (len(TIER_DIRECTIVE_GROUPS[items[i]["tier"]]), i))
+    for n, index in enumerate(order):
+        item = items[index]
+        tier = item["tier"]
+        allowed = TIER_DIRECTIVE_GROUPS[tier]
+        if item.get("crossTopic") and "compare" in allowed:
+            allowed = ["compare", "judge", "analyse"]
+        group = min(allowed, key=lambda g: (group_used[g], group_tie[g]))
+        group_used[group] += 1
+        words = DIRECTIVE_GROUPS[group]["words"]
+        word = words[word_turn[group] % len(words)]
+        word_turn[group] += 1
+        # A question with no directive word is answered as "Critically examine", so only judge items get it.
+        frames = [f for f in TIER_FRAMES[tier] if (f != "no-directive" or group == "judge")
+                  and (f != "data-based" or item.get("paper") != "GS4")]
+        frame = min(frames, key=lambda f: (frame_used[f], frame_tie[f]))
+        frame_used[frame] += 1
+        item.update({"directive": word if frame != "no-directive" else None, "directiveGroup": group,
+                     "answerShape": DIRECTIVE_GROUPS[group]["shape"], "frame": frame, "lens": lenses[n % len(lenses)]})
+    return items
 
 
 def _tier(stage):
@@ -255,8 +400,11 @@ def _pyq_factor(card):
     return pyq.WEIGHT_FACTOR.get(hint.get("weight"), 1.0)
 
 
-def question_plan(cycle, part, touched, older, floor=True):
-    """How many questions of which kind, per topic, plus the time budget for the review."""
+def question_plan(cycle, part, touched, older, floor=True, seed=0):
+    """How many questions of which kind, per topic, plus the time budget for the review.
+
+    `seed` (the review date's week number) rotates formats and directive words between papers.
+    """
     prelims_rule = PRELIMS_RULES[cycle]
     pool = touched if cycle != "quarterly" else touched + older
     learned_pool = [c for c in pool if c["learnedOn"]]
@@ -291,8 +439,18 @@ def question_plan(cycle, part, touched, older, floor=True):
                            "count": older_counts[c["id"]], "tier": c["tier"], "formats": TIER_FORMATS[c["tier"]]}
                           for c in older if older_counts.get(c["id"])]
         pairs = _cross_pairs(cross_cards, max(1, cross)) if cross else []
+        slots = [(("t", x["topicId"]), x["count"], x["formats"]) for x in per_topic]
+        slots += [(("o", x["topicId"]), x["count"], x["formats"]) for x in older_part]
+        if cross:
+            slots.append((("x", ""), cross, CROSS_FORMATS))
+        chosen, mix = assign_formats(slots, seed)
+        for x in per_topic:
+            x["formatSlots"] = chosen[("t", x["topicId"])]
+        for x in older_part:
+            x["formatSlots"] = chosen[("o", x["topicId"])]
         plan["prelims"] = {"total": total, "perTopic": per_topic, "olderTopics": older_part,
-                           "crossTopic": {"count": cross, "pairs": pairs}}
+                           "crossTopic": {"count": cross, "pairs": pairs, "formatSlots": chosen.get(("x", ""), [])},
+                           "formatMix": mix, "negativeStems": max(1, int(round(total * NEGATIVE_STEM_SHARE)))}
 
     if want_mains:
         eligible = [c for c in pool if c["learnedOn"] and c["examType"] in ("both", "mains")]
@@ -321,7 +479,10 @@ def question_plan(cycle, part, touched, older, floor=True):
                 items.sort(key=lambda i: i["marks"])
                 for index, item in enumerate(items):
                     item["marks"], item["words"] = (10, 150) if index < 10 else (15, 250)
-            plan["mains"] = {"total": len(items), "items": items, "totalMarks": sum(i["marks"] for i in items)}
+            assign_directives(items, seed)
+            plan["mains"] = {"total": len(items), "items": items, "totalMarks": sum(i["marks"] for i in items),
+                             "directiveMix": _count(i["directiveGroup"] for i in items),
+                             "frameMix": _count(i["frame"] for i in items)}
 
     mcqs = plan["prelims"]["total"] if plan["prelims"] else 0
     mains_items = plan["mains"]["items"] if plan["mains"] else []
@@ -331,6 +492,13 @@ def question_plan(cycle, part, touched, older, floor=True):
     plan["time"] = {"sitMinutes": int(round(sit)), "analyseMinutes": int(round(analyse)), "fixNotesMinutes": fix,
                     "totalMinutes": int(round(sit + analyse + fix))}
     return plan
+
+
+def _count(values):
+    out = {}
+    for value in values:
+        out[value] = out.get(value, 0) + 1
+    return out
 
 
 def snapshot(data, day, cycle_info=None, today=None):
@@ -373,14 +541,15 @@ def snapshot(data, day, cycle_info=None, today=None):
                 summary["stagesReached"][stage["stage"]] = summary["stagesReached"].get(stage["stage"], 0) + 1
     phase = engine.phase_of(day, kd)
     test_format = engine.sunday_test(day, kd) if d(day).weekday() == 6 else None
-    plan = question_plan(info["cycle"], info["part"], touched, older)
+    seed = d(day).toordinal() // 7
+    plan = question_plan(info["cycle"], info["part"], touched, older, seed=seed)
     plan["mode"] = "progress"
     fallback_cards = []
     if not plan["prelims"] and not plan["mains"]:
         # No progress in the window. Revise earlier topics if there are any; otherwise
         # a PYQ warm-up on the topics coming up next, so the Sunday slot is never empty.
         if older:
-            plan = question_plan(info["cycle"], info["part"], older, [], floor=False)
+            plan = question_plan(info["cycle"], info["part"], older, [], floor=False, seed=seed)
             plan["mode"] = "maintenance"
             fallback_cards = older
         else:
@@ -394,6 +563,7 @@ def snapshot(data, day, cycle_info=None, today=None):
         "sundayTestFormat": test_format, "afterPrelims": day >= kd["prelims"],
         "summary": summary, "topics": touched, "olderTopics": older if info["cycle"] in ("monthly", "quarterly") else [],
         "questionPlan": plan, "formats": PRELIMS_FORMATS,
+        "directives": DIRECTIVE_GROUPS, "frames": MAINS_FRAMES,
         "fallbackTopics": fallback_cards,
         "pyqPatterns": {sid: pyq.patterns(sid) for sid in sorted({c["subjectId"] for c in touched + fallback_cards})
                         if sid in pyq.load().get("subjectsTagged", [])},

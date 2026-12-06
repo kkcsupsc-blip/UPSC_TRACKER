@@ -939,7 +939,8 @@ def api_pyq_search():
     return jsonify(pyq.search(args.get("q", ""), args.get("subject") or None, exam, year, args.get("topic") or None))
 
 
-DOCS = {"guide": ("Complete guide", "USER_GUIDE.md"), "strategy": ("Strategy", os.path.join("docs", "STRATEGY_2028.md"))}
+DOCS = {"guide": ("Complete guide", "USER_GUIDE.md"), "strategy": ("Strategy", os.path.join("docs", "STRATEGY_2028.md")),
+        "cheatsheets": ("Cheat sheets", os.path.join("docs", "CHEAT_SHEETS.md"))}
 
 
 @app.route("/api/mains")

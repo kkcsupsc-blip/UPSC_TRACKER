@@ -336,6 +336,9 @@ class ApiTests(unittest.TestCase):
         self.assertIn("Complete Guide", guide["markdown"])
         self.assertIn("strategy", guide["documents"])
         self.assertIn("Strategy Blueprint", self.call("get", "/api/docs/strategy")["markdown"])
+        cheats = self.call("get", "/api/docs/cheatsheets")["markdown"]
+        for needle in ("Critically examine", "Bring out the relationship", "no directive", "Statement-I / II / III"):
+            self.assertIn(needle, cheats)
         self.call("get", "/api/docs/..%2Fapp.py", status=404)
 
     def test_current_affairs_gate_links_and_magazines(self):

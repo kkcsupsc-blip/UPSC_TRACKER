@@ -114,6 +114,7 @@ Open the website in your phone's browser, then choose **Add to Home Screen** (Ch
 | **Current Affairs** | Notes tagged to topics — they come back at that topic's next revision |
 | **Settings** | Hours, exam dates, plan structure, notifications, theme, backup/import |
 | **HTML Pages** | Upload and open your micro-partition pages |
+| **Cheat Sheets** | Static reference: Mains directive words in four shapes, the two directive traps, intro/body/conclusion types, the GS4 case-study skeleton, and every Prelims MCQ format with how to attack it |
 | **Guide** | This manual and the strategy |
 
 Keyboard: keys **1–9** switch screens, **Esc** closes a dialog.
@@ -375,7 +376,8 @@ Your Sunday test is a **question paper built from what you actually did**. The *
 | Monthly | the month's last Saturday (Prelims) + Sunday (Mains), from 6 weeks after the start | the month, plus ~20% earlier topics | up to 100 | up to 10 | Sat ~3 h · Sun 3 h paper + reserved block |
 | Quarterly | the last weekend of Mar, Jun, Sep, Dec, from 6 weeks after the start (first: Mar 2027) | everything learned, weak topics weighted | up to 100 (full mock) | up to 20 (full paper) | Sat ~4 h · Sun 3 h paper + reserved block |
 
-- **How questions follow your stage:** topics at R1/R3 get direct and two-statement MCQs and 10-mark questions. From R7 come "how many statements are correct", pair matching, Statement-I/II and 15-markers. From R30, assertion-reason, ordering and multi-dimensional questions.
+- **How questions follow your stage:** topics at R1/R3 get direct, two-statement, pick-the-statements and "how many of the above" MCQs and 10-mark questions. From R7 come "how many statements are correct", pair matching, Statement-I/II and 15-markers. From R30, Statement-I/II/III, List-I/List-II, assertion-reason, ordering and multi-dimensional questions.
+- **Every paper varies on purpose.** The plan sets the format of every MCQ so the paper mirrors UPSC's 2023–26 mix (all 11 formats appear once a paper has room; short papers rotate the rare ones in week by week), plus a few "which is NOT correct" stems. Each Mains question gets its directive word (rotating across the four shapes: describe, analyse, judge, compare), a frame (plain, two-part, current hook, no directive, data-based) and a lead dimension (constitutional, economic, ethical, international…). The Reviews page shows these next to each item. The **Cheat Sheets** page explains every directive word and format.
 - **Cross-topic questions** link topics you've finished, across subjects too (10% of a weekly paper, 15% bi-weekly, 20% monthly, 30% quarterly). They only appear once you've covered two subjects.
 - **Weak topics** (low practice bands, open repairs, a recent reset) get double the questions. Topics UPSC asks often (PYQ weight **high**) get 1.5×, rarely asked ones 0.75×, and the questions copy the angles and formats of real PYQs (see §10.4).
 - **The papers** are made at **6 AM** on the review day by a scheduled run: a question paper PDF (with an answer grid) and a separate answer key with explanations, traps and Mains answer outlines. They go to your Google Drive folder, and the Reviews page links them.

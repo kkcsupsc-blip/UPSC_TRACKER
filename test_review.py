@@ -184,5 +184,53 @@ class RenderTests(unittest.TestCase):
         self.assertTrue(all(answers.count(letter) <= 0.35 * len(answers) for letter in "abcd"))
 
 
+
+def plan_card(i, tier, subject="polity", paper="GS2", weak=False):
+    return {"id": f"t{i}", "name": f"T{i}", "subjectId": subject, "subjectName": subject, "learnedOn": "2026-12-01",
+            "weak": weak, "tier": tier, "examType": "both", "paper": paper, "pyq": {}, "relatedTopicIds": []}
+
+
+class FormatAndDirectiveTests(unittest.TestCase):
+    def setUp(self):
+        self.cards = [plan_card(1, "new"), plan_card(2, "consolidating"),
+                      plan_card(3, "mature", "economy", "GS3"), plan_card(4, "mature", "economy", "GS3", weak=True)]
+
+    def test_every_mcq_gets_an_allowed_format_and_the_paper_varies(self):
+        for seed_value in range(4):
+            pre = review.question_plan("monthly", "prelims", self.cards, [], seed=seed_value)["prelims"]
+            slots = sum(len(x["formatSlots"]) for x in pre["perTopic"]) + len(pre["crossTopic"]["formatSlots"])
+            self.assertEqual(slots, pre["total"])
+            self.assertEqual(sum(pre["formatMix"].values()), pre["total"])
+            for x in pre["perTopic"]:
+                self.assertEqual(len(x["formatSlots"]), x["count"])
+                self.assertTrue(set(x["formatSlots"]) <= set(x["formats"]))
+                if x["count"] >= 3:
+                    self.assertGreaterEqual(len(set(x["formatSlots"])), 3)   # no topic gets one format only
+            # 40 MCQs with a mature topic: every current UPSC format appears at least once.
+            self.assertEqual(set(pre["formatMix"]), set(review.FORMAT_SHARE))
+            self.assertLessEqual(max(pre["formatMix"].values()), 0.35 * pre["total"])
+
+    def test_short_paper_rotates_rare_formats(self):
+        mixes = [set(review._format_targets(6, set(review.FORMAT_SHARE), s)) for s in range(6)]
+        self.assertEqual(set().union(*mixes), set(review.FORMAT_SHARE))
+
+    def test_mains_items_rotate_directive_shapes(self):
+        seen_words = set()
+        for seed_value in range(8):
+            items = review.question_plan("weekly", "mains", self.cards, [], seed=seed_value)["mains"]["items"]
+            self.assertEqual({i["directiveGroup"] for i in items}, set(review.DIRECTIVE_GROUPS))
+            for item in items:
+                self.assertIn(item["directiveGroup"], review.TIER_DIRECTIVE_GROUPS[item["tier"]])
+                self.assertIn(item["frame"], review.TIER_FRAMES[item["tier"]])
+                self.assertIn(item["lens"], review.MAINS_LENSES)
+                if item["frame"] == "no-directive":
+                    self.assertIsNone(item["directive"])
+                    self.assertEqual(item["directiveGroup"], "judge")
+                else:
+                    self.assertIn(item["directive"], review.DIRECTIVE_GROUPS[item["directiveGroup"]]["words"])
+                    seen_words.add(item["directive"])
+        self.assertGreaterEqual(len(seen_words), 12)    # words rotate week to week
+
+
 if __name__ == "__main__":
     unittest.main()

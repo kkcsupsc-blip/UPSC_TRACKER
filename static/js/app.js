@@ -869,11 +869,12 @@ RENDER.reviews = async () => {
   const pre = q.prelims, mains = q.mains;
   const plan = `<div class="card"><div class="card-title" style="margin-bottom:8px">Question plan</div>
     ${pre ? `<div class="spread small"><span><b>${pre.total}</b> Prelims MCQs</span><span class="muted">${pre.crossTopic.count ? `${pre.crossTopic.count} cross-topic` : ''}</span></div>
-      <ul class="item-steps">${pre.perTopic.map(x => `<li>${esc(x.topicName)}: ${x.count} <span class="muted">(${x.formats.map(f => f.replace(/-/g, ' ')).join(', ')})</span>${x.pyqWeight === 'high' ? pyqChip('high') : ''}</li>`).join('')}
+      <ul class="item-steps">${pre.perTopic.map(x => `<li>${esc(x.topicName)}: ${x.count} <span class="muted">(${(x.formatSlots || x.formats).map(f => f.replace(/-/g, ' ')).join(', ')})</span>${x.pyqWeight === 'high' ? pyqChip('high') : ''}</li>`).join('')}
       ${pre.olderTopics.length ? `<li>Earlier topics: ${pre.olderTopics.reduce((n, x) => n + x.count, 0)} across ${pre.olderTopics.length}</li>` : ''}
-      ${pre.crossTopic.pairs.map(x => `<li>Link: ${x.names.map(esc).join(' ↔ ')}</li>`).join('')}</ul>` : ''}
+      ${pre.crossTopic.pairs.map(x => `<li>Link: ${x.names.map(esc).join(' ↔ ')}</li>`).join('')}</ul>
+      ${pre.formatMix ? `<div class="muted small" style="margin-top:4px">Formats: ${Object.entries(pre.formatMix).map(([f, n]) => `${esc(f.replace(/-/g, ' '))} ${n}`).join(' · ')}${pre.negativeStems ? ` · ${pre.negativeStems} NOT-stem` : ''}</div>` : ''}` : ''}
     ${mains ? `<div class="spread small" style="margin-top:8px"><span><b>${mains.total}</b> Mains questions</span><span class="muted">${mains.totalMarks} marks</span></div>
-      <ul class="item-steps">${mains.items.map(x => `<li>${x.marks} marks · ${x.topicNames.map(esc).join(' ↔ ')}</li>`).join('')}</ul>` : ''}
+      <ul class="item-steps">${mains.items.map(x => `<li>${x.marks} marks · ${x.topicNames.map(esc).join(' ↔ ')}${x.directiveGroup ? ` <span class="muted">(${esc(x.directive || 'no directive')} · ${esc(x.directiveGroup)} · ${esc((x.frame || '').replace(/-/g, ' '))} · ${esc((x.lens || '').replace(/-/g, ' '))})</span>` : ''}</li>`).join('')}</ul>` : ''}
     ${!pre && !mains ? '<div class="muted small">No questions yet: nothing learned in this window.</div>' : ''}
     <div class="kpis" style="margin-top:10px">
       <div class="kpi"><span class="big">${fmtMins(t.sitMinutes)}</span><span class="muted small">sit the paper</span></div>
@@ -1334,7 +1335,7 @@ RENDER.help = async () => {
   if (!doc) {
     try { doc = docCache[docName] = await api(`/api/docs/${docName}`); } catch (e) { $('#doc-body').innerHTML = esc(e.message); return; }
   }
-  $('#doc-tabs').innerHTML = Object.entries(doc.documents).map(([key, title]) =>
+  $('#doc-tabs').innerHTML = Object.entries(doc.documents).filter(([key]) => key !== 'cheatsheets').map(([key, title]) =>
     `<button type="button" class="btn btn-sm${key === docName ? ' active' : ''}" data-action="doc-tab" data-id="${key}">${esc(title)}</button>`).join('');
   const { html, toc } = mdRender(doc.markdown);
   $('#doc-body').innerHTML = html + '<div id="doc-empty" class="muted hidden">No section matches.</div>';
@@ -1342,6 +1343,30 @@ RENDER.help = async () => {
     toc.map(t => `<a href="#doc-${t.id}" data-action="doc-jump" data-id="${t.id}">${mdInline(t.text)}</a>`).join('');
   $('#doc-search').value = '';
 };
+// Cheat sheets: a static page (docs/CHEAT_SHEETS.md) with its own contents and search.
+let cheatDoc = null;
+RENDER.cheats = async () => {
+  if (!cheatDoc) {
+    try { cheatDoc = await api('/api/docs/cheatsheets'); } catch (e) { $('#cheat-body').innerHTML = esc(e.message); return; }
+  }
+  const { html, toc } = mdRender(cheatDoc.markdown);
+  $('#cheat-body').innerHTML = html.replace(/id="doc-/g, 'id="cheat-') + '<div id="cheat-empty" class="muted hidden">No section matches.</div>';
+  $('#cheat-toc').innerHTML = `<div class="card-title" style="margin-bottom:8px">Contents</div>` +
+    toc.map(t => `<a href="#cheat-${t.id}" data-action="cheat-jump" data-id="${t.id}">${mdInline(t.text)}</a>`).join('');
+  $('#cheat-search').value = '';
+};
+$('#cheat-search').addEventListener('input', event => {
+  const q = event.target.value.trim().toLowerCase();
+  let shown = 0;
+  $$('#cheat-body .doc-sec').forEach(sec => {
+    const hit = !q || sec.textContent.toLowerCase().includes(q);
+    sec.classList.toggle('hidden', !hit);
+    if (hit) shown++;
+  });
+  $$('#cheat-toc a').forEach(a => a.classList.toggle('hidden', !!q && !!$(`#cheat-${a.dataset.id}`)?.classList.contains('hidden')));
+  const empty = $('#cheat-empty');
+  if (empty) empty.classList.toggle('hidden', shown > 0);
+});
 $('#doc-search').addEventListener('input', event => {
   const q = event.target.value.trim().toLowerCase();
   let shown = 0;
@@ -1359,6 +1384,7 @@ $('#doc-search').addEventListener('input', event => {
 const ACTIONS = {
   close: () => closeModal(),
   'doc-tab': el => { docName = el.dataset.id; RENDER.help(); window.scrollTo(0, 0); },
+  'cheat-jump': el => { const target = $(`#cheat-${el.dataset.id}`); if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' }); },
   'doc-jump': el => { const target = $(`#doc-${el.dataset.id}`); if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' }); },
   'toggle-subject': el => { expanded.has(el.dataset.id) ? expanded.delete(el.dataset.id) : expanded.add(el.dataset.id); try { localStorage.setItem('upsc-expanded', JSON.stringify([...expanded])); } catch (e) { /* ignore */ } drawSubjects(); },
   detail: el => openTopic(el.dataset.id),

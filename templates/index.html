@@ -39,6 +39,7 @@
       <button class="nav-item" data-page="ca" title="Current affairs"><span class="nav-icon" aria-hidden="true">✦</span><span>Current Affairs</span></button>
       <button class="nav-item" data-page="settings" title="Settings"><span class="nav-icon" aria-hidden="true">⚙</span><span>Settings</span></button>
       <button class="nav-item" data-page="htmlpages" title="HTML pages"><span class="nav-icon" aria-hidden="true">❐</span><span>HTML Pages</span></button>
+      <button class="nav-item" data-page="cheats" title="Cheat sheets"><span class="nav-icon" aria-hidden="true">☰</span><span>Cheat Sheets</span></button>
       <button class="nav-item" data-page="help" title="Guide"><span class="nav-icon" aria-hidden="true">?</span><span>Guide</span></button>
     </nav>
     <div class="sidebar-footer"><span id="sidebar-phase">—</span><a href="/logout" class="logout-link">Log out</a></div>
@@ -144,6 +145,17 @@
         <button class="btn btn-primary btn-sm" id="upload-btn" style="margin-top:10px">Upload</button>
       </div>
       <div id="uploads-body"></div>
+    </section>
+
+    <section class="page" id="page-cheats">
+      <div class="page-head">
+        <h2 class="page-title">Cheat Sheets</h2>
+        <input class="form-input" id="cheat-search" type="search" placeholder="Search: discuss, table, statement…" aria-label="Search the cheat sheets" style="width:240px">
+      </div>
+      <div class="doc-layout">
+        <nav class="doc-toc card" id="cheat-toc" aria-label="Contents"></nav>
+        <article class="doc card" id="cheat-body"><div class="muted">Loading…</div></article>
+      </div>
     </section>
 
     <section class="page" id="page-help">
