@@ -842,7 +842,7 @@ RENDER.reviews = async () => {
       <div class="muted small">${fmtDate(s.date)}${s.window ? ` · covers ${fmtDate(s.window.from, false)} – ${fmtDate(s.window.to, false)}` : ''}${s.preview ? ' · <span class="chip warn" style="padding:1px 8px">preview: activity so far</span>' : ''}</div></div>
       <select class="form-input" style="max-width:320px" data-review-pick>${options}</select></div>
     ${papers.length ? `<div class="row" style="margin-top:10px">${papers.map(p => `<a class="btn btn-sm btn-primary" href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.title)}</a>`).join('')}</div>`
-      : `<div class="muted small" style="margin-top:8px">${s.preview ? 'The question paper and answer key appear here at 6 AM on the review day.' : 'No paper linked for this review yet.'}${r.folderUrl ? ` <a href="${esc(r.folderUrl)}" target="_blank" rel="noopener">Open the reviews folder</a>` : ''}</div>`}</div>`;
+      : `<div class="muted small" style="margin-top:8px">${s.preview ? 'The question paper and answer key appear here after the 2:59 AM IST run on the review day.' : 'No paper linked for this review yet.'}${r.folderUrl ? ` <a href="${esc(r.folderUrl)}" target="_blank" rel="noopener">Open the reviews folder</a>` : ''}</div>`}</div>`;
   if (!s.cycle) { $('#reviews-body').innerHTML = head; return; }
   const sum = s.summary, q = s.questionPlan, t = q.time;
   const stages = Object.entries(sum.stagesReached).map(([k, v]) => `${esc(k)} ×${v}`).join(' · ') || '—';
@@ -997,7 +997,7 @@ async function loadPyqTopic(id) {
 const SERIES_COLORS = ['#338ced', '#e76624', '#00a888', '#d28e05', '#e24d8b', '#0aac23', '#9887ef'];
 const mainsBand = pct => pct >= 50 ? 'strong' : pct >= 40 ? 'good' : pct >= 25 ? 'developing' : 'weak';
 const monthLabel = m => new Date(m + '-01T00:00:00').toLocaleDateString('en-IN', { month: 'short', year: '2-digit' });
-let mainsEval = null;   // the evaluation.json being imported
+let mainsEval = null;   // the evaluator's tracker JSON being imported
 let mainsPapers = {};   // paper → colour, fixed by first appearance so a paper keeps its colour
 function paperColor(paper) {
   if (!(paper in mainsPapers)) mainsPapers[paper] = SERIES_COLORS[Object.keys(mainsPapers).length % SERIES_COLORS.length];
@@ -1071,7 +1071,7 @@ RENDER.mains = async () => {
   const streakNote = st.today ? 'Today is done ✓' : st.current ? 'Write one today to keep it going' : 'Write one answer today to start a streak';
   const importCard = `<div class="card"><div class="spread"><div class="card-title">Add an evaluated answer</div>
       <button class="btn btn-sm btn-primary" data-action="mains-import">+ Import evaluation</button></div>
-    <div class="muted small" style="margin-top:6px">Send your answer to the Mains evaluator, then paste the <b>evaluation.json</b> it gives you here. The score card is tagged to the topic you pick: it counts toward the streak, the topic's Mains grip and its next revision. No report? Use <b>+ Log practice</b> on the topic and fill the rubric there.</div></div>`;
+    <div class="muted small" style="margin-top:6px">Send the question and your answer to the Mains evaluator, then paste the <b>…-tracker.json</b> it gives you here. The score card is tagged to the topic you pick: it counts toward the streak, the topic's Mains grip and its next revision. No report? Use <b>+ Log practice</b> on the topic and fill the rubric there.</div></div>`;
   if (!r.total) {
     $('#mains-body').innerHTML = `<div class="card"><div class="kpis"><div class="kpi"><span class="big">0</span><span class="muted small">day streak</span></div></div>
       <div class="muted small" style="margin-top:8px">${streakNote}.</div>${streakGrid(r.calendar)}</div>${importCard}`;
@@ -1107,7 +1107,7 @@ async function openMainsImport() {
   mainsEval = null;
   openModal(`<div class="modal-title">Import an evaluation</div>
     <form data-form="mains-parse">
-      <div class="form-group"><label class="form-label">evaluation.json from the Mains evaluator</label>
+      <div class="form-group"><label class="form-label">The …-tracker.json from the Mains evaluator</label>
         <textarea class="form-input mono" name="evaluation" rows="8" placeholder='{ "meta": { "paper": "GS Paper II", "topic": "...", ... }, "score": { "awarded": 6, ... }, "rubric": [ ... ] }'></textarea></div>
       <div class="modal-actions"><button type="button" class="btn" data-action="close">Cancel</button><button class="btn btn-primary">Read it</button></div>
     </form><div id="mains-preview"></div>`);

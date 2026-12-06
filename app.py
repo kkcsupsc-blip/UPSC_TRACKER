@@ -955,7 +955,7 @@ def _evaluation_from(payload):
         try:
             raw = json.loads(raw)
         except ValueError:
-            raise ApiError("That isn't valid JSON — paste the whole evaluation.json") from None
+            raise ApiError("That isn't valid JSON — paste the whole …-tracker.json") from None
     try:
         return mains_cards.parse_evaluation(raw)
     except ValueError as error:
