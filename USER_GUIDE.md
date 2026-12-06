@@ -134,7 +134,7 @@ Open the website in your phone's browser, then choose **Add to Home Screen** (Ch
 | **PYQ Map** | Every UPSC question 2016–2026 tagged to your topics in all 14 subjects: a topic × year heatmap (sort by weight or in subject order), each topic's weight, and a search box for the whole database |
 | **Topic Links** | The eagle view of how topics connect: a subject × subject grid of links (click a cell for the topic pairs) and 162 themes that cut across subjects |
 | **Mains Answers** | Your answer-writing streak, the score trend per paper, rubric scores by month, how often you followed the directive, a week-by-week view, and topics by score subject-wise with every score card; import the evaluator's tracker JSONs (several at once) |
-| **Tests & Errors** | Record any test or mock, list mistakes (each becomes a repair), see answers per paper |
+| **Tests & Errors** | Record a mock test or full paper, list mistakes (each becomes a repair), see answers per paper |
 | **Current Affairs** | Notes tagged to topics — they come back at that topic's next revision |
 | **Settings** | Hours, exam dates, plan structure, notifications, theme, backup/import |
 | **HTML Pages** | Upload and open your micro-partition pages |
@@ -473,7 +473,9 @@ Keep it open when you check a review paper or read an evaluator report.
 
 ### 11.1 Recording a test
 
-**Tests & Errors → Record a test:** type, date, score and maximum, minutes, number of answers written (leave *auto* for full papers), the paper for sectionals, and the mistakes. Delete a test to remove its repairs too.
+**Tests & Errors → Record a mock test** is for full papers from a test series: Prelims and CSAT mocks, full GS papers, essays and sectionals. Enter the type, date, score and maximum, minutes, number of answers written (leave *auto* for full papers), the paper for sectionals, and the mistakes; each mistake becomes a 15-minute repair. Delete a test to remove its repairs too.
+
+**Single Mains answers don't go here.** Import them on **Mains Answers** (§10.5). The old "Answer practice" type is gone from the form; old entries of that type still show in the history.
 
 ### 11.2 Answer counting
 
