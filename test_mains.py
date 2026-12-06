@@ -49,5 +49,11 @@ class MainsCardTest(unittest.TestCase):
         self.assertEqual(result["slips"], [{"asked": "Discuss", "wrote": "Enumerate", "answers": 2}])
 
 
+    def test_long_band_kept(self):
+        band = "Average (pass-level answer, not a scoring one)"
+        entry, _ = mains.parse_evaluation({"meta": {"max_marks": 15}, "score": {"awarded": 6, "band": band}})
+        self.assertEqual(entry["card"]["band"], band)
+
+
 if __name__ == "__main__":
     unittest.main()

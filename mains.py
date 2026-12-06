@@ -119,7 +119,7 @@ def validate_card(block):
     rubric = normalize_rubric(block.get("rubric"))
     if rubric:
         card["rubric"] = rubric
-    for key, limit in (("band", 40), ("directive", 300), ("verdict", 1000), ("weakest", 60),
+    for key, limit in (("band", 80), ("directive", 300), ("verdict", 1000), ("weakest", 60),
                        ("directiveAsked", 40), ("directiveWritten", 40)):
         if _text(block.get(key), limit):
             card[key] = _text(block.get(key), limit)
