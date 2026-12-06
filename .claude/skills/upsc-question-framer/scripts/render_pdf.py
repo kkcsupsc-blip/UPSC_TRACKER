@@ -151,7 +151,8 @@ def mains_block(q, with_key=False):
     head = f"<b>{q.get('n')}.</b> {escape(q.get('question') or '')}"
     flow = [rich(head, "q"),
             p(f"{q.get('marks')} marks · {q.get('words')} words · {q.get('paper') or ''} · {q.get('topic') or ''}"
-              + (" · cross-topic" if q.get("crossTopic") else ""), "meta")]
+              + (" · cross-topic" if q.get("crossTopic") else "")
+              + (f" · tracker topic: {', '.join(q['topicIds'])}" if q.get("topicIds") else ""), "meta")]
     outline = q.get("outline") or {}
     if with_key and (q.get("directiveGroup") or q.get("frame")):
         directive = q.get("directive") or "no directive word: answer as Critically examine"
