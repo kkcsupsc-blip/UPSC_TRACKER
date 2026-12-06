@@ -1014,10 +1014,10 @@ function rubricChips(card, keys) {
 function scoreCard(c, keys, opts = {}) {
   const band = mainsBand(c.percent);
   return `<div class="score-card">
-    <div class="spread"><b>${opts.noTopic ? esc(c.question.slice(0, 80) || 'Mains answer') : `<span class="topic-name" data-action="open-topic" data-id="${esc(c.topicId)}">${esc(c.topicName)}</span>`}</b>
+    <div class="spread"><b>${opts.noTopic ? (opts.question ? 'Mains answer' : esc(c.question.slice(0, 80) || 'Mains answer')) : `<span class="topic-name" data-action="open-topic" data-id="${esc(c.topicId)}">${esc(c.topicName)}</span>`}</b>
       <span>${c.marks}/${c.maxMarks} · <b style="color:${BAND_COLOR[band]}">${Math.round(c.percent)}%</b></span></div>
     <div class="muted small">${fmtDate(c.date, false)} · ${esc(c.paperName || c.paper || '')}${c.card.band ? ` · ${esc(c.card.band)}` : ''}${c.card.wordsWritten ? ` · ${c.card.wordsWritten}${c.card.wordLimit ? `/${c.card.wordLimit}` : ''} words` : ''}</div>
-    ${!opts.noTopic && c.question ? `<div class="small" style="margin-top:4px">Q: ${esc(c.question.slice(0, 160))}${c.question.length > 160 ? '…' : ''}</div>` : ''}
+    ${(!opts.noTopic || opts.question) && c.question ? `<div class="small" style="margin-top:4px">Q: ${esc(c.question.slice(0, 160))}${c.question.length > 160 ? '…' : ''}</div>` : ''}
     ${rubricChips(c.card, keys)}
     ${c.card.directiveAsked && c.card.directiveWritten ? `<div class="small">Directive: asked <b>${esc(c.card.directiveAsked)}</b>, answer read like <b style="color:${c.card.directiveAsked.toLowerCase().replace(/[^a-z]/g, '') === c.card.directiveWritten.toLowerCase().replace(/[^a-z]/g, '') ? 'var(--success, #2a7f62)' : 'var(--danger, #b83232)'}">${esc(c.card.directiveWritten)}</b></div>` : ''}
     ${c.card.weakest ? `<div class="small">Weakest: <b>${esc((keys.find(k => k.key === c.card.weakest) || {}).label || c.card.weakest)}</b>${c.card.fixes?.[0] ? ` — ${esc(c.card.fixes[0])}` : ''}</div>` : ''}
@@ -1064,9 +1064,45 @@ function streakGrid(cal) {
     : '<span class="sg none"></span>').join('')}</div>`).join('')}</div>
     <div class="muted small sg-key">Less <span class="sg a0"></span><span class="sg a1"></span><span class="sg a2"></span><span class="sg a3"></span> More · <span class="sg off"></span> off day (doesn't break the streak)</div>`;
 }
+let mainsWeek = '';   // '' = all time, else the Monday of the week picked
+function mainsTopicRow(t, keys) {
+  const cards = t.cards || [];
+  return `<details class="mains-topic"><summary><span class="mt-name"><span class="topic-name" data-action="open-topic" data-id="${esc(t.topicId)}">${esc(t.name)}</span></span>
+      <span class="small">${t.answers} answer${t.answers === 1 ? '' : 's'}</span>
+      <span><b style="color:${BAND_COLOR[mainsBand(t.average)]}">${Math.round(t.average)}%</b> <span class="muted small">avg</span></span>
+      <span class="small">latest ${Math.round(t.latest)}%${t.change !== null ? ` <span class="muted">${t.change > 0 ? '▲' : t.change < 0 ? '▼' : '→'} ${Math.abs(Math.round(t.change))}</span>` : ''}</span>
+      <span class="small muted">${esc(t.usualGapLabel ? `usual gap: ${t.usualGapLabel}` : '')}</span></summary>
+    <div class="mt-cards">${cards.map(c => scoreCard(c, keys, { noTopic: true, question: true })).join('') || '<div class="muted small">No answers yet.</div>'}</div></details>`;
+}
+function mainsSubjects(r, keys) {
+  const groups = r.subjects || [];
+  if (!groups.length) return '<div class="muted small">Topics appear here once you log Mains answers.</div>';
+  return groups.map(g => `<details class="mains-subject"${groups.length <= 3 ? ' open' : ''}><summary><b>${esc(g.subjectName)}</b>
+      <span class="muted small">${esc(g.paper || '')} · ${g.topics.length} topic${g.topics.length === 1 ? '' : 's'} · ${g.answers} answer${g.answers === 1 ? '' : 's'}</span>
+      <b style="color:${BAND_COLOR[mainsBand(g.average)]}">${Math.round(g.average)}%</b></summary>
+    ${g.topics.map(t => mainsTopicRow(t, keys)).join('')}</details>`).join('');
+}
+function mainsWeekCard(r, keys) {
+  const options = [`<option value="">All time</option>`].concat((r.weeks || []).map(w =>
+    `<option value="${w.start}"${w.start === mainsWeek ? ' selected' : ''}>Week of ${fmtDate(w.start, false)} – ${fmtDate(w.end, false)} (${w.answers} answer${w.answers === 1 ? '' : 's'})</option>`)).join('');
+  const pick = `<div class="spread"><div class="card-title">Week by week</div>
+    <select class="form-input" style="max-width:340px" data-mains-week>${options}</select></div>`;
+  const w = r.week;
+  if (!w) return `<div class="card">${pick}<div class="muted small" style="margin-top:6px">Pick a week to see that week's answers, scores by paper, directive slips and every score card.</div></div>`;
+  if (!w.answers) return `<div class="card">${pick}<div class="muted small" style="margin-top:6px">No answers in the week of ${fmtDate(w.start, false)}.</div></div>`;
+  const d = w.directives;
+  return `<div class="card">${pick}
+    <div class="kpis" style="margin-top:8px">
+      <div class="kpi"><span class="big">${w.answers}</span><span class="muted small">answers</span></div>
+      <div class="kpi"><span class="big" style="color:${BAND_COLOR[mainsBand(w.average)]}">${Math.round(w.average)}%</span><span class="muted small">average</span></div>
+      ${w.papers.map(p => `<div class="kpi"><span class="big">${Math.round(p.average)}%</span><span class="muted small">${esc(p.name)} · ${p.answers}</span></div>`).join('')}</div>
+    ${d.checked ? `<div class="small" style="margin-top:8px">Directive followed in <b>${d.followed} of ${d.checked}</b>${d.slips.length ? `. Slips: ${d.slips.map(s => `<b>${esc(s.asked)}</b> written as <b>${esc(s.wrote)}</b> (${s.answers})`).join(', ')}` : ''}.</div>` : ''}
+    ${w.weakest.length ? `<div class="small" style="margin-top:4px">Weakest lines this week: ${w.weakest.slice(0, 3).map(x => `<b>${esc(x.label)}</b> (${x.answers})`).join(', ')}</div>` : ''}
+    <div class="mt-cards wk" style="margin-top:8px">${w.cards.map(c => scoreCard(c, keys)).join('')}</div></div>`;
+}
 RENDER.mains = async () => {
   let r;
-  try { r = await api('/api/mains'); } catch (e) { $('#mains-body').innerHTML = `<div class="card">${esc(e.message)}</div>`; return; }
+  try { r = await api('/api/mains' + (mainsWeek ? `?week=${mainsWeek}` : '')); } catch (e) { $('#mains-body').innerHTML = `<div class="card">${esc(e.message)}</div>`; return; }
   const keys = r.rubricKeys, st = r.streak;
   const streakNote = st.today ? 'Today is done ✓' : st.current ? 'Write one today to keep it going' : 'Write one answer today to start a streak';
   const importCard = `<div class="card"><div class="spread"><div class="card-title">Add an evaluated answer</div>
@@ -1086,11 +1122,7 @@ RENDER.mains = async () => {
       ${r.directives?.checked ? `<div class="small" style="margin-top:8px">Directive followed in <b>${r.directives.followed} of ${r.directives.checked}</b> recent answers${r.directives.slips.length ? `. Usual slips: ${r.directives.slips.slice(0, 3).map(s => `<b>${esc(s.asked)}</b> written as <b>${esc(s.wrote)}</b> (${s.answers})`).join(', ')}` : ''}.</div>` : ''}
       ${r.weakest.length ? `<div class="small" style="margin-top:8px">Weakest line in your last ${Math.min(10, r.carded)} score cards: ${r.weakest.slice(0, 3).map(w => `<b>${esc(w.label)}</b> (${w.answers})`).join(', ')}</div>` : ''}`
     : '<div class="muted small">Rubric scores appear once you import an evaluation or fill the rubric when logging an answer.</div>';
-  const topics = `<div class="table-wrap"><table class="table"><thead><tr><th>Topic</th><th>Answers</th><th>Average</th><th>Latest</th><th>Usual gap</th></tr></thead><tbody>
-    ${r.topics.slice(0, 15).map(t => `<tr><td><span class="topic-name" data-action="open-topic" data-id="${esc(t.topicId)}">${esc(t.name)}</span><div class="muted small">${esc(t.subjectName)}</div></td>
-      <td>${t.answers}</td><td><b style="color:${BAND_COLOR[mainsBand(t.average)]}">${Math.round(t.average)}%</b></td>
-      <td>${Math.round(t.latest)}%${t.change !== null ? ` <span class="muted small">${t.change > 0 ? '▲' : t.change < 0 ? '▼' : '→'} ${Math.abs(Math.round(t.change))}</span>` : ''}</td>
-      <td class="small">${esc(t.usualGapLabel || '—')}</td></tr>`).join('')}</tbody></table></div>`;
+  const topics = mainsSubjects(r, keys);
   $('#mains-body').innerHTML = `<div class="card"><div class="kpis">
       <div class="kpi"><span class="big">${st.current}</span><span class="muted small">day streak · best ${st.best}</span></div>
       <div class="kpi"><span class="big">${r.thisWeek}</span><span class="muted small">answers this week · ${r.last30} in 30 days</span></div>
@@ -1098,10 +1130,13 @@ RENDER.mains = async () => {
       <div class="kpi"><span class="big">${delta}</span><span class="muted small">${r.span ? `first ${r.span} vs last ${r.span}` : 'more answers needed'} · toppers ≈ 45–55%</span></div></div>
       <div class="small" style="margin:8px 0 6px;color:${st.today ? 'var(--green)' : 'var(--yellow)'}">${streakNote}.</div>${streakGrid(r.calendar)}</div>
     ${importCard}
+    ${mainsWeekCard(r, keys)}
     <div class="card"><div class="card-title" style="margin-bottom:8px">Score trend (weekly average)</div>${trendChart(r.series)}</div>
     <div class="grid-2"><div class="card"><div class="card-title" style="margin-bottom:8px">Rubric by month</div>${heat}</div>
       <div class="card"><div class="card-title" style="margin-bottom:8px">Latest score cards</div>${r.latest.slice(0, 4).map(c => scoreCard(c, keys)).join('')}</div></div>
-    <div class="card"><div class="card-title" style="margin-bottom:8px">Topics by Mains score (weakest first)</div>${topics}</div>`;
+    <div class="card"><div class="card-title" style="margin-bottom:4px">Topics by Mains score, subject-wise (weakest first)</div>
+      <div class="muted small" style="margin-bottom:8px">Open a subject, then a topic, to see every score card on it with its report link.</div>${topics}</div>`;
+  $('[data-mains-week]')?.addEventListener('change', e => { mainsWeek = e.target.value; RENDER.mains(); });
 };
 async function openMainsImport() {
   mainsEval = null;

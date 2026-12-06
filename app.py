@@ -946,7 +946,10 @@ DOCS = {"guide": ("Complete guide", "USER_GUIDE.md"), "strategy": ("Strategy", o
 @app.route("/api/mains")
 def api_mains():
     """Mains answers: streak, weekly trend per paper, rubric by month, latest score cards, topics weakest first."""
-    return jsonify(mains_cards.overview(load_data(), today()))
+    week = request.args.get("week")
+    if week:
+        week = valid_date(week, allow_future=True)
+    return jsonify(mains_cards.overview(load_data(), today(), week=week))
 
 
 def _evaluation_from(payload):
