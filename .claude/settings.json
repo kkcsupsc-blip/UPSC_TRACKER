@@ -13,6 +13,8 @@
       "Bash(git push origin HEAD:data)",
       "Bash(python tools/review_snapshot.py *)",
       "Bash(python3 tools/review_snapshot.py *)",
+      "Bash(python tools/pyq_lookup.py *)",
+      "Bash(python3 tools/pyq_lookup.py *)",
       "Bash(python .claude/skills/upsc-question-framer/scripts/render_pdf.py *)",
       "Bash(python3 .claude/skills/upsc-question-framer/scripts/render_pdf.py *)",
       "Bash(sha256sum /home/user/reviews/*)",

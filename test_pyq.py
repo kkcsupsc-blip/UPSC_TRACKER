@@ -103,6 +103,16 @@ class RealDatabaseTests(unittest.TestCase):
         for subject in ("polity", "economy", "sociology-1"):
             self.assertTrue(any(w == "high" for w in pyq.weights(subject).values()), subject)
 
+    def test_lookup_script(self):
+        import subprocess
+        import sys
+        out = subprocess.run([sys.executable, os.path.join(HERE, "tools", "pyq_lookup.py"), "polity-3-5", "nope-1-1",
+                              "--limit", "2"], capture_output=True, text=True, check=True, cwd=tempfile.gettempdir())
+        result = json.loads(out.stdout)
+        self.assertGreater(result["polity-3-5"]["total"], 0)
+        self.assertLessEqual(len(result["polity-3-5"]["latestPrelims"]), 2)
+        self.assertIsNone(result["nope-1-1"])
+
 
 if __name__ == "__main__":
     unittest.main()
