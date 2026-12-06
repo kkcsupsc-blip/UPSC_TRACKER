@@ -88,7 +88,7 @@ Write one JSON file with exactly this shape, then render it:
 ```json
 {
   "title": "Weekly review paper",
-  "cycle": "weekly", "date": "2026-12-13", "part": "both", "mode": "normal",
+  "cycle": "weekly", "date": "2026-12-13", "part": "both", "mode": "progress",
   "window": {"from": "2026-12-06", "to": "2026-12-12"},
   "instructions": ["Prelims: 2 marks each, one-third negative marking for wrong answers.", "..."],
   "prelims": [
@@ -122,7 +122,7 @@ This writes `out/<date>-<cycle>-paper.pdf` (questions with an answer grid, no an
 
 ## Warm-up papers (`questionPlan.mode` is "pyq-warmup")
 
-When nothing was learned or revised in the window, the plan lists real PYQs on the upcoming topics instead of format slots (`prelims.pyqIds`, and a `pyqId` on each Mains item). Reprint those questions as UPSC set them (fix only obvious OCR errors), write the answer key, and add what to look for while learning each topic. Put `"mode": "pyq-warmup"` at the top of paper.json. Give each MCQ the standard format code it actually uses (`direct`, `two-statement`, `how-many-statements` and so on): do not relabel questions to spread the mix. The renderer skips the 40% format check for warm-up papers, because old PYQs are often mostly `direct`. The Mains items keep their original wording; write each outline for the directive word the question actually uses.
+When nothing was learned or revised in the window, the plan lists real PYQs on the upcoming topics instead of format slots (`prelims.pyqIds`, and a `pyqId` on each Mains item). Reprint those questions as UPSC set them (fix only obvious OCR errors), write the answer key, and add what to look for while learning each topic. Copy `questionPlan.mode` into paper.json as `mode` (here `"pyq-warmup"`; otherwise "progress" or "maintenance"). Give each MCQ the standard format code it actually uses (`direct`, `two-statement`, `how-many-statements` and so on): do not relabel questions to spread the mix. The renderer skips the 40% format check for warm-up papers, because old PYQs are often mostly `direct`. The Mains items keep their original wording; write each outline for the directive word the question actually uses.
 
 ## Before you deliver: check
 
