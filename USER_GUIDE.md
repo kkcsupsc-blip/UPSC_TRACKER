@@ -133,7 +133,7 @@ Open the website in your phone's browser, then choose **Add to Home Screen** (Ch
 | **Reviews** | This weekend's review: what you covered, the question plan (formats, directive words), and links to the question paper and answer key on Google Drive |
 | **PYQ Map** | Every UPSC question 2016–2026 tagged to your topics in all 14 subjects: a topic × year heatmap (sort by weight or in subject order), each topic's weight, and a search box for the whole database |
 | **Topic Links** | The eagle view of how topics connect: a subject × subject grid of links (click a cell for the topic pairs) and 162 themes that cut across subjects |
-| **Mains Answers** | Your answer-writing streak, the score trend per paper, rubric scores by month, how often you followed the directive, the latest score cards and your weakest topics; import the evaluator's tracker JSON |
+| **Mains Answers** | Your answer-writing streak, the score trend per paper, rubric scores by month, how often you followed the directive, a week-by-week view, and topics by score subject-wise with every score card; import the evaluator's tracker JSONs (several at once) |
 | **Tests & Errors** | Record any test or mock, list mistakes (each becomes a repair), see answers per paper |
 | **Current Affairs** | Notes tagged to topics — they come back at that topic's next revision |
 | **Settings** | Hours, exam dates, plan structure, notifications, theme, backup/import |
@@ -432,8 +432,8 @@ Every Mains answer you log becomes a **score card on its topic**. Score cards fe
 3. **You get back:**
    - a **PDF report**: marks and band, the seven rubric lines, what is missing, one or two model answers, the **directive check**, and how the answer would change under other directive words;
    - a small file named like **2026-12-05-gs2-federalism-tracker.json**. This is the only file the tracker needs. (There may also be a bigger "full" JSON that built the PDF; ignore it.)
-4. **Import it.** On **Mains Answers**, press **+ Import evaluation**, open the **…-tracker.json**, copy everything in it, paste it in the box and press **Read it**. (If the evaluator printed the JSON in chat instead of a file, copy that.)
-5. **Check and save.** The tracker shows the score card and suggests the topic from the evaluator's topic and paper. Pick the right topic, add the PDF's Google Drive link if you like, and save.
+4. **Import it.** On **Mains Answers**, press **+ Import evaluation**, open the **…-tracker.json**, copy everything in it, paste it in the box and press **Read it**. Wrote several answers in one sitting? Paste all their tracker JSONs one after another in the same box. (If the evaluator printed the JSON in chat instead of a file, copy that.)
+5. **Check and save.** You get one row per answer. The evaluator tags each answer with its tracker topic, so that topic is already picked and marked *(tagged by the evaluator)*; the date and the report's Google Drive link are filled in too. Just confirm (change the topic if it's wrong) and press **Save**, or **Save all N score cards** for a whole sitting.
 6. **Fix your notes** using the report's top fixes. The weakest rubric line may open a short repair (see *Repairs* below).
 
 - **Directive check:** the evaluator says which directive the question asked (for example *Critically examine*) and what your answer actually reads like (for example *Describe*). Each score card shows "Directive: asked X, answer read like Y": **green** when they match, **red** when they don't. The Mains page adds it up over your last 10 checked answers: "Directive followed in 7 of 10 recent answers. Usual slips: **Discuss** written as **Enumerate** (2)". If the same slip keeps coming back, open **Cheat Sheets** and reread that directive word. Older evaluations without a check import as before.
@@ -442,7 +442,8 @@ Every Mains answer you log becomes a **score card on its topic**. Score cards fe
 - **Streak:** the number of days in a row with at least one answer. Off days don't break it. Today still counts until midnight, so the streak shows "write one today to keep it going" instead of resetting. The grid shows the last 16 weeks.
 - **Trend:** shows your weekly average % for each paper. Toppers usually score 45–55% of the marks.
 - **Rubric by month:** shows your average points on each rubric line, so you can see which habit is improving.
-- **Topics:** lists topics weakest first, with each topic's usual gap.
+- **Week by week:** a week picker, like on the Reviews page. For any week it shows how many answers you wrote, your average overall and per paper, directives followed and slips, the weakest rubric lines, and every score card from that week.
+- **Topics by Mains score:** grouped by subject, weakest subject first. Open a subject to see its topics, and open a topic to see every score card on it, each with an **Open the report** link.
 - **Repairs:** a low answer (under 25%) opens the usual "rebuild the answer" repair. An answer from 25% to 40% that has a rubric opens a short repair for its weakest line, using the evaluator's first fix.
 
 ### 10.6 Topic links and the eagle view

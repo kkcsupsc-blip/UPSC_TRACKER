@@ -842,7 +842,7 @@ RENDER.reviews = async () => {
       <div class="muted small">${fmtDate(s.date)}${s.window ? ` · covers ${fmtDate(s.window.from, false)} – ${fmtDate(s.window.to, false)}` : ''}${s.preview ? ' · <span class="chip warn" style="padding:1px 8px">preview: activity so far</span>' : ''}</div></div>
       <select class="form-input" style="max-width:320px" data-review-pick>${options}</select></div>
     ${papers.length ? `<div class="row" style="margin-top:10px">${papers.map(p => `<a class="btn btn-sm btn-primary" href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.title)}</a>`).join('')}</div>`
-      : `<div class="muted small" style="margin-top:8px">${s.preview ? 'The question paper and answer key appear here after the 2:59 AM IST run on the review day.' : 'No paper linked for this review yet.'}${r.folderUrl ? ` <a href="${esc(r.folderUrl)}" target="_blank" rel="noopener">Open the reviews folder</a>` : ''}</div>`}</div>`;
+      : `<div class="muted small" style="margin-top:8px">${s.preview ? 'The question paper and answer key appear here at 6 AM on the review day.' : 'No paper linked for this review yet.'}${r.folderUrl ? ` <a href="${esc(r.folderUrl)}" target="_blank" rel="noopener">Open the reviews folder</a>` : ''}</div>`}</div>`;
   if (!s.cycle) { $('#reviews-body').innerHTML = head; return; }
   const sum = s.summary, q = s.questionPlan, t = q.time;
   const stages = Object.entries(sum.stagesReached).map(([k, v]) => `${esc(k)} ×${v}`).join(' · ') || '—';
@@ -997,7 +997,7 @@ async function loadPyqTopic(id) {
 const SERIES_COLORS = ['#338ced', '#e76624', '#00a888', '#d28e05', '#e24d8b', '#0aac23', '#9887ef'];
 const mainsBand = pct => pct >= 50 ? 'strong' : pct >= 40 ? 'good' : pct >= 25 ? 'developing' : 'weak';
 const monthLabel = m => new Date(m + '-01T00:00:00').toLocaleDateString('en-IN', { month: 'short', year: '2-digit' });
-let mainsEval = null;   // the evaluator's tracker JSON being imported
+let mainsEval = null;   // the evaluation.json being imported
 let mainsPapers = {};   // paper → colour, fixed by first appearance so a paper keeps its colour
 function paperColor(paper) {
   if (!(paper in mainsPapers)) mainsPapers[paper] = SERIES_COLORS[Object.keys(mainsPapers).length % SERIES_COLORS.length];
@@ -1107,7 +1107,7 @@ RENDER.mains = async () => {
   const streakNote = st.today ? 'Today is done ✓' : st.current ? 'Write one today to keep it going' : 'Write one answer today to start a streak';
   const importCard = `<div class="card"><div class="spread"><div class="card-title">Add an evaluated answer</div>
       <button class="btn btn-sm btn-primary" data-action="mains-import">+ Import evaluation</button></div>
-    <div class="muted small" style="margin-top:6px">Send the question and your answer to the Mains evaluator, then paste the <b>…-tracker.json</b> it gives you here. The score card is tagged to the topic you pick: it counts toward the streak, the topic's Mains grip and its next revision. No report? Use <b>+ Log practice</b> on the topic and fill the rubric there.</div></div>`;
+    <div class="muted small" style="margin-top:6px">Send your answers to the Mains evaluator, then paste the <b>tracker JSON</b> files it gives you here (all of a sitting at once is fine). The evaluator tags each answer's topic and report link, so you only confirm. Each score card counts toward the streak, the topic's Mains grip and its next revision. No report? Use <b>+ Log practice</b> on the topic and fill the rubric there.</div></div>`;
   if (!r.total) {
     $('#mains-body').innerHTML = `<div class="card"><div class="kpis"><div class="kpi"><span class="big">0</span><span class="muted small">day streak</span></div></div>
       <div class="muted small" style="margin-top:8px">${streakNote}.</div>${streakGrid(r.calendar)}</div>${importCard}`;
@@ -1138,11 +1138,55 @@ RENDER.mains = async () => {
       <div class="muted small" style="margin-bottom:8px">Open a subject, then a topic, to see every score card on it with its report link.</div>${topics}</div>`;
   $('[data-mains-week]')?.addEventListener('change', e => { mainsWeek = e.target.value; RENDER.mains(); });
 };
+// Several evaluator JSONs pasted at once: a JSON array, or objects one after another.
+function splitEvaluations(text) {
+  const raw = String(text || '').trim();
+  if (!raw) return [];
+  try {
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed.map(x => JSON.stringify(x)) : [raw];
+  } catch (e) { /* not one JSON value: split below */ }
+  const out = [];
+  let depth = 0, start = -1, quoted = false, escaped = false;
+  for (let i = 0; i < raw.length; i++) {
+    const ch = raw[i];
+    if (quoted) { if (escaped) escaped = false; else if (ch === '\\') escaped = true; else if (ch === '"') quoted = false; continue; }
+    if (ch === '"') quoted = true;
+    else if (ch === '{') { if (depth === 0) start = i; depth++; }
+    else if (ch === '}' && depth > 0 && --depth === 0) out.push(raw.slice(start, i + 1));
+  }
+  return out.length ? out : [raw];
+}
+const validISO = v => (/^\d{4}-\d{2}-\d{2}$/.test(String(v || '')) ? v : null);
+const taggedTopic = r => Boolean(r.hints.topicId && r.suggestions[0] && r.suggestions[0].topicId === r.hints.topicId);
+async function previewManyEvaluations(texts) {
+  const items = [];
+  for (const [i, text] of texts.entries()) {
+    try {
+      const r = await api('/api/mains/parse', 'POST', { evaluation: text });
+      items.push({ text, r, reportUrl: r.entry.card.reportUrl || '', minutes: r.entry.maxMarks >= 15 ? 11 : 7 });
+    } catch (e) { toast(`Answer ${i + 1}: ${e.message}`, 'warning'); return; }
+  }
+  mainsEval = items;
+  const rows = items.map(({ r, reportUrl }, i) => {
+    const e = r.entry, tagged = taggedTopic(r);
+    return `<div class="score-card"><div class="spread"><b>${i + 1}. ${esc((e.question || 'Mains answer').slice(0, 110))}${(e.question || '').length > 110 ? '…' : ''}</b>
+        <span>${e.marks}/${e.maxMarks}</span></div>
+      <div class="form-grid" style="margin-top:6px"><div class="form-group"><label class="form-label">Topic${tagged ? ' <span class="muted small">(tagged by the evaluator)</span>' : ''}</label>
+        <select class="form-input" name="topicId${i}">${tagged ? '' : '<option value="">Pick the topic…</option>'}${r.suggestions.map(t => `<option value="${esc(t.topicId)}">${esc(t.subjectName)} · ${esc(t.name)}</option>`).join('')}</select></div>
+        <div class="form-group"><label class="form-label">Date written</label><input class="form-input" name="date${i}" type="date" value="${validISO(r.hints.date) || localISO()}"></div></div>
+      <div class="muted small">${reportUrl ? 'Report link included ✓' : 'No report link in this JSON'}</div></div>`;
+  }).join('');
+  const allTagged = items.every(({ r }) => taggedTopic(r));
+  $('#mains-preview').innerHTML = `<div class="card-title" style="margin:12px 0 6px">${items.length} evaluations${allTagged ? ' · all topics tagged by the evaluator' : ''}</div>
+    <form data-form="mains-save-all">${rows}
+      <div class="modal-actions"><button type="button" class="btn" data-action="close">Cancel</button><button class="btn btn-primary">Save all ${items.length} score cards</button></div></form>`;
+}
 async function openMainsImport() {
   mainsEval = null;
   openModal(`<div class="modal-title">Import an evaluation</div>
     <form data-form="mains-parse">
-      <div class="form-group"><label class="form-label">The …-tracker.json from the Mains evaluator</label>
+      <div class="form-group"><label class="form-label">Tracker JSON from the Mains evaluator <span class="muted small">(paste one, or all of this sitting's at once)</span></label>
         <textarea class="form-input mono" name="evaluation" rows="8" placeholder='{ "meta": { "paper": "GS Paper II", "topic": "...", ... }, "score": { "awarded": 6, ... }, "rubric": [ ... ] }'></textarea></div>
       <div class="modal-actions"><button type="button" class="btn" data-action="close">Cancel</button><button class="btn btn-primary">Read it</button></div>
     </form><div id="mains-preview"></div>`);
@@ -1572,20 +1616,24 @@ const FORMS = {
     closeModal(); refresh();
   },
   'mains-parse': async (form, f) => {
-    let r;
-    try { r = await api('/api/mains/parse', 'POST', { evaluation: f.evaluation }); } catch (e) { toast(e.message, 'warning'); return; }
-    mainsEval = f.evaluation;
+    const texts = splitEvaluations(f.evaluation);
+    if (!texts.length) { toast('Paste the tracker JSON from the evaluator', 'warning'); return; }
     if (!topicIndex.length) { try { await loadTopicIndex(); } catch (e) { /* ignore */ } }
-    const e = r.entry, picks = r.suggestions;
-    const preview = { ...e, percent: 100 * e.marks / e.maxMarks, paperName: e.card.paper || r.hints.paper || '', topicName: '', topicId: '', date: localISO(), card: e.card };
+    if (texts.length > 1) return previewManyEvaluations(texts);
+    let r;
+    try { r = await api('/api/mains/parse', 'POST', { evaluation: texts[0] }); } catch (e) { toast(e.message, 'warning'); return; }
+    mainsEval = texts[0];
+    const e = r.entry, picks = r.suggestions, tagged = taggedTopic(r);
+    const date = validISO(r.hints.date) || localISO();
+    const preview = { ...e, percent: 100 * e.marks / e.maxMarks, paperName: e.card.paper || r.hints.paper || '', topicName: '', topicId: '', date, card: e.card };
     $('#mains-preview').innerHTML = `<div class="card-title" style="margin:12px 0 6px">Score card</div>${scoreCard(preview, r.rubricKeys, { noTopic: true })}
       <form data-form="mains-save" style="margin-top:10px">
-        <div class="form-group"><label class="form-label">Topic${r.hints.topic ? ` <span class="muted small">(evaluator said "${esc(r.hints.topic)}")</span>` : ''}</label>
+        <div class="form-group"><label class="form-label">Topic${tagged ? ' <span class="muted small">(tagged by the evaluator)</span>' : r.hints.topic ? ` <span class="muted small">(evaluator said "${esc(r.hints.topic)}")</span>` : ''}</label>
           ${picks.length ? `<select class="form-input" name="topicId">${picks.map(t => `<option value="${esc(t.topicId)}">${esc(t.subjectName)} · ${esc(t.name)}</option>`).join('')}<option value="">Another topic…</option></select>` : '<input type="hidden" name="topicId" value="">'}
           <input class="form-input" name="topicLabel" list="topic-list" placeholder="${picks.length ? 'Or type another topic' : 'Type the topic'}" style="margin-top:6px">${topicOptions()}</div>
-        <div class="form-grid"><div class="form-group"><label class="form-label">Date written</label><input class="form-input" name="date" type="date" value="${localISO()}"></div>
+        <div class="form-grid"><div class="form-group"><label class="form-label">Date written</label><input class="form-input" name="date" type="date" value="${date}"></div>
           <div class="form-group"><label class="form-label">Minutes (optional)</label><input class="form-input" name="minutes" type="number" min="0" max="600"></div></div>
-        <div class="form-group"><label class="form-label">Link to the PDF report (optional)</label><input class="form-input" name="reportUrl" placeholder="https://drive.google.com/..."></div>
+        <div class="form-group"><label class="form-label">Link to the PDF report${e.card.reportUrl ? ' <span class="muted small">(from the evaluator)</span>' : ' (optional)'}</label><input class="form-input" name="reportUrl" value="${esc(e.card.reportUrl || '')}" placeholder="https://drive.google.com/..."></div>
         <div class="modal-actions"><button type="button" class="btn" data-action="close">Cancel</button><button class="btn btn-primary">Save score card</button></div></form>`;
   },
   'mains-save': async (form, f) => {
@@ -1598,6 +1646,22 @@ const FORMS = {
     toast(`Score card saved · ${result.streak.current}-day streak${result.practice.mains ? ` · topic Mains ${result.practice.mains.recent}% (${result.practice.mains.band})` : ''}`);
     (result.repairs || []).forEach(note => toast(note, 'warning'));
     closeModal(); refresh();
+  },
+  'mains-save-all': async (form, f) => {
+    const items = mainsEval || [];
+    const missing = items.findIndex((_, i) => !f[`topicId${i}`]);
+    if (missing >= 0) { toast(`Pick the topic for answer ${missing + 1}`, 'warning'); return; }
+    let saved = 0, last = null;
+    for (let i = 0; i < items.length; i++) {
+      const result = await act(api('/api/mains/import', 'POST', { evaluation: items[i].text, topicId: f[`topicId${i}`], date: f[`date${i}`] || localISO(),
+        minutes: items[i].minutes, reportUrl: items[i].reportUrl }));
+      if (!result) break;
+      saved++; last = result;
+      (result.repairs || []).forEach(note => toast(note, 'warning'));
+    }
+    if (saved) toast(`${saved} score card${saved === 1 ? '' : 's'} saved${last ? ` · ${last.streak.current}-day streak` : ''}`);
+    if (saved === items.length) closeModal();
+    refresh();
   },
   practice: async (form, f) => {
     const payload = { date: f.date, minutes: f.minutes || 0, ...practicePayload(f) };
