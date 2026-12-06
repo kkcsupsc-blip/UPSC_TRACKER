@@ -2,7 +2,7 @@
 
 A score card is an ordinary Mains practice entry on a topic (question, marks, maxMarks, comment) with an
 optional "card": the seven-part rubric the Mains evaluator skill scores (20 points), the band, the
-directive, words written, the top gaps, and a link to the PDF report. Because it is a practice entry it
+directive (and, from the report's directive check, the directive the answer actually followed), words written, the top gaps, and a link to the PDF report. Because it is a practice entry it
 also feeds the topic's Mains grip, the revision gap and the per-paper answer count.
 
 The evaluator writes evaluation.json (meta, score, rubric, gaps, ...); `parse_evaluation` turns that into
@@ -119,7 +119,8 @@ def validate_card(block):
     rubric = normalize_rubric(block.get("rubric"))
     if rubric:
         card["rubric"] = rubric
-    for key, limit in (("band", 80), ("directive", 300), ("verdict", 1000), ("weakest", 60)):
+    for key, limit in (("band", 80), ("directive", 300), ("verdict", 1000), ("weakest", 60),
+                       ("directiveAsked", 40), ("directiveWritten", 40)):
         if _text(block.get(key), limit):
             card[key] = _text(block.get(key), limit)
     gaps = [_text(g.get("issue") if isinstance(g, dict) else g, 300) for g in (block.get("gaps") or [])]
@@ -152,6 +153,23 @@ def validate_card(block):
     return card or None
 
 
+def _same_directive(a, b):
+    return re.sub(r"[^a-z]", "", str(a).lower()) == re.sub(r"[^a-z]", "", str(b).lower())
+
+
+def directive_slips(rows, last=10):
+    """Of the latest answers whose report has a directive check: how many followed the directive, and the usual slips."""
+    checked = [r for r in rows if (r.get("card") or {}).get("directiveAsked") and r["card"].get("directiveWritten")][-last:]
+    slips = {}
+    for row in checked:
+        asked, wrote = row["card"]["directiveAsked"], row["card"]["directiveWritten"]
+        if not _same_directive(asked, wrote):
+            slips[(asked, wrote)] = slips.get((asked, wrote), 0) + 1
+    return {"checked": len(checked), "followed": len(checked) - sum(slips.values()),
+            "slips": [{"asked": a, "wrote": w, "answers": n}
+                      for (a, w), n in sorted(slips.items(), key=lambda item: (-item[1], item[0]))]}
+
+
 def weakest_key(rubric):
     """The rubric line furthest from full marks (ties → the earlier, more costly line)."""
     if not rubric:
@@ -173,6 +191,7 @@ def parse_evaluation(evaluation):
         raise ValueError("Paste the evaluation.json the evaluator made (it starts with { \"meta\": ...)")
     meta = evaluation.get("meta") or {}
     score = evaluation.get("score") or {}
+    check = evaluation.get("directive_check") if isinstance(evaluation.get("directive_check"), dict) else {}
     if not isinstance(meta, dict) or not isinstance(score, dict) or score.get("awarded") in (None, ""):
         raise ValueError("This JSON has no score.awarded: is it the evaluator's evaluation.json?")
     marks = _number(score.get("awarded"), "Marks")
@@ -184,6 +203,7 @@ def parse_evaluation(evaluation):
         "verdict": score.get("verdict"), "gaps": evaluation.get("gaps"), "strengths": evaluation.get("strengths"),
         "wordLimit": meta.get("word_limit"), "wordsWritten": meta.get("words_written"), "paper": meta.get("paper"),
         "reportUrl": evaluation.get("reportUrl") or meta.get("report_url"), "source": "evaluator",
+        "directiveAsked": check.get("asked"), "directiveWritten": check.get("answer_reads_like"),
     }) or {}
     entry = {"question": _text(meta.get("question"), 2000), "marks": marks, "maxMarks": max_marks,
              "comment": _text(score.get("verdict"), 2000), "card": card}
@@ -344,6 +364,7 @@ def overview(data, today=None, weeks=16):
         "weakest": [{"key": k, "label": RUBRIC_LABEL[k], "answers": n}
                     for k, n in sorted(weakest_counts.items(), key=lambda item: (-item[1], RUBRIC_KEYS.index(item[0])))],
         "latest": [_card_view(row) for row in reversed(rows[-6:])],
+        "directives": directive_slips(rows),
         "topics": topics,
         "rubricKeys": [{"key": k, "label": l, "points": p} for k, l, p in RUBRIC],
         "bands": [{"floor": floor, "name": name} for floor, name in engine.MAINS_BANDS],

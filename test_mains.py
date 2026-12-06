@@ -35,6 +35,19 @@ class MainsCardTest(unittest.TestCase):
         self.assertEqual(entry["maxMarks"], 10)
         self.assertEqual(hints["paper"], "OPT1")
 
+    def test_directive_check_is_kept_and_slips_counted(self):
+        entry, _ = mains.parse_evaluation({"meta": {"max_marks": 15}, "score": {"awarded": 6},
+                                           "directive_check": {"asked": "Discuss", "answer_reads_like": "Enumerate"}})
+        self.assertEqual(entry["card"]["directiveAsked"], "Discuss")
+        self.assertEqual(entry["card"]["directiveWritten"], "Enumerate")
+        rows = [{"card": {"directiveAsked": "Discuss", "directiveWritten": "Enumerate"}},
+                {"card": {"directiveAsked": "Discuss", "directiveWritten": "Enumerate"}},
+                {"card": {"directiveAsked": "Critically examine", "directiveWritten": "critically examine"}},
+                {"card": {"rubric": {}}}]
+        result = mains.directive_slips(rows)
+        self.assertEqual((result["checked"], result["followed"]), (3, 1))
+        self.assertEqual(result["slips"], [{"asked": "Discuss", "wrote": "Enumerate", "answers": 2}])
+
 
     def test_long_band_kept(self):
         band = "Average (pass-level answer, not a scoring one)"
