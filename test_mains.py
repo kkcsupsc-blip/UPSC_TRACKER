@@ -57,3 +57,35 @@ class MainsCardTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class MainsOverviewTest(unittest.TestCase):
+    def data(self):
+        def answer(day, marks, asked="Discuss", wrote="Enumerate", report=None):
+            return {"id": f"{day}-{marks}", "kind": "mains", "date": day, "marks": marks, "maxMarks": 10, "question": "Q",
+                    "card": {"paper": "GS2", "directiveAsked": asked, "directiveWritten": wrote, "reportUrl": report,
+                             "rubric": {"analysis": {"score": 1, "outOf": 3}}, "weakest": "analysis"}}
+        return {"offDays": [], "subjects": [
+            {"id": "polity", "name": "Polity", "paper": "GS2", "topics": [
+                {"id": "p1", "name": "Preamble", "practice": [answer("2026-11-24", 4, report="https://x/r.pdf"), answer("2026-12-02", 5, "Explain", "Explain")]},
+                {"id": "p2", "name": "Citizenship", "practice": [answer("2026-12-03", 3)]}]},
+            {"id": "geo", "name": "Geography", "paper": "GS1", "topics": [
+                {"id": "g1", "name": "Interior", "practice": [answer("2026-12-01", 6)]}]}]}
+
+    def test_subjects_group_topics_with_their_cards(self):
+        r = mains.overview(self.data(), "2026-12-06")
+        self.assertEqual([g["subjectId"] for g in r["subjects"]], ["polity", "geo"])  # weakest subject first
+        polity = r["subjects"][0]
+        self.assertEqual(polity["answers"], 3)
+        preamble = next(t for t in polity["topics"] if t["topicId"] == "p1")
+        self.assertEqual([c["date"] for c in preamble["cards"]], ["2026-12-02", "2026-11-24"])
+        self.assertEqual(preamble["cards"][1]["card"]["reportUrl"], "https://x/r.pdf")
+
+    def test_week_picker(self):
+        r = mains.overview(self.data(), "2026-12-06", week="2026-12-03")   # any day picks its Monday
+        self.assertEqual([w["start"] for w in r["weeks"]], ["2026-11-30", "2026-11-23"])
+        week = r["week"]
+        self.assertEqual((week["start"], week["end"], week["answers"]), ("2026-11-30", "2026-12-06", 3))
+        self.assertEqual(week["directives"], {"checked": 3, "followed": 1, "slips": [{"asked": "Discuss", "wrote": "Enumerate", "answers": 2}]})
+        self.assertEqual(len(week["cards"]), 3)
+        self.assertIsNone(mains.overview(self.data(), "2026-12-06")["week"])

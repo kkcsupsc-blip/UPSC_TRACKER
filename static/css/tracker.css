@@ -357,3 +357,18 @@ table.links-map th.vert { writing-mode: vertical-rl; transform: rotate(180deg); 
 
 /* Cheat sheets: keep the first column (the word or format) readable */
 #cheat-body td:first-child { min-width: 9.5rem; }
+
+/* Mains Answers: subject → topic → score cards */
+.mains-subject { border: 1px solid var(--bg4); border-radius: 8px; margin-bottom: 8px; }
+.mains-subject > summary { display: flex; gap: 12px; align-items: center; padding: 10px 12px; cursor: pointer; flex-wrap: wrap; }
+.mains-subject > summary b:last-child { margin-left: auto; }
+.mains-topic { border-top: 1px solid var(--bg4); }
+.mains-topic > summary { list-style: none; display: grid; grid-template-columns: minmax(180px, 2fr) 90px 90px 120px minmax(120px, 1.5fr); gap: 10px; align-items: center; padding: 8px 12px 8px 24px; cursor: pointer; }
+.mains-topic[open] > summary { background: var(--bg3); }
+.mt-cards { padding: 0 12px 4px 36px; }
+@media (max-width: 700px) { .mains-topic > summary { grid-template-columns: 1fr auto; } .mains-topic > summary > span:nth-child(n+3) { display: none; } .mt-cards { padding-left: 16px; } }
+.mains-topic > summary::-webkit-details-marker { display: none; }
+.mains-topic > summary .mt-name::before { content: '▸'; display: inline-block; width: 14px; color: var(--text3); }
+.mains-topic[open] > summary .mt-name::before { content: '▾'; }
+.mt-cards.wk { padding-left: 0; }
+details.mains-topic > summary::before, details.mains-topic[open] > summary::before { content: none; display: none; }
