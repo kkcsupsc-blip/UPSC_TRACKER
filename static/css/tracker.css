@@ -372,3 +372,17 @@ table.links-map th.vert { writing-mode: vertical-rl; transform: rotate(180deg); 
 .mains-topic[open] > summary .mt-name::before { content: '▾'; }
 .mt-cards.wk { padding-left: 0; }
 details.mains-topic > summary::before, details.mains-topic[open] > summary::before { content: none; display: none; }
+
+/* Mains score trend: paper × week grid */
+.trend-grid { width: 100%; border-collapse: separate; border-spacing: 4px; }
+.trend-grid th { font-size: 12px; font-weight: 600; color: var(--text3); text-align: center; padding: 4px 6px; white-space: nowrap; }
+.trend-grid th.tg-paper { text-align: left; color: var(--text); font-size: 14px; }
+.trend-grid th.tg-paper-h { text-align: left; }
+.trend-grid td { text-align: center; padding: 0; vertical-align: middle; }
+.tg-cell { border-radius: 8px; padding: 8px 4px; background: color-mix(in srgb, var(--accent) calc(var(--a) * 100%), var(--bg3)); min-width: 64px; }
+.tg-cell b { display: block; font-size: 15px; color: var(--text); }
+.tg-cell span { font-size: 11px; color: var(--text2, var(--text3)); }
+.tg-empty { color: var(--text3); }
+.tg-latest b { display: block; font-size: 18px; }
+.tg-up { color: var(--success, #3fb27f); font-weight: 600; }
+.tg-down { color: var(--danger, #e05252); font-weight: 600; }
