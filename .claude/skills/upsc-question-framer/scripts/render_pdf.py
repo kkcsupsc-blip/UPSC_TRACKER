@@ -229,7 +229,8 @@ def validate(paper):
         if q.get("marks") not in (10, 15, 20, 125):
             problems.append(f"Mains {q.get('n')}: unusual marks {q.get('marks')}")
     fmts = [q.get("format") for q in paper.get("prelims") or []]
-    if len(fmts) >= 10 and max(fmts.count(f) for f in set(fmts)) > 0.4 * len(fmts):
+    # A warm-up paper reprints official PYQs as UPSC set them, so their format mix is not ours to balance.
+    if paper.get("mode") != "pyq-warmup" and len(fmts) >= 10 and max(fmts.count(f) for f in set(fmts)) > 0.4 * len(fmts):
         problems.append("Prelims: one format is over 40% of the paper; follow formatSlots from the plan")
     return problems
 

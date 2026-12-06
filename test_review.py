@@ -184,6 +184,19 @@ class RenderTests(unittest.TestCase):
         self.assertTrue(all(answers.count(letter) <= 0.35 * len(answers) for letter in "abcd"))
 
 
+    def test_warmup_paper_skips_the_format_mix_check(self):
+        sys.path.insert(0, os.path.join(HERE, ".claude", "skills", "upsc-question-framer", "scripts"))
+        try:
+            import render_pdf
+        except ImportError:
+            self.skipTest("reportlab not installed")
+        finally:
+            sys.path.pop(0)
+        mcq = {"options": ["w", "x", "y", "z"], "answer": "a", "format": "direct"}
+        paper = {"prelims": [dict(mcq, n=i) for i in range(1, 13)]}
+        self.assertTrue(any("40%" in p for p in render_pdf.validate(paper)))
+        self.assertEqual(render_pdf.validate(dict(paper, mode="pyq-warmup")), [])
+
 
 def plan_card(i, tier, subject="polity", paper="GS2", weak=False):
     return {"id": f"t{i}", "name": f"T{i}", "subjectId": subject, "subjectName": subject, "learnedOn": "2026-12-01",
