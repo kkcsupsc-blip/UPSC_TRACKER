@@ -1027,31 +1027,32 @@ function scoreCard(c, keys, opts = {}) {
   </div>`;
 }
 function trendChart(series) {
-  const weeks = [...new Set(series.flatMap(s => s.points.map(p => p.week)))].sort();
-  if (!weeks.length) return '<div class="muted small">The trend appears once you log Mains answers.</div>';
-  const W = 820, H = 220, L = 40, R = 90, T = 14, B = 28;
-  const all = series.flatMap(s => s.points.map(p => p.percent));
-  const lo = Math.max(0, Math.floor((Math.min(...all) - 5) / 10) * 10), hi = Math.min(100, Math.ceil((Math.max(...all) + 5) / 10) * 10);
-  const x = i => weeks.length === 1 ? (L + W - R) / 2 : L + i * (W - L - R) / (weeks.length - 1);
-  const y = v => T + (hi - v) * (H - T - B) / Math.max(10, hi - lo);
-  const out = [`<svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block;max-width:${W}px" role="img" aria-label="Weekly average Mains score by paper">`];
-  for (let v = lo; v <= hi; v += 10) out.push(`<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--bg4)" stroke-width="1"/><text x="${L - 6}" y="${y(v) + 4}" fill="var(--text3)" font-size="11" text-anchor="end">${v}%</text>`);
-  const step = Math.max(1, Math.ceil(weeks.length / 6));
-  weeks.forEach((w, i) => { if (i % step === 0 || i === weeks.length - 1) out.push(`<text x="${x(i)}" y="${H - 8}" fill="var(--text3)" font-size="11" text-anchor="middle">${fmtDate(w, false)}</text>`); });
-  const labels = [];
-  series.forEach(s => {
-    const color = paperColor(s.paper);
-    const pts = s.points.map(p => [x(weeks.indexOf(p.week)), y(p.percent), p]);
-    if (pts.length > 1) out.push(`<polyline fill="none" stroke="${color}" stroke-width="2" stroke-linejoin="round" points="${pts.map(p => `${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' ')}"/>`);
-    pts.forEach(([px, py, p]) => out.push(`<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="5" fill="${color}" stroke="var(--bg2)" stroke-width="2"><title>${esc(s.name)} · week of ${fmtDate(p.week, false)}: ${p.percent}% (${p.answers} answer${p.answers === 1 ? '' : 's'})</title></circle>`));
-    const last = pts[pts.length - 1];
-    labels.push({ y: last[1], text: `${s.name} ${Math.round(last[2].percent)}%`, x: last[0] });
-  });
-  labels.sort((a, b) => a.y - b.y);
-  for (let i = 1; i < labels.length; i++) if (labels[i].y - labels[i - 1].y < 14) labels[i].y = labels[i - 1].y + 14;
-  labels.forEach(l => out.push(`<text x="${l.x + 10}" y="${l.y + 4}" fill="var(--text)" font-size="12">${esc(l.text)}</text>`));
-  out.push('</svg>');
-  return out.join('');   // the line-end labels name each paper, so no separate legend
+  // Paper × week grid: each cell is that week's average score, shaded by how close it is to the topper range.
+  const allWeeks = [...new Set(series.flatMap(s => s.points.map(p => p.week)))].sort();
+  if (!allWeeks.length) return '<div class="muted small">The trend appears once you log Mains answers.</div>';
+  const weeks = allWeeks.slice(-8);
+  const order = ['GS1', 'GS2', 'GS3', 'GS4', 'OPT1', 'OPT2', 'ESSAY'];
+  const rows = [...series].sort((a, b) => (order.indexOf(a.paper) + 99) % 99 - (order.indexOf(b.paper) + 99) % 99);
+  const band = v => v >= 55 ? 'Topper range' : v >= 45 ? 'Good' : v >= 38 ? 'Average' : 'Below average';
+  const shade = v => Math.max(0.08, Math.min(0.9, (v - 25) / 40));   // 25% → faint, 65% → full accent
+  const head = `<tr><th class="tg-paper-h">Paper</th>${weeks.map(w => `<th>${fmtDate(w, false)}</th>`).join('')}<th>Latest</th><th>vs last week</th></tr>`;
+  const body = rows.map(s => {
+    const byWeek = Object.fromEntries(s.points.map(p => [p.week, p]));
+    const cells = weeks.map(w => {
+      const p = byWeek[w];
+      if (!p) return '<td class="tg-empty">·</td>';
+      return `<td><div class="tg-cell" style="--a:${shade(p.percent).toFixed(2)}" title="${esc(s.name)} · week of ${fmtDate(w, false)}: ${p.percent}% from ${p.answers} answer${p.answers === 1 ? '' : 's'} · ${band(p.percent)}"><b>${Math.round(p.percent)}%</b><span>${p.answers} ans</span></div></td>`;
+    }).join('');
+    const pts = s.points, last = pts[pts.length - 1], prev = pts[pts.length - 2];
+    const diff = prev ? Math.round(last.percent - prev.percent) : null;
+    const change = diff === null ? '<span class="muted">first week</span>'
+      : diff === 0 ? '<span class="muted">no change</span>'
+      : `<span class="${diff > 0 ? 'tg-up' : 'tg-down'}">${diff > 0 ? '▲' : '▼'} ${Math.abs(diff)} pts</span>`;
+    return `<tr><th class="tg-paper">${esc(s.name)}</th>${cells}
+      <td class="tg-latest"><b>${Math.round(last.percent)}%</b><span class="muted small">${band(last.percent)}</span></td><td>${change}</td></tr>`;
+  }).join('');
+  return `<div class="table-wrap"><table class="trend-grid">${head}${body}</table></div>
+    <div class="muted small" style="margin-top:6px">Weekly average per paper; brighter gold = higher score (toppers ≈45–55%). Hover a cell for its answers.${allWeeks.length > weeks.length ? ' Showing the last 8 weeks.' : ''}</div>`;
 }
 function streakGrid(cal) {
   const first = new Date(cal[0].date + 'T00:00:00').getDay(), lead = (first + 6) % 7;   // Monday-first rows
