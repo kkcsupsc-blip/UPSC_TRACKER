@@ -1,17 +1,3 @@
 {
-  "folderUrl": "https://drive.google.com/drive/folders/1Z0vBRQmz08sJfk3bavC-e_b12sBRb27M",
-  "papers": [
-    {
-      "date": "2026-12-06",
-      "cycle": "weekly",
-      "title": "TEST - Question paper",
-      "url": "https://drive.google.com/file/d/1E_VOBgvDkoXl8uJAd93qSwzEBTitDEVP/view?usp=drivesdk"
-    },
-    {
-      "date": "2026-12-06",
-      "cycle": "weekly",
-      "title": "TEST - Answer key",
-      "url": "https://drive.google.com/file/d/1h4AHhIT5b6ysnApfN3iVqpKF4650z3lI/view?usp=drivesdk"
-    }
-  ]
+  "papers": []
 }
