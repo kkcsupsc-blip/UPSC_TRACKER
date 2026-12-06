@@ -286,8 +286,32 @@ def _week_start(day):
     return engine.add_days(day, -engine.d(day).weekday())
 
 
-def overview(data, today=None, weeks=16):
+def week_view(rows, week):
+    """One week's answers (Monday to Sunday): count, averages by paper, directive slips, weakest lines, every card."""
+    end = engine.add_days(week, 6)
+    items = [row for row in rows if week <= row["date"] <= end]
+    papers = {}
+    for row in items:
+        papers.setdefault(row["paper"], []).append(row["percent"])
+    weakest = {}
+    for row in items:
+        card = row.get("card") or {}
+        key = card.get("weakest") or (weakest_key(card["rubric"]) if card.get("rubric") else None)
+        if key:
+            weakest[key] = weakest.get(key, 0) + 1
+    return {"start": week, "end": end, "answers": len(items),
+            "average": round(sum(r["percent"] for r in items) / len(items), 1) if items else None,
+            "papers": [{"paper": paper, "name": PAPER_NAME.get(paper, paper), "answers": len(v), "average": round(sum(v) / len(v), 1)}
+                       for paper, v in sorted(papers.items())],
+            "directives": directive_slips(items, last=len(items) or 1),
+            "weakest": [{"key": k, "label": RUBRIC_LABEL[k], "answers": n}
+                        for k, n in sorted(weakest.items(), key=lambda item: (-item[1], RUBRIC_KEYS.index(item[0])))],
+            "cards": [_card_view(row) for row in reversed(items)]}
+
+
+def overview(data, today=None, weeks=16, week=None):
     today = today or engine.today_ist()
+    picked = _week_start(week) if week else None
     rows = _entries(data)
     off_days = frozenset(data.get("offDays", []))
     counts = {}
@@ -341,13 +365,29 @@ def overview(data, today=None, weeks=16):
                 gaps[key] = gaps.get(key, 0) + 1
         usual = max(gaps, key=lambda k: (gaps[k], -RUBRIC_KEYS.index(k))) if gaps else None
         first, last = items[0], items[-1]
-        topics.append({"topicId": topic_id, "name": last["topicName"], "subjectName": last["subjectName"],
+        topics.append({"topicId": topic_id, "name": last["topicName"], "subjectId": last["subjectId"], "subjectName": last["subjectName"],
                        "paper": last["paper"], "answers": len(items),
                        "average": round(sum(r["percent"] for r in items) / len(items), 1),
                        "latest": last["percent"], "latestDate": last["date"],
                        "change": round(last["percent"] - first["percent"], 1) if len(items) > 1 else None,
-                       "usualGap": usual, "usualGapLabel": RUBRIC_LABEL.get(usual)})
+                       "usualGap": usual, "usualGapLabel": RUBRIC_LABEL.get(usual),
+                       "cards": [_card_view(row) for row in reversed(items)]})
     topics.sort(key=lambda t: (t["average"], -t["answers"], t["name"]))
+    # The same topics grouped by subject, weakest subject first.
+    subjects = {}
+    for topic in topics:
+        group = subjects.setdefault(topic["subjectId"], {"subjectId": topic["subjectId"], "subjectName": topic["subjectName"],
+                                                         "paper": topic["paper"], "topics": []})
+        group["topics"].append(topic)
+    for group in subjects.values():
+        answers = sum(t["answers"] for t in group["topics"])
+        group["answers"] = answers
+        group["average"] = round(sum(t["average"] * t["answers"] for t in group["topics"]) / answers, 1)
+    subjects = sorted(subjects.values(), key=lambda g: (g["average"], g["subjectName"]))
+    week_starts = sorted({_week_start(row["date"]) for row in rows}, reverse=True)
+    week_counts = {}
+    for row in rows:
+        week_counts[_week_start(row["date"])] = week_counts.get(_week_start(row["date"]), 0) + 1
 
     percents = [row["percent"] for row in rows]
     span = min(10, len(percents) // 2)
@@ -366,6 +406,9 @@ def overview(data, today=None, weeks=16):
         "latest": [_card_view(row) for row in reversed(rows[-6:])],
         "directives": directive_slips(rows),
         "topics": topics,
+        "subjects": subjects,
+        "weeks": [{"start": w, "end": engine.add_days(w, 6), "answers": week_counts[w]} for w in week_starts],
+        "week": week_view(rows, picked) if picked else None,
         "rubricKeys": [{"key": k, "label": l, "points": p} for k, l, p in RUBRIC],
         "bands": [{"floor": floor, "name": name} for floor, name in engine.MAINS_BANDS],
     }
