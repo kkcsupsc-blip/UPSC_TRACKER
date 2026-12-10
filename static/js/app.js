@@ -955,6 +955,55 @@ RENDER.links = async () => {
 // ── PYQ map ─────────────────────────────────────────────────────────────────
 let pyqSubject = null, pyqOpen = null, pyqQuery = '';
 let pyqSort = (() => { try { return localStorage.getItem('upsc-pyq-sort') || 'weight'; } catch (e) { return 'weight'; } })();
+// ── CA Trends ───────────────────────────────────────────────────────────────
+const CA_LEVEL_COLOR = { static: 'var(--border, #444)', 'static-in-news': 'var(--yellow)', 'pure-ca': 'var(--red)' };
+const CA_LEVEL_LABEL = { static: 'Static', 'static-in-news': 'Static in the news', 'pure-ca': 'Pure CA' };
+let caExam = 'prelims';
+RENDER.catrends = async () => {
+  let r;
+  try { r = await api('/api/pyq/ca'); } catch (e) { $('#catrends-body').innerHTML = `<div class="card">${esc(e.message)}</div>`; return; }
+  const cov = r.coverage;
+  const head = `<div class="card"><div class="kpis">
+      <div class="kpi"><span class="big">${cov.tagged}</span><span class="muted small">of ${cov.questions} questions CA-tagged</span></div>
+      ${['prelims', 'mains'].map(exam => { const rows = r.byYear[exam].filter(x => x.tagged); const t = rows.reduce((n, x) => n + x.tagged, 0), ca = rows.reduce((n, x) => n + x['static-in-news'] + x['pure-ca'], 0);
+        return `<div class="kpi"><span class="big">${t ? Math.round(100 * ca / t) + '%' : '—'}</span><span class="muted small">${exam === 'prelims' ? 'Prelims' : 'Mains'} questions linked to news</span></div>`; }).join('')}</div>
+    <div class="muted small" style="margin-top:8px">Three levels: <b>static</b> (no news trigger), <b>static in the news</b> (a static concept asked because of a recent event) and <b>pure CA</b> (you need to know the event itself).</div></div>`;
+  if (!cov.tagged) {
+    $('#catrends-body').innerHTML = head + '<div class="card muted small">No questions are CA-tagged yet. The charts fill in once the PYQ database is tagged.</div>';
+    return;
+  }
+  const legend = `<div class="row small" style="gap:14px;margin-bottom:8px">${r.levels.map(l => `<span><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:${CA_LEVEL_COLOR[l]};margin-right:5px"></span>${CA_LEVEL_LABEL[l]}</span>`).join('')}</div>`;
+  const examPick = `<div class="row small" style="margin-bottom:8px">${['prelims', 'mains'].map(x => `<button class="btn btn-sm${caExam === x ? ' btn-primary' : ''}" data-action="ca-exam" data-id="${x}">${x === 'prelims' ? 'Prelims' : 'Mains'}</button>`).join('')}</div>`;
+  const bars = r.byYear[caExam].map(x => {
+    const seg = l => x.tagged ? `<span title="${CA_LEVEL_LABEL[l]}: ${x[l]}" style="display:inline-block;height:14px;width:${(100 * x[l] / x.tagged).toFixed(1)}%;background:${CA_LEVEL_COLOR[l]}"></span>` : '';
+    return `<div class="row small" style="gap:10px;margin:4px 0;align-items:center"><span style="width:40px">${x.year}</span>
+      <span style="flex:1;display:flex;border-radius:3px;overflow:hidden;background:var(--bg-2, #222);min-height:14px">${r.levels.map(seg).join('')}</span>
+      <span style="width:110px" class="muted">${x.tagged ? `${x.share}% news · ${x.tagged} tagged` : 'not tagged'}</span></div>`;
+  }).join('');
+  const heat = v => v === null || v === undefined ? '<td class="hm"></td>' : `<td class="hm" style="background:rgba(212,175,55,${(0.12 + 0.88 * v / 100).toFixed(2)})" title="${v}% linked to news">${Math.round(v)}</td>`;
+  const subjects = `<div class="table-wrap"><table class="pyq-map"><thead><tr><th>Subject</th><th>All</th><th>Prelims</th><th>Mains</th>${r.years.map(y => `<th>${String(y).slice(2)}</th>`).join('')}</tr></thead><tbody>
+    ${r.subjects.map(x => `<tr><td>${esc(x.name)}</td><td><b>${x.share ?? '—'}%</b></td><td>${x.prelimsShare ?? '—'}${x.prelimsShare !== null ? '%' : ''}</td><td>${x.mainsShare ?? '—'}${x.mainsShare !== null ? '%' : ''}</td>${r.years.map(y => heat(x.years[y])).join('')}</tr>`).join('')}</tbody></table></div>`;
+  const types = [...new Set(Object.values(r.hookTypes).flatMap(Object.keys))];
+  const typeMax = Math.max(1, ...Object.values(r.hookTypes).flatMap(Object.values));
+  const typeTable = types.length ? `<div class="table-wrap"><table class="pyq-map"><thead><tr><th>Kind of news</th>${r.years.map(y => `<th>${String(y).slice(2)}</th>`).join('')}</tr></thead><tbody>
+    ${types.map(t => `<tr><td>${esc(t)}</td>${r.years.map(y => { const v = r.hookTypes[y][t] || 0; return v ? `<td class="hm" style="background:rgba(212,175,55,${(0.18 + 0.82 * v / typeMax).toFixed(2)})">${v}</td>` : '<td class="hm"></td>'; }).join('')}</tr>`).join('')}</tbody></table></div>` : '<div class="muted small">No news hooks tagged yet.</div>';
+  const lagRows = ['0', '1', '2', '3', '4', '5'];
+  const lagTotal = ex => Math.max(1, lagRows.reduce((n, k) => n + (r.lag[ex][k] || 0), 0));
+  const lag = ['prelims', 'mains'].map(ex => `<div style="flex:1;min-width:220px"><div class="form-label">${ex === 'prelims' ? 'Prelims' : 'Mains'}</div>${lagRows.map(k => { const v = r.lag[ex][k] || 0; const pct = Math.round(100 * v / lagTotal(ex));
+    return `<div class="row small" style="gap:8px;margin:3px 0;align-items:center"><span style="width:92px">${k === '0' ? 'same year' : k === '5' ? '5+ years' : `${k} year${k === '1' ? '' : 's'} before`}</span><span style="flex:1;background:var(--bg-2, #222);border-radius:3px"><span style="display:block;height:10px;width:${pct}%;background:var(--yellow);border-radius:3px"></span></span><span class="muted" style="width:60px">${v} · ${pct}%</span></div>`; }).join('')}</div>`).join('');
+  const topics = `<div class="table-wrap"><table><thead><tr><th>Topic</th><th>CA questions</th><th>Last 5 years</th><th>News share</th><th>Usual lag</th><th>Kinds of news</th><th>Latest hook</th><th>Your CA notes</th></tr></thead><tbody>
+    ${r.topics.slice(0, 60).map(t => `<tr><td><span class="topic-name" data-action="detail" data-id="${esc(t.topicId)}">${esc(t.name)}</span><div class="muted small">${esc(t.subjectName)}</div></td>
+      <td>${t.caQuestions} <span class="muted small">of ${t.tagged}</span></td><td>${t.recent}</td><td>${t.share}%</td><td>${t.medianLag === null ? '—' : t.medianLag === 0 ? 'same year' : `${t.medianLag} y`}</td>
+      <td class="small">${t.types.map(esc).join(', ')}</td><td class="small">${t.latestHook.year}: ${esc(t.latestHook.hook || '')}</td>
+      <td>${t.notes ? t.notes : '<span class="chip bad" style="padding:1px 8px">none</span>'}</td></tr>`).join('') || '<tr><td colspan="8" class="muted">No CA-linked topics yet.</td></tr>'}</tbody></table></div>`;
+  $('#catrends-body').innerHTML = `${head}
+    <div class="card"><div class="card-title" style="margin-bottom:8px">How much of each paper is linked to news</div>${examPick}${legend}${bars}</div>
+    <div class="card"><div class="card-title" style="margin-bottom:4px">News share by subject and year</div><div class="muted small" style="margin-bottom:8px">Percent of each subject's tagged questions that are static in the news or pure CA. Darker: more news-driven.</div>${subjects}</div>
+    <div class="grid-2"><div class="card"><div class="card-title" style="margin-bottom:8px">Kinds of news UPSC uses</div>${typeTable}</div>
+      <div class="card"><div class="card-title" style="margin-bottom:4px">How old the news is</div><div class="muted small" style="margin-bottom:8px">Exam year minus the year of the news. This sets how far back your CA reading needs to go.</div><div class="row" style="gap:16px;flex-wrap:wrap;align-items:flex-start">${lag}</div></div></div>
+    <div class="card"><div class="card-title" style="margin-bottom:4px">News-heavy topics and your coverage</div><div class="muted small" style="margin-bottom:8px">Sorted by CA questions in the last 5 years. "None" in the last column: a news-heavy topic with no CA notes from you yet.</div>${topics}</div>`;
+};
+
 RENDER.pyq = async () => {
   let r;
   try { r = await api('/api/pyq'); } catch (e) { $('#pyq-body').innerHTML = `<div class="card">${esc(e.message)}</div>`; return; }
@@ -1490,6 +1539,7 @@ const ACTIONS = {
   'links-subject': el => { linksSubject = el.dataset.id || null; linksPair = null; RENDER.links(); },
   'links-pair': el => { linksPair = el.dataset.id || null; RENDER.links(); },
   'links-clear': () => { linksQuery = ''; RENDER.links(); },
+  'ca-exam': el => { caExam = el.dataset.id; RENDER.catrends(); },
   'pyq-subject': el => { pyqSubject = el.dataset.id; pyqOpen = null; RENDER.pyq(); },
   'pyq-sort': el => { pyqSort = el.dataset.id; try { localStorage.setItem('upsc-pyq-sort', pyqSort); } catch (e) { /* ignore */ } RENDER.pyq(); },
   'pyq-topic': el => { pyqOpen = pyqOpen === el.dataset.id ? null : el.dataset.id; RENDER.pyq(); },

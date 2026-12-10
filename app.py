@@ -934,6 +934,18 @@ def api_pyq():
                     "source": pyq.load().get("source", "")})
 
 
+@app.route("/api/pyq/ca")
+def api_pyq_ca():
+    """Current-affairs trend from the CA-tagged PYQs, with your CA notes per topic next to each topic's CA weight."""
+    data = load_data()
+    subjects = [{"id": s["id"], "name": s["name"], "topics": s.get("topics", [])} for s in engine.ordered_subjects(data)]
+    notes = {}
+    for note in data.get("caNotes", []):
+        for topic_id in note.get("topicIds", []):
+            notes[topic_id] = notes.get(topic_id, 0) + 1
+    return jsonify(pyq.ca_trend(subjects, notes))
+
+
 @app.route("/api/pyq/search")
 def api_pyq_search():
     args = request.args

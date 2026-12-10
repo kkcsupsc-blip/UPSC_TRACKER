@@ -329,6 +329,7 @@ def _topic_card(data, subject, topic, today, off, repairs):
         "relatedTopicIds": list(topic.get("relatedTopicIds", [])),
         "caLinks": len(topic.get("links", [])),
         "pyq": pyq.brief_for_plan(topic["id"], subject["id"]),
+        "caWeight": pyq.ca_weight(topic["id"]),
     }
 
 

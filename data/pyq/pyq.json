@@ -579,7 +579,11 @@
 "topicIds": [
 "economy-8-1"
 ],
-"themes": []
+"themes": [],
+"caLevel": "static-in-news",
+"hook": "Global Hunger Index report, India's rank",
+"hookYear": 2015,
+"hookType": "report or index"
 },
 {
 "id": "P2016-003",
@@ -599,7 +603,8 @@
 "topicIds": [
 "economy-3-1"
 ],
-"themes": []
+"themes": [],
+"caLevel": "static"
 },
 {
 "id": "P2016-004",
@@ -801,7 +806,8 @@
 "topicIds": [
 "environment-7-2"
 ],
-"themes": []
+"themes": [],
+"caLevel": "static"
 },
 {
 "id": "P2016-014",
@@ -862,7 +868,8 @@
 "ancient-medieval-culture-3-3",
 "ancient-medieval-culture-6-3"
 ],
-"themes": []
+"themes": [],
+"caLevel": "static"
 },
 {
 "id": "P2016-017",
@@ -1142,7 +1149,11 @@
 "topicIds": [
 "science-technology-2-1"
 ],
-"themes": []
+"themes": [],
+"caLevel": "static-in-news",
+"hook": "Bioinformatics term 'transcriptome' in the news",
+"hookYear": 2015,
+"hookType": "S&T"
 },
 {
 "id": "P2016-031",
@@ -1844,7 +1855,11 @@
 "topicIds": [
 "economy-7-4"
 ],
-"themes": []
+"themes": [],
+"caLevel": "pure-ca",
+"hook": "BRICS New Development Bank starts work",
+"hookYear": 2015,
+"hookType": "international event"
 },
 {
 "id": "P2016-066",
@@ -4203,7 +4218,11 @@
 "topicIds": [
 "economy-3-4"
 ],
-"themes": []
+"themes": [],
+"caLevel": "static-in-news",
+"hook": "Budget and Economic Survey fiscal data",
+"hookYear": 2017,
+"hookType": "economic data"
 },
 {
 "id": "P2017-088",
@@ -4546,7 +4565,8 @@
 "topicIds": [
 "modern-history-6-2"
 ],
-"themes": []
+"themes": [],
+"caLevel": "static"
 },
 {
 "id": "P2018-012",
@@ -4746,7 +4766,8 @@
 "topicIds": [
 "economy-4-7"
 ],
-"themes": []
+"themes": [],
+"caLevel": "static"
 },
 {
 "id": "P2018-022",
@@ -5027,7 +5048,8 @@
 "topicIds": [
 "polity-1-1"
 ],
-"themes": []
+"themes": [],
+"caLevel": "static"
 },
 {
 "id": "P2018-036",
@@ -6367,7 +6389,8 @@
 "ancient-medieval-culture-3-2",
 "ancient-medieval-culture-4-2"
 ],
-"themes": []
+"themes": [],
+"caLevel": "static"
 },
 {
 "id": "P2019-012",
@@ -7248,7 +7271,11 @@
 "topicIds": [
 "polity-2-1"
 ],
-"themes": []
+"themes": [],
+"caLevel": "static-in-news",
+"hook": "Hadiya case (Shafin Jahan v. Asokan) judgment",
+"hookYear": 2018,
+"hookType": "judgment"
 },
 {
 "id": "P2019-056",
@@ -7410,7 +7437,8 @@
 "polity-4-1",
 "polity-6-2"
 ],
-"themes": []
+"themes": [],
+"caLevel": "static"
 },
 {
 "id": "P2019-064",
@@ -8465,7 +8493,8 @@
 "topicIds": [
 "modern-history-7-3"
 ],
-"themes": []
+"themes": [],
+"caLevel": "static"
 },
 {
 "id": "P2020-024",
@@ -8485,7 +8514,8 @@
 "topicIds": [
 "modern-history-5-2"
 ],
-"themes": []
+"themes": [],
+"caLevel": "static"
 },
 {
 "id": "P2020-025",
@@ -8606,7 +8636,8 @@
 "ancient-medieval-culture-6-2",
 "ancient-medieval-culture-6-3"
 ],
-"themes": []
+"themes": [],
+"caLevel": "static"
 },
 {
 "id": "P2020-031",
@@ -8827,7 +8858,8 @@
 "topicIds": [
 "economy-2-3"
 ],
-"themes": []
+"themes": [],
+"caLevel": "static"
 },
 {
 "id": "P2020-042",
@@ -11995,7 +12027,8 @@
 "topicIds": [
 "geography-5-1"
 ],
-"themes": []
+"themes": [],
+"caLevel": "static"
 },
 {
 "id": "P2022-022",
@@ -12135,7 +12168,8 @@
 "topicIds": [
 "science-technology-3-1"
 ],
-"themes": []
+"themes": [],
+"caLevel": "static"
 },
 {
 "id": "P2022-029",
@@ -12755,7 +12789,8 @@
 "topicIds": [
 "economy-2-3"
 ],
-"themes": []
+"themes": [],
+"caLevel": "static"
 },
 {
 "id": "P2022-060",
@@ -13075,7 +13110,8 @@
 "topicIds": [
 "geography-3-3"
 ],
-"themes": []
+"themes": [],
+"caLevel": "static"
 },
 {
 "id": "P2022-076",
@@ -13994,7 +14030,8 @@
 "topicIds": [
 "polity-1-3"
 ],
-"themes": []
+"themes": [],
+"caLevel": "static"
 },
 {
 "id": "P2023-033",
@@ -14054,7 +14091,8 @@
 "topicIds": [
 "polity-3-5"
 ],
-"themes": []
+"themes": [],
+"caLevel": "static"
 },
 {
 "id": "P2023-036",
@@ -14214,7 +14252,8 @@
 "topicIds": [
 "ancient-medieval-culture-2-5"
 ],
-"themes": []
+"themes": [],
+"caLevel": "static"
 },
 {
 "id": "P2023-044",
@@ -14936,7 +14975,8 @@
 "modern-history-7-1",
 "ancient-medieval-culture-7-1"
 ],
-"themes": []
+"themes": [],
+"caLevel": "static"
 },
 {
 "id": "P2023-080",
@@ -15982,7 +16022,11 @@
 "topicIds": [
 "economy-2-4"
 ],
-"themes": []
+"themes": [],
+"caLevel": "static-in-news",
+"hook": "RBI Retail Direct opens G-secs to retail investors",
+"hookYear": 2021,
+"hookType": "scheme"
 },
 {
 "id": "P2024-039",
@@ -18340,7 +18384,11 @@
 "topicIds": [
 "international-relations-1-2"
 ],
-"themes": []
+"themes": [],
+"caLevel": "pure-ca",
+"hook": "UPI launched in UAE, France, Singapore and others",
+"hookYear": 2024,
+"hookType": "scheme"
 },
 {
 "id": "P2025-069",
@@ -18518,7 +18566,11 @@
 "topicIds": [
 "geography-10-1"
 ],
-"themes": []
+"themes": [],
+"caLevel": "static-in-news",
+"hook": "India's critical-minerals deals abroad",
+"hookYear": 2024,
+"hookType": "international event"
 },
 {
 "id": "P2025-078",
@@ -20165,7 +20217,11 @@
 "topicIds": [
 "science-technology-6-1"
 ],
-"themes": []
+"themes": [],
+"caLevel": "static-in-news",
+"hook": "Defence indigenisation",
+"hookYear": 2025,
+"hookType": "S&T"
 },
 {
 "id": "P2026-065",
@@ -20243,7 +20299,11 @@
 "topicIds": [
 "polity-7-1"
 ],
-"themes": []
+"themes": [],
+"caLevel": "pure-ca",
+"hook": "Revamped Rashtriya Gram Swaraj Abhiyan (2022-2026)",
+"hookYear": 2022,
+"hookType": "scheme"
 },
 {
 "id": "P2026-069",
@@ -24389,7 +24449,8 @@
 "themes": [],
 "marks": null,
 "words": null,
-"directive": "Examine"
+"directive": "Examine",
+"caLevel": "static"
 },
 {
 "id": "M2017-SOC1-12",
@@ -25920,7 +25981,8 @@
 "themes": [],
 "marks": null,
 "words": null,
-"directive": "Examine"
+"directive": "Examine",
+"caLevel": "static"
 },
 {
 "id": "M2018-GS4-03",
@@ -27351,7 +27413,8 @@
 "themes": [],
 "marks": null,
 "words": null,
-"directive": null
+"directive": null,
+"caLevel": "static"
 },
 {
 "id": "M2019-GS3-05",
@@ -27762,7 +27825,8 @@
 "themes": [],
 "marks": 10,
 "words": 150,
-"directive": "Discuss"
+"directive": "Discuss",
+"caLevel": "static"
 },
 {
 "id": "M2019-GS4-10",
@@ -28296,7 +28360,8 @@
 "themes": [],
 "marks": null,
 "words": null,
-"directive": null
+"directive": null,
+"caLevel": "static"
 },
 {
 "id": "M2019-SOC2-07",
@@ -29879,7 +29944,11 @@
 "themes": [],
 "marks": null,
 "words": null,
-"directive": "Discuss"
+"directive": "Discuss",
+"caLevel": "static-in-news",
+"hook": "Atmanirbhar Bharat call",
+"hookYear": 2020,
+"hookType": "national event"
 },
 {
 "id": "M2020-GS4-12",
@@ -29933,7 +30002,8 @@
 "themes": [],
 "marks": null,
 "words": null,
-"directive": "Critically analyse"
+"directive": "Critically analyse",
+"caLevel": "static"
 },
 {
 "id": "M2020-GS4-15",
@@ -32471,7 +32541,11 @@
 "themes": [],
 "marks": 20,
 "words": 250,
-"directive": null
+"directive": null,
+"caLevel": "static-in-news",
+"hook": "COVID-19 lockdown and reverse migration",
+"hookYear": 2020,
+"hookType": "national event"
 },
 {
 "id": "M2021-SOC2-10",
@@ -34464,7 +34538,8 @@
 "themes": [],
 "marks": 10,
 "words": 150,
-"directive": null
+"directive": null,
+"caLevel": "static"
 },
 {
 "id": "M2022-SOC1-06",
@@ -34908,7 +34983,8 @@
 "themes": [],
 "marks": null,
 "words": null,
-"directive": "Examine"
+"directive": "Examine",
+"caLevel": "static"
 },
 {
 "id": "M2022-SOC2-09",
@@ -36111,7 +36187,8 @@
 "themes": [],
 "marks": null,
 "words": null,
-"directive": null
+"directive": null,
+"caLevel": "static"
 },
 {
 "id": "M2023-GS4-05",
@@ -37508,7 +37585,8 @@
 "themes": [],
 "marks": null,
 "words": null,
-"directive": "Discuss"
+"directive": "Discuss",
+"caLevel": "static"
 },
 {
 "id": "M2024-GS1-05",
@@ -37663,7 +37741,11 @@
 "themes": [],
 "marks": 15,
 "words": 250,
-"directive": null
+"directive": null,
+"caLevel": "static-in-news",
+"hook": "Groundwater depletion assessments",
+"hookYear": 2023,
+"hookType": "report or index"
 },
 {
 "id": "M2024-GS1-14",
@@ -39604,7 +39686,8 @@
 "themes": [],
 "marks": null,
 "words": null,
-"directive": "Analyse"
+"directive": "Analyse",
+"caLevel": "static"
 },
 {
 "id": "M2024-SOC2-22",
@@ -39860,7 +39943,8 @@
 "themes": [],
 "marks": 10,
 "words": 150,
-"directive": "Discuss"
+"directive": "Discuss",
+"caLevel": "static"
 },
 {
 "id": "M2025-GS1-05",
@@ -40028,7 +40112,8 @@
 "themes": [],
 "marks": null,
 "words": null,
-"directive": "Discuss"
+"directive": "Discuss",
+"caLevel": "static"
 },
 {
 "id": "M2025-GS1-15",
@@ -40918,7 +41003,11 @@
 "themes": [],
 "marks": null,
 "words": null,
-"directive": null
+"directive": null,
+"caLevel": "static-in-news",
+"hook": "IMF projection: India fourth largest economy",
+"hookYear": 2025,
+"hookType": "economic data"
 },
 {
 "id": "M2025-GS4-13",
@@ -43018,7 +43107,11 @@
 "themes": [],
 "marks": 15,
 "words": 250,
-"directive": "Discuss"
+"directive": "Discuss",
+"caLevel": "pure-ca",
+"hook": "Agentic AI systems",
+"hookYear": 2025,
+"hookType": "S&T"
 },
 {
 "id": "M2026-GS3-15",
@@ -43275,7 +43368,8 @@
 "themes": [],
 "marks": 10,
 "words": 150,
-"directive": "Discuss"
+"directive": "Discuss",
+"caLevel": "static"
 },
 {
 "id": "M2026-GS4-13",
@@ -44066,7 +44160,8 @@
 "themes": [],
 "marks": null,
 "words": null,
-"directive": "Analyse"
+"directive": "Analyse",
+"caLevel": "static"
 },
 {
 "id": "M2026-SOC2-05",
