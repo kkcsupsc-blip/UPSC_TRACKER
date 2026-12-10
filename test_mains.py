@@ -49,6 +49,17 @@ class MainsCardTest(unittest.TestCase):
         self.assertEqual(result["slips"], [{"asked": "Discuss", "wrote": "Enumerate", "answers": 2}])
 
 
+    def test_ca_overlay_from_the_advanced_evaluator(self):
+        entry, _ = mains.parse_evaluation({"meta": {"max_marks": 15}, "score": {"awarded": 7},
+                                           "ca_overlay": {"score": 3.5, "out_of": 5, "currency": "dated", "outdated": 2,
+                                                          "verdict": "Uses 2021 data; cite the 2025 report."}})
+        self.assertEqual(entry["card"]["ca"], {"score": 3.5, "outOf": 5, "currency": "dated", "outdated": 2,
+                                               "verdict": "Uses 2021 data; cite the 2025 report."})
+        plain, _ = mains.parse_evaluation({"meta": {"max_marks": 15}, "score": {"awarded": 7}})
+        self.assertNotIn("ca", plain["card"] or {})
+        with self.assertRaises(ValueError):
+            mains.parse_evaluation({"meta": {"max_marks": 15}, "score": {"awarded": 7}, "ca_overlay": {"score": 6, "out_of": 5}})
+
     def test_long_band_kept(self):
         band = "Average (pass-level answer, not a scoring one)"
         entry, _ = mains.parse_evaluation({"meta": {"max_marks": 15}, "score": {"awarded": 6, "band": band}})

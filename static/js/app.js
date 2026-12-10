@@ -168,6 +168,13 @@ function activeCard(topic) {
 
 // ── PYQ helpers ─────────────────────────────────────────────────────────────
 const PYQ_CLASS = { high: 'pyq-high', medium: 'pyq-medium', low: 'pyq-low' };
+function caScoreChip(card) {
+  const ca = card && card.ca;
+  if (!ca) return '';
+  const share = ca.score / ca.outOf, cls = share >= 0.7 ? 'good' : share >= 0.4 ? 'warn' : 'bad';
+  return ` <span class="chip ${cls}" style="padding:1px 7px" title="Advanced evaluator: current-affairs integration${ca.currency ? ` (examples ${ca.currency})` : ''}${ca.outdated ? `, ${ca.outdated} outdated` : ''}">CA ${ca.score}/${ca.outOf}</span>`;
+}
+
 function caChip(n, single = false) {
   if (!n) return '';
   return ` <span class="chip pyq-medium" style="padding:1px 7px" title="Current-affairs angle: built on a verified recent development">CA${single ? '' : ' ' + n}</span>`;
@@ -680,7 +687,7 @@ function practiceSection(t) {
   const entries = (t.practiceEntries || []).slice(0, 12).map(e => `<div class="spread small practice-entry">
       <span>${fmtDate(e.date, false)} · ${e.kind === 'prelims'
         ? `Prelims ${e.correct}/${e.attempted} correct, ${e.wrong} wrong (net ${prelimsNet(e.attempted, e.correct, e.wrong)}%)`
-        : `Mains ${e.marks}/${e.maxMarks}${e.card?.band ? ` · ${esc(e.card.band)}` : ''}${e.question ? ` — ${esc(e.question.slice(0, 90))}${e.question.length > 90 ? '…' : ''}` : ''}${e.comment ? `<div class="muted">${esc(e.comment)}</div>` : ''}${rubricChips(e.card, RUBRIC_KEYS_UI)}${e.card?.reportUrl ? `<a href="${esc(e.card.reportUrl)}" target="_blank" rel="noopener">Report ↗</a>` : ''}`}</span>
+        : `Mains ${e.marks}/${e.maxMarks}${e.card?.band ? ` · ${esc(e.card.band)}` : ''}${e.question ? ` — ${esc(e.question.slice(0, 90))}${e.question.length > 90 ? '…' : ''}` : ''}${e.comment ? `<div class="muted">${esc(e.comment)}</div>` : ''}${rubricChips(e.card, RUBRIC_KEYS_UI)}${caScoreChip(e.card)}${e.card?.reportUrl ? `<a href="${esc(e.card.reportUrl)}" target="_blank" rel="noopener">Report ↗</a>` : ''}`}</span>
       <button class="btn btn-sm" data-action="delete-practice" data-id="${esc(t.id)}" data-entry="${esc(e.id)}" aria-label="Delete entry">×</button></div>`).join('');
   return `<div class="card-title" style="margin:14px 0 6px">Practice</div>
     <div class="grid-2" style="gap:10px">${prelims}${mains}</div>
@@ -1092,6 +1099,7 @@ function scoreCard(c, keys, opts = {}) {
     ${c.card.directiveAsked && c.card.directiveWritten ? `<div class="small">Directive: asked <b>${esc(c.card.directiveAsked)}</b>, answer read like <b style="color:${c.card.directiveAsked.toLowerCase().replace(/[^a-z]/g, '') === c.card.directiveWritten.toLowerCase().replace(/[^a-z]/g, '') ? 'var(--success, #2a7f62)' : 'var(--danger, #b83232)'}">${esc(c.card.directiveWritten)}</b></div>` : ''}
     ${c.card.weakest ? `<div class="small">Weakest: <b>${esc((keys.find(k => k.key === c.card.weakest) || {}).label || c.card.weakest)}</b>${c.card.fixes?.[0] ? ` — ${esc(c.card.fixes[0])}` : ''}</div>` : ''}
     ${c.card.gaps?.length ? `<ul class="item-steps">${c.card.gaps.slice(0, 3).map(g => `<li>${esc(g)}</li>`).join('')}</ul>` : c.comment ? `<div class="small muted">${esc(c.comment)}</div>` : ''}
+    ${c.card.ca ? `<div class="small">Current affairs: ${caScoreChip(c.card)}${c.card.ca.verdict ? ` <span class="muted">${esc(c.card.ca.verdict)}</span>` : ''}</div>` : ''}
     ${c.card.reportUrl ? `<a class="small" href="${esc(c.card.reportUrl)}" target="_blank" rel="noopener">Open the report ↗</a>` : ''}
   </div>`;
 }
