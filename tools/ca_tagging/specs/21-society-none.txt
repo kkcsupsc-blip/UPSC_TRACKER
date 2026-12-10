@@ -1,0 +1,147 @@
+# society-social-justice,none: every listed question reviewed; static unless a hook is given
+P2016-032 | static
+P2016-074 | pure-ca | Atal Pension Yojana | 2015 | scheme
+P2016-090 | static
+P2017-003 | pure-ca | Recognition of Prior Learning under PMKVY | 2016 | scheme
+P2017-005 | static
+P2017-009 | pure-ca | Smart India Hackathon 2017 | 2017 | scheme
+P2017-021 | pure-ca | National Nutrition Mission | 2017 | scheme
+P2017-037 | static
+P2017-054 | static
+P2018-037 | static
+P2018-042 | static
+P2019-023 | static
+P2019-080 | static
+P2019-094 | static
+P2020-011 | static
+P2020-012 | static
+P2020-013 | static
+P2020-045 | static-in-news | WTI crude price crash | 2020 | economic data
+P2020-063 | static
+P2020-079 | static
+P2021-048 | static
+P2021-066 | static
+P2021-069 | static
+P2021-081 | static
+P2021-096 | pure-ca | Laureus World Sports Awards | 2020 | international event
+P2021-097 | pure-ca | Tokyo Olympics | 2021 | international event
+P2021-098 | pure-ca | ICC World Test Championship final | 2021 | international event
+P2022-065 | static
+P2023-030 | static
+P2023-048 | static
+P2023-080 | static-in-news | Flag Code amendment for Har Ghar Tiranga | 2022 | law or bill
+P2023-088 | static
+P2023-091 | pure-ca | Khel Ratna renamed after Dhyan Chand | 2021 | national event
+P2023-092 | pure-ca | 44th Chess Olympiad in Chennai | 2022 | international event
+P2024-019 | static
+P2024-020 | static
+P2024-035 | static
+P2024-037 | static
+P2024-079 | static
+P2024-087 | pure-ca | Venezuela's economic crisis | 2023 | economic data
+P2024-089 | static
+P2024-090 | static
+P2025-056 | static
+P2025-069 | pure-ca | PM Surya Ghar Muft Bijli Yojana | 2024 | scheme
+P2025-092 | pure-ca | UN International Years for 2026 | 2024 | international event
+P2025-095 | pure-ca | First Kho Kho World Cup | 2025 | national event
+P2025-096 | pure-ca | 45th Chess Olympiad | 2024 | international event
+P2026-010 | static
+P2026-048 | static
+P2026-049 | static
+P2026-050 | static
+P2026-060 | static
+P2026-067 | static
+P2026-074 | pure-ca | Nobel Prize 2025 | 2025 | international event
+P2026-075 | static
+P2026-078 | pure-ca | Film Boong's BAFTA win | 2026 | national event
+P2026-090 | static
+M2016-GS1-07 | static
+M2016-GS1-08 | static
+M2016-GS1-09 | static
+M2016-GS1-10 | static-in-news | Smart Cities Mission | 2015 | scheme
+M2016-GS1-11 | static
+M2016-GS4-25 | static
+M2016-SOC2-01 | static
+M2016-SOC2-11 | static
+M2017-GS1-09 | static
+M2017-GS1-10 | static
+M2017-GS1-11 | static
+M2017-GS1-19 | static
+M2017-GS4-18 | static
+M2018-GS1-08 | static
+M2018-GS1-09 | static
+M2018-GS1-10 | static
+M2018-GS1-15 | static
+M2018-GS1-16 | static
+M2018-GS1-17 | static
+M2018-GS4-04 | static
+M2018-GS4-09 | static
+M2018-SOC2-07 | static
+M2019-GS1-02 | static
+M2019-GS1-03 | static
+M2019-GS1-04 | static
+M2019-GS1-10 | static
+M2019-GS1-11 | static
+M2019-GS1-12 | static
+M2020-GS1-08 | static
+M2020-GS1-09 | static-in-news | COVID-19 and inequality | 2020 | national event
+M2020-GS1-10 | static
+M2020-GS1-18 | static
+M2020-GS1-19 | static-in-news | Online education during COVID-19 | 2020 | national event
+M2020-GS3-15 | static-in-news | COVID-19 pandemic | 2020 | national event
+M2020-GS4-06 | static
+M2020-GS4-10 | static
+M2021-GS1-03 | static
+M2021-GS1-04 | static-in-news | Growth of the gig economy | 2021 | economic data
+M2021-GS1-10 | static
+M2021-GS1-11 | static
+M2021-GS2-11 | static
+M2021-GS4-14 | static
+M2021-GS4-19 | static
+M2021-GS4-23 | static
+M2021-GS4-32 | static
+M2021-GS4-37 | static
+M2022-GS1-05 | static
+M2022-GS1-06 | static
+M2022-GS1-13 | static
+M2022-GS1-14 | static
+M2022-GS1-15 | static
+M2022-GS3-05 | static
+M2022-GS4-15 | static
+M2022-GS4-26 | static
+M2022-GS4-38 | static
+M2023-GS1-07 | static
+M2023-GS1-08 | static
+M2023-GS1-14 | static
+M2023-GS1-15 | static
+M2023-GS1-16 | static
+M2023-GS1-17 | static
+M2023-GS4-18 | static
+M2023-GS4-22 | static
+M2023-GS4-30 | static
+M2023-GS4-35 | static
+M2024-GS1-06 | static-in-news | Falling fertility rates | 2023 | report or index
+M2024-GS1-07 | static
+M2024-GS1-08 | static
+M2024-GS1-09 | static
+M2024-GS1-17 | static
+M2024-GS1-18 | static
+M2024-GS1-19 | static
+M2024-GS4-23 | static
+M2025-GS1-07 | static
+M2025-GS1-08 | static
+M2025-GS1-09 | static
+M2025-GS1-12 | static
+M2025-GS1-15 | static
+M2025-GS1-17 | static
+M2025-GS4-22 | static
+M2025-GS4-35 | static
+M2026-GS1-07 | static
+M2026-GS1-08 | static
+M2026-GS1-15 | static
+M2026-GS1-16 | static
+M2026-GS1-17 | static
+M2026-GS4-20 | static
+M2026-GS4-27 | static
+M2026-GS4-31 | static

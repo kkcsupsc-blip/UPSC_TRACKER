@@ -1,0 +1,141 @@
+# science-technology: every listed question reviewed; static unless a hook is given
+P2016-005 | static-in-news | LiFi trials | 2015 | S&T
+P2016-033 | pure-ca | Google's Project Loon | 2015 | S&T
+P2016-034 | static-in-news | Rooftop solar net metering | 2015 | scheme
+P2016-044 | pure-ca | INS Astradharini commissioned | 2015 | S&T
+P2016-045 | pure-ca | NASA GL-10 drone | 2015 | S&T
+P2016-057 | static
+P2016-076 | static
+P2016-087 | static-in-news | Mangalyaan | 2014 | S&T
+P2016-095 | pure-ca | Film on Ramanujan | 2015 | national event
+P2017-020 | static
+P2017-029 | static-in-news | Zika outbreak | 2016 | international event
+P2017-034 | static
+P2017-039 | static-in-news | Gravitational wave detection | 2016 | S&T
+P2017-067 | static
+P2017-071 | static
+P2017-080 | static-in-news | Space-based gravitational wave antenna | 2016 | S&T
+P2018-015 | static
+P2018-031 | static-in-news | India ratifies IAEA Additional Protocol | 2014 | summit or treaty
+P2018-040 | pure-ca | THAAD deployment in South Korea | 2017 | international event
+P2018-050 | static
+P2018-055 | static-in-news | IRNSS (NavIC) | 2016 | S&T
+P2018-056 | static
+P2018-057 | static-in-news | Belle II and other science terms | 2017 | S&T
+P2018-059 | static
+P2018-060 | static-in-news | Solar capacity growth | 2017 | economic data
+P2018-086 | static
+P2018-090 | static
+P2019-019 | static
+P2019-032 | static
+P2019-043 | pure-ca | H-CNG pilot for buses | 2018 | S&T
+P2019-071 | static
+P2019-085 | static
+P2019-087 | static-in-news | Recent science developments | 2018 | S&T
+P2019-088 | static
+P2019-089 | static
+P2019-090 | static
+P2019-091 | static-in-news | Black hole merger observed | 2017 | S&T
+P2019-092 | static
+P2019-093 | static-in-news | CRISPR-Cas9 | 2018 | S&T
+P2020-031 | static-in-news | Mitochondrial replacement babies | 2019 | S&T
+P2020-032 | static
+P2020-033 | static
+P2020-034 | static
+P2020-035 | static
+P2020-036 | static
+P2020-037 | static
+P2020-038 | static
+P2020-039 | static
+P2020-047 | static
+P2020-071 | static-in-news | National Policy on Biofuels | 2018 | scheme
+P2021-063 | static-in-news | COVID-19 vaccines | 2020 | S&T
+P2021-064 | static
+P2021-065 | static
+P2021-067 | static
+P2021-068 | static
+P2021-070 | static
+P2021-071 | static-in-news | ACE2 and SARS-CoV-2 | 2020 | S&T
+P2021-074 | static
+P2022-027 | static-in-news | India Stack apps | 2021 | scheme
+P2022-029 | pure-ca | China's fractional orbital bombardment test | 2021 | international event
+P2022-030 | static-in-news | Quantum computing | 2021 | S&T
+P2022-031 | static
+P2022-032 | static
+P2022-033 | static-in-news | COVID-19 vaccines | 2021 | S&T
+P2022-034 | static
+P2022-074 | static
+P2022-086 | static
+P2022-087 | static
+P2022-088 | static
+P2023-017 | static
+P2023-050 | static
+P2023-051 | static
+P2023-053 | static
+P2023-054 | static
+P2023-055 | static
+P2023-057 | static-in-news | National Green Hydrogen Mission | 2023 | scheme
+P2023-064 | static-in-news | Wolbachia dengue control | 2022 | S&T
+P2023-066 | static
+P2023-095 | static
+P2024-027 | static
+P2024-028 | static
+P2024-029 | static
+P2024-030 | static
+P2024-031 | static
+P2024-032 | static
+P2024-033 | static
+P2024-034 | static-in-news | Push for pumped storage | 2023 | national event
+P2024-041 | static
+P2025-040 | static
+P2025-041 | static
+P2025-042 | static
+P2025-044 | static
+P2025-045 | static
+P2025-046 | pure-ca | Microsoft's Majorana 1 chip | 2025 | S&T
+P2025-047 | static
+P2025-048 | static
+P2025-079 | static
+P2025-081 | pure-ca | Axiom-4, SpaDeX and Gaganyaan | 2025 | S&T
+P2025-082 | static
+P2025-090 | static
+P2025-091 | pure-ca | AI Action Summit, Paris | 2025 | summit or treaty
+P2026-041 | static
+P2026-042 | static
+P2026-043 | static-in-news | Private players in India's space sector | 2025 | national event
+P2026-044 | static-in-news | Drone swarms in recent conflicts | 2025 | national event
+P2026-045 | pure-ca | Genome India Project data release | 2025 | S&T
+P2026-046 | pure-ca | National Quantum Mission | 2023 | scheme
+P2026-047 | pure-ca | Deep Ocean Mission | 2021 | scheme
+P2026-057 | pure-ca | Mission Sudarshan Chakra | 2025 | scheme
+P2026-061 | pure-ca | AI Impact Summit, New Delhi | 2026 | summit or treaty
+P2026-072 | pure-ca | DHRUV64 chip | 2025 | S&T
+P2026-076 | pure-ca | Semiconductor plant approvals | 2025 | national event
+P2026-077 | pure-ca | India's new high-resolution weather model | 2025 | S&T
+M2016-GS3-11 | static
+M2017-GS3-04 | static
+M2017-GS3-09 | static
+M2018-GS1-04 | static-in-news | NavIC | 2018 | S&T
+M2018-GS3-05 | static
+M2018-GS3-15 | static
+M2019-GS3-05 | pure-ca | India's space station plan | 2019 | S&T
+M2019-GS3-14 | static
+M2019-GS3-15 | static
+M2020-GS3-05 | static
+M2020-GS3-16 | static-in-news | Technology during COVID-19 | 2020 | S&T
+M2021-GS3-05 | pure-ca | S-400 deliveries | 2021 | S&T
+M2021-GS3-08 | static
+M2022-GS3-11 | pure-ca | James Webb Space Telescope launch | 2021 | S&T
+M2023-GS3-04 | static-in-news | Generative AI boom | 2023 | S&T
+M2023-GS3-05 | static
+M2023-GS3-14 | static
+M2023-GS3-15 | pure-ca | Chandrayaan-3 | 2023 | S&T
+M2024-GS3-05 | static
+M2024-GS3-15 | static
+M2024-GS3-16 | static-in-news | NASA DART mission | 2022 | S&T
+M2025-GS3-05 | static
+M2025-GS3-06 | static
+M2025-GS3-14 | static
+M2026-GS3-04 | static
+M2026-GS3-05 | pure-ca | PFBR core loading | 2024 | S&T
+M2026-GS3-13 | pure-ca | Mission Drishti satellite | 2025 | S&T

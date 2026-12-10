@@ -16,3 +16,9 @@ The CA Trends page (`/api/pyq/ca`) and the review question plan read these tags.
 the page shows how many are done.
 
 `specs/00-sample.txt` is the 50-question sample that was checked before the full run.
+
+Status: every Prelims and Mains question except the 73 Essay topics is tagged
+(2,321 questions, specs 00 to 21). Essay topics are left untagged on purpose,
+because an essay prompt is never a current-affairs question in itself.
+Hooks were tagged from the question text and general knowledge, so treat the
+hook year as approximate (within a year) when you read the lag chart.

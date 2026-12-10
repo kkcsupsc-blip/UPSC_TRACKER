@@ -1,0 +1,161 @@
+# environment: every listed question reviewed; static unless a hook is given
+P2016-006 | static-in-news | INDCs before COP21 | 2015 | summit or treaty
+P2016-021 | static
+P2016-022 | static
+P2016-029 | static
+P2016-042 | static
+P2016-043 | pure-ca | New wild banana species found in the Andamans | 2015 | species or place
+P2016-050 | static
+P2016-051 | static-in-news | Red sanders smuggling | 2015 | species or place
+P2016-052 | static
+P2016-053 | static
+P2016-055 | static
+P2016-066 | static-in-news | Western Ghats eco-sensitive area notification | 2015 | report or index
+P2016-078 | pure-ca | International Solar Alliance launched at COP21 | 2015 | summit or treaty
+P2016-083 | static
+P2016-086 | pure-ca | First state butterfly declared | 2015 | species or place
+P2016-093 | pure-ca | Paris Agreement | 2015 | summit or treaty
+P2016-094 | static-in-news | SDGs adopted | 2015 | summit or treaty
+P2017-004 | static
+P2017-006 | static
+P2017-012 | static
+P2017-019 | static
+P2017-023 | static
+P2017-045 | static
+P2017-052 | static
+P2017-058 | static
+P2017-060 | static
+P2017-066 | static
+P2017-073 | static-in-news | M-STrIPES tiger monitoring | 2016 | S&T
+P2017-084 | static
+P2017-088 | static-in-news | Gir lion translocation to Kuno | 2016 | national event
+P2018-002 | static
+P2018-004 | static
+P2018-033 | static
+P2018-054 | static
+P2018-058 | static
+P2018-074 | static
+P2018-078 | static-in-news | Prosopis juliflora removal drive | 2017 | species or place
+P2018-085 | static
+P2019-018 | static
+P2019-022 | static
+P2019-025 | static
+P2019-026 | static
+P2019-027 | static
+P2019-028 | static
+P2019-029 | static
+P2019-030 | static-in-news | Microbead bans | 2018 | law or bill
+P2019-031 | pure-ca | Himalayan nettle | 2018 | species or place
+P2019-034 | static
+P2019-035 | static
+P2019-039 | static-in-news | Review of hazardous pesticides | 2018 | law or bill
+P2019-040 | static
+P2019-041 | static
+P2019-054 | pure-ca | Draft Indian Forest Act amendment | 2019 | law or bill
+P2019-056 | static
+P2019-057 | static
+P2019-065 | static-in-news | Compensatory Afforestation Fund Act | 2016 | law or bill
+P2019-074 | static
+P2020-040 | static
+P2020-061 | static
+P2020-062 | static
+P2020-065 | static
+P2020-066 | static
+P2020-068 | static
+P2020-077 | static
+P2020-082 | static
+P2021-016 | static
+P2021-017 | static
+P2021-018 | static
+P2021-019 | static
+P2021-020 | static
+P2021-021 | static
+P2021-022 | static
+P2021-023 | static
+P2021-024 | static
+P2021-025 | static
+P2021-026 | static
+P2021-027 | static
+P2021-028 | static
+P2021-029 | static
+P2021-061 | static
+P2021-072 | static
+P2021-073 | static
+P2022-019 | static
+P2022-026 | static-in-news | New Ramsar sites | 2021 | species or place
+P2022-035 | static
+P2022-036 | pure-ca | Revised WHO Air Quality Guidelines | 2021 | report or index
+P2022-037 | static-in-news | Gucchi mushroom GI tag | 2021 | species or place
+P2022-038 | static
+P2022-039 | static
+P2022-040 | static
+P2022-041 | static-in-news | Miyawaki urban forests | 2020 | national event
+P2022-066 | static
+P2022-068 | static
+P2022-079 | static
+P2022-080 | static
+P2022-089 | static
+P2023-012 | static
+P2023-013 | static
+P2023-014 | static
+P2023-015 | static
+P2023-016 | static
+P2023-018 | static
+P2023-019 | static
+P2023-036 | static
+P2023-056 | static
+P2023-063 | static
+P2023-065 | static
+P2023-075 | static
+P2024-017 | static
+P2024-018 | static
+P2024-021 | static
+P2024-024 | static
+P2024-025 | static
+P2024-026 | static
+P2024-080 | static
+P2024-086 | pure-ca | EU Net-Zero Industry Act | 2024 | law or bill
+P2025-030 | static
+P2025-031 | pure-ca | COP28 outcomes | 2023 | summit or treaty
+P2025-033 | static-in-news | Article 6 carbon market rules | 2024 | summit or treaty
+P2025-034 | pure-ca | ADB Nature Solutions Finance Hub | 2024 | international event
+P2025-035 | static-in-news | Direct air capture plants | 2024 | S&T
+P2025-036 | static
+P2025-037 | static
+P2025-038 | static
+P2025-039 | static
+P2025-043 | static
+P2025-049 | static
+P2025-083 | static-in-news | Cloud seeding for Delhi's air | 2023 | national event
+P2025-088 | pure-ca | EU Nature Restoration Law | 2024 | law or bill
+P2026-022 | static
+P2026-023 | static
+P2026-027 | static-in-news | Amur falcons at Doyang Lake | 2025 | species or place
+P2026-032 | pure-ca | Madhav National Park declared a tiger reserve | 2025 | species or place
+P2026-036 | static
+P2026-040 | pure-ca | First Plan Vivo certified REDD+ project | 2024 | report or index
+M2016-GS3-12 | static
+M2017-GS3-10 | static
+M2018-GS3-06 | static
+M2018-GS3-07 | static
+M2018-GS3-17 | static
+M2019-GS3-06 | static
+M2019-GS3-16 | static
+M2020-GS3-07 | pure-ca | Draft EIA Notification 2020 | 2020 | law or bill
+M2020-GS3-17 | pure-ca | National Clean Air Programme | 2019 | scheme
+M2021-GS3-06 | pure-ca | Green Grids Initiative at COP26 | 2021 | summit or treaty
+M2021-GS3-07 | pure-ca | WHO revised Air Quality Guidelines | 2021 | report or index
+M2021-GS3-09 | pure-ca | COP26 outcomes | 2021 | summit or treaty
+M2022-GS3-06 | static
+M2022-GS3-12 | static
+M2023-GS3-07 | static
+M2023-GS3-16 | static
+M2023-GS3-17 | static-in-news | IPCC Sixth Assessment Report | 2021 | report or index
+M2024-GS3-07 | static
+M2024-GS3-08 | static
+M2025-GS1-16 | static
+M2025-GS3-07 | static
+M2025-GS3-15 | static
+M2025-GS3-16 | static-in-news | India's updated NDC | 2022 | summit or treaty
+M2026-GS3-07 | pure-ca | Kunming-Montreal biodiversity framework | 2022 | summit or treaty
+M2026-GS3-15 | static
