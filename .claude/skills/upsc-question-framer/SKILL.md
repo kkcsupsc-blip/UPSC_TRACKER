@@ -81,6 +81,22 @@ Rules the Commission follows, and you must too:
 - `crossTopic: true` items must genuinely need both topics ("Examine X in the light of Y").
 - For every question, write the **answer outline** an evaluator would use: the demand of the directive, a one-line `structure` (the answer's shape: e.g. "two headings, equal words", "table of 4 rows", "for / against / verdict"), an intro line, 4–6 body dimensions led by the plan's `lens` (constitutional, social, economic, political, ethical, governance, environmental, as relevant), 2–3 examples/data/judgments/reports, a way forward, and a conclusion line.
 
+## Current-affairs questions (`questionPlan.ca`)
+
+The plan says how much of the paper carries a current-affairs angle, and where:
+- `questionPlan.ca` has `phase` (locked / early / build / exam-year / mains-sprint), `label`, the target shares and the counts. When `phase` is "locked", write no CA questions.
+- Prelims: a `perTopic` / `olderTopics` entry with `caCount: n` must have exactly n of its MCQs built on a recent development (keep the format in its `formatSlots`). Mark those MCQs `"ca": true` in paper.json.
+- Mains: an item with `caIntegrated: true` must open from, or demand, a recent development, whatever its `frame`. Mark it `"ca": true`.
+- Topics with a higher `caWeight` (from the PYQ tagging: how often UPSC hung this topic on news) already got the CA slots first.
+
+How to build a CA question:
+1. **Look in kishore's own CA notes first.** Topics with `caLinks` > 0 have linked notes in the tracker; use those developments before anything else.
+2. **Then search the web** for a development from the last 12–18 months on the topic (a scheme, report or index, judgment, law or bill, summit or treaty, S&T news, a species or place, economic data). Prefer official sources: PIB, the ministry, RBI, the court's judgment, the UN body's own page.
+3. **Two anchors:** every CA question pairs a static anchor (the provision, concept or mechanism from the topic's scope) with the CA anchor (the development). The question should still be answerable from the static anchor plus the news, the way UPSC does it: "static in news".
+4. **Prelims CA levels:** most CA MCQs should be `static-in-news` (a static fact triggered by news). At most a third may be `pure-ca` (a fact you can only know from the news). Look at the topic's tagged PYQs (`caLevel`, `hook`, `hookType`) for the angle UPSC takes.
+5. **Answer key:** give the CA anchor's source and date in `source` (e.g. "PIB, 14 Mar 2027") and add a `caAnchor` line to the explanation or outline: what happened, when, and why it matters to the static topic.
+6. **Never use a fact you could not verify.** If you cannot confirm a development and its date from a reliable source, write a static question in that slot instead and say so in `notes`.
+
 ## Output: paper.json
 
 Write one JSON file with exactly this shape, then render it:
@@ -127,6 +143,7 @@ When nothing was learned or revised in the window, the plan lists real PYQs on t
 ## Before you deliver: check
 
 - Counts match the plan: total MCQs, per topic, cross-topic, Mains count and marks.
+- CA counts match `questionPlan.ca`: each `caCount` and `caIntegrated` slot has a `"ca": true` question with a dated, sourced CA anchor in the answer key.
 - Every MCQ's `format` matches its slot in `formatSlots`, the paper's format counts match `formatMix`, and `negativeStems` MCQs use a NOT/incorrect stem. The renderer refuses a paper where one format is over 40%, except a warm-up paper (below).
 - Every Mains question uses its plan `directive` (or none, for `no-directive`), its `frame`, and an outline whose `structure` fits the directive's shape.
 - Every MCQ has exactly one correct option, and you re-derived each answer.

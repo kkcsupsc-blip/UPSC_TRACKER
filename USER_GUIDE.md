@@ -23,6 +23,8 @@ A quick list of everything that changed recently, with where to read more.
 | **Layer reviews and subject tests** | A week after you finish a layer of a subject (for example Polity's Judiciary topics), Today shows a 45-minute layer review. A week after a whole subject, a 2-hour subject test | §8.8 |
 | **Maintenance spread out** | The long gaps after R30 are nudged a little per topic, so a subject learned in a few weeks no longer comes back as one big wave every 90 days | §8.4 |
 | **R15 and current affairs** | Until the current-affairs lane opens, R15 no longer asks for a news example. The first maintenance revision after it opens asks you to add one instead | §8.1 |
+| **CA Trends page** | Every Prelims and Mains question from 2016 to 2026 is tagged as static, static-in-news or pure current affairs, with the news it hung on. The page shows the CA share by year, subject and type of news, how old the news was, and which topics UPSC ties to news most | §12.4 |
+| **CA questions in review papers** | Once current affairs opens, a share of each review paper carries a news angle (10–15% at first, rising to UPSC's own share in 2028). Topics UPSC often ties to news get those questions first | §12.5 |
 | **Safer backup** | Every change goes to the `data` branch on GitHub. A failed backup retries by itself, and the app won't overwrite your backup with an old copy | §2.3 |
 
 ---
@@ -427,6 +429,7 @@ Your Sunday test is a **question paper built from what you actually did**. The *
 - **Where the papers come from:** a scheduled task in Claude runs at **2:59 AM IST every Saturday and Sunday**. It reads your progress from the backup, checks whether a review falls that day (if not, it does nothing), and makes two PDFs: the **question paper** (with an answer grid) and a separate **answer key** with explanations, traps, "Fix in notes" lines and Mains answer outlines. Both go to your Google Drive in **UPSC Reviews / <date> <name>** (for example *UPSC Reviews / 2026-12-13 Weekly review*). The **Reviews** page lists the links as soon as they are ready, so open them from there when you wake up. Most Saturdays have no paper; Saturday papers appear only on monthly and quarterly weekends.
 - **Weeks with nothing new still get a paper.** If you learned or revised nothing in the window, the paper becomes a **maintenance paper** on topics you learned earlier. If you haven't learned any topic yet (the first few papers, such as 13 Dec 2026), it is a **warm-up paper**: real UPSC PYQs on the next three topics in each stream, reprinted as UPSC asked them, so you see what to look for before you study those topics. Warm-up papers keep the PYQs' own formats, so they are mostly single-answer questions.
 - **After the paper:** check with the key, then fill in **Log your results per topic** at the bottom of the review on the Reviews page (Prelims attempted, correct and wrong, and Mains marks, per topic). A topic whose revision is due within 3 days gets it **counted as that revision**, so it leaves your Today list. Every other topic gets the result as practice (its grip moves, its dates don't). Then log the wrong answers and cross-topic mistakes in Tests & Errors (each becomes a repair), and use the start of your reserved block to fix your OneNote pages. The answer key's "Fix in notes" lines tell you what to add.
+- **Current affairs in the paper:** once current affairs opens, a share of each paper carries a news angle, rising from 10–15% in 2027 to UPSC's own share in 2028 (§12.5).
 - **Evaluating your Mains answers:** send each Mains question and your answer to the Mains evaluator and import the result (§10.5).
 - Reviews run from the start date until the Hard Lock. After that, full mocks and note sweeps take over.
 
@@ -552,6 +555,40 @@ The Dashboard chip and the Current Affairs page show which stage you are in and 
 Every revision item on **Today** shows 📰 *n* when its topic has news links. Open the topic to see them — at R15 and the maintenance revisions, use them to update your notes. That way each topic has its current affairs ready when you revise it.
 
 Example — link: the UPSC Key article on the Supreme Court's timeline for governors' assent; topics: *Governor*, *Centre-State Relations - Legislative*; note: *deemed timelines for assent*.
+
+### 12.4 The CA Trends page
+
+Every Prelims and Mains question from 2016 to 2026 (except Essay topics) carries a **CA level**:
+- **static**: answerable from books alone;
+- **static in news**: a static fact or concept that UPSC picked because it was in the news (a body after a judgment, a treaty after a summit);
+- **pure CA**: a fact you could only know from the news (a new scheme's features, a summit's host).
+
+Questions with a news link also carry the **hook** (the news), its **year** and its **type** (scheme, report or index, judgment, law or bill, summit or treaty, S&T, species or place, economic data, international or national event).
+
+The page shows:
+- the **CA share by year**, for Prelims and Mains, split by level;
+- a **subject × year grid**;
+- the **types of news** UPSC uses;
+- the **lag**: how old the news usually is on exam day (mostly about a year, rarely more than 2);
+- a **topic table** with each topic's CA weight next to how many CA links you have saved on it. A high-weight topic with no links is a gap to fill.
+
+Overall, about **25% of Prelims** questions and **11% of Mains** questions are tied to news. In Prelims, most of those are static in news. The tags were made from the question text, so treat a hook year as approximate.
+
+### 12.5 Current affairs in review papers
+
+Review papers mix in questions with a news angle on this schedule:
+
+| Phase | When | Prelims | Mains | Which topics |
+| --- | --- | --- | --- | --- |
+| Locked | before current affairs opens | none | none | — |
+| Early | from the opening to 30 Jun 2027 | 10% | 15% | topics at R30 or later |
+| Build | Jul–Dec 2027 | 20% | 30% | topics from R7 on |
+| Exam year | Jan 2028 to Prelims | UPSC's own share over the last three papers (about 27% now) | 40% | topics from R7 on |
+| Mains sprint | after Prelims | — | 50% | topics from R7 on |
+
+- Topics UPSC often ties to news (high **CA weight**) get these questions first.
+- On the Reviews page, the question plan says which phase you are in. A **CA** chip marks the topics and Mains questions that carry the news angle.
+- The question framer builds each one from your own CA links first, then from a web search of official sources. The answer key gives the news item's source and date. If it can't verify a development, it writes a static question instead.
 
 ---
 

@@ -168,6 +168,11 @@ function activeCard(topic) {
 
 // ── PYQ helpers ─────────────────────────────────────────────────────────────
 const PYQ_CLASS = { high: 'pyq-high', medium: 'pyq-medium', low: 'pyq-low' };
+function caChip(n, single = false) {
+  if (!n) return '';
+  return ` <span class="chip pyq-medium" style="padding:1px 7px" title="Current-affairs angle: built on a verified recent development">CA${single ? '' : ' ' + n}</span>`;
+}
+
 function pyqChip(weight, total, title = 'How often UPSC asked this topic, 2016–2026') {
   if (!weight) return '';
   return ` <span class="chip ${PYQ_CLASS[weight]}" style="padding:1px 8px" title="${esc(title)}">PYQ ${esc(weight)}${total !== undefined ? ` · ${total}` : ''}</span>`;
@@ -870,14 +875,16 @@ RENDER.reviews = async () => {
   const topics = `<div class="card"><div class="card-title" style="margin-bottom:8px">Topics touched</div><div class="table-wrap"><table><thead><tr><th>Topic</th><th>What you did</th><th>Next stage</th><th>Prelims</th><th>Mains</th><th></th></tr></thead>
     <tbody>${s.topics.map(row).join('') || '<tr><td colspan="6" class="muted">Nothing logged in this window yet.</td></tr>'}</tbody></table></div></div>`;
   const pre = q.prelims, mains = q.mains;
-  const plan = `<div class="card"><div class="card-title" style="margin-bottom:8px">Question plan</div>
+  const ca = q.ca;
+  const caLine = ca ? `<div class="muted small" style="margin:-4px 0 8px">◐ ${esc(ca.label)}${ca.prelimsCount || ca.mainsCount ? `: ${ca.prelimsCount} of ${pre ? pre.total : 0} MCQs and ${ca.mainsCount} of ${mains ? mains.total : 0} Mains questions carry a current-affairs angle` : ''}</div>` : '';
+  const plan = `<div class="card"><div class="card-title" style="margin-bottom:8px">Question plan</div>${caLine}
     ${pre ? `<div class="spread small"><span><b>${pre.total}</b> Prelims MCQs</span><span class="muted">${pre.crossTopic.count ? `${pre.crossTopic.count} cross-topic` : ''}</span></div>
-      <ul class="item-steps">${pre.perTopic.map(x => `<li>${esc(x.topicName)}: ${x.count} <span class="muted">(${(x.formatSlots || x.formats).map(f => f.replace(/-/g, ' ')).join(', ')})</span>${x.pyqWeight === 'high' ? pyqChip('high') : ''}</li>`).join('')}
+      <ul class="item-steps">${pre.perTopic.map(x => `<li>${esc(x.topicName)}: ${x.count} <span class="muted">(${(x.formatSlots || x.formats).map(f => f.replace(/-/g, ' ')).join(', ')})</span>${x.pyqWeight === 'high' ? pyqChip('high') : ''}${caChip(x.caCount)}</li>`).join('')}
       ${pre.olderTopics.length ? `<li>Earlier topics: ${pre.olderTopics.reduce((n, x) => n + x.count, 0)} across ${pre.olderTopics.length}</li>` : ''}
       ${pre.crossTopic.pairs.map(x => `<li>Link: ${x.names.map(esc).join(' ↔ ')}</li>`).join('')}</ul>
       ${pre.formatMix ? `<div class="muted small" style="margin-top:4px">Formats: ${Object.entries(pre.formatMix).map(([f, n]) => `${esc(f.replace(/-/g, ' '))} ${n}`).join(' · ')}${pre.negativeStems ? ` · ${pre.negativeStems} NOT-stem` : ''}</div>` : ''}` : ''}
     ${mains ? `<div class="spread small" style="margin-top:8px"><span><b>${mains.total}</b> Mains questions</span><span class="muted">${mains.totalMarks} marks</span></div>
-      <ul class="item-steps">${mains.items.map(x => `<li>${x.marks} marks · ${x.topicNames.map(esc).join(' ↔ ')}${x.directiveGroup ? ` <span class="muted">(${esc(x.directive || 'no directive')} · ${esc(x.directiveGroup)} · ${esc((x.frame || '').replace(/-/g, ' '))} · ${esc((x.lens || '').replace(/-/g, ' '))})</span>` : ''}</li>`).join('')}</ul>` : ''}
+      <ul class="item-steps">${mains.items.map(x => `<li>${x.marks} marks · ${x.topicNames.map(esc).join(' ↔ ')}${x.directiveGroup ? ` <span class="muted">(${esc(x.directive || 'no directive')} · ${esc(x.directiveGroup)} · ${esc((x.frame || '').replace(/-/g, ' '))} · ${esc((x.lens || '').replace(/-/g, ' '))})</span>` : ''}${x.caIntegrated ? caChip(1, true) : ''}</li>`).join('')}</ul>` : ''}
     ${!pre && !mains ? '<div class="muted small">No questions yet: nothing learned in this window.</div>' : ''}
     <div class="kpis" style="margin-top:10px">
       <div class="kpi"><span class="big">${fmtMins(t.sitMinutes)}</span><span class="muted small">sit the paper</span></div>

@@ -300,3 +300,12 @@ def ca_weight(topic_id):
         return None
     ca = sum(1 for q in pool if _is_ca(q))
     return "high" if ca >= 3 and ca / len(pool) >= 0.4 else "medium" if ca >= 1 else "low"
+
+
+def recent_ca_share(exam, years=3):
+    """Average CA share (static-in-news + pure-ca, in %) over the last `years` exam years that have tags."""
+    rows = [r for r in ca_trend([]).get("byYear", {}).get(exam, []) if r.get("tagged")]
+    rows = rows[-years:]
+    if not rows:
+        return None
+    return round(sum(r["share"] for r in rows) / len(rows), 1)
