@@ -19,6 +19,10 @@ A quick list of everything that changed recently, with where to read more.
 | **Topic links and the eagle view** | Each topic lists related topics, mostly from other subjects (about 2,100 links). The **Topic Links** page shows how whole subjects connect | §10.6 |
 | **Mains evaluator and score cards** | Send a question and your answer to the Mains evaluator in Claude, then import only the small **…-tracker.json** it gives you. Each answer becomes a score card on its topic, with streak, trends, rubric and a **directive check** that tracks your directive slips | §10.5 |
 | **Cheat Sheets page** | Directive words, answer structures, the GS4 case-study skeleton and every Prelims MCQ format, on one page | §10.7 |
+| **Review papers count as revisions** | On the Reviews page, enter each topic's score from the answer key. A topic whose revision is due within 3 days gets it counted, so you don't revise it twice | §10.3 |
+| **Layer reviews and subject tests** | A week after you finish a layer of a subject (for example Polity's Judiciary topics), Today shows a 45-minute layer review. A week after a whole subject, a 2-hour subject test | §8.8 |
+| **Maintenance spread out** | The long gaps after R30 are nudged a little per topic, so a subject learned in a few weeks no longer comes back as one big wave every 90 days | §8.4 |
+| **R15 and current affairs** | Until the current-affairs lane opens, R15 no longer asks for a news example. The first maintenance revision after it opens asks you to add one instead | §8.1 |
 | **Safer backup** | Every change goes to the `data` branch on GitHub. A failed backup retries by itself, and the app won't overwrite your backup with an old copy | §2.3 |
 
 ---
@@ -246,9 +250,9 @@ Today shows these steps on the learning item.
 | **R1** | Day 1 | Collapse your OneNote page to its headings and recall what's under each; expand and check. Solve the topic's PYQs (5–10 Prelims; read the Mains ones and note each directive — *discuss, critically examine, analyse*). Anything a PYQ asked that your notes don't have — add it from the book | Prelims: attempted · correct · wrong |
 | **R3** | Day 3 | Recall only the points you missed in R1 | Nothing needed (just Save) |
 | **R7** | Day 7 | **Timed Mains answer** to a Mains PYQ, without looking — 150 words in 7 min or 250 in 11. Mark it and note what was missing. Then the **Mains check** (§8.3). Prelims-only topics: 15 mixed MCQs | Mains: question · marks / out of · your analysis |
-| **R15** | Day 15 | Explain the topic aloud in 2 minutes as if teaching. Add one current-affairs example to your notes (from the topic's news links). Sociology II: link it to a Paper I thinker | Nothing needed |
+| **R15** | Day 15 | Explain the topic aloud in 2 minutes as if teaching. Once current affairs is open: add one current-affairs example to your notes (from the topic's news links). Sociology II: link it to a Paper I thinker | Nothing needed |
 | **R30** | Day 30 | Cold recall from the headings; 10 PYQs/MCQs. Mains topics: a second timed answer on a different PYQ (and the Mains check again if it wasn't complete) | Prelims and/or Mains |
-| **M1, M2, …** | ~Day 60, Day 120, then about every 90 days | Alternating: recall + 10 PYQs/MCQs one time, a timed answer the next | Prelims or Mains |
+| **M1, M2, …** | ~Day 60, Day 120, then about every 90 days | Alternating: recall + 10 PYQs/MCQs one time (Mains-only topics: recall + a 5-minute answer outline), a timed answer the next. If R15 came before current affairs opened, the first M stage after it opens adds a **CA back-fill** step | Prelims or Mains |
 
 The minutes are timed from when you press **Do it**. The plan's estimate comes from your **actual** learning time for that topic (a 2-hour Polity topic: R1 ≈ 20 min; an 8-hour Sociology topic: R1 ≈ 45 min).
 
@@ -309,6 +313,8 @@ On R7 (and later answer stages until it is complete), after writing your answer,
 
 If you record both prelims and Mains at one revision, both count. Many wrong answers with an otherwise fine result add a task: review each wrong question and add the trap to your notes.
 
+**Long gaps are spread a little.** The gaps after R30 and after each M stage are nudged by a fixed amount for each topic, up to 15% either way (a 90-day gap becomes 77 to 103 days). Topics of one subject that you learned within a few weeks then come back spread over the month, not all in one week. The nudge never changes the short R1 to R15 gaps.
+
 Lateness rules:
 
 - More than **3 days late:** the gap is not extended, even with a high score.
@@ -325,8 +331,8 @@ Polity · *Preamble of the Constitution*, learned Monday 7 Dec 2026:
 | 11 Dec | R3 | nothing (recalled the misses) | normal (4 days) | R7 on 15 Dec |
 | 15 Dec | R7 | Mains 4.5 / 10 = 45% (good), analysis: "missed Kesavananda" | normal (8 days) | R15 on 23 Dec |
 | 23 Dec | R15 | nothing (explained aloud) | normal (15 days) | R30 on 7 Jan |
-| 7 Jan | R30 | Prelims 10 / 6 correct / 3 wrong → net 50% (good) · Mains 6 / 10 = 60% (strong) | normal (30 days) | M1 on 6 Feb |
-| 6 Feb | M1 | Prelims 12 / 11 correct / 1 wrong → net 88.9% (strong) | extended (60 × 1.5 = 90 days) | M2 on 7 May |
+| 7 Jan | R30 | Prelims 10 / 6 correct / 3 wrong → net 50% (good) · Mains 6 / 10 = 60% (strong) | normal (about 30 days, nudged per topic) | M1 around 6 Feb |
+| 6 Feb | M1 | Prelims 12 / 11 correct / 1 wrong → net 88.9% (strong) | extended (60 × 1.5 = about 90 days, nudged per topic) | M2 around 7 May |
 
 Weekend of 19 Dec you also did 15 Preamble PYQs from a test book and logged them with **+ Practice** (11 correct, 3 wrong): your grip updates, the dates above don't move.
 
@@ -345,6 +351,20 @@ Open the topic → **Undo last retrieval**. It also removes the time and any rep
 | Jul – Sep 2027 | ~8 | 2 | ~10 |
 | Oct – Dec 2027 | ~7 | 2 | ~9 |
 | Jan – Mar 2028 | ~5–6 | 2 | ~7–8 |
+
+### 8.8 Layer reviews and subject tests
+
+Topics are revised one by one, so the tracker also brings each block of a subject together once:
+
+| When | What | Time |
+| --- | --- | --- |
+| A week after the last topic of a **layer** is learned (a layer is a block in the subject's micro-partition, for example Polity's *Judiciary*) | **Layer review:** a one-page map of the layer from memory, 15 mixed MCQs/PYQs across its topics, one cross-topic answer, then fix your notes | 45 min |
+| A week after the **whole subject** is learned | **Subject test:** 50 MCQs + 5 timed answers across the layers, and a one-page subject map | 2 h |
+
+- Both show on **Today** with a **Done** button. Record your score if you like; a weak result (below the "good" band) adds a fix-it task for that layer or subject.
+- They use the spare Sunday buffer or the revision lane first. Otherwise they take learning time, but only once no more urgent revision (R1, R3, R7, repairs) is waiting.
+- A subject's last layer gets no separate layer review, because the subject test covers it. Mains-only subjects (Sociology) get answers and outlines instead of MCQs.
+- Done one by mistake? Delete it from that day on the Calendar (it also removes its time and any task it created).
 
 ---
 
@@ -406,7 +426,7 @@ Your Sunday test is a **question paper built from what you actually did**. The *
 - **Weak topics** (low practice bands, open repairs, a recent reset) get double the questions. Topics UPSC asks often (PYQ weight **high**) get 1.5×, rarely asked ones 0.75×, and the questions copy the angles and formats of real PYQs (see §10.4).
 - **Where the papers come from:** a scheduled task in Claude runs at **2:59 AM IST every Saturday and Sunday**. It reads your progress from the backup, checks whether a review falls that day (if not, it does nothing), and makes two PDFs: the **question paper** (with an answer grid) and a separate **answer key** with explanations, traps, "Fix in notes" lines and Mains answer outlines. Both go to your Google Drive in **UPSC Reviews / <date> <name>** (for example *UPSC Reviews / 2026-12-13 Weekly review*). The **Reviews** page lists the links as soon as they are ready, so open them from there when you wake up. Most Saturdays have no paper; Saturday papers appear only on monthly and quarterly weekends.
 - **Weeks with nothing new still get a paper.** If you learned or revised nothing in the window, the paper becomes a **maintenance paper** on topics you learned earlier. If you haven't learned any topic yet (the first few papers, such as 13 Dec 2026), it is a **warm-up paper**: real UPSC PYQs on the next three topics in each stream, reprinted as UPSC asked them, so you see what to look for before you study those topics. Warm-up papers keep the PYQs' own formats, so they are mostly single-answer questions.
-- **After the paper:** check with the key, log every wrong answer in Tests & Errors (each becomes a repair), then use the start of your reserved block to fix your OneNote pages. The answer key's "Fix in notes" lines tell you what to add.
+- **After the paper:** check with the key, then fill in **Log your results per topic** at the bottom of the review on the Reviews page (Prelims attempted, correct and wrong, and Mains marks, per topic). A topic whose revision is due within 3 days gets it **counted as that revision**, so it leaves your Today list. Every other topic gets the result as practice (its grip moves, its dates don't). Then log the wrong answers and cross-topic mistakes in Tests & Errors (each becomes a repair), and use the start of your reserved block to fix your OneNote pages. The answer key's "Fix in notes" lines tell you what to add.
 - **Evaluating your Mains answers:** send each Mains question and your answer to the Mains evaluator and import the result (§10.5).
 - Reviews run from the start date until the Hard Lock. After that, full mocks and note sweeps take over.
 

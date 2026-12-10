@@ -11,6 +11,7 @@ Nothing here touches Flask or the filesystem, so every rule is unit-testable.
 
 import copy
 import json
+import zlib
 import os
 import math
 from datetime import date, datetime, timedelta, timezone
@@ -68,6 +69,9 @@ LADDER = ("R1", "R3", "R7", "R15", "R30")
 BASE_GAP = {"L0": 1, "R1": 2, "R3": 4, "R7": 8, "R15": 15, "R30": 30, "M1": 60}
 MAINTENANCE_GAP = 90
 MAINTENANCE_CAP = 120
+# Long gaps (R30 -> M1 and every M gap) are nudged per topic by up to this share, so a subject whose
+# topics were learned in the same few weeks does not come back as one big wave every 90 days.
+SPREAD_SHARE = 0.15
 # (share of actual learning time, min minutes, max minutes)
 STAGE_TIME = {
     "R1": (0.12, 20, 45), "R3": (0.05, 10, 20), "R7": (0.10, 20, 35),
@@ -270,6 +274,14 @@ def base_gap(stage):
     return MAINTENANCE_GAP if stage.startswith("M") else 1
 
 
+def spread_days(topic_id, stage, gap):
+    """A fixed per-topic nudge (-15% .. +15%) on the long gaps that follow R30 and the M stages."""
+    if not topic_id or not (stage == "R30" or str(stage).startswith("M")):
+        return 0
+    fraction = (zlib.crc32(str(topic_id).encode("utf-8")) % 31 - 15) / 15 * SPREAD_SHARE
+    return int(round(gap * fraction))
+
+
 def score_multiplier(score):
     if score >= 85:
         return 1.5
@@ -343,6 +355,7 @@ def lifecycle(topic, off_days=frozenset()):
             if late > 3:
                 multiplier = min(multiplier, 1.0)
             gap = max(1, int(round(base_gap(stage) * multiplier)))
+            gap = max(1, gap + spread_days(topic.get("id"), stage, gap))
             if stage.startswith("M"):
                 gap = min(gap, MAINTENANCE_CAP)
             state = {"stage": following(stage), "due": add_days(record["date"], gap), "resume": None}
@@ -412,8 +425,16 @@ def learning_steps(subject, first_topic):
     return steps
 
 
-def stage_task(topic, subject, stage):
-    """What to do for a stage, how to score it, and what extra checks it asks for."""
+CA_STEP = "Add one current-affairs example to your notes (see the topic's news links)"
+CA_BACKFILL_STEP = "CA back-fill: your R15 came before current affairs opened, so add one current-affairs example to your notes now"
+
+
+def stage_task(topic, subject, stage, ca_open=True, ca_backfill=False):
+    """What to do for a stage, how to score it, and what extra checks it asks for.
+
+    ca_open: the current-affairs lane is open on the day (R15 asks for a CA example only then).
+    ca_backfill: an M stage that should make up the CA example its R15 skipped.
+    """
     mains, prelims = mains_relevant(topic), prelims_relevant(topic)
     sociology2 = subject.get("strategy", {}).get("profile") == "sociology2" or subject.get("id") == "sociology-2"
     mains_check = mains and not topic.get("mainsReady")
@@ -440,8 +461,9 @@ def stage_task(topic, subject, stage):
         return {"label": "R7 · mixed MCQs", "steps": ["Solve 15 mixed MCQs including an older subject"],
                 "scoreType": "practice", "answer": False, "practice": "prelims"}
     if stage == "R15":
-        steps = ["Explain the topic aloud in 2 minutes (Feynman) — where you stumble is the gap",
-                 "Add one current-affairs example to your notes (see the topic's news links)"]
+        steps = ["Explain the topic aloud in 2 minutes (Feynman) — where you stumble is the gap"]
+        if ca_open:
+            steps.append(CA_STEP)
         if sociology2:
             steps.append("Link this Paper II topic to a Paper I thinker")
         return {"label": "R15 · explain + update", "steps": steps, "scoreType": "self", "answer": False}
@@ -459,14 +481,116 @@ def stage_task(topic, subject, stage):
         return {"label": f"Recovery {stage[-1]}", "steps": [RECALL_STEP, "Fix every gap in your notes"],
                 "scoreType": "recall", "answer": False}
     index = int(stage[1:])
+    backfill = [CA_BACKFILL_STEP] if ca_backfill else []
     if mains and index % 2 == 0:
         steps = ["Write one timed answer from memory; mark it and note what was missing"]
         if mains_check:
             steps.append("Mains check: make sure your notes have everything")
-        return {"label": f"M{index} · timed answer", "steps": steps, "scoreType": "practice", "answer": True,
+        return {"label": f"M{index} · timed answer", "steps": steps + backfill, "scoreType": "practice", "answer": True,
                 "mainsCheck": mains_check, "practice": "mains"}
-    return {"label": f"M{index} · maintenance recall", "steps": [RECALL_STEP, "Solve 10 PYQs/MCQs on the topic"],
-            "scoreType": "practice", "answer": False, "practice": "prelims" if prelims else "mains"}
+    if not prelims:
+        # Mains-only topics (Sociology, Ethics theory...) have no MCQs to solve: outline an answer instead.
+        return {"label": f"M{index} · maintenance recall",
+                "steps": [RECALL_STEP, "Outline one Mains PYQ in 5 minutes: the directive, 3–4 headings, one example each"] + backfill,
+                "scoreType": "practice", "answer": False, "practice": "mains"}
+    return {"label": f"M{index} · maintenance recall", "steps": [RECALL_STEP, "Solve 10 PYQs/MCQs on the topic"] + backfill,
+            "scoreType": "practice", "answer": False, "practice": "prelims"}
+
+
+def task_for(data, subject, topic, stage, day=None, settings=None):
+    """stage_task with the current-affairs state of `day` filled in (for the app's views and logging)."""
+    settings = settings or settings_of(data)
+    day = day or today_ist()
+    unlock = ca_unlock_date(data, settings)
+    ca_open = day >= unlock
+    backfill = ca_open and str(stage).startswith("M") and needs_ca_backfill(topic, unlock, frozenset(data.get("offDays", [])))
+    return stage_task(topic, subject, stage, ca_open=ca_open, ca_backfill=backfill)
+
+
+def needs_ca_backfill(topic, unlock, off_days=frozenset()):
+    """True when the topic's R15 happened before current affairs opened and no M stage has been done since."""
+    if not unlock or not is_learned(topic):
+        return False
+    history = lifecycle(topic, off_days)["history"]
+    early_r15 = any(h["stage"] == "R15" and h["date"] < unlock for h in history)
+    caught_up = any(str(h["stage"]).startswith("M") and h["date"] >= unlock for h in history)
+    return early_r15 and not caught_up
+
+
+# ── Layer reviews and subject tests (consolidation) ─────────────────────────
+
+CONSOLIDATION_DELAY = 7          # days after the last topic of the layer / subject is learned
+CONSOLIDATION_MINUTES = {"layer": 45, "subject": 120}
+
+
+def layer_of(topic):
+    """The micro-partition layer a topic belongs to (its source layer, else its chapter id)."""
+    source = topic.get("source") or {}
+    return source.get("layerName") or topic["id"].rsplit("-", 1)[0]
+
+
+def consolidation_steps(kind, subject, layer, prelims, mains):
+    if kind == "layer":
+        steps = [f"Without notes, draw a one-page map of {layer.title()}: every topic's headings and how they link"]
+        if prelims:
+            steps.append("Solve 15 mixed MCQs / PYQs across the layer's topics")
+        if mains:
+            steps.append("Write one cross-topic answer joining two of its topics (250 words / 11 min)")
+        if not prelims and not mains:
+            steps.append("Recall the main points of every topic in the layer")
+        steps.append("Fix your notes for anything you missed; record the result here")
+        return steps
+    steps = [f"Subject test on all of {subject['name']}:"]
+    if prelims:
+        steps.append("50 MCQs from the subject's PYQs and practice sets (60 min)")
+    if mains:
+        steps.append("5 timed answers from different layers (about 55 min)")
+    steps += ["Make a one-page subject map: layers, topics and the links between them",
+              "Every wrong answer becomes a repair; weak layers go first at their next M stage"]
+    return steps
+
+
+def consolidations_due(data):
+    """Layer reviews and subject tests that are due and not yet done.
+
+    A layer review comes a week after the last topic of a layer (2+ topics) is learned; a subject test a
+    week after the whole subject is learned. The subject's last layer gets no separate layer review,
+    because the subject test covers it.
+    """
+    done = {c.get("key") for c in data.get("consolidations", [])}
+    due = []
+    for subject in ordered_subjects(data):
+        topics = subject.get("topics", [])
+        if not topics:
+            continue
+        sid = subject["id"]
+        finished = all(is_learned(t) for t in topics)
+        finish = max(t["completionDate"] for t in topics) if finished else None
+        layers = {}
+        for topic in topics:
+            layers.setdefault(layer_of(topic), []).append(topic)
+        for layer, members in layers.items():
+            if len(members) < 2 or len(layers) < 2 or not all(is_learned(t) for t in members):
+                continue
+            last = max(t["completionDate"] for t in members)
+            key = f"layer:{sid}:{layer}"
+            if key in done or last == finish:
+                continue
+            prelims = any(prelims_relevant(t) for t in members)
+            mains = any(mains_relevant(t) for t in members)
+            due.append({"kind": "layer", "key": key, "subjectId": sid, "layer": layer, "due": add_days(last, CONSOLIDATION_DELAY),
+                        "minutes": CONSOLIDATION_MINUTES["layer"], "title": f"Layer review: {layer.title()}",
+                        "topics": [t["id"] for t in members],
+                        "steps": consolidation_steps("layer", subject, layer, prelims, mains)})
+        key = f"subject:{sid}"
+        if finished and key not in done:
+            prelims = any(prelims_relevant(t) for t in topics)
+            mains = any(mains_relevant(t) for t in topics)
+            due.append({"kind": "subject", "key": key, "subjectId": sid, "layer": None, "due": add_days(finish, CONSOLIDATION_DELAY),
+                        "minutes": CONSOLIDATION_MINUTES["subject"], "title": f"Subject test: {subject['name']}",
+                        "topics": [t["id"] for t in topics],
+                        "steps": consolidation_steps("subject", subject, None, prelims, mains)})
+    return due
 
 
 def topic_health(topic, today, off_days, open_repairs=0):
@@ -740,6 +864,8 @@ class _Item:
     def priority(self):
         if self.kind == "repair":
             return PRIORITY["REPAIR"]
+        if self.kind == "consolidation":
+            return PRIORITY["REPAIR"]
         return PRIORITY.get(self.stage, 6)
 
 
@@ -805,6 +931,9 @@ def build_plan(data, today=None, until=None):
                              repair.get("due", today), REPAIR_MINUTES, repair_id=repair["id"],
                              title=repair.get("note") or repair.get("category", "repair")))
 
+    for info in consolidations_due(data):
+        pending.append(_Item("consolidation", None, info["subjectId"], stream_of.get(info["subjectId"], "gs"),
+                             info["kind"].upper(), info["due"], info["minutes"], repair_id=info["key"], title=info))
     remaining_topics = {sid: sum(1 for t in s.get("topics", []) if not is_learned(t)) for sid, s in subjects.items()}
     used_today = _logged_today(data, today)
     days, guard_days = {}, {stream: 0 for stream in STREAMS}
@@ -815,11 +944,12 @@ def build_plan(data, today=None, until=None):
     day = today
 
     def schedule_next(item, done_day):
-        if item.kind == "repair":
+        if item.kind != "stage":
             return
         topic_hours = actual_hours(item.topic_id, item.subject_id)
         nxt = following(item.stage) if item.stage not in ("RC1", "RC2") else ("RC2" if item.stage == "RC1" else "R7")
         gap = base_gap(item.stage) if item.stage not in ("RC1", "RC2") else 7
+        gap = max(1, gap + spread_days(item.topic_id, item.stage, gap))
         if item.stage.startswith("M"):
             gap = min(gap, MAINTENANCE_CAP)
         due = add_days(done_day, gap)
@@ -830,8 +960,10 @@ def build_plan(data, today=None, until=None):
         pending.append(_Item("stage", item.topic_id, item.subject_id, item.stream, nxt, due, stage_minutes(nxt, topic_hours),
                              projected=item.projected))
 
+    ca_ctx = {"open": True, "unlock": None}
+
     def place(item, lane, minutes, plan):
-        plan["items"].append(_render_item(index, item, lane, minutes, today, off))
+        plan["items"].append(_render_item(index, item, lane, minutes, today, off, ca_ctx))
 
     while day <= until:
         unlock = ca_unlock_date(data, settings, finish)
@@ -840,6 +972,7 @@ def build_plan(data, today=None, until=None):
             ca["months"] = ca_backlog(data, settings, unlock)
             ca["backlog"] = len(ca["months"]) * float(settings.get("caMagazineHours", 3)) * 60
         ca_state = "locked" if day < unlock else ("catchup" if ca["backlog"] and ca["backlog"] > 0 else "open")
+        ca_ctx.update(open=ca_state != "locked", unlock=unlock, today=day == today)
         lanes_info = day_lanes(data, day, settings, kd, ca_state)
         lanes = dict(lanes_info["lanes"])
         is_today = day == today
@@ -856,7 +989,7 @@ def build_plan(data, today=None, until=None):
         due_now = sorted([item for item in pending if item.due <= day], key=lambda i: (i.priority(), i.due))
         # Backlog guard (§5.3): weekly revision capacity vs overdue load, or any R-stage > guardDays late.
         for stream in STREAMS:
-            overdue = [i for i in due_now if i.stream == stream and i.due < day]
+            overdue = [i for i in due_now if i.stream == stream and i.due < day and i.kind != "consolidation"]
             minutes = sum(i.minutes for i in overdue)
             worst = max([late_days(i.due, day, off) for i in overdue if i.kind == "stage" and not i.stage.startswith("M")] or [0])
             plan["guard"][stream] = bool(overdue) and (minutes > 450 or worst > int(settings["guardDays"]))
@@ -866,7 +999,15 @@ def build_plan(data, today=None, until=None):
         placed = set()
         lane_order = ["rev", "buffer"]
         for item in due_now:
-            for lane in lane_order + (["test"] if item.stage.startswith("M") else []):
+            # A layer review / subject test is one block: the spare buffer first, else it takes learning time,
+            # but only when no more urgent revision is still waiting (overdue R1/R3/R7 and repairs go first).
+            if item.kind == "consolidation":
+                waiting = any(id(other) not in placed for other in due_now
+                              if other.kind != "consolidation" and other.priority() <= item.priority())
+                order = ["buffer", "rev"] if waiting else ["buffer", "rev", "learn"]
+            else:
+                order = lane_order + (["test"] if item.stage.startswith("M") else [])
+            for lane in order:
                 if lanes.get(lane, 0) >= item.minutes:
                     lanes[lane] -= item.minutes
                     place(item, lane, item.minutes, plan)
@@ -957,7 +1098,7 @@ def build_plan(data, today=None, until=None):
                 weekly_rev[week] = weekly_rev.get(week, 0) + item.minutes
                 if not is_today:
                     schedule_next(item, day)
-        plan["overdue"] = [_render_item(index, i, "rev", i.minutes, today, off) for i in due_now if id(i) not in placed] if is_today else []
+        plan["overdue"] = [_render_item(index, i, "rev", i.minutes, today, off, ca_ctx) for i in due_now if id(i) not in placed] if is_today else []
         plan["backlogCount"] = sum(1 for i in due_now if id(i) not in placed)
 
         if ca_state == "catchup" and lanes_info["lanes"].get("ca") and d(day).weekday() == 5:
@@ -981,7 +1122,7 @@ def build_plan(data, today=None, until=None):
     return {"days": days, "projection": projection, "keyDates": kd, "settings": settings}
 
 
-def _render_item(index, item, lane, minutes, today, off):
+def _render_item(index, item, lane, minutes, today, off, ca_ctx=None):
     subject, topic = index.get(item.topic_id, (None, None))
     base = {"lane": lane, "minutes": int(minutes), "topicId": item.topic_id, "projected": item.projected,
             "topicName": topic["name"] if topic else None,
@@ -992,7 +1133,16 @@ def _render_item(index, item, lane, minutes, today, off):
         return {**base, "type": "repair", "repairId": item.repair_id, "title": f"Repair: {item.title}",
                 "mainsCheck": is_mains_repair(item.title),
                 "steps": ["Fix the gap in your notes (10–15 min, from the book if needed)", "It will be retested at the next retrieval"]}
-    task = stage_task(topic or {}, subject or {}, item.stage)
+    if item.kind == "consolidation":
+        info = item.title
+        return {**base, "type": "consolidation", "kind": info["kind"], "key": info["key"], "layer": info.get("layer"),
+                "title": info["title"], "steps": info["steps"], "topicId": None, "topicName": None,
+                "topics": info.get("topics", [])}
+    ca_ctx = ca_ctx or {}
+    ca_open = ca_ctx.get("open", True)
+    backfill = bool(topic) and item.stage.startswith("M") and ca_open and ca_ctx.get("today") and \
+        needs_ca_backfill(topic, ca_ctx.get("unlock"), off)
+    task = stage_task(topic or {}, subject or {}, item.stage, ca_open=ca_open, ca_backfill=backfill)
     return {**base, "type": "retrieval", "stage": item.stage, "title": task["label"], "steps": task["steps"],
             "scoreType": task["scoreType"], "answer": task["answer"]}
 
@@ -1350,7 +1500,8 @@ OLD_KEYS = ("completedRevisions", "completedPractice", "cumulativeRevisions", "s
 
 def default_data():
     return {"version": DATA_VERSION, "subjects": [], "settings": copy.deepcopy(DEFAULT_SETTINGS),
-            "studyLogs": [], "offDays": [], "repairs": [], "tests": [], "caNotes": [], "caMonthsDone": []}
+            "studyLogs": [], "offDays": [], "repairs": [], "tests": [], "caNotes": [], "caMonthsDone": [],
+            "consolidations": []}
 
 
 def _new_id():
@@ -1483,7 +1634,7 @@ def migrate(data):
             data.pop(key, None)
         data["version"] = DATA_VERSION
     for key, empty in (("subjects", []), ("studyLogs", []), ("offDays", []), ("repairs", []), ("tests", []), ("caNotes", []),
-                       ("caMonthsDone", [])):
+                       ("caMonthsDone", []), ("consolidations", [])):
         if not isinstance(data.get(key), list):
             data[key] = empty
             changed = True
