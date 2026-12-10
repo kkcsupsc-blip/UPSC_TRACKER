@@ -1,0 +1,299 @@
+# economy: every listed question reviewed; static unless a hook is given
+P2016-004 | static-in-news | Payments bank licences | 2015 | national event
+P2016-007 | pure-ca | UDAY power discom scheme | 2015 | scheme
+P2016-008 | static-in-news | IFC masala bonds | 2015 | international event
+P2016-011 | static
+P2016-012 | static
+P2016-014 | pure-ca | Chinese renminbi added to the SDR basket | 2015 | international event
+P2016-015 | static
+P2016-017 | static-in-news | Import cover of forex reserves | 2015 | economic data
+P2016-020 | pure-ca | Pradhan Mantri Fasal Bima Yojana | 2016 | scheme
+P2016-023 | static-in-news | Neem-coated urea mandate | 2015 | scheme
+P2016-025 | pure-ca | Stand Up India | 2016 | scheme
+P2016-028 | static
+P2016-035 | static-in-news | Ease of Doing Business ranking | 2015 | report or index
+P2016-041 | pure-ca | MCLR introduced by RBI | 2016 | economic data
+P2016-046 | pure-ca | INSIMP millets initiative | 2011 | scheme
+P2016-054 | static
+P2016-058 | static-in-news | OECD BEPS project | 2015 | international event
+P2016-059 | pure-ca | First NIMZ proposal | 2015 | national event
+P2016-064 | static-in-news | Bitcoin | 2015 | S&T
+P2016-069 | pure-ca | Sovereign Gold Bond and Gold Monetisation schemes | 2015 | scheme
+P2016-071 | pure-ca | PM MUDRA Yojana | 2015 | scheme
+P2016-073 | static
+P2016-075 | static-in-news | RCEP negotiations | 2015 | summit or treaty
+P2016-079 | static-in-news | European Stability Mechanism and the Greek crisis | 2015 | international event
+P2017-008 | static
+P2017-010 | static-in-news | Monetary Policy Committee set up | 2016 | law or bill
+P2017-018 | static-in-news | Benami Transactions Amendment Act | 2016 | law or bill
+P2017-025 | static-in-news | WTO solar panel DCR dispute | 2016 | international event
+P2017-027 | static
+P2017-030 | static-in-news | BIS Act | 2016 | law or bill
+P2017-031 | pure-ca | National IPR Policy | 2016 | scheme
+P2017-035 | static-in-news | Small finance bank licences | 2015 | national event
+P2017-038 | pure-ca | UPI launch | 2016 | scheme
+P2017-040 | static
+P2017-048 | pure-ca | National Investment and Infrastructure Fund | 2015 | scheme
+P2017-049 | static-in-news | Global Infrastructure Facility | 2014 | international event
+P2017-056 | pure-ca | National Career Service | 2015 | scheme
+P2017-057 | pure-ca | S4A stressed assets scheme | 2016 | scheme
+P2017-064 | static
+P2017-065 | pure-ca | Soil Health Card scheme | 2015 | scheme
+P2017-070 | static
+P2017-072 | static
+P2017-074 | static-in-news | GST constitutional amendment | 2016 | law or bill
+P2017-075 | static-in-news | India-EU BTIA talks | 2016 | summit or treaty
+P2017-076 | static-in-news | India ratifies WTO Trade Facilitation Agreement | 2016 | summit or treaty
+P2018-003 | static-in-news | NSSO 70th round farm household survey | 2014 | report or index
+P2018-006 | static-in-news | MDR debate on digital payments | 2017 | economic data
+P2018-008 | pure-ca | Equalisation levy | 2016 | law or bill
+P2018-009 | pure-ca | FRBM Review Committee report | 2017 | report or index
+P2018-010 | static
+P2018-013 | static
+P2018-014 | static
+P2018-023 | static
+P2018-024 | static
+P2018-026 | static-in-news | BHIM app | 2016 | scheme
+P2018-028 | static
+P2018-043 | static
+P2018-044 | static
+P2018-045 | static
+P2018-046 | static
+P2018-047 | static
+P2018-053 | static
+P2018-071 | pure-ca | PM Kaushal Vikas Yojana | 2016 | scheme
+P2018-076 | static
+P2018-084 | static
+P2018-087 | static-in-news | Banks Board Bureau and PSB governance | 2016 | national event
+P2018-088 | static
+P2018-091 | static
+P2019-002 | static
+P2019-003 | static
+P2019-024 | static
+P2019-037 | static
+P2019-048 | static
+P2019-058 | pure-ca | Fixed-term employment under Standing Orders amendment | 2018 | law or bill
+P2019-059 | static
+P2019-061 | static
+P2019-062 | static
+P2019-064 | static
+P2019-067 | static
+P2019-068 | static-in-news | AIIB | 2016 | international event
+P2019-069 | pure-ca | Inter-Creditor Agreement of banks | 2018 | economic data
+P2019-070 | static
+P2019-073 | static-in-news | Ease of Doing Business ranking | 2018 | report or index
+P2019-075 | static
+P2019-076 | static
+P2019-077 | static
+P2019-078 | static
+P2019-079 | static
+P2019-081 | static
+P2019-082 | pure-ca | RBI payment data localisation directive | 2018 | law or bill
+P2019-084 | static
+P2020-006 | static
+P2020-015 | static
+P2020-042 | static
+P2020-043 | static
+P2020-044 | static
+P2020-046 | static
+P2020-048 | static
+P2020-049 | static
+P2020-050 | static
+P2020-051 | static
+P2020-053 | static
+P2020-054 | static
+P2020-055 | static
+P2020-056 | static
+P2020-058 | static
+P2020-059 | static
+P2020-076 | static
+P2021-001 | static
+P2021-002 | static
+P2021-003 | static
+P2021-004 | static
+P2021-005 | static-in-news | Banking Regulation Amendment for UCBs | 2020 | law or bill
+P2021-006 | static
+P2021-007 | static
+P2021-008 | static
+P2021-009 | static
+P2021-010 | static
+P2021-011 | static
+P2021-012 | static
+P2021-013 | static
+P2021-014 | static
+P2021-015 | static
+P2022-001 | static
+P2022-002 | static
+P2022-003 | pure-ca | G20 Common Framework for debt | 2020 | international event
+P2022-004 | static
+P2022-005 | static-in-news | E-commerce FDI rules | 2018 | law or bill
+P2022-006 | static
+P2022-007 | static
+P2022-008 | static
+P2022-052 | static-in-news | US Fed tightening and capital flight | 2022 | economic data
+P2022-054 | static
+P2022-055 | static
+P2022-056 | static
+P2022-058 | static
+P2022-060 | static-in-news | NFT boom | 2021 | S&T
+P2022-062 | static
+P2022-070 | static
+P2023-004 | static
+P2023-010 | static
+P2023-011 | static
+P2023-020 | static
+P2023-021 | static-in-news | Post-pandemic central bank rate hikes | 2022 | economic data
+P2023-022 | static-in-news | Carbon markets | 2022 | international event
+P2023-023 | static
+P2023-024 | static
+P2023-025 | static
+P2023-026 | static
+P2023-027 | static
+P2023-029 | static
+P2023-067 | static
+P2023-068 | static-in-news | RBI digital rupee pilot | 2022 | scheme
+P2023-069 | static
+P2023-070 | static
+P2023-082 | static
+P2023-083 | pure-ca | US-EU trade and critical minerals talks | 2023 | international event
+P2023-084 | static
+P2023-085 | static
+P2023-096 | static-in-news | India's G20 presidency | 2023 | summit or treaty
+P2024-022 | pure-ca | 100 Million Farmers platform | 2023 | international event
+P2024-023 | static
+P2024-039 | static
+P2024-040 | static
+P2024-042 | static
+P2024-043 | static
+P2024-044 | static
+P2024-045 | static-in-news | US debt ceiling standoff | 2023 | international event
+P2024-046 | static
+P2024-047 | static-in-news | Digital rupee pilot | 2022 | scheme
+P2024-050 | static
+P2024-076 | static
+P2024-082 | static
+P2025-001 | static
+P2025-002 | static
+P2025-004 | static
+P2025-005 | static
+P2025-006 | pure-ca | Minerals Security Partnership | 2024 | summit or treaty
+P2025-007 | static
+P2025-008 | static-in-news | SEBI study on F&O losses | 2024 | report or index
+P2025-009 | static
+P2025-010 | static
+P2025-023 | static-in-news | Turmeric production and exports | 2023 | economic data
+P2025-029 | pure-ca | Rashtriya Gokul Mission | 2024 | scheme
+P2025-059 | static
+P2025-060 | static
+P2025-064 | static
+P2025-065 | static-in-news | 15th Finance Commission recommendations | 2021 | report or index
+P2025-066 | static
+P2025-067 | static
+P2026-002 | static
+P2026-021 | static-in-news | India's long-term low emission strategy | 2022 | report or index
+P2026-024 | pure-ca | Vizhinjam port commissioned | 2025 | national event
+P2026-028 | static
+P2026-035 | static-in-news | Sagarmala programme | 2025 | scheme
+P2026-079 | static
+P2026-080 | static-in-news | RBI Financial Inclusion Index | 2021 | report or index
+P2026-081 | pure-ca | ONDC | 2022 | scheme
+P2026-082 | static-in-news | UPI and CBDC | 2025 | scheme
+P2026-083 | static
+P2026-084 | static
+P2026-085 | static
+P2026-086 | static
+P2026-088 | static
+P2026-089 | static
+M2016-GS2-12 | static-in-news | WTO Nairobi ministerial | 2015 | summit or treaty
+M2016-GS3-01 | static
+M2016-GS3-02 | static
+M2016-GS3-03 | static
+M2016-GS3-04 | static-in-news | Smart Cities Mission | 2015 | scheme
+M2016-GS3-05 | static-in-news | Make in India investment MoUs | 2015 | scheme
+M2016-GS3-06 | static
+M2016-GS3-07 | static
+M2016-GS3-08 | static
+M2016-GS3-09 | static
+M2016-GS3-10 | static-in-news | 175 GW renewable target | 2015 | national event
+M2017-GS2-15 | static
+M2017-GS2-17 | static
+M2017-GS3-01 | static
+M2017-GS3-02 | static
+M2017-GS3-03 | static
+M2017-GS3-06 | static
+M2017-GS3-07 | static
+M2017-GS3-08 | static
+M2018-GS2-18 | static-in-news | US-China trade war | 2018 | international event
+M2018-GS3-01 | static
+M2018-GS3-02 | static
+M2018-GS3-03 | static-in-news | MSP at 1.5 times cost | 2018 | scheme
+M2018-GS3-04 | static
+M2018-GS3-08 | static-in-news | Sikkim declared fully organic | 2016 | national event
+M2018-GS3-11 | static
+M2018-GS3-12 | static-in-news | Trade protectionism and currency manipulation charges | 2018 | international event
+M2018-GS3-13 | static
+M2018-GS3-14 | static
+M2018-GS3-16 | static
+M2019-GS2-05 | static
+M2019-GS2-06 | static
+M2019-GS3-01 | static-in-news | Growth slowdown and low inflation | 2019 | economic data
+M2019-GS3-02 | static
+M2019-GS3-03 | static
+M2019-GS3-10 | static
+M2019-GS3-11 | static
+M2019-GS3-12 | static
+M2019-GS3-13 | static
+M2020-GS2-14 | static
+M2020-GS3-01 | static
+M2020-GS3-02 | static
+M2020-GS3-03 | static
+M2020-GS3-04 | static
+M2020-GS3-06 | static
+M2020-GS3-11 | static
+M2020-GS3-12 | static-in-news | GST compensation shortfall | 2020 | economic data
+M2020-GS3-13 | static
+M2020-GS3-14 | static
+M2021-GS3-01 | static
+M2021-GS3-02 | static
+M2021-GS3-03 | static
+M2021-GS3-04 | static
+M2022-GS2-10 | static-in-news | Post-pandemic inflation and unemployment | 2022 | economic data
+M2022-GS3-01 | static
+M2022-GS3-02 | static
+M2022-GS3-03 | static
+M2022-GS3-04 | static
+M2022-GS3-09 | static-in-news | India's 2030 non-fossil target at COP26 | 2021 | summit or treaty
+M2022-GS3-10 | static
+M2023-GS2-03 | static-in-news | CCI penalty on Google Android | 2022 | judgment
+M2023-GS2-10 | static
+M2023-GS3-01 | static
+M2023-GS3-02 | static
+M2023-GS3-03 | static
+M2023-GS3-10 | static
+M2023-GS3-11 | static
+M2023-GS3-12 | static
+M2023-GS3-13 | static
+M2024-GS2-07 | static
+M2024-GS3-01 | static
+M2024-GS3-02 | static-in-news | High food inflation | 2024 | economic data
+M2024-GS3-03 | static
+M2024-GS3-04 | static-in-news | International Year of Millets | 2023 | international event
+M2024-GS3-06 | static-in-news | FASTag and satellite tolling | 2024 | S&T
+M2024-GS3-11 | static-in-news | Four Labour Codes | 2020 | law or bill
+M2024-GS3-12 | static-in-news | UDAN regional connectivity scheme | 2016 | scheme
+M2024-GS3-13 | static
+M2024-GS3-14 | static
+M2025-GS2-15 | static
+M2025-GS3-01 | static
+M2025-GS3-02 | static
+M2025-GS3-03 | static
+M2025-GS3-04 | static
+M2025-GS3-11 | static-in-news | PLI scheme | 2020 | scheme
+M2025-GS3-13 | static
+M2026-GS3-01 | static-in-news | Digital rupee pilot | 2022 | scheme
+M2026-GS3-02 | static
+M2026-GS3-03 | static
+M2026-GS3-09 | static
+M2026-GS3-10 | static
+M2026-GS3-11 | static
+M2026-GS3-12 | static

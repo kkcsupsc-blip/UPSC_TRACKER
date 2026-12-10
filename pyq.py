@@ -205,3 +205,107 @@ def patterns(subject_id, recent_years=5):
                 marks[str(q["marks"])] = marks.get(str(q["marks"]), 0) + 1
     return {"years": [latest - recent_years + 1, latest], "prelimsFormats": formats,
             "mainsDirectives": dict(sorted(directives.items(), key=lambda kv: -kv[1])[:8]), "mainsMarks": marks}
+
+
+# ── Current-affairs trend (from the caLevel / hook tags) ───────────────────
+
+CA_LEVELS = ("static", "static-in-news", "pure-ca")
+HOOK_TYPES = ("scheme", "report or index", "judgment", "law or bill", "summit or treaty", "S&T",
+              "species or place", "economic data", "international event", "national event")
+
+
+def ca_tagged(question):
+    return question.get("caLevel") in CA_LEVELS
+
+
+def _is_ca(question):
+    return question.get("caLevel") in ("static-in-news", "pure-ca")
+
+
+def _share(rows):
+    tagged = [q for q in rows if ca_tagged(q)]
+    return round(100 * sum(1 for q in tagged if _is_ca(q)) / len(tagged), 1) if tagged else None
+
+
+def ca_trend(subjects, notes_per_topic=None):
+    """Everything the CA Trends page shows, from the questions that carry a caLevel tag.
+
+    Returns coverage (how many questions are CA-tagged), CA share by exam and year split by level,
+    a subject x year share grid, hook types by year, the lag between news and exam, and a topic table
+    with each topic's CA weight next to how many CA notes you have on it.
+    """
+    data = load()
+    years = data.get("years", [])
+    questions = [q for q in data.get("questions", []) if q.get("paper") != "Essay"]
+    tagged = [q for q in questions if ca_tagged(q)]
+    by_year = {}
+    for exam in ("prelims", "mains"):
+        rows = []
+        for year in years:
+            pool = [q for q in tagged if q["exam"] == exam and q["year"] == year]
+            counts = {level: sum(1 for q in pool if q["caLevel"] == level) for level in CA_LEVELS}
+            rows.append({"year": year, "tagged": len(pool), **counts, "share": _share(pool)})
+        by_year[exam] = rows
+    names = {s["id"]: s["name"] for s in subjects}
+    grid = []
+    for sid, name in names.items():
+        pool = [q for q in tagged if q.get("subjectId") == sid]
+        if not pool:
+            continue
+        grid.append({"subjectId": sid, "name": name, "tagged": len(pool), "share": _share(pool),
+                     "prelimsShare": _share([q for q in pool if q["exam"] == "prelims"]),
+                     "mainsShare": _share([q for q in pool if q["exam"] == "mains"]),
+                     "years": {str(y): _share([q for q in pool if q["year"] == y]) for y in years}})
+    grid.sort(key=lambda row: -(row["share"] or 0))
+    hook_types = {str(y): {} for y in years}
+    lags = {"prelims": {}, "mains": {}}
+    for q in tagged:
+        if not _is_ca(q):
+            continue
+        kind = q.get("hookType") or "other"
+        hook_types[str(q["year"])][kind] = hook_types[str(q["year"])].get(kind, 0) + 1
+        if isinstance(q.get("hookYear"), int):
+            lag = str(min(max(q["year"] - q["hookYear"], 0), 5))  # 5 = five years or more
+            lags[q["exam"]][lag] = lags[q["exam"]].get(lag, 0) + 1
+    notes = notes_per_topic or {}
+    topics = []
+    for subject in subjects:
+        for topic in subject.get("topics", []):
+            pool = [q for q in questions_for(topic["id"]) if ca_tagged(q)]
+            ca = [q for q in pool if _is_ca(q)]
+            if not ca:
+                continue
+            lag_values = sorted(q["year"] - q["hookYear"] for q in ca if isinstance(q.get("hookYear"), int))
+            types = {}
+            for q in ca:
+                types[q.get("hookType") or "other"] = types.get(q.get("hookType") or "other", 0) + 1
+            latest = max(ca, key=lambda q: (q["year"], q.get("hookYear") or 0))
+            topics.append({"topicId": topic["id"], "name": topic["name"], "subjectId": subject["id"],
+                           "subjectName": subject["name"], "caQuestions": len(ca), "tagged": len(pool),
+                           "share": round(100 * len(ca) / len(pool), 1),
+                           "recent": sum(1 for q in ca if q["year"] > (max(years) if years else 0) - 5),
+                           "medianLag": lag_values[len(lag_values) // 2] if lag_values else None,
+                           "types": sorted(types, key=lambda k: -types[k])[:3],
+                           "latestHook": {"year": latest["year"], "hook": latest.get("hook"), "id": latest["id"]},
+                           "notes": notes.get(topic["id"], 0)})
+    topics.sort(key=lambda t: (-t["recent"], -t["caQuestions"], t["name"]))
+    return {"coverage": {"tagged": len(tagged), "questions": len(questions)}, "years": years, "levels": list(CA_LEVELS),
+            "byYear": by_year, "subjects": grid, "hookTypes": hook_types, "lag": lags, "topics": topics}
+
+
+def ca_weight(topic_id):
+    """'high' | 'medium' | 'low' | None: how news-driven a topic's PYQs are (None until CA-tagged)."""
+    pool = [q for q in questions_for(topic_id) if ca_tagged(q)]
+    if not pool:
+        return None
+    ca = sum(1 for q in pool if _is_ca(q))
+    return "high" if ca >= 3 and ca / len(pool) >= 0.4 else "medium" if ca >= 1 else "low"
+
+
+def recent_ca_share(exam, years=3):
+    """Average CA share (static-in-news + pure-ca, in %) over the last `years` exam years that have tags."""
+    rows = [r for r in ca_trend([]).get("byYear", {}).get(exam, []) if r.get("tagged")]
+    rows = rows[-years:]
+    if not rows:
+        return None
+    return round(sum(r["share"] for r in rows) / len(rows), 1)

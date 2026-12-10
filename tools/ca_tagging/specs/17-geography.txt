@@ -1,0 +1,183 @@
+# geography: every listed question reviewed; static unless a hook is given
+P2016-026 | static
+P2016-027 | static
+P2016-060 | static-in-news | District Mineral Foundations under the MMDR amendment | 2015 | law or bill
+P2016-072 | static
+P2016-080 | static
+P2016-082 | pure-ca | Godavari-Krishna river link | 2015 | national event
+P2016-092 | pure-ca | Proposal for an artificial inland port | 2015 | national event
+P2017-017 | static
+P2017-028 | static
+P2017-047 | static
+P2017-051 | static
+P2017-059 | static-in-news | Indian Ocean Dipole in monsoon forecasts | 2016 | national event
+P2017-091 | static
+P2018-012 | static
+P2018-025 | static-in-news | Mineral auction regime under the MMDR amendment | 2015 | law or bill
+P2018-027 | static
+P2018-051 | static
+P2018-070 | static
+P2018-075 | static
+P2018-077 | static
+P2018-079 | static
+P2019-020 | static
+P2019-021 | static
+P2019-033 | static
+P2019-036 | static
+P2019-038 | static
+P2019-042 | static
+P2019-044 | static
+P2019-060 | static-in-news | Sustainable sand mining guidelines | 2016 | law or bill
+P2020-067 | static
+P2020-070 | static
+P2020-072 | static
+P2020-073 | static
+P2020-074 | static
+P2020-075 | static
+P2020-078 | static
+P2020-080 | static-in-news | Groundwater overexploitation assessment | 2019 | report or index
+P2020-081 | static
+P2021-050 | static
+P2021-051 | static-in-news | National Mission on Edible Oils (Oil Palm) | 2021 | scheme
+P2021-052 | static
+P2021-053 | static
+P2021-054 | static
+P2021-055 | static
+P2021-056 | static
+P2021-057 | static
+P2021-058 | static
+P2021-059 | static
+P2021-060 | static
+P2021-062 | static
+P2022-020 | static
+P2022-024 | static
+P2022-025 | static
+P2022-053 | static
+P2022-061 | static
+P2022-063 | static
+P2022-071 | static
+P2022-078 | static-in-news | Conflicts in regions like Amhara and Anatolia | 2021 | international event
+P2023-001 | static
+P2023-002 | static
+P2023-003 | static
+P2023-005 | static
+P2023-006 | static
+P2023-007 | static-in-news | Cobalt from DR Congo for EV batteries | 2022 | economic data
+P2023-008 | static
+P2023-009 | static
+P2023-052 | static
+P2023-059 | static
+P2023-060 | static
+P2023-061 | static
+P2023-062 | static
+P2023-072 | static-in-news | UN World Water Development Report | 2023 | report or index
+P2024-001 | static
+P2024-002 | static
+P2024-003 | static
+P2024-004 | static
+P2024-005 | static
+P2024-006 | static
+P2024-007 | static
+P2024-008 | static
+P2024-009 | static
+P2024-010 | static
+P2024-011 | pure-ca | New airports such as Donyi Polo and Kushinagar | 2022 | national event
+P2024-012 | static
+P2024-013 | static
+P2024-014 | static
+P2024-015 | static
+P2024-070 | static
+P2025-022 | static
+P2025-024 | static
+P2025-025 | static
+P2025-026 | static
+P2025-027 | static
+P2025-028 | static
+P2025-032 | static
+P2025-051 | static
+P2025-062 | static
+P2025-063 | static-in-news | World Bank warning on wet-bulb heat | 2022 | report or index
+P2025-074 | static
+P2025-075 | static
+P2025-078 | static
+P2025-080 | static-in-news | National Rail Plan | 2021 | report or index
+P2025-087 | static
+P2026-011 | static
+P2026-025 | static
+P2026-026 | static
+P2026-030 | static-in-news | Strait of Hormuz tensions | 2025 | international event
+P2026-031 | pure-ca | Tungurahua named a UNESCO Global Geopark | 2025 | species or place
+P2026-033 | static
+P2026-034 | static
+P2026-038 | pure-ca | UN Ocean Conference in France | 2025 | summit or treaty
+P2026-039 | static
+P2026-087 | static-in-news | National Critical Mineral Mission | 2025 | scheme
+M2016-GS1-12 | static
+M2016-GS1-13 | static
+M2016-GS1-14 | static-in-news | South China Sea arbitration ruling | 2016 | international event
+M2016-GS1-15 | static-in-news | Chennai floods | 2015 | national event
+M2016-GS1-17 | static
+M2016-GS1-18 | static
+M2017-GS1-05 | pure-ca | NASA's Juno reaches Jupiter | 2016 | S&T
+M2017-GS1-06 | static
+M2017-GS1-07 | static-in-news | International Year of Pulses | 2016 | international event
+M2017-GS1-08 | static
+M2017-GS1-14 | static
+M2017-GS1-15 | static
+M2017-GS1-16 | static
+M2017-GS1-17 | static
+M2017-GS3-05 | static-in-news | Ken-Betwa river link approval | 2017 | national event
+M2018-GS1-05 | static
+M2018-GS1-06 | static
+M2018-GS1-07 | static
+M2018-GS1-12 | static
+M2018-GS1-13 | static
+M2018-GS1-14 | pure-ca | Aspirational Districts Programme | 2018 | scheme
+M2019-GS1-07 | static-in-news | Chennai water crisis | 2019 | national event
+M2019-GS1-08 | static
+M2019-GS1-09 | static
+M2020-GS1-04 | static
+M2020-GS1-05 | static
+M2020-GS1-06 | static
+M2020-GS1-07 | static
+M2020-GS1-14 | static
+M2020-GS1-15 | static-in-news | Hyderabad floods | 2020 | national event
+M2020-GS1-16 | static
+M2020-GS1-17 | static
+M2020-GS3-08 | static
+M2021-GS1-02 | static
+M2021-GS1-08 | static
+M2021-GS1-09 | static
+M2022-GS1-02 | static
+M2022-GS1-03 | static-in-news | IMD colour-coded cyclone warnings | 2021 | national event
+M2022-GS1-04 | static
+M2022-GS1-09 | static
+M2022-GS1-10 | static
+M2022-GS1-11 | static
+M2022-GS1-12 | static
+M2023-GS1-03 | static
+M2023-GS1-04 | static
+M2023-GS1-05 | static
+M2023-GS1-06 | static
+M2023-GS1-12 | static
+M2023-GS1-13 | static
+M2024-GS1-03 | static
+M2024-GS1-05 | static-in-news | Cloudbursts in the Himalayan states | 2023 | national event
+M2024-GS1-14 | static-in-news | Auroras seen at low latitudes | 2024 | S&T
+M2024-GS1-15 | static
+M2024-GS1-16 | static
+M2025-GS1-03 | static-in-news | Tuvalu and sea level rise | 2023 | international event
+M2025-GS1-05 | static
+M2025-GS1-06 | static
+M2025-GS1-11 | static
+M2025-GS1-13 | static
+M2025-GS3-08 | static
+M2025-GS3-12 | static
+M2026-GS1-03 | static
+M2026-GS1-04 | static
+M2026-GS1-05 | static
+M2026-GS1-06 | static-in-news | Indus Waters Treaty held in abeyance | 2025 | summit or treaty
+M2026-GS1-11 | static
+M2026-GS1-12 | static
+M2026-GS1-13 | static
+M2026-GS1-14 | static

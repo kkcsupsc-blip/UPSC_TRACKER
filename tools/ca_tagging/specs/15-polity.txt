@@ -1,0 +1,277 @@
+# polity: every listed question reviewed; static unless a hook is given
+P2016-024 | static
+P2016-031 | pure-ca | Mission Indradhanush immunisation drive | 2015 | scheme
+P2016-038 | static
+P2016-061 | pure-ca | SWAYAM online courses platform | 2016 | scheme
+P2016-062 | static
+P2016-081 | pure-ca | DigiLocker launch | 2015 | scheme
+P2016-091 | static
+P2016-096 | static
+P2017-001 | static
+P2017-007 | static
+P2017-014 | static
+P2017-015 | static
+P2017-032 | static
+P2017-033 | static
+P2017-041 | static
+P2017-042 | static
+P2017-043 | static
+P2017-050 | static
+P2017-055 | static
+P2017-069 | static
+P2017-078 | static
+P2017-079 | static
+P2017-081 | pure-ca | Vidyanjali school volunteer scheme | 2016 | scheme
+P2017-082 | pure-ca | Unnat Bharat Abhiyan | 2014 | scheme
+P2017-083 | static
+P2017-085 | static
+P2017-089 | static
+P2017-090 | static
+P2017-092 | static
+P2017-093 | static
+P2018-001 | static
+P2018-005 | static
+P2018-018 | static
+P2018-019 | static-in-news | RTE amendment on teacher qualifications | 2017 | law or bill
+P2018-029 | static
+P2018-030 | static
+P2018-034 | pure-ca | Digital India programme | 2015 | scheme
+P2018-036 | static
+P2018-038 | static
+P2018-083 | static-in-news | Puttaswamy privacy judgment | 2017 | judgment
+P2018-089 | static
+P2019-045 | static
+P2019-046 | static
+P2019-047 | static
+P2019-049 | static
+P2019-050 | static
+P2019-051 | static
+P2019-052 | static
+P2019-053 | static
+P2019-066 | static
+P2019-072 | static-in-news | Maternity Benefit (Amendment) Act | 2017 | law or bill
+P2020-001 | static-in-news | Aadhaar judgment | 2018 | judgment
+P2020-002 | static
+P2020-003 | static-in-news | MPLADS suspended during COVID-19 | 2020 | scheme
+P2020-004 | static
+P2020-005 | static
+P2020-007 | static
+P2020-008 | static
+P2020-009 | static
+P2020-014 | static
+P2021-075 | static
+P2021-076 | static
+P2021-077 | static
+P2021-078 | static
+P2021-080 | static
+P2021-082 | static
+P2021-083 | static
+P2021-084 | static
+P2021-085 | static
+P2021-086 | static
+P2021-087 | static
+P2021-088 | static
+P2021-089 | static
+P2021-090 | static
+P2021-091 | static
+P2021-092 | static
+P2021-094 | static
+P2022-009 | static-in-news | Contempt of court case against a lawyer | 2020 | judgment
+P2022-010 | static
+P2022-011 | static
+P2022-012 | static
+P2022-013 | static
+P2022-014 | static
+P2022-015 | static
+P2022-016 | static
+P2022-017 | pure-ca | Ayushman Bharat Digital Mission | 2021 | scheme
+P2022-018 | static
+P2022-042 | static
+P2022-045 | static
+P2022-064 | static
+P2023-028 | static-in-news | 15th Finance Commission devolution criteria | 2020 | report or index
+P2023-031 | static
+P2023-033 | static
+P2023-034 | static
+P2023-037 | static
+P2023-038 | static
+P2023-047 | static
+P2023-049 | pure-ca | Anaemia Mukt Bharat | 2018 | scheme
+P2023-071 | static
+P2023-073 | static
+P2023-076 | static
+P2023-081 | static
+P2023-087 | static
+P2024-052 | static
+P2024-053 | static
+P2024-057 | static
+P2024-059 | static
+P2024-061 | static
+P2024-062 | static-in-news | J&K and Assam delimitation | 2023 | national event
+P2024-063 | static
+P2024-065 | static
+P2024-066 | static
+P2024-067 | static
+P2024-071 | static-in-news | Lok Sabha Ethics Committee case | 2023 | national event
+P2024-072 | pure-ca | Nari Shakti Vandan Adhiniyam (women's reservation) | 2023 | law or bill
+P2024-074 | static
+P2024-075 | static
+P2024-083 | static
+P2024-084 | static
+P2024-085 | static
+P2024-088 | static-in-news | Digital India Land Records Modernisation Programme | 2023 | scheme
+P2025-003 | static
+P2025-050 | static
+P2025-052 | static
+P2025-053 | static
+P2025-054 | static
+P2025-055 | static
+P2025-057 | static
+P2025-058 | static
+P2025-084 | static
+P2025-085 | static
+P2025-086 | static
+P2025-089 | static
+P2025-094 | static
+P2026-051 | static
+P2026-052 | static
+P2026-053 | static
+P2026-054 | static
+P2026-055 | static
+P2026-056 | static
+P2026-059 | pure-ca | Zero FIR under BNSS | 2024 | law or bill
+M2016-GS2-01 | static-in-news | Delhi government and LG dispute | 2016 | national event
+M2016-GS2-02 | static-in-news | Debate on Article 370 | 2016 | national event
+M2016-GS2-03 | static
+M2016-GS2-04 | static
+M2016-GS2-05 | static
+M2016-GS2-06 | static
+M2016-GS2-07 | static
+M2016-GS2-08 | static
+M2016-GS2-09 | static
+M2016-GS2-10 | static
+M2016-GS2-11 | static
+M2017-GS2-01 | static
+M2017-GS2-02 | static-in-news | NJAC judgment | 2015 | judgment
+M2017-GS2-03 | static-in-news | Simultaneous elections debate | 2017 | national event
+M2017-GS2-04 | static
+M2017-GS2-05 | static
+M2017-GS2-06 | static
+M2017-GS2-07 | static-in-news | Rights of Persons with Disabilities Act | 2016 | law or bill
+M2017-GS2-10 | static-in-news | Puttaswamy privacy judgment | 2017 | judgment
+M2017-GS2-11 | static
+M2017-GS2-12 | static-in-news | Election Commission reform proposals | 2016 | national event
+M2017-GS2-13 | static
+M2017-GS2-14 | static
+M2017-GS2-16 | static
+M2018-GS2-01 | static
+M2018-GS2-02 | static
+M2018-GS2-03 | static
+M2018-GS2-04 | static
+M2018-GS2-05 | static
+M2018-GS2-06 | static
+M2018-GS2-07 | static
+M2018-GS2-10 | static-in-news | Supreme Court Delhi LG judgment | 2018 | judgment
+M2018-GS2-11 | static
+M2018-GS2-12 | static
+M2018-GS2-13 | static-in-news | 15th Finance Commission terms of reference | 2017 | report or index
+M2018-GS2-14 | static
+M2018-GS2-15 | static
+M2018-GS2-16 | static
+M2018-GS2-17 | static
+M2019-GS2-01 | static
+M2019-GS2-02 | static
+M2019-GS2-03 | static
+M2019-GS2-04 | static
+M2019-GS2-07 | static
+M2019-GS2-10 | static
+M2019-GS2-11 | static
+M2019-GS2-12 | static
+M2019-GS2-13 | static
+M2019-GS2-14 | static
+M2019-GS2-15 | static
+M2020-GS2-01 | static
+M2020-GS2-02 | static-in-news | RTI (Amendment) Act | 2019 | law or bill
+M2020-GS2-03 | static
+M2020-GS2-04 | static
+M2020-GS2-05 | static
+M2020-GS2-06 | static
+M2020-GS2-07 | static
+M2020-GS2-08 | static
+M2020-GS2-11 | static
+M2020-GS2-12 | static
+M2020-GS2-13 | static
+M2020-GS2-15 | static
+M2020-GS2-16 | static-in-news | National Education Policy | 2020 | scheme
+M2021-GS2-01 | static
+M2021-GS2-02 | static
+M2021-GS2-03 | static-in-news | 14th Finance Commission devolution | 2015 | report or index
+M2021-GS2-04 | static
+M2021-GS2-05 | static
+M2021-GS2-06 | static
+M2021-GS2-07 | static
+M2021-GS2-08 | static
+M2021-GS2-09 | static
+M2021-GS2-10 | static
+M2021-GS2-12 | static
+M2022-GS2-01 | static
+M2022-GS2-02 | static
+M2022-GS2-03 | static
+M2022-GS2-04 | static-in-news | 102nd Amendment and NCBC status | 2018 | law or bill
+M2022-GS2-05 | static
+M2022-GS2-06 | static-in-news | Direct Benefit Transfer expansion | 2021 | scheme
+M2022-GS2-08 | static
+M2022-GS2-09 | static
+M2022-GS2-11 | static
+M2023-GS2-01 | static
+M2023-GS2-02 | static
+M2023-GS2-04 | static
+M2023-GS2-06 | static
+M2023-GS2-07 | static
+M2023-GS2-08 | static
+M2023-GS2-09 | static
+M2023-GS2-11 | static
+M2023-GS2-12 | static
+M2023-GS2-13 | static
+M2024-GS2-01 | static-in-news | One Nation One Election (Kovind committee) | 2024 | report or index
+M2024-GS2-02 | static
+M2024-GS2-03 | static
+M2024-GS2-04 | static
+M2024-GS2-05 | static
+M2024-GS2-06 | static
+M2024-GS2-08 | static
+M2024-GS2-10 | pure-ca | Public Examinations (Prevention of Unfair Means) Act | 2024 | law or bill
+M2024-GS2-11 | static
+M2024-GS2-12 | static-in-news | Lateral entry in civil services | 2024 | national event
+M2024-GS2-13 | static
+M2024-GS2-14 | static
+M2024-GS2-15 | static
+M2024-GS2-16 | static
+M2024-GS3-10 | static-in-news | Digital Personal Data Protection Act | 2023 | law or bill
+M2025-GS2-01 | static
+M2025-GS2-02 | static-in-news | Tribunals Reforms Act | 2021 | law or bill
+M2025-GS2-03 | static
+M2025-GS2-04 | static-in-news | J&K Assembly elections after the 2019 Act | 2024 | national event
+M2025-GS2-05 | static
+M2025-GS2-06 | static
+M2025-GS2-07 | static
+M2025-GS2-10 | static
+M2025-GS2-11 | static
+M2025-GS2-12 | static
+M2025-GS2-13 | static
+M2025-GS2-14 | static
+M2025-GS2-16 | static
+M2025-GS2-17 | static
+M2026-GS2-01 | static
+M2026-GS2-02 | static-in-news | Speaker's role in disqualification cases | 2025 | national event
+M2026-GS2-03 | static-in-news | Special Intensive Revision of electoral rolls | 2025 | national event
+M2026-GS2-04 | static
+M2026-GS2-05 | static
+M2026-GS2-06 | static
+M2026-GS2-07 | static
+M2026-GS2-10 | static-in-news | SC judgment on Governor's assent (Tamil Nadu) | 2025 | judgment
+M2026-GS2-11 | static
+M2026-GS2-12 | static
+M2026-GS2-13 | static
+M2026-GS2-14 | static
+M2026-GS2-15 | static

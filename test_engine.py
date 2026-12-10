@@ -69,13 +69,33 @@ class LifecycleTests(unittest.TestCase):
         self.assertEqual(state["history"][0]["gap"], 3)
 
     def test_maintenance_gap_is_capped(self):
-        dates = ["2027-01-02", "2027-01-04", "2027-01-08", "2027-01-16", "2027-01-31", "2027-03-02",
-                 "2027-05-01", "2027-07-30"]
-        topic = learned_topic(retrievals=[(day, 75) for day in dates] + [("2027-10-28", 95)])
+        topic = learned_topic()
+        topic["id"] = "x1"  # a topic whose spread nudge is positive (135 + 20 would pass the cap)
+        for score in [75] * 8 + [95]:  # each revision done on its due day
+            due = engine.lifecycle(topic)["due"]
+            topic["retrievals"].append({"id": str(len(topic["retrievals"])), "date": due, "score": score,
+                                        "seq": len(topic["retrievals"])})
         state = engine.lifecycle(topic)
-        self.assertEqual(state["history"][-1]["stage"], "M4")  # 90 x 1.5 = 135, capped
+        self.assertEqual(state["history"][-1]["stage"], "M4")  # 90 x 1.5 = 135 (+/- spread), capped
         self.assertEqual(state["history"][-1]["gap"], 120)
         self.assertEqual(state["stage"], "M5")
+
+    def test_long_gaps_are_spread_per_topic(self):
+        # Same history, different topics: the M gaps differ by a fixed nudge of at most 15%.
+        gaps = set()
+        for n in range(12):
+            topic = learned_topic()
+            topic["id"] = f"polity-3-{n}"
+            for _ in range(7):
+                due = engine.lifecycle(topic)["due"]
+                topic["retrievals"].append({"id": str(len(topic["retrievals"])), "date": due, "score": 75,
+                                            "seq": len(topic["retrievals"])})
+            gap = engine.lifecycle(topic)["history"][-1]["gap"]  # the gap after M2 (base 90)
+            self.assertTrue(76 <= gap <= 104, gap)
+            gaps.add(gap)
+        self.assertGreater(len(gaps), 4)
+        # Short ladder gaps are never nudged.
+        self.assertEqual(engine.spread_days("polity-3-1", "R7", 8), 0)
 
     def test_stage_minutes_scale_with_actual_learning(self):
         self.assertEqual(engine.stage_minutes("R1", 2), 20)

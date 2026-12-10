@@ -1,0 +1,51 @@
+# 50-question sample (Dec 2026), checked by kishore on 10 Dec 2026.
+P2016-002 | static-in-news | Global Hunger Index report, India's rank | 2015 | report or index
+P2016-003 | static
+P2016-013 | static
+P2016-016 | static
+P2016-030 | static-in-news | Bioinformatics term 'transcriptome' in the news | 2015 | S&T
+P2016-065 | pure-ca | BRICS New Development Bank starts work | 2015 | international event
+P2017-087 | static-in-news | Budget and Economic Survey fiscal data | 2017 | economic data
+P2018-011 | static
+P2018-021 | static
+P2018-035 | static
+P2019-011 | static
+P2019-055 | static-in-news | Hadiya case (Shafin Jahan v. Asokan) judgment | 2018 | judgment
+P2019-063 | static
+P2020-023 | static
+P2020-024 | static
+P2020-030 | static
+P2020-041 | static
+P2022-021 | static
+P2022-028 | static
+P2022-059 | static
+P2022-075 | static
+P2023-032 | static
+P2023-035 | static
+P2023-043 | static
+P2023-079 | static
+P2024-038 | static-in-news | RBI Retail Direct opens G-secs to retail investors | 2021 | scheme
+P2025-068 | pure-ca | UPI launched in UAE, France, Singapore and others | 2024 | scheme
+P2025-077 | static-in-news | India's critical-minerals deals abroad | 2024 | international event
+P2026-064 | static-in-news | Defence indigenisation | 2025 | S&T
+P2026-068 | pure-ca | Revamped Rashtriya Gram Swaraj Abhiyan (2022-2026) | 2022 | scheme
+M2017-SOC1-11 | static
+M2018-GS4-02 | static
+M2019-GS3-04 | static
+M2019-GS4-09 | static
+M2019-SOC2-06 | static
+M2020-GS4-11 | static-in-news | Atmanirbhar Bharat call | 2020 | national event
+M2020-GS4-14 | static
+M2021-SOC2-09 | static-in-news | COVID-19 lockdown and reverse migration | 2020 | national event
+M2022-SOC1-05 | static
+M2022-SOC2-08 | static
+M2023-GS4-04 | static
+M2024-GS1-04 | static
+M2024-GS1-13 | static-in-news | Groundwater depletion assessments | 2023 | report or index
+M2024-SOC2-21 | static
+M2025-GS1-04 | static
+M2025-GS1-14 | static
+M2025-GS4-12 | static-in-news | IMF projection: India fourth largest economy | 2025 | economic data
+M2026-GS3-14 | pure-ca | Agentic AI systems | 2025 | S&T
+M2026-GS4-12 | static
+M2026-SOC2-04 | static

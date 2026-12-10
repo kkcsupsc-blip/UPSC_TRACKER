@@ -1,0 +1,143 @@
+# international-relations,internal-security: every listed question reviewed; static unless a hook is given
+P2016-018 | static-in-news | Kurds, Rohingya and other communities in news | 2015 | international event
+P2016-019 | static-in-news | OPCW and Syria's chemical weapons | 2013 | international event
+P2016-039 | pure-ca | Trans-Pacific Partnership signed | 2016 | summit or treaty
+P2016-040 | pure-ca | Third India-Africa Forum Summit | 2015 | summit or treaty
+P2016-049 | static-in-news | MSF hospital bombing in Kunduz | 2015 | international event
+P2016-068 | static
+P2016-070 | static-in-news | China's Belt and Road Initiative | 2015 | international event
+P2017-016 | static-in-news | EU Digital Single Market Strategy | 2015 | international event
+P2017-026 | static-in-news | Nuclear Security Summit | 2016 | summit or treaty
+P2017-036 | pure-ca | APMCHUD hosted in India | 2016 | summit or treaty
+P2017-053 | static
+P2017-061 | static
+P2017-077 | static-in-news | Chabahar port agreement | 2016 | summit or treaty
+P2018-007 | static-in-news | India's NSG bid | 2016 | international event
+P2018-016 | pure-ca | Yemen famine and cholera | 2017 | international event
+P2018-022 | static-in-news | US embassy move to Jerusalem | 2017 | international event
+P2018-032 | static
+P2018-052 | pure-ca | WannaCry ransomware attack | 2017 | S&T
+P2018-081 | static-in-news | Catalonia referendum and Crimea | 2017 | international event
+P2019-083 | pure-ca | India-Russia action plan on nuclear projects in third countries | 2018 | summit or treaty
+P2020-010 | static
+P2020-052 | static
+P2020-057 | static
+P2021-079 | static
+P2021-095 | static
+P2022-022 | static
+P2022-023 | static
+P2022-057 | static
+P2022-067 | static-in-news | UN credentials dispute over Afghanistan and Myanmar | 2021 | international event
+P2022-069 | static
+P2022-072 | static
+P2022-073 | static
+P2022-076 | static-in-news | Senkaku dispute | 2021 | international event
+P2022-077 | pure-ca | Countries in the news for recent events | 2021 | international event
+P2023-058 | static-in-news | Countries around Ukraine | 2022 | international event
+P2023-074 | static-in-news | Civil strife and food shortages | 2022 | international event
+P2023-086 | pure-ca | UN High Seas Treaty | 2023 | summit or treaty
+P2023-089 | pure-ca | Conflict regions such as North Kivu | 2022 | international event
+P2023-090 | static-in-news | Abraham Accords | 2020 | summit or treaty
+P2023-093 | pure-ca | Donbas and other conflict zones | 2022 | international event
+P2023-094 | pure-ca | Coups in Chad, Guinea, Mali and Sudan | 2021 | international event
+P2024-058 | static
+P2024-060 | static
+P2024-068 | static
+P2024-069 | static
+P2024-073 | pure-ca | Exercise Mitra Shakti 2023 | 2023 | international event
+P2024-077 | pure-ca | Books by the External Affairs Minister | 2024 | national event
+P2024-081 | static-in-news | Instability in the Sahel | 2023 | international event
+P2025-021 | static-in-news | Schengen enlargement | 2024 | international event
+P2025-061 | static-in-news | INSTC | 2024 | summit or treaty
+P2025-093 | pure-ca | 16th BRICS Summit in Kazan | 2024 | summit or treaty
+P2026-058 | static
+P2026-062 | static
+P2026-063 | static
+P2026-065 | static
+P2026-066 | static
+P2026-069 | static
+P2026-070 | static
+P2026-071 | pure-ca | German Chancellor's visit to India | 2026 | international event
+P2026-073 | pure-ca | BIS standard for bomb disposal suits | 2025 | report or index
+M2016-GS1-16 | static-in-news | Indus Waters Treaty review after Uri | 2016 | summit or treaty
+M2016-GS2-13 | static
+M2016-GS3-13 | static
+M2016-GS3-14 | static
+M2016-GS3-15 | static-in-news | Surgical strikes | 2016 | national event
+M2016-GS3-16 | static
+M2016-GS3-17 | static
+M2017-GS2-08 | static
+M2017-GS2-09 | static
+M2017-GS2-18 | static
+M2017-GS3-11 | static
+M2017-GS3-12 | static-in-news | Mob lynching incidents | 2017 | national event
+M2017-GS3-13 | static
+M2018-GS2-08 | static-in-news | Prime Minister's visit to Israel | 2017 | international event
+M2018-GS2-09 | static
+M2018-GS2-19 | pure-ca | US exit from the Iran nuclear deal | 2018 | international event
+M2018-GS3-09 | static-in-news | CPEC under BRI | 2017 | international event
+M2018-GS3-10 | static
+M2018-GS3-18 | static
+M2018-GS3-19 | pure-ca | Srikrishna committee on data protection | 2018 | report or index
+M2018-GS3-20 | static
+M2019-GS2-08 | static
+M2019-GS2-09 | static-in-news | US withdrawal from UNESCO | 2017 | international event
+M2019-GS2-16 | static
+M2019-GS2-17 | static
+M2019-GS3-07 | static
+M2019-GS3-08 | pure-ca | Ban on Jamaat-e-Islami in J&K | 2019 | law or bill
+M2019-GS3-09 | static
+M2019-GS3-17 | static
+M2019-GS3-18 | pure-ca | UAPA amendment | 2019 | law or bill
+M2019-GS3-19 | static
+M2020-GS2-09 | static-in-news | WHO during COVID-19 | 2020 | international event
+M2020-GS2-10 | static
+M2020-GS2-17 | static-in-news | Quad revival | 2020 | summit or treaty
+M2020-GS2-18 | static-in-news | S-400 deal and US sanctions law | 2018 | international event
+M2020-GS3-09 | static
+M2020-GS3-10 | static
+M2020-GS3-18 | static
+M2020-GS3-19 | static
+M2021-GS2-13 | static
+M2021-GS2-14 | static
+M2021-GS3-10 | static
+M2021-GS3-11 | static
+M2021-GS3-12 | static
+M2022-GS2-07 | pure-ca | Sri Lanka economic crisis | 2022 | international event
+M2022-GS2-12 | pure-ca | I2U2 grouping | 2022 | summit or treaty
+M2022-GS2-13 | static
+M2022-GS3-07 | static-in-news | Amarnath cloudburst | 2022 | national event
+M2022-GS3-08 | static
+M2022-GS3-13 | static
+M2022-GS3-14 | static
+M2023-GS2-05 | static
+M2023-GS2-14 | static-in-news | NATO expansion after the Ukraine war | 2023 | international event
+M2023-GS2-15 | static
+M2023-GS3-06 | static
+M2023-GS3-08 | static
+M2023-GS3-09 | static-in-news | Drone drops across the Punjab border | 2022 | national event
+M2023-GS3-18 | static
+M2023-GS3-19 | static
+M2024-GS2-09 | static
+M2024-GS2-17 | static
+M2024-GS2-18 | static-in-news | India-Maldives tensions | 2024 | international event
+M2024-GS3-09 | static
+M2024-GS3-17 | static
+M2024-GS3-18 | static
+M2024-GS3-19 | static
+M2024-GS3-20 | static
+M2025-GS2-08 | static
+M2025-GS2-09 | static
+M2025-GS2-18 | static
+M2025-GS2-19 | static
+M2025-GS3-09 | static-in-news | Pahalgam attack | 2025 | national event
+M2025-GS3-10 | pure-ca | Target to end LWE by March 2026 | 2024 | national event
+M2025-GS3-17 | static-in-news | Manipur conflict | 2023 | national event
+M2025-GS3-18 | static
+M2026-GS2-08 | static-in-news | IPMDA under the Quad | 2022 | summit or treaty
+M2026-GS2-09 | static-in-news | BRICS expansion | 2024 | summit or treaty
+M2026-GS2-16 | static
+M2026-GS3-06 | static
+M2026-GS3-08 | static
+M2026-GS3-16 | static
+M2026-GS3-17 | static

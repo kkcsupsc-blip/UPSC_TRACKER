@@ -329,6 +329,7 @@ def _topic_card(data, subject, topic, today, off, repairs):
         "relatedTopicIds": list(topic.get("relatedTopicIds", [])),
         "caLinks": len(topic.get("links", [])),
         "pyq": pyq.brief_for_plan(topic["id"], subject["id"]),
+        "caWeight": pyq.ca_weight(topic["id"]),
     }
 
 
@@ -398,6 +399,89 @@ def _pyq_factor(card):
     """Topics UPSC asks often (PYQ weight high) get 1.5x the questions; rarely asked ones 0.75x."""
     hint = card.get("pyq") or {}
     return pyq.WEIGHT_FACTOR.get(hint.get("weight"), 1.0)
+
+
+CA_WEIGHT_FACTOR = {"high": 3.0, "medium": 2.0, "low": 1.0, None: 0.5}
+CA_EXAM_YEAR_MAINS = 0.40
+CA_SPRINT_MAINS = 0.50
+
+
+def ca_share(day, data, settings=None):
+    """How much of a review paper should carry a current-affairs angle on `day`.
+
+    locked (before daily CA opens): none.  early (CA open to 30 Jun of the year before Prelims):
+    Prelims 10%, Mains 15%, mature topics only.  build (Jul-Dec of that year): 20% / 30%.
+    exam-year (1 Jan to Prelims): Prelims at the share UPSC actually set in the last three papers,
+    Mains 40%.  mains-sprint (after Prelims): Mains 50%.
+    """
+    settings = settings or engine.settings_of(data)
+    kd = engine.key_dates(settings)
+    day = iso(day)
+    unlock = engine.ca_unlock_date(data, settings)
+    year = int(kd["prelims"][:4])
+    early_end, build_end = f"{year - 1}-06-30", f"{year - 1}-12-31"
+    if day < unlock:
+        phase, prelims, mains, mature_only = "locked", 0.0, 0.0, True
+        label = f"No CA questions yet: they start when daily current affairs opens ({d(unlock).strftime('%-d %b %Y')})"
+    elif day <= early_end:
+        phase, prelims, mains, mature_only = "early", 0.10, 0.15, True
+        label = "Early CA: a few hooks on mature topics"
+    elif day <= build_end:
+        phase, prelims, mains, mature_only = "build", 0.20, 0.30, False
+        label = "Building CA integration"
+    elif day < kd["prelims"]:
+        measured = pyq.recent_ca_share("prelims")
+        phase, prelims, mains, mature_only = "exam-year", (measured or 25) / 100, CA_EXAM_YEAR_MAINS, False
+        label = f"Exam year: Prelims at UPSC's recent CA share ({measured}%)" if measured else "Exam year"
+    else:
+        phase, prelims, mains, mature_only = "mains-sprint", 0.0, CA_SPRINT_MAINS, False
+        label = "Mains sprint: half the questions CA-integrated"
+    return {"phase": phase, "label": label, "unlock": unlock, "prelimsShare": round(prelims, 3),
+            "mainsShare": round(mains, 3), "matureOnly": mature_only}
+
+
+def _ca_eligible(tier, ca):
+    return tier == "mature" if ca["matureOnly"] else tier != "new"
+
+
+def _spread_ca(count, entries, capacity, weight):
+    """Hand out `count` CA questions one at a time to the entry with the most weight per CA already given."""
+    given = {key: 0 for key in entries}
+    for _ in range(count):
+        open_keys = [k for k in entries if given[k] < capacity[k]]
+        if not open_keys:
+            break
+        best = max(open_keys, key=lambda k: (weight[k] / (1 + given[k]), k))
+        given[best] += 1
+    return given
+
+
+def apply_ca_share(plan, cards, ca):
+    """Mark which Prelims questions and Mains items carry a CA angle, weighted by each topic's CA weight."""
+    by_id = {c["id"]: c for c in cards}
+    summary = {**ca, "prelimsCount": 0, "mainsCount": 0}
+    pre = plan.get("prelims")
+    if pre and ca["prelimsShare"]:
+        entries = [x for x in pre["perTopic"] + pre["olderTopics"] if _ca_eligible(x["tier"], ca)]
+        keys = list(range(len(entries)))
+        want = int(round(pre["total"] * ca["prelimsShare"]))
+        given = _spread_ca(want, keys, {k: entries[k]["count"] for k in keys},
+                           {k: CA_WEIGHT_FACTOR.get((by_id.get(entries[k]["topicId"]) or {}).get("caWeight"), 0.5) for k in keys})
+        for k, n in given.items():
+            if n:
+                entries[k]["caCount"] = n
+        summary["prelimsCount"] = sum(given.values())
+    mains = plan.get("mains")
+    if mains and ca["mainsShare"]:
+        def item_weight(item):
+            return max(CA_WEIGHT_FACTOR.get((by_id.get(t) or {}).get("caWeight"), 0.5) for t in item["topicIds"])
+        eligible = [i for i in mains["items"] if _ca_eligible(i["tier"], ca)]
+        want = min(len(eligible), int(round(mains["total"] * ca["mainsShare"])))
+        for item in sorted(eligible, key=item_weight, reverse=True)[:want]:
+            item["caIntegrated"] = True
+        summary["mainsCount"] = want
+    plan["ca"] = summary
+    return plan
 
 
 def question_plan(cycle, part, touched, older, floor=True, seed=0):
@@ -556,6 +640,8 @@ def snapshot(data, day, cycle_info=None, today=None):
             upcoming = upcoming_cards(data, today, off, repairs)
             plan = warmup_plan(info["cycle"], info["part"], upcoming)
             fallback_cards = upcoming
+    if plan.get("mode") != "pyq-warmup":
+        apply_ca_share(plan, touched + older, ca_share(day, data, settings))
     summary["noProgress"] = not touched
     return {
         "date": day, "cycle": info["cycle"], "label": CYCLE_LABELS[info["cycle"]], "part": info["part"],

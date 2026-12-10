@@ -111,6 +111,30 @@ def _url(value):
     return value[:500] if re.match(r"^(https?://|/view/)", value) else ""
 
 
+CA_CURRENCY = ("current", "dated", "none")
+
+
+def _ca_overlay(block):
+    """The advanced (CA) evaluator's overlay: a score out of 5, how current the examples were, and a verdict."""
+    if not isinstance(block, dict) or block.get("score") in (None, ""):
+        return None
+    out_of = _number(block.get("out_of") or block.get("outOf") or 5, "CA out of")
+    score = _number(block.get("score"), "CA score")
+    if not 0 < out_of <= 20 or not 0 <= score <= out_of:
+        raise ValueError("The CA score must be between 0 and its maximum")
+    ca = {"score": score, "outOf": out_of}
+    if block.get("currency") in CA_CURRENCY:
+        ca["currency"] = block["currency"]
+    for key, limit in (("verdict", 400),):
+        if _text(block.get(key), limit):
+            ca[key] = _text(block.get(key), limit)
+    try:
+        ca["outdated"] = max(0, min(50, int(block.get("outdated") or 0)))
+    except (TypeError, ValueError):
+        raise ValueError("ca_overlay.outdated must be a whole number") from None
+    return ca
+
+
 def validate_card(block):
     """Check the optional score-card part of a Mains entry. Returns a clean dict or None."""
     if not isinstance(block, dict):
@@ -148,6 +172,9 @@ def validate_card(block):
         card["reportUrl"] = _url(block.get("reportUrl"))
     if block.get("source") in ("evaluator", "manual"):
         card["source"] = block["source"]
+    ca = _ca_overlay(block.get("ca"))
+    if ca:
+        card["ca"] = ca
     if rubric and "weakest" not in card:
         card["weakest"] = weakest_key(rubric)
     return card or None
@@ -204,6 +231,7 @@ def parse_evaluation(evaluation):
         "wordLimit": meta.get("word_limit"), "wordsWritten": meta.get("words_written"), "paper": meta.get("paper"),
         "reportUrl": evaluation.get("reportUrl") or meta.get("report_url"), "source": "evaluator",
         "directiveAsked": check.get("asked"), "directiveWritten": check.get("answer_reads_like"),
+        "ca": evaluation.get("ca_overlay"),
     }) or {}
     entry = {"question": _text(meta.get("question"), 2000), "marks": marks, "maxMarks": max_marks,
              "comment": _text(score.get("verdict"), 2000), "card": card}
