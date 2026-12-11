@@ -15015,7 +15015,8 @@
     "quarterlyReviewHours": 4,
     "reviewsFolderUrl": "",
     "reviewMinWeeks": 6,
-    "saturdayReservedHours": 0
+    "saturdayReservedHours": 0,
+    "ieQuizzes": true
   },
   "studyLogs": [],
   "version": 4,
@@ -15076,5 +15077,6 @@
   "linkBatches": [
     "2026-12-topic-links"
   ],
-  "consolidations": []
+  "consolidations": [],
+  "caInbox": {}
 }
