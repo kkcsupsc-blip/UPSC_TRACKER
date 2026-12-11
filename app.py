@@ -27,6 +27,7 @@ from flask import Flask, g, jsonify, redirect, render_template, request, send_fi
 from werkzeug.security import check_password_hash, generate_password_hash
 from werkzeug.utils import secure_filename
 
+import ca_inbox
 import engine
 import mains as mains_cards
 import pyq
@@ -630,13 +631,24 @@ def api_today():
         for topic_id in note.get("topicIds", []):
             ca_counts[topic_id] = ca_counts.get(topic_id, 0) + 1
     today_plan = real_view(plan["days"][day])
+    ca_state = plan["projection"]["ca"]["state"]
+    pending = inbox_pending_by_topic(data)
     for item in today_plan["items"] + today_plan.get("overdue", []):
         if item.get("topicId"):
             item["caCount"] = ca_counts.get(item["topicId"], 0)
+            # UPSC Essentials suggestions: always on what you are learning (optional reading),
+            # on revisions only once current affairs is open.
+            if item.get("type") in ("learning", "start") or (item.get("type") == "retrieval" and ca_state != "locked"):
+                item["ieCount"] = len(pending.get(item["topicId"], []))
             owner = engine.find_topic(data, item["topicId"])[1]
             item["noteUrl"] = owner.get("noteUrl") if owner else None
             item["pyq"] = pyq.brief_for_plan(item["topicId"])
-    return jsonify({"today": day, "plan": today_plan, "active": active_topics(data), "doneToday": done_today,
+    quiz = ie_quiz_extra(data, day)
+    active = active_topics(data)
+    for topic in active:
+        topic["ieCount"] = len(pending.get(topic["id"], []))
+    return jsonify({"today": day, "plan": today_plan, "active": active, "doneToday": done_today,
+                    "extras": [quiz] if quiz else [],
                     "doneItems": _actual_day(data, day)["items"],
                     "ca": plan["projection"]["ca"],
                     "repairsDone": len(repairs_done), "keyDates": plan["keyDates"],
@@ -937,6 +949,7 @@ def api_topic(topic_id):
         "related": related_view(data, topic),
         "repairs": repairs,
         "caNotes": [n for n in data.get("caNotes", []) if topic_id in n.get("topicIds", [])],
+        "inbox": inbox_pending_by_topic(data).get(topic_id, [])[:30],
         "mainsCheckItems": [{"key": key, "label": label} for key, label in engine.MAINS_CHECK],
         "practiceEntries": sorted(reversed(topic.get("practice", [])), key=lambda e: e.get("date", ""), reverse=True),
         "logs": sorted([l for l in data.get("studyLogs", []) if l.get("topicId") == topic_id and l.get("kind", "learning") == "learning"],
@@ -1101,6 +1114,143 @@ def api_toggle_ca_month(month):
     data["caMonthsDone"] = sorted(done)
     save_data(data)
     return jsonify({"ok": True, "done": month in done})
+
+
+# ── UPSC Essentials inbox ───────────────────────────────────────────────────
+# The Sunday scheduled run commits ca-inbox/index.json (titles, links, dates and suggested topics) to the
+# data branch. Your decisions live in tracker_data.json under "caInbox": {article id: {"state", "date"}}.
+
+_CA_INBOX_PATH = "ca-inbox/index.json"
+_ca_inbox_cache = {"at": 0.0, "value": None}
+IE_QUIZ_URL = "https://indianexpress.com/about/upsc-quiz/"
+# weekday → (subject id, series, label): the quiz comes out the evening before (Polity Tue, Economy Thu).
+IE_QUIZ_DAYS = {2: ("polity", "quiz-polity", "Polity"), 4: ("economy", "quiz-economy", "Economy")}
+
+
+def ca_inbox_index():
+    """The UPSC Essentials index from the data branch (or CA_INBOX_FILE without GitHub). Cached for 10 minutes."""
+    if time.time() - _ca_inbox_cache["at"] < 600 and _ca_inbox_cache["value"] is not None:
+        return _ca_inbox_cache["value"]
+    if GITHUB_TOKEN and GITHUB_REPO:
+        stored = _gh_file(_CA_INBOX_PATH)[0]
+    else:
+        path = os.environ.get("CA_INBOX_FILE")
+        stored = ca_inbox.load_json(path) if path else None
+    value = ca_inbox.clean_index(stored)
+    _ca_inbox_cache.update(at=time.time(), value=value)
+    return value
+
+
+def inbox_view(data, index=None):
+    """Index items with your decision, labels and topic names. Suggested topics you no longer have are dropped."""
+    index = index or ca_inbox_index()
+    names = {t["id"]: t["name"] for _, t in engine.all_topics(data)}
+    decided = data.get("caInbox", {})
+    items = []
+    for item in index["items"]:
+        decision = decided.get(item["id"]) or {}
+        topics = [t for t in item["topicIds"] if t in names]
+        items.append({**item, "topicIds": topics, "topicNames": [names[t] for t in topics],
+                      "state": decision.get("state") if decision.get("state") in ("added", "dismissed") else "pending",
+                      "seriesLabel": ca_inbox.series_label(item["series"]), "group": ca_inbox.series_group(item["series"])})
+    return items
+
+
+def inbox_pending_by_topic(data, index=None):
+    """Pending suggestions per topic id."""
+    found = {}
+    for item in inbox_view(data, index):
+        if item["state"] == "pending":
+            for topic_id in item["topicIds"]:
+                found.setdefault(topic_id, []).append(item)
+    return found
+
+
+def ie_quiz_extra(data, day):
+    """Today's optional Indian Express quiz (Wed: Polity, Fri: Economy), only for a subject you have started."""
+    settings = engine.settings_of(data)
+    pick = IE_QUIZ_DAYS.get(engine.d(day).weekday())
+    if not settings.get("ieQuizzes", True) or not pick or day in set(data.get("offDays", [])):
+        return None
+    subject_id, series, label = pick
+    subject = next((s for s in data.get("subjects", []) if s["id"] == subject_id), None)
+    if not subject or not any(t.get("status") in ("learning", "learned", "parked") for t in subject.get("topics", [])):
+        return None
+    since = engine.add_days(day, -3)
+    latest = next((i for i in ca_inbox_index()["items"] if i["series"] == series and since <= i["published"] < day), None)
+    return {"type": "ie-quiz", "subjectId": subject_id, "minutes": 10,
+            "title": f"Indian Express {label} quiz",
+            "url": latest["url"] if latest else IE_QUIZ_URL,
+            "steps": [f"5 MCQs from yesterday evening's {label} quiz, about 10 minutes",
+                      "Answer before reading the explanations; note any fact you missed in the topic's notes",
+                      "Skip it on a heavy day: it isn't part of the plan"]}
+
+
+@app.route("/api/ca/inbox")
+def api_ca_inbox():
+    data = load_data()
+    index = ca_inbox_index()
+    items = inbox_view(data, index)
+    months = {}
+    for item in items:
+        entry = months.setdefault(item["published"][:7], {"month": item["published"][:7], "total": 0, "pending": 0})
+        entry["total"] += 1
+        entry["pending"] += item["state"] == "pending" and item["group"] == "reading"
+    month = request.args.get("month")
+    if month:
+        items = [i for i in items if i["published"].startswith(month)]
+    return jsonify({"items": items, "months": sorted(months.values(), key=lambda m: m["month"], reverse=True),
+                    "updatedAt": index.get("updatedAt"), "status": engine.ca_status(data, today())})
+
+
+def _inbox_item(item_id):
+    item = next((i for i in ca_inbox_index()["items"] if i["id"] == item_id), None)
+    if not item:
+        raise ApiError("That article is not in the UPSC Essentials inbox", 404)
+    return item
+
+
+@app.route("/api/ca/inbox/<item_id>/add", methods=["POST"])
+def api_ca_inbox_add(item_id):
+    """Turn a suggestion into a CA note (dated the day it was published) on the chosen or suggested topics."""
+    data = load_data()
+    item = _inbox_item(item_id)
+    if (data["caInbox"].get(item_id) or {}).get("state") == "added":
+        raise ApiError("Already added")
+    payload = body()
+    known = {t["id"] for _, t in engine.all_topics(data)}
+    ids = payload.get("topicIds")
+    ids = [t for t in item["topicIds"] if t in known] if ids is None else ids
+    if not isinstance(ids, list) or not ids or any(i not in known for i in ids):
+        raise ApiError("Choose at least one topic")
+    text = str(payload.get("text") or "").strip()
+    note = {"id": new_id(), "date": item["published"], "url": item["url"], "topicIds": list(dict.fromkeys(ids)),
+            "text": (f"{text} — {item['title']}" if text else item["title"])[:2000], "inboxId": item_id}
+    data["caNotes"].append(note)
+    data["caInbox"][item_id] = {"state": "added", "date": today()}
+    save_data(data)
+    return jsonify({"ok": True, "id": note["id"]})
+
+
+@app.route("/api/ca/inbox/<item_id>/dismiss", methods=["POST"])
+def api_ca_inbox_dismiss(item_id):
+    data = load_data()
+    _inbox_item(item_id)
+    if (data["caInbox"].get(item_id) or {}).get("state") == "added":
+        raise ApiError("Already added: delete its CA note instead")
+    data["caInbox"][item_id] = {"state": "dismissed", "date": today()}
+    save_data(data)
+    return jsonify({"ok": True})
+
+
+@app.route("/api/ca/inbox/<item_id>/restore", methods=["POST"])
+def api_ca_inbox_restore(item_id):
+    """Undo a dismissal (an added article goes back to pending only when its CA note is deleted)."""
+    data = load_data()
+    if (data["caInbox"].get(item_id) or {}).get("state") == "dismissed":
+        data["caInbox"].pop(item_id)
+        save_data(data)
+    return jsonify({"ok": True})
 
 
 # ── Topic actions ───────────────────────────────────────────────────────────
@@ -1904,6 +2054,10 @@ def api_add_ca():
         raise ApiError("Unknown topic in tags")
     note = {"id": new_id(), "date": valid_date(payload.get("date") or today()), "text": text[:2000], "url": url[:600],
             "topicIds": ids}
+    inbox_id = str(payload.get("inboxId") or "")
+    if inbox_id.isdigit() and any(i["id"] == inbox_id for i in ca_inbox_index()["items"]):
+        note["inboxId"] = inbox_id
+        data["caInbox"][inbox_id] = {"state": "added", "date": today()}
     data["caNotes"].append(note)
     save_data(data)
     return jsonify({"ok": True, "id": note["id"]})
@@ -1912,7 +2066,12 @@ def api_add_ca():
 @app.route("/api/ca/<note_id>", methods=["DELETE"])
 def api_delete_ca(note_id):
     data = load_data()
+    gone = [n for n in data["caNotes"] if n["id"] == note_id]
     data["caNotes"] = [n for n in data["caNotes"] if n["id"] != note_id]
+    for note in gone:
+        # A note made from the UPSC Essentials inbox goes back to being a suggestion.
+        if note.get("inboxId") and not any(n.get("inboxId") == note["inboxId"] for n in data["caNotes"]):
+            data.get("caInbox", {}).pop(note["inboxId"], None)
     save_data(data)
     return jsonify({"ok": True})
 
@@ -1963,6 +2122,8 @@ def api_save_settings():
         settings["caCapDate"] = valid_date(payload["caCapDate"], "Current-affairs cap date", allow_future=True)
     if "caMagazineHours" in payload:
         settings["caMagazineHours"] = number(payload["caMagazineHours"], "Hours per monthly magazine", 0.5, 12)
+    if "ieQuizzes" in payload:
+        settings["ieQuizzes"] = bool(payload["ieQuizzes"])
     if "caGateSubjects" in payload:
         ids = payload["caGateSubjects"]
         known = {s["id"] for s in data["subjects"]}
@@ -2035,7 +2196,7 @@ def api_fresh_start():
                       "sheet": {"front": False, "back": False}, "learningSeconds": 0, "timerStartedAt": None,
                       "practice": [], "mainsChecks": [], "mainsReady": None})
     data.update({"studyLogs": [], "repairs": [], "tests": [], "caNotes": [], "offDays": [], "caMonthsDone": [],
-                 "consolidations": []})
+                 "consolidations": [], "caInbox": {}})
     save_data(data)
     return jsonify({"ok": True})
 

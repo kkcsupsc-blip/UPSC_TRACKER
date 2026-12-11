@@ -26,6 +26,8 @@ A quick list of everything that changed recently, with where to read more.
 | **CA Trends page** | Every Prelims and Mains question from 2016 to 2026 is tagged as static, static-in-news or pure current affairs, with the news it hung on. The page shows the CA share by year, subject and type of news, how old the news was, and which topics UPSC ties to news most | §12.4 |
 | **CA questions in review papers** | Once current affairs opens, a share of each review paper carries a news angle (10–15% at first, rising to UPSC's own share in 2028). Topics UPSC often ties to news get those questions first | §12.5 |
 | **Advanced CA evaluator** | A second Mains evaluator for current-affairs-ready answers (from Jul 2027): same marks, plus a CA score out of 5, a fact check of your dated claims and the news to add. Score cards show a **CA n/5** chip | §10.5 |
+| **UPSC Essentials inbox** | Every Sunday a scheduled task collects the week's Indian Express UPSC Essentials articles (UPSC Key, Knowledge Nuggets, Specials, quizzes, Mains practice) with suggested topics. They wait on the **Current Affairs** page and on topic pages as suggestions, so when current affairs opens months of news are already sorted by topic | §12.6 |
+| **Optional IE quizzes** | On Wednesdays (Polity) and Fridays (Economy), Today offers the previous evening's 5-question Indian Express quiz, once you have started that subject. Optional, outside the plan's minutes | §12.7 |
 | **Safer backup** | Every change goes to the `data` branch on GitHub. A failed backup retries by itself, and the app won't overwrite your backup with an old copy | §2.3 |
 
 ---
@@ -142,7 +144,7 @@ Open the website in your phone's browser, then choose **Add to Home Screen** (Ch
 | **Topic Links** | The eagle view of how topics connect: a subject × subject grid of links (click a cell for the topic pairs) and 162 themes that cut across subjects |
 | **Mains Answers** | Your answer-writing streak, the score trend per paper, rubric scores by month, how often you followed the directive, a week-by-week view, and topics by score subject-wise with every score card; import the evaluator's tracker JSONs (several at once) |
 | **Tests & Errors** | Record a mock test or full paper, list mistakes (each becomes a repair), see answers per paper |
-| **Current Affairs** | Notes tagged to topics — they come back at that topic's next revision |
+| **Current Affairs** | Notes tagged to topics — they come back at that topic's next revision. Also the **UPSC Essentials inbox**: the collected articles by month, to add or dismiss |
 | **Settings** | Hours, exam dates, plan structure, notifications, theme, backup/import |
 | **HTML Pages** | Upload and open your micro-partition pages |
 | **Cheat Sheets** | Static reference: Mains directive words in four shapes, the two directive traps, intro/body/conclusion types, the GS4 case-study skeleton, and every Prelims MCQ format with how to attack it |
@@ -556,8 +558,8 @@ The Dashboard chip and the Current Affairs page show which stage you are in and 
 
 ### 12.2 Daily routine (once open)
 
-1. Read the **UPSC Key** for 45 minutes.
-2. For anything useful, attach it to its topic:
+1. Read the **UPSC Key** and the day's **Knowledge Nugget** (about 45 minutes together).
+2. For anything useful, attach it to its topic. The quickest way is the **UPSC Essentials inbox** (§12.6): the article is usually already there with its topics suggested, so one **Add** does it. Otherwise:
    - from the topic: open the topic → **+ CA link** → paste the link, optionally add what it adds; or
    - from **Current Affairs**: paste the link, search and add one or more topics, **Save**.
 3. **Saturday (1 hour):** add the best of the week's links to the Mains points of your notes.
@@ -602,6 +604,24 @@ Review papers mix in questions with a news angle on this schedule:
 - Topics UPSC often ties to news (high **CA weight**) get these questions first.
 - On the Reviews page, the question plan says which phase you are in. A **CA** chip marks the topics and Mains questions that carry the news angle.
 - The question framer builds each one from your own CA links first, then from a web search of official sources. The answer key gives the news item's source and date. If it can't verify a development, it writes a static question instead.
+
+### 12.6 The UPSC Essentials inbox
+
+Every **Sunday morning** a scheduled task reads the public article list of Indian Express **UPSC Essentials** (the section's RSS feed: titles, links and dates only, never the paid text). It suggests up to five of your topics for each article and saves the list to GitHub, next to your backup. The tracker shows it:
+
+- **Current Affairs → UPSC Essentials inbox:** one month at a time, filtered to *Key, Nuggets, Specials* (the default), *Quizzes and Mains practice*, *Weekly quiz and Top 20*, or everything. Each article has **Add** (it becomes a CA link on the suggested topics, dated the day it was published), **Change topics** (fills the *Add to a topic* form so you can pick the topics and write a note) and **Dismiss**.
+- **Topic pages:** under *Current-affairs links*, the articles suggested for that topic, with the same buttons.
+- **Today:** an **IE n** chip on the topic you are learning (optional reading: most Nuggets are half static background), and, once current affairs is open, on revision items too. Click it to open the topic.
+
+Suggestions are only suggestions. They don't count on the CA Trends page, in review papers or in the 📰 count until you add them. Deleting a CA link that came from the inbox puts the article back in the inbox.
+
+**While current affairs is locked you don't need to touch it.** It just fills up, so that when current affairs opens the months you catch up on from the magazine are already sorted by topic: read the month's magazine, then go through that month in the inbox and add what the magazine confirmed as important.
+
+What can't be automated: reading the articles (the UPSC Key and the magazine are for subscribers, so you read them signed in), downloading the magazine, and judging what is worth keeping. If indianexpress.com can't be reached one Sunday, the task says so and the next run catches up: the feed goes back about seven weeks.
+
+### 12.7 Optional Indian Express quizzes
+
+Indian Express publishes a 5-question Polity quiz on Tuesday evenings and an Economy quiz on Thursday evenings. Once you have started Polity (or Economy), Today shows an **Optional** card on **Wednesday** (Polity) or **Friday** (Economy) linking to it, about 10 minutes. It is outside the plan: skip it on a heavy day. Turn it off in **Settings → Current affairs**.
 
 ---
 
@@ -743,6 +763,7 @@ Do not wait for the Prelims result to start the Mains sprint.
 | Current affairs: gate subjects | Polity, Economy | daily current affairs opens the day after all of these are learned |
 | Current affairs: latest start | 1 Jul 2027 | opens on this date even if the gate subjects are not finished |
 | Hours per monthly magazine | 3 | sizes the Saturday catch-up |
+| Optional Indian Express quizzes | on | Wednesday Polity / Friday Economy quiz card on Today, once you have started that subject |
 | Notifications | off | ntfy topic for start/finish messages |
 
 Dates must stay in order: start < phase 1 end < Mains-ready gate < cutoff < Hard Lock < Prelims < Mains.

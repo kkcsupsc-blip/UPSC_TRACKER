@@ -18,7 +18,15 @@
       "Bash(python .claude/skills/upsc-question-framer/scripts/render_pdf.py *)",
       "Bash(python3 .claude/skills/upsc-question-framer/scripts/render_pdf.py *)",
       "Bash(sha256sum /home/user/reviews/*)",
-      "Bash(mkdir -p /home/user/reviews)"
+      "Bash(mkdir -p /home/user/reviews)",
+      "Bash(python tools/ca_inbox.py *)",
+      "Bash(python3 tools/ca_inbox.py *)",
+      "Bash(mkdir -p /home/user/ca)",
+      "Bash(mkdir -p ca-inbox)",
+      "Bash(cp /home/user/ca/index.out.json ca-inbox/index.json)",
+      "Bash(git add ca-inbox/index.json)",
+      "Edit(//home/user/ca/**)",
+      "Write(//home/user/ca/**)"
     ],
     "deny": [
       "Bash(git push --force *)",

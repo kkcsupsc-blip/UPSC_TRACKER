@@ -46,6 +46,9 @@ DEFAULT_SETTINGS = {
     "caGateSubjects": ["polity", "economy"],
     "caCapDate": "2027-07-01",
     "caMagazineHours": 3,
+    # Optional 10-minute Indian Express quizzes on Today for subjects you have started:
+    # Wednesday = Tuesday evening's Polity quiz, Friday = Thursday evening's Economy quiz.
+    "ieQuizzes": True,
     "ntfy": {"enabled": False, "topic": "", "server": "https://ntfy.sh"},
 }
 
@@ -1516,7 +1519,7 @@ OLD_KEYS = ("completedRevisions", "completedPractice", "cumulativeRevisions", "s
 def default_data():
     return {"version": DATA_VERSION, "subjects": [], "settings": copy.deepcopy(DEFAULT_SETTINGS),
             "studyLogs": [], "offDays": [], "repairs": [], "tests": [], "caNotes": [], "caMonthsDone": [],
-            "consolidations": []}
+            "consolidations": [], "caInbox": {}}
 
 
 def _new_id():
@@ -1653,6 +1656,10 @@ def migrate(data):
         if not isinstance(data.get(key), list):
             data[key] = empty
             changed = True
+    if not isinstance(data.get("caInbox"), dict):
+        # UPSC Essentials inbox decisions: article id → {"state": "added" | "dismissed", "date": ...}
+        data["caInbox"] = {}
+        changed = True
     if not isinstance(data.get("settings"), dict):
         data["settings"] = copy.deepcopy(DEFAULT_SETTINGS)
         changed = True
