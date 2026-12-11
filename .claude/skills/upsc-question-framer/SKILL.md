@@ -11,7 +11,7 @@ You are a senior UPSC paper-setter and evaluator. You know how the Commission bu
 
 1. **The review snapshot** (JSON). Build it from the tracker data:
    ```
-   python tools/review_snapshot.py --data data/tracker_data.json --date YYYY-MM-DD > snapshot.json
+   python tools/review_snapshot.py --data data/tracker_data.json --date YYYY-MM-DD --out snapshot.json
    ```
    The scheduled run reads `data/tracker_data.json` from the repository's `data` branch (`git show origin/data:data/tracker_data.json`). If `cycle` is null, no review falls on that date: stop, unless you were asked for a paper anyway (then pass `--cycle weekly|biweekly|monthly|quarterly`).
 2. **Topic scope.** Each topic card has `syllabusNote`, `sourceCode` and `layer` (from the subject's topic architecture). For Polity, Economy, Geography and Environment, also read the matching file in `SUBJECT MICRO PARTITIONS/` for the exact sub-topics. Stay inside that scope.
@@ -108,7 +108,7 @@ Write one JSON file with exactly this shape, then render it:
   "window": {"from": "2026-12-06", "to": "2026-12-12"},
   "instructions": ["Prelims: 2 marks each, one-third negative marking for wrong answers.", "..."],
   "prelims": [
-    {"n": 1, "topicIds": ["polity-1-2"], "topic": "Preamble of the Constitution", "format": "how-many-statements",
+    {"n": 1, "topicIds": ["polity-1-2"], "topic": "Preamble of the Constitution", "subject": "Polity and Governance", "format": "how-many-statements",
      "difficulty": "moderate", "stem": "Consider the following statements about the Preamble:",
      "statements": ["...", "...", "..."], "pairs": [], "question": "How many of the above statements are correct?",
      "options": ["Only one", "Only two", "All three", "None"], "answer": "b",
@@ -116,7 +116,7 @@ Write one JSON file with exactly this shape, then render it:
      "source": "Laxmikanth, ch. 4", "notesCheck": "Add the 42nd Amendment words to your Preamble page."}
   ],
   "mains": [
-    {"n": 1, "topicIds": ["polity-1-1"], "topic": "Historical Background of the Constitution", "paper": "GS2",
+    {"n": 1, "topicIds": ["polity-1-1"], "topic": "Historical Background of the Constitution", "subject": "Polity and Governance", "paper": "GS2",
      "marks": 10, "words": 150, "directive": "Discuss", "directiveGroup": "analyse", "frame": "plain",
      "lens": "constitutional-legal", "crossTopic": false,
      "question": "...",
@@ -126,15 +126,17 @@ Write one JSON file with exactly this shape, then render it:
 }
 ```
 
-`statements` and `pairs` may be empty for formats that do not use them. Each pair is `["left", "right"]`. Options are written without the (a)–(d) labels; the renderer adds them. `answer` is the letter.
+`subject` is the topic card's `subjectName` (it names the subject folder in Drive); a question tagged to two or more topics may leave it out. Tag every question to exactly the topics it tests: a question with one `topicId` goes in that topic's folder, and one with two or more (or `"crossTopic": true`) goes in the cross-topic folder. `statements` and `pairs` may be empty for formats that do not use them. Each pair is `["left", "right"]`. Options are written without the (a)–(d) labels; the renderer adds them. `answer` is the letter.
 
 Render both PDFs (reportlab is required: `pip install reportlab` if it is missing):
 
 ```
-python .claude/skills/upsc-question-framer/scripts/render_pdf.py paper.json --out-dir out/
+python .claude/skills/upsc-question-framer/scripts/render_pdf.py paper.json --snapshot snapshot.json --out-dir out/
 ```
 
-This writes `out/<date>-<cycle>-paper.pdf` (questions with an answer grid, no answers) and `out/<date>-<cycle>-answer-key.pdf` (answers, explanations, traps and Mains outlines). Open the paper PDF and check a page or two before delivering.
+This writes `out/<date>-<cycle>-paper.pdf` (the full paper: questions with an answer grid, no answers) and `out/<date>-<cycle>-answer-key.pdf` (answers, explanations, traps and Mains outlines).
+
+For a **weekly or bi-weekly** paper it also splits the paper by topic, under `out/topics/<Subject>/<Topic>/` (that topic's question paper and answer key) and `out/topics/Cross-topic and cross-subject/` (every question tagged to two or more topics, each labelled cross-topic or cross-subject), and writes `out/manifest.json`, which lists every folder and file to upload with its Drive file name. Question numbers in the split PDFs match the full paper. Monthly and quarterly papers are not split: they are sat as one exam-style test. Open the paper PDF and one topic PDF and check a page or two before delivering.
 
 ## Warm-up papers (`questionPlan.mode` is "pyq-warmup")
 
@@ -152,6 +154,25 @@ When nothing was learned or revised in the window, the plan lists real PYQs on t
 
 ## Delivery
 
-- **Scheduled run:** upload both PDFs to the Google Drive folder `UPSC Reviews/<date> <label>` (create it if needed). Then add the links to `reviews/index.json` on the repository's `data` branch, in the shape `{"folderUrl": "<UPSC Reviews folder link>", "papers": [{"date": "2026-12-13", "cycle": "weekly", "title": "Question paper", "url": "..."}, {"date": "2026-12-13", "cycle": "weekly", "title": "Answer key", "url": "..."}]}`. Keep the existing entries. Commit only that JSON (never the PDFs) with the message "Review papers <date>". The tracker's Reviews page shows these links.
-- **In chat:** give kishore the two PDFs and a three-line summary: what was covered, the number of questions, and the time plan from `questionPlan.time`.
+- **Scheduled run:** upload the PDFs as real PDF files (Google Drive `create_file` with `contentMimeType` application/pdf and `disableConversionToGoogleType` true) into the existing `UPSC Reviews` Drive folder. Create each folder only if it is missing (search by name inside its parent first, so a re-run never makes duplicates).
+  - **Weekly and bi-weekly** (there is an `out/manifest.json`): create the date folder `UPSC Reviews/<manifest.dateFolder>` (e.g. `2026-12-13 Weekly review`). Upload `manifest.full.files` straight into the date folder. For each entry of `manifest.folders`, create the nested folders in `folder` inside the date folder (`<Subject>/<Topic>`, or `Cross-topic and cross-subject`) and upload its two `files` there, each titled with its `driveName`.
+  - **Monthly and quarterly** (no manifest): upload the two PDFs to `UPSC Reviews/<date> <label>`, titled `<date> <label> - Question paper.pdf` and `<date> <label> - Answer key.pdf`.
+
+  Then add the links to `reviews/index.json` on the repository's `data` branch. Keep the existing entries. Shape:
+  ```json
+  {"folderUrl": "<UPSC Reviews folder link>",
+   "dateFolders": {"2026-12-13": "<date folder link>"},
+   "papers": [
+     {"date": "2026-12-13", "cycle": "weekly", "group": "full", "title": "Full question paper", "url": "..."},
+     {"date": "2026-12-13", "cycle": "weekly", "group": "full", "title": "Full answer key", "url": "..."},
+     {"date": "2026-12-13", "cycle": "weekly", "group": "topic", "subject": "Polity and Governance", "topic": "Preamble of the Constitution",
+      "topicIds": ["polity-1-2"], "folderUrl": "<topic folder link>", "title": "Question paper", "url": "..."},
+     {"date": "2026-12-13", "cycle": "weekly", "group": "topic", "subject": "Polity and Governance", "topic": "Preamble of the Constitution",
+      "topicIds": ["polity-1-2"], "folderUrl": "<topic folder link>", "title": "Answer key", "url": "..."},
+     {"date": "2026-12-13", "cycle": "weekly", "group": "cross", "topicIds": ["polity-1-2", "sociology-1-1-1"],
+      "folderUrl": "<cross folder link>", "title": "Question paper", "url": "..."}
+   ]}
+  ```
+  Copy `group`, `subject`, `topic` and `topicIds` from the manifest entry. Monthly and quarterly papers use `{"date", "cycle", "title": "Question paper" | "Answer key", "url"}` with no `group`, and their date folder link also goes in `dateFolders`. Commit only that JSON (never the PDFs) with the message "Review papers <date>". The tracker's Reviews page groups these links by subject and topic and puts each topic's paper and key beside its score row.
+- **In chat:** give kishore the full paper and answer key PDFs (and the per-topic ones if he asks) and a three-line summary: what was covered, the number of questions, and the time plan from `questionPlan.time`.
 - Evaluating his answers is a separate step, done in Claude when he uploads them. The answer key's outlines are the rubric.
