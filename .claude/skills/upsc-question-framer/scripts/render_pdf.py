@@ -141,7 +141,8 @@ def mcq_block(q, with_key=False):
         for label, field in (("Why", "explanation"), ("Trap", "trap"), ("Source", "source"), ("Fix in notes", "notesCheck")):
             if q.get(field):
                 flow.append(rich(f"<b>{label}:</b> {escape(str(q[field]))}", "key"))
-    meta = " · ".join(x for x in [q.get("topic"), q.get("_link"), FORMAT_LABELS.get(q.get("format"), q.get("format")), q.get("difficulty")] if x)
+    meta = " · ".join(x for x in [q.get("topic"), q.get("_link"), FORMAT_LABELS.get(q.get("format"), q.get("format")), q.get("difficulty"),
+                                  "current affairs" if q.get("ca") else ""] if x)
     flow.append(p(meta, "meta"))
     return KeepTogether(flow)
 
@@ -162,6 +163,7 @@ def mains_block(q, with_key=False):
     flow = [rich(head, "q"),
             p(f"{q.get('marks')} marks · {q.get('words')} words · {q.get('paper') or ''} · {q.get('topic') or ''}"
               + (f" · {q['_link']}" if q.get("_link") else " · cross-topic" if q.get("crossTopic") else "")
+              + (" · current affairs" if q.get("ca") else "")
               + (f" · tracker topic: {', '.join(q['topicIds'])}" if q.get("topicIds") else ""), "meta")]
     outline = q.get("outline") or {}
     if with_key and (q.get("directiveGroup") or q.get("frame")):

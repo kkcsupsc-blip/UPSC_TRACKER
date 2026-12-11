@@ -76,9 +76,10 @@ class SnapshotTests(unittest.TestCase):
         prelims = snap["questionPlan"]["prelims"]
         counts = {t["topicId"]: t["count"] for t in prelims["perTopic"]}
         # At least 30 MCQs per topic; the weak (and high-weight) topic gets the 45 cap.
-        self.assertEqual(counts, {"polity-1-1": 45, "polity-1-2": 30, "sociology-1-1-1": 30})
-        self.assertEqual(prelims["crossTopic"]["count"], 10)             # 10% extra when 2+ subjects were touched
-        self.assertEqual(prelims["total"], 115)
+        # Sociology is Mains-only: no MCQs. Only one subject is left for Prelims, so no cross-topic MCQs.
+        self.assertEqual(counts, {"polity-1-1": 45, "polity-1-2": 30})
+        self.assertEqual(prelims["crossTopic"]["count"], 0)
+        self.assertEqual(prelims["total"], 75)
         mains = snap["questionPlan"]["mains"]
         self.assertEqual(mains["total"], 6)                              # 2 per topic
         self.assertEqual(sorted(i["topicIds"][0] for i in mains["items"]),
@@ -86,7 +87,22 @@ class SnapshotTests(unittest.TestCase):
         self.assertTrue(all(i["marks"] == 10 for i in mains["items"]))   # new topics get 10-markers
         time = snap["questionPlan"]["time"]
         self.assertEqual(time["fixNotesMinutes"], 45)
-        self.assertEqual(time["sitMinutes"], round(115 * 1.2 + 6 * 7))
+        self.assertEqual(time["sitMinutes"], round(75 * 1.2 + 6 * 7))
+
+    def test_mains_only_topics_get_no_mcqs(self):
+        card = lambda i, sub, exam: {"id": f"{sub}-{i}", "name": f"T{i}", "subjectId": sub, "subjectName": sub, "learnedOn": "2026-12-01",
+                                     "weak": False, "tier": "new", "examType": exam, "paper": "GS2", "pyq": {}, "relatedTopicIds": []}
+        cards = [card(1, "polity", "both"), card(2, "economy", "both"), card(3, "sociology-1", "mains")]
+        for cycle in ("weekly", "biweekly", "monthly", "quarterly"):
+            plan = review.question_plan(cycle, "both", cards, [])
+            ids = {x["topicId"] for x in plan["prelims"]["perTopic"]}
+            self.assertNotIn("sociology-1-3", ids)
+            for pair in plan["prelims"]["crossTopic"]["pairs"]:
+                self.assertNotIn("sociology-1-3", pair["topics"])
+            self.assertIn("sociology-1-3", {t for i in plan["mains"]["items"] for t in i["topicIds"]})
+        weekly = review.question_plan("weekly", "both", cards, [])
+        self.assertEqual((weekly["prelims"]["total"], weekly["mains"]["total"]), (66, 6))   # 30 + 30 + 10% cross; 2 Mains each
+        self.assertIsNone(review.question_plan("weekly", "both", [cards[2]], [])["prelims"])
 
     def test_monthly_keeps_its_totals(self):
         cards = [{"id": f"t{i}", "name": f"T{i}", "subjectId": "polity", "subjectName": "Polity", "learnedOn": "2026-12-01",
@@ -200,8 +216,10 @@ class RenderTests(unittest.TestCase):
                              ("topic", ["polity-1-2"], 3, 1))
             cross = folders[("Cross-topic and cross-subject",)]
             self.assertEqual((cross["group"], cross["prelims"], cross["mains"]), ("cross", 2, 0))
+            sociology = folders[("Sociology Paper I", "Modernity & the Emergence of Sociology")]
+            self.assertEqual((sociology["prelims"], sociology["mains"]), (0, 1))   # Mains-only subject
             # Every question lands in exactly one folder.
-            self.assertEqual(sum(f["prelims"] for f in manifest["folders"]), 15)
+            self.assertEqual(sum(f["prelims"] for f in manifest["folders"]), 12)
             self.assertEqual(sum(f["mains"] for f in manifest["folders"]), 3)
             for folder in manifest["folders"]:
                 self.assertEqual([f["title"] for f in folder["files"]], ["Question paper", "Answer key"])

@@ -418,12 +418,12 @@ Your Sunday test is a **question paper built from what you actually did**. The *
 
 | Review | When | Covers | Prelims | Mains | Time (sit · analyse · fix notes) |
 | --- | --- | --- | --- | --- | --- |
-| Weekly | most Sundays | the last 7 days | 30 per topic (45 for a weak or often-asked topic), plus ~10% cross-topic | 2 per learned topic, plus a cross-topic one once topics mature | 3 topics: ~2 h 40 · 1 h 30 · 45 min |
-| Bi-weekly | every 2nd Sunday | the last 14 days | 30 per topic (45 for a weak or often-asked topic), plus ~15% cross-topic | 2 per learned topic (up to 12) | 3 topics: ~2 h 45 · 1 h 30 · 1 h |
+| Weekly | most Sundays | the last 7 days | 30 per Prelims topic (45 for a weak or often-asked topic), plus ~10% cross-topic | 2 per learned topic, plus a cross-topic one once topics mature | 2 GS + 1 Sociology topic: ~2 h · 1 h · 45 min |
+| Bi-weekly | every 2nd Sunday | the last 14 days | 30 per Prelims topic (45 for a weak or often-asked topic), plus ~15% cross-topic | 2 per learned topic (up to 12) | 2 GS + 1 Sociology topic: ~2 h · 1 h · 1 h |
 | Monthly | the month's last Saturday (Prelims) + Sunday (Mains), from 6 weeks after the start | the month, plus ~20% earlier topics | up to 100 | up to 10 | Sat ~3 h · Sun 3 h paper + reserved block |
 | Quarterly | the last weekend of Mar, Jun, Sep, Dec, from 6 weeks after the start (first: Mar 2027) | everything learned, weak topics weighted | up to 100 (full mock) | up to 20 (full paper) | Sat ~4 h · Sun 3 h paper + reserved block |
 
-A topic you are still learning (not finished in the window) gets half: 15 MCQs on the basics of the part covered. Weeks with nothing new (maintenance and warm-up papers) keep their smaller papers.
+Mains-only topics (Sociology, Ethics and the Mains-only topics of IR, Society and World History) get no Prelims MCQs, only their 2 Mains questions. A topic you are still learning (not finished in the window) gets half: 15 MCQs on the basics of the part covered. Weeks with nothing new (maintenance and warm-up papers) keep their smaller papers.
 
 - **How questions follow your stage:** topics at R1/R3 get direct, two-statement, pick-the-statements and "how many of the above" MCQs and 10-mark questions. From R7 come "how many statements are correct", pair matching, Statement-I/II and 15-markers. From R30, Statement-I/II/III, List-I/List-II, assertion-reason, ordering and multi-dimensional questions.
 - **Every paper varies on purpose.** The plan sets the format of every MCQ so the paper mirrors UPSC's 2023–26 mix (all 11 formats appear once a paper has room; short papers rotate the rare ones in week by week), plus a few "which is NOT correct" stems. Each Mains question gets its directive word (rotating across the four shapes: describe, analyse, judge, compare), a frame (plain, two-part, current hook, no directive, data-based) and a lead dimension (constitutional, economic, ethical, international…). The Reviews page shows these next to each item. The **Cheat Sheets** page explains every directive word and format.

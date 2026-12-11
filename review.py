@@ -504,44 +504,47 @@ def question_plan(cycle, part, touched, older, floor=True, seed=0):
     plan = {"prelims": None, "mains": None}
 
     per_topic_mode = cycle in PER_TOPIC_CYCLES and floor
-    if want_prelims and pool and per_topic_mode:
-        subjects = {c["subjectId"] for c in pool}
-        cross_cards = [c for c in pool if c["learnedOn"]]
+    # Mains-only topics (Sociology, Ethics, some IR / Society / World History topics) get no Prelims MCQs.
+    ppool = [c for c in pool if c["examType"] != "mains"]
+    polder = [c for c in older if c["examType"] != "mains"]
+    if want_prelims and ppool and per_topic_mode:
+        subjects = {c["subjectId"] for c in ppool}
+        cross_cards = [c for c in ppool if c["learnedOn"]]
         counts = {}
-        for c in pool:
+        for c in ppool:
             weight = (2 if c["weak"] else 1) * _pyq_factor(c)
             count = min(PER_TOPIC_PRELIMS["max"], max(PER_TOPIC_PRELIMS["min"], int(round(PER_TOPIC_PRELIMS["min"] * weight))))
             counts[c["id"]] = count if c["learnedOn"] else count // 2
         main_count = sum(counts.values())
         cross = int(round(main_count * CROSS_SHARE[cycle])) if len(subjects) >= 2 and len(cross_cards) >= 2 else 0
-        total, older_count, older = main_count + cross, 0, []
-    if want_prelims and pool and not per_topic_mode:
+        total, older_count, polder = main_count + cross, 0, []
+    if want_prelims and ppool and not per_topic_mode:
         # floor=False (maintenance papers): no minimum, so one old topic doesn't get 30 questions.
-        total = max(prelims_rule["min"] if floor else 5, min(prelims_rule["max"], prelims_rule["perTopic"] * len(pool)))
-        if cycle == "monthly" and older:
+        total = max(prelims_rule["min"] if floor else 5, min(prelims_rule["max"], prelims_rule["perTopic"] * len(ppool)))
+        if cycle == "monthly" and polder:
             older_count = int(round(total * OLDER_SHARE["monthly"]))
         else:
             older_count = 0
-        subjects = {c["subjectId"] for c in pool + (older if older_count else [])}
-        cross_cards = [c for c in pool + (older if cycle in ("monthly", "quarterly") else []) if c["learnedOn"]]
+        subjects = {c["subjectId"] for c in ppool + (polder if older_count else [])}
+        cross_cards = [c for c in ppool + (polder if cycle in ("monthly", "quarterly") else []) if c["learnedOn"]]
         cross = int(round(total * CROSS_SHARE[cycle])) if len(subjects) >= 2 and len(cross_cards) >= 2 else 0
         main_count = total - older_count - cross
         # Weak topics get double weight; topics still being learned get half.
-        weights = {c["id"]: (2 if c["weak"] else 1) * (0.5 if not c["learnedOn"] else 1) * _pyq_factor(c) for c in pool}
+        weights = {c["id"]: (2 if c["weak"] else 1) * (0.5 if not c["learnedOn"] else 1) * _pyq_factor(c) for c in ppool}
         counts = _allocate(main_count, weights)
-    if want_prelims and pool:
+    if want_prelims and ppool:
         per_topic = [{"topicId": c["id"], "topicName": c["name"], "subjectName": c["subjectName"],
                       "count": counts[c["id"]], "tier": c["tier"], "formats": TIER_FORMATS[c["tier"]],
                       "note": "still being learned: only basics from the part covered" if not c["learnedOn"] else "",
                       "pyqWeight": (c.get("pyq") or {}).get("weight")}
-                     for c in pool if counts.get(c["id"])]
+                     for c in ppool if counts.get(c["id"])]
         older_part = []
         if older_count:
-            older_weights = {c["id"]: (2 if c["weak"] else 1) * _pyq_factor(c) for c in older}
+            older_weights = {c["id"]: (2 if c["weak"] else 1) * _pyq_factor(c) for c in polder}
             older_counts = _allocate(older_count, older_weights)
             older_part = [{"topicId": c["id"], "topicName": c["name"], "subjectName": c["subjectName"],
                            "count": older_counts[c["id"]], "tier": c["tier"], "formats": TIER_FORMATS[c["tier"]]}
-                          for c in older if older_counts.get(c["id"])]
+                          for c in polder if older_counts.get(c["id"])]
         pairs = _cross_pairs(cross_cards, max(1, cross)) if cross else []
         slots = [(("t", x["topicId"]), x["count"], x["formats"]) for x in per_topic]
         slots += [(("o", x["topicId"]), x["count"], x["formats"]) for x in older_part]
