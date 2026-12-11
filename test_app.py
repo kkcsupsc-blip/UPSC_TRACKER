@@ -308,6 +308,26 @@ class ApiTests(unittest.TestCase):
         self.assertEqual(reviews["folderUrl"], "https://drive.google.com/drive/folders/x")
         self.assertIn(reviews["snapshot"]["cycle"], (None, "weekly", "biweekly", "monthly", "quarterly"))
 
+    def test_review_index_keeps_topic_folders(self):
+        index = tracker.parse_review_index({
+            "folderUrl": "https://drive.google.com/drive/folders/root",
+            "dateFolders": {"2026-12-20": "https://drive.google.com/drive/folders/d", "2026-12-27": "javascript:x"},
+            "papers": [
+                {"date": "2026-12-13", "cycle": "weekly", "title": "Question paper", "url": "https://drive.google.com/file/d/old"},
+                {"date": "2026-12-20", "cycle": "biweekly", "group": "topic", "subject": "Polity and Governance",
+                 "topic": "Preamble of the Constitution", "topicIds": ["polity-1-2"],
+                 "folderUrl": "https://drive.google.com/drive/folders/t", "title": "Answer key", "url": "https://drive.google.com/file/d/k"},
+                {"date": "2026-12-20", "cycle": "biweekly", "group": "cross", "topicIds": ["polity-1-2", "economy-1-1"],
+                 "folderUrl": "ftp://bad", "title": "Question paper", "url": "https://drive.google.com/file/d/c"},
+                {"date": "2026-12-20", "title": "No link", "url": "http://insecure"}]})
+        self.assertEqual(index["dateFolders"], {"2026-12-20": "https://drive.google.com/drive/folders/d"})
+        old, topic, cross = index["papers"]
+        self.assertNotIn("group", old)
+        self.assertEqual((topic["group"], topic["subject"], topic["topic"], topic["topicIds"], topic["folderUrl"]),
+                         ("topic", "Polity and Governance", "Preamble of the Constitution", ["polity-1-2"],
+                          "https://drive.google.com/drive/folders/t"))
+        self.assertEqual((cross["group"], cross["subject"], cross["folderUrl"]), ("cross", None, None))
+
     def test_off_day_and_calendar(self):
         self.call("post", "/api/offdays/toggle", {"date": "2026-12-09"})
         calendar = self.call("get", "/api/calendar/2026/12")

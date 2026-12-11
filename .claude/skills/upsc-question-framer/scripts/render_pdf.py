@@ -1,14 +1,21 @@
 """Render a review paper (paper.json from the upsc-question-framer skill) as two PDFs.
 
-    python render_pdf.py paper.json --out-dir out/
+    python render_pdf.py paper.json --out-dir out/ [--snapshot snapshot.json] [--split auto|topic|none]
 
 Writes <date>-<cycle>-paper.pdf (questions + answer grid, no answers) and
 <date>-<cycle>-answer-key.pdf (answers, explanations, traps, Mains outlines).
+
+Weekly and bi-weekly papers (--split auto, the default) are also split by topic for the Drive layout
+    <date> <label>/<Subject>/<Topic>/   question paper + answer key for that topic
+    <date> <label>/Cross-topic and cross-subject/   questions that link two or more topics
+written under out/topics/ with out/manifest.json listing every folder and file to upload.
+Monthly and quarterly papers stay one full paper (they are sat as one exam-style test).
 Needs reportlab (pip install reportlab).
 """
 import argparse
 import json
 import os
+import re
 import sys
 from xml.sax.saxutils import escape
 
@@ -98,7 +105,10 @@ def header(paper, kind):
     label = paper.get("title") or CYCLE_LABELS.get(paper.get("cycle"), "Review")
     window = paper.get("window") or {}
     sub = " · ".join(x for x in [paper.get("date"), f"covers {window.get('from')} to {window.get('to')}" if window else ""] if x)
-    return [p(f"{label}: {kind}", "title"), p(sub, "sub"), Spacer(1, 6 * mm)]
+    flow = [p(f"{label}: {kind}", "title")]
+    if paper.get("scope"):
+        flow.append(p(paper["scope"], "sub"))
+    return flow + [p(sub, "sub"), Spacer(1, 6 * mm)]
 
 
 def mcq_block(q, with_key=False):
@@ -131,14 +141,14 @@ def mcq_block(q, with_key=False):
         for label, field in (("Why", "explanation"), ("Trap", "trap"), ("Source", "source"), ("Fix in notes", "notesCheck")):
             if q.get(field):
                 flow.append(rich(f"<b>{label}:</b> {escape(str(q[field]))}", "key"))
-    meta = " · ".join(x for x in [q.get("topic"), FORMAT_LABELS.get(q.get("format"), q.get("format")), q.get("difficulty")] if x)
+    meta = " · ".join(x for x in [q.get("topic"), q.get("_link"), FORMAT_LABELS.get(q.get("format"), q.get("format")), q.get("difficulty")] if x)
     flow.append(p(meta, "meta"))
     return KeepTogether(flow)
 
 
-def answer_grid(count):
-    """An OMR-style grid: question number and four bubbles, five columns."""
-    cells = [f"{n}.  (a) (b) (c) (d)" for n in range(1, count + 1)]
+def answer_grid(numbers):
+    """An OMR-style grid: question number and four bubbles, four columns."""
+    cells = [f"{n}.  (a) (b) (c) (d)" for n in numbers]
     cols = 4
     rows = [cells[i:i + cols] + [""] * (cols - len(cells[i:i + cols])) for i in range(0, len(cells), cols)]
     table = Table(rows, colWidths=[44 * mm] * cols, hAlign="LEFT")
@@ -151,7 +161,7 @@ def mains_block(q, with_key=False):
     head = f"<b>{q.get('n')}.</b> {escape(q.get('question') or '')}"
     flow = [rich(head, "q"),
             p(f"{q.get('marks')} marks · {q.get('words')} words · {q.get('paper') or ''} · {q.get('topic') or ''}"
-              + (" · cross-topic" if q.get("crossTopic") else "")
+              + (f" · {q['_link']}" if q.get("_link") else " · cross-topic" if q.get("crossTopic") else "")
               + (f" · tracker topic: {', '.join(q['topicIds'])}" if q.get("topicIds") else ""), "meta")]
     outline = q.get("outline") or {}
     if with_key and (q.get("directiveGroup") or q.get("frame")):
@@ -199,6 +209,8 @@ def build(paper, path, with_key):
             lines.insert(0, f"Prelims: {len(prelims)} questions, about {round(len(prelims) * 1.2)} minutes. 2 marks each; one-third of the marks are deducted for a wrong answer.")
         if mains:
             lines.insert(1 if prelims else 0, f"Mains: {len(mains)} questions, {sum(m.get('marks', 0) for m in mains)} marks. 10-markers in 150 words (7 min), 15-markers in 250 words (11 min).")
+        if paper.get("scope"):
+            lines.append("Question numbers match the full paper in the review's date folder.")
         lines.append(f"Total writing time: about {minutes} minutes. Answer key in the separate PDF: open it only after you finish.")
         flow += [p(f"• {line}") for line in lines] + [Spacer(1, 4 * mm)]
     if prelims:
@@ -208,7 +220,7 @@ def build(paper, path, with_key):
             flow += [Spacer(1, 4 * mm), p("Answer summary", "h2"),
                      p("   ".join(f"{q.get('n')}-{q.get('answer')}" for q in prelims))]
         else:
-            flow += [Spacer(1, 4 * mm), p("Answer grid", "h2"), answer_grid(len(prelims))]
+            flow += [Spacer(1, 4 * mm), p("Answer grid", "h2"), answer_grid([q.get("n") for q in prelims])]
     if mains:
         if prelims:
             flow.append(PageBreak())
@@ -236,10 +248,98 @@ def validate(paper):
     return problems
 
 
+CROSS_FOLDER = "Cross-topic and cross-subject"
+SPLIT_CYCLES = ("weekly", "biweekly")
+
+
+def subject_names(paper, snapshot):
+    """topicId -> (subject name, topic name), from the questions' own `subject` field first, then the snapshot."""
+    names = {}
+    if snapshot:
+        plan = snapshot.get("questionPlan") or {}
+        pre = plan.get("prelims") or {}
+        cards = list(snapshot.get("topics") or []) + list(snapshot.get("fallbackTopics") or [])
+        for c in cards:
+            if c.get("id"):
+                names[c["id"]] = (c.get("subjectName"), c.get("name"))
+        for x in list(pre.get("perTopic") or []) + list(pre.get("olderTopics") or []):
+            if x.get("topicId") and x["topicId"] not in names:
+                names[x["topicId"]] = (x.get("subjectName"), x.get("topicName"))
+        for x in (plan.get("mains") or {}).get("items") or []:
+            for tid, tname in zip(x.get("topicIds") or [], x.get("topicNames") or []):
+                names.setdefault(tid, (None, tname))
+    for q in (paper.get("prelims") or []) + (paper.get("mains") or []):
+        ids = q.get("topicIds") or []
+        if len(ids) == 1:
+            old = names.get(ids[0], (None, None))
+            names[ids[0]] = (q.get("subject") or old[0], old[1] or q.get("topic"))
+    for tid, (subj, tname) in list(names.items()):
+        if not subj:   # topic ids start with the subject id, e.g. polity-3-5, modern-history-2-1
+            subj = re.sub(r"(-\d+)+$", "", tid).replace("-", " ").title()
+        names[tid] = (subj, tname or tid)
+    return names
+
+
+def safe_name(text):
+    """A folder or file name that works on disk and in Drive."""
+    return re.sub(r"\s+", " ", re.sub(r'[\\/:*?"<>|]+', "-", str(text))).strip(" .-")[:90] or "Untitled"
+
+
+def split_groups(paper, names):
+    """Group questions by topic; anything tagged to two or more topics (or marked crossTopic) goes to the cross folder."""
+    groups, order = {}, []
+    for part in ("prelims", "mains"):
+        for q in paper.get(part) or []:
+            ids = list(dict.fromkeys(q.get("topicIds") or []))
+            cross = len(ids) != 1 or bool(q.get("crossTopic"))
+            if cross:
+                subjects = list(dict.fromkeys(names.get(t, ("?", t))[0] for t in ids))
+                q = dict(q, _link=("cross-subject: " + " × ".join(subjects)) if len(subjects) > 1 else "cross-topic")
+                key = CROSS_FOLDER
+            else:
+                key = ids[0]
+            if key not in groups:
+                groups[key] = {"prelims": [], "mains": []}
+                order.append(key)
+            groups[key][part].append(q)
+    first = {k: i for i, k in enumerate(order)}
+    order.sort(key=lambda k: (k == CROSS_FOLDER, names.get(k, ("", ""))[0] or "", first[k]))
+    return [(k, groups[k]) for k in order]
+
+
+def write_split(paper, out_dir, names, label):
+    stem = f"{paper.get('date', 'review')}-{paper.get('cycle', 'review')}"
+    folders = []
+    for key, qs in split_groups(paper, names):
+        if key == CROSS_FOLDER:
+            subject, topic, path, topic_ids = None, None, [CROSS_FOLDER], sorted({t for q in qs["prelims"] + qs["mains"] for t in q.get("topicIds") or []})
+            scope, slug = "Cross-topic and cross-subject questions", "cross-topic"
+        else:
+            subject, topic = names[key]
+            path, topic_ids = [safe_name(subject), safe_name(topic)], [key]
+            scope, slug = f"{subject} › {topic}", key
+        local = os.path.join(out_dir, "topics", *path)
+        os.makedirs(local, exist_ok=True)
+        part = dict(paper, prelims=qs["prelims"], mains=qs["mains"], scope=scope,
+                    notesChecklist=paper.get("notesChecklist") if key == CROSS_FOLDER else [])
+        files = []
+        for title, suffix, with_key in (("Question paper", "paper", False), ("Answer key", "answer-key", True)):
+            file_path = os.path.join(local, f"{stem}-{slug}-{suffix}.pdf")
+            build(part, file_path, with_key)
+            files.append({"title": title, "path": os.path.abspath(file_path),
+                          "driveName": f"{paper.get('date')} {label} - {safe_name(topic or CROSS_FOLDER)} - {title}.pdf"})
+        folders.append({"group": "cross" if key == CROSS_FOLDER else "topic", "folder": path, "subject": subject, "topic": topic,
+                        "topicIds": topic_ids, "prelims": len(qs["prelims"]), "mains": len(qs["mains"]), "files": files})
+    return folders
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("paper")
     parser.add_argument("--out-dir", default=".")
+    parser.add_argument("--snapshot", help="review snapshot JSON, for each topic's subject name")
+    parser.add_argument("--split", choices=("auto", "topic", "none"), default="auto",
+                        help="auto: split weekly and bi-weekly papers by subject and topic; monthly and quarterly stay whole")
     args = parser.parse_args()
     with open(args.paper, encoding="utf-8") as handle:
         paper = json.load(handle)
@@ -253,6 +353,27 @@ def main():
     build(paper, paths[0], with_key=False)
     build(paper, paths[1], with_key=True)
     print("\n".join(paths))
+    split = args.split == "topic" or (args.split == "auto" and paper.get("cycle") in SPLIT_CYCLES)
+    if not split:
+        return
+    snapshot = None
+    if args.snapshot:
+        with open(args.snapshot, encoding="utf-8") as handle:
+            snapshot = json.load(handle)
+    label = CYCLE_LABELS.get(paper.get("cycle"), "Review")
+    folders = write_split(paper, args.out_dir, subject_names(paper, snapshot), label)
+    manifest = {"date": paper.get("date"), "cycle": paper.get("cycle"), "label": label,
+                "dateFolder": f"{paper.get('date')} {label}",
+                "full": {"group": "full", "folder": [], "files": [
+                    {"title": "Full question paper", "path": os.path.abspath(paths[0]), "driveName": f"{paper.get('date')} {label} - Question paper.pdf"},
+                    {"title": "Full answer key", "path": os.path.abspath(paths[1]), "driveName": f"{paper.get('date')} {label} - Answer key.pdf"}]},
+                "folders": folders}
+    manifest_path = os.path.join(args.out_dir, "manifest.json")
+    with open(manifest_path, "w", encoding="utf-8") as handle:
+        json.dump(manifest, handle, indent=2, ensure_ascii=False)
+    for folder in folders:
+        print("\n".join(f["path"] for f in folder["files"]))
+    print(manifest_path)
 
 
 if __name__ == "__main__":

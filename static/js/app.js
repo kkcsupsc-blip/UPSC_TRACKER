@@ -853,10 +853,35 @@ RENDER.reviews = async () => {
   const s = r.snapshot;
   const options = [...(r.next ? [r.next] : []), ...r.past].map(x => `<option value="${x.date}"${x.date === s.date ? ' selected' : ''}>${fmtDate(x.date)} · ${esc(x.label)}${x.part === 'prelims' ? ' (Prelims)' : x.part === 'mains' ? ' (Mains)' : ''}${r.next && x.date === r.next.date ? ' — next' : ''}</option>`).join('');
   const papers = (r.papers || []).filter(p => p.date === s.date);
+  // Weekly and bi-weekly papers come split by subject and topic (group: full / topic / cross); older entries have no group.
+  const split = papers.some(p => p.group === 'topic' || p.group === 'cross');
+  const link = (p, label, primary) => `<a class="btn btn-sm${primary ? ' btn-primary' : ''}" href="${esc(p.url)}" target="_blank" rel="noopener">${esc(label || p.title)}</a>`;
+  const folderLink = (url, label) => url ? ` <a class="small" href="${esc(url)}" target="_blank" rel="noopener">${esc(label)}</a>` : '';
+  const byTopic = {};
+  papers.filter(p => p.group === 'topic').forEach(p => (p.topicIds || []).forEach(id => (byTopic[id] = byTopic[id] || []).push(p)));
+  let paperLinks = '';
+  if (split) {
+    const subjects = {};
+    papers.filter(p => p.group === 'topic').forEach(p => {
+      const sub = subjects[p.subject || 'Other'] = subjects[p.subject || 'Other'] || {};
+      (sub[p.topic || p.title] = sub[p.topic || p.title] || []).push(p);
+    });
+    const cross = papers.filter(p => p.group === 'cross');
+    const full = papers.filter(p => p.group === 'full');
+    const topicRow = (name, list) => `<div class="spread small" style="padding:4px 0;border-top:1px solid var(--bg4)"><span>${esc(name)}${folderLink(list[0].folderUrl, 'folder')}</span>
+      <span class="row" style="gap:6px">${list.map(p => link(p, p.title.replace(/^Full /, ''))).join('')}</span></div>`;
+    paperLinks = `<div style="margin-top:10px">
+      ${full.length ? `<div class="row" style="gap:6px">${full.map(p => link(p, p.title, true)).join('')}${folderLink(r.dateFolderUrl, 'Open this review\'s folder')}</div>` : folderLink(r.dateFolderUrl, 'Open this review\'s folder')}
+      ${Object.entries(subjects).map(([subject, topics]) => `<div style="margin-top:10px"><div class="item-title">${esc(subject)}</div>
+        ${Object.entries(topics).map(([name, list]) => topicRow(name, list)).join('')}</div>`).join('')}
+      ${cross.length ? `<div style="margin-top:10px"><div class="item-title">Cross-topic and cross-subject</div>${topicRow('Questions that link topics', cross)}</div>` : ''}</div>`;
+  } else if (papers.length) {
+    paperLinks = `<div class="row" style="margin-top:10px">${papers.map(p => link(p, p.title, true)).join('')}</div>`;
+  }
   const head = `<div class="card"><div class="spread"><div><div class="card-title">${s.cycle ? esc(s.label) : 'No review on this day'}${s.part === 'prelims' ? ' · Prelims paper' : s.part === 'mains' ? ' · Mains paper' : ''}</div>
       <div class="muted small">${fmtDate(s.date)}${s.window ? ` · covers ${fmtDate(s.window.from, false)} – ${fmtDate(s.window.to, false)}` : ''}${s.preview ? ' · <span class="chip warn" style="padding:1px 8px">preview: activity so far</span>' : ''}</div></div>
       <select class="form-input" style="max-width:320px" data-review-pick>${options}</select></div>
-    ${papers.length ? `<div class="row" style="margin-top:10px">${papers.map(p => `<a class="btn btn-sm btn-primary" href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.title)}</a>`).join('')}</div>`
+    ${papers.length ? paperLinks
       : `<div class="muted small" style="margin-top:8px">${s.preview ? 'The question paper and answer key appear here at 6 AM on the review day.' : 'No paper linked for this review yet.'}${r.folderUrl ? ` <a href="${esc(r.folderUrl)}" target="_blank" rel="noopener">Open the reviews folder</a>` : ''}</div>`}</div>`;
   if (!s.cycle) { $('#reviews-body').innerHTML = head; return; }
   const sum = s.summary, q = s.questionPlan, t = q.time;
@@ -905,7 +930,7 @@ RENDER.reviews = async () => {
   const results = ids.length && q.mode !== 'pyq-warmup' && !s.preview ? `<div class="card"><div class="card-title" style="margin-bottom:4px">Log your results per topic</div>
     <div class="muted small" style="margin-bottom:8px">After checking the answer key, enter each topic's score. A topic with a revision due within 3 days gets it counted as that revision; the rest are saved as practice. Cross-topic questions and mistakes still go to Tests &amp; Errors.</div>
     <form data-form="review-results" data-date="${esc(s.date)}" data-label="${esc(s.label)}"><div class="table-wrap"><table><thead><tr><th>Topic</th><th>Prelims attempted</th><th>Correct</th><th>Wrong</th><th>Mains marks</th><th>Out of</th></tr></thead><tbody>
-      ${ids.map(id => `<tr data-result-row="${esc(id)}"><td>${esc(resultTopics.get(id))}</td>${['pa', 'pc', 'pw', 'mm'].map(k => resultCell(k, id)).join('')}
+      ${ids.map(id => `<tr data-result-row="${esc(id)}"><td>${esc(resultTopics.get(id))}${(byTopic[id] || []).length ? `<div class="small">${byTopic[id].map(p => `<a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.title.toLowerCase())}</a>`).join(' · ')}</div>` : ''}</td>${['pa', 'pc', 'pw', 'mm'].map(k => resultCell(k, id)).join('')}
         <td><select class="form-input" style="max-width:80px" name="mx-${esc(id)}"><option>10</option><option>15</option><option>20</option></select></td></tr>`).join('')}</tbody></table></div>
       <button class="btn btn-primary" style="margin-top:8px">Save results</button></form></div>` : '';
   $('#reviews-body').innerHTML = `${head}<div class="card">${kpis}</div><div class="grid-2">${topics}${plan}</div>${results}`;

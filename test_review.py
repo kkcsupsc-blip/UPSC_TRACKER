@@ -171,11 +171,50 @@ class RenderTests(unittest.TestCase):
             result = subprocess.run([sys.executable, os.path.join(skill, "scripts", "render_pdf.py"),
                                      os.path.join(skill, "examples", "weekly-paper.json"), "--out-dir", out],
                                     capture_output=True, text=True, check=True)
-            paths = result.stdout.split()
-            self.assertEqual([os.path.basename(x) for x in paths], ["2026-12-13-weekly-paper.pdf", "2026-12-13-weekly-answer-key.pdf"])
-            for path in paths:
+            paths = result.stdout.splitlines()
+            self.assertEqual([os.path.basename(x) for x in paths[:2]], ["2026-12-13-weekly-paper.pdf", "2026-12-13-weekly-answer-key.pdf"])
+            for path in paths[:-1]:
                 with open(path, "rb") as handle:
                     self.assertEqual(handle.read(5), b"%PDF-")
+            # A weekly paper is also split: date folder > subject > topic, plus one cross-topic folder.
+            with open(os.path.join(out, "manifest.json"), encoding="utf-8") as handle:
+                manifest = json.load(handle)
+            self.assertEqual(manifest["dateFolder"], "2026-12-13 Weekly review")
+            folders = {tuple(f["folder"]): f for f in manifest["folders"]}
+            self.assertEqual(list(folders), [("Polity and Governance", "Historical Background of the Constitution"),
+                                             ("Polity and Governance", "Preamble of the Constitution"),
+                                             ("Sociology Paper I", "Modernity & the Emergence of Sociology"),
+                                             ("Cross-topic and cross-subject",)])
+            preamble = folders[("Polity and Governance", "Preamble of the Constitution")]
+            self.assertEqual((preamble["group"], preamble["topicIds"], preamble["prelims"], preamble["mains"]),
+                             ("topic", ["polity-1-2"], 3, 1))
+            cross = folders[("Cross-topic and cross-subject",)]
+            self.assertEqual((cross["group"], cross["prelims"], cross["mains"]), ("cross", 2, 0))
+            # Every question lands in exactly one folder.
+            self.assertEqual(sum(f["prelims"] for f in manifest["folders"]), 15)
+            self.assertEqual(sum(f["mains"] for f in manifest["folders"]), 3)
+            for folder in manifest["folders"]:
+                self.assertEqual([f["title"] for f in folder["files"]], ["Question paper", "Answer key"])
+                for item in folder["files"]:
+                    self.assertTrue(os.path.exists(item["path"]))
+                    self.assertTrue(item["driveName"].startswith("2026-12-13 Weekly review - "))
+
+    def test_monthly_paper_is_not_split(self):
+        try:
+            import reportlab  # noqa: F401
+        except ImportError:
+            self.skipTest("reportlab not installed")
+        skill = os.path.join(HERE, ".claude", "skills", "upsc-question-framer")
+        with open(os.path.join(skill, "examples", "weekly-paper.json"), encoding="utf-8") as handle:
+            paper = json.load(handle)
+        with tempfile.TemporaryDirectory() as out:
+            source = os.path.join(out, "monthly.json")
+            with open(source, "w", encoding="utf-8") as handle:
+                json.dump(dict(paper, cycle="monthly"), handle)
+            result = subprocess.run([sys.executable, os.path.join(skill, "scripts", "render_pdf.py"), source, "--out-dir", out],
+                                    capture_output=True, text=True, check=True)
+            self.assertEqual(len(result.stdout.split()), 2)
+            self.assertFalse(os.path.exists(os.path.join(out, "manifest.json")))
 
     def test_example_paper_is_balanced(self):
         with open(os.path.join(HERE, ".claude", "skills", "upsc-question-framer", "examples", "weekly-paper.json"), encoding="utf-8") as handle:

@@ -21,6 +21,7 @@ def main():
     parser.add_argument("--date", default=engine.today_ist())
     parser.add_argument("--cycle", choices=review.CYCLES)
     parser.add_argument("--part", choices=("prelims", "mains", "both"))
+    parser.add_argument("--out", help="also save the snapshot here, for render_pdf.py --snapshot")
     args = parser.parse_args()
     with open(args.data, encoding="utf-8") as handle:
         data = json.load(handle)
@@ -31,7 +32,11 @@ def main():
         found = review.review_cycle(args.date, engine.settings_of(data)) or {}
         info = {"cycle": args.cycle, "part": args.part or default_part,
                 "saturday": found.get("saturday") or engine.add_days(args.date, -((engine.d(args.date).weekday() - 5) % 7))}
-    json.dump(review.snapshot(data, args.date, info), sys.stdout, indent=2, ensure_ascii=False)
+    snap = review.snapshot(data, args.date, info)
+    if args.out:
+        with open(args.out, "w", encoding="utf-8") as handle:
+            json.dump(snap, handle, indent=2, ensure_ascii=False)
+    json.dump(snap, sys.stdout, indent=2, ensure_ascii=False)
     print()
 
 

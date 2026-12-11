@@ -801,20 +801,42 @@ def review_index():
     """
     if time.time() - _review_index_cache["at"] < 600 and _review_index_cache["value"] is not None:
         return _review_index_cache["value"]
-    value = {"papers": [], "folderUrl": None}
+    value = {"papers": [], "folderUrl": None, "dateFolders": {}}
     result = _gh_api(f"contents/{_REVIEW_INDEX_PATH}?ref={GITHUB_BRANCH}")
     if result and "content" in result:
         try:
-            stored = json.loads(base64.b64decode(result["content"]).decode("utf-8"))
-            value["folderUrl"] = stored.get("folderUrl") if str(stored.get("folderUrl") or "").startswith("https://") else None
-            for paper in stored.get("papers", []):
-                url = str(paper.get("url") or "")
-                if url.startswith("https://") and paper.get("date"):
-                    value["papers"].append({"date": str(paper["date"])[:10], "cycle": paper.get("cycle"),
-                                            "title": str(paper.get("title") or "Paper")[:80], "url": url})
+            value = parse_review_index(json.loads(base64.b64decode(result["content"]).decode("utf-8")))
         except (ValueError, AttributeError):
             pass
     _review_index_cache.update(at=time.time(), value=value)
+    return value
+
+
+def _https(url):
+    url = str(url or "")
+    return url if url.startswith("https://") else None
+
+
+def parse_review_index(stored):
+    """Clean reviews/index.json. Weekly and bi-weekly papers are split by subject and topic, so each entry may
+    also carry group (full / topic / cross), subject, topic, topicIds and its Drive folder link."""
+    value = {"papers": [], "folderUrl": _https(stored.get("folderUrl")), "dateFolders": {}}
+    for day, url in (stored.get("dateFolders") or {}).items():
+        if _https(url):
+            value["dateFolders"][str(day)[:10]] = url
+    for paper in stored.get("papers", []):
+        url = _https(paper.get("url"))
+        if not url or not paper.get("date"):
+            continue
+        entry = {"date": str(paper["date"])[:10], "cycle": paper.get("cycle"),
+                 "title": str(paper.get("title") or "Paper")[:80], "url": url}
+        if paper.get("group") in ("full", "topic", "cross"):
+            entry["group"] = paper["group"]
+            entry["subject"] = str(paper.get("subject") or "")[:80] or None
+            entry["topic"] = str(paper.get("topic") or "")[:120] or None
+            entry["topicIds"] = [str(t)[:60] for t in (paper.get("topicIds") or []) if t][:20]
+            entry["folderUrl"] = _https(paper.get("folderUrl"))
+        value["papers"].append(entry)
     return value
 
 
@@ -843,7 +865,8 @@ def api_reviews():
         upcoming["label"] = review.CYCLE_LABELS[upcoming["cycle"]]
     index = review_index()
     return jsonify({"today": day, "next": upcoming, "past": past, "snapshot": snap,
-                    "papers": index["papers"], "folderUrl": index["folderUrl"] or settings.get("reviewsFolderUrl") or None})
+                    "papers": index["papers"], "folderUrl": index["folderUrl"] or settings.get("reviewsFolderUrl") or None,
+                    "dateFolderUrl": index.get("dateFolders", {}).get(snap.get("date") or target)})
 
 
 @app.route("/api/calendar/day/<day>")
