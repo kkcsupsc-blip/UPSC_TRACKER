@@ -154,7 +154,7 @@ function activeCard(topic) {
   const over = topic.hours > topic.guideHours * 1.5;
   return `<div class="card">
     <div class="spread"><span class="mode-tag stream-${topic.stream}">${STREAM[topic.stream]}</span><span class="muted small">${esc(topic.subjectName)}</span></div>
-    <div class="item-title" style="margin:8px 0">${esc(topic.name)}</div>
+    <div class="item-title" style="margin:8px 0">${esc(topic.name)}${ieChip(topic.ieCount, topic.id)}</div>
     <div class="spread">
       <div>${running ? `<span class="timer" data-timer-start="${esc(topic.timerStartedAt)}" data-base="${topic.hours}">…</span>` : `<span class="timer">${fmtHours(topic.hours)}</span>`}
         <div class="muted small">guide ≈ ${fmtHours(topic.guideHours)}${over ? ' · <span style="color:var(--yellow)">going deep — still inside bounded sources?</span>' : ''}</div></div>
@@ -178,6 +178,25 @@ function caScoreChip(card) {
 function caChip(n, single = false) {
   if (!n) return '';
   return ` <span class="chip pyq-medium" style="padding:1px 7px" title="Current-affairs angle: built on a verified recent development">CA${single ? '' : ' ' + n}</span>`;
+}
+
+function ieChip(n, topicId = null) {
+  if (!n) return '';
+  const open = topicId ? ` role="button" tabindex="0" data-action="detail" data-id="${esc(topicId)}" style="padding:1px 8px;cursor:pointer"` : ' style="padding:1px 8px"';
+  return ` <span class="chip"${open} title="UPSC Essentials articles suggested for this topic: open the topic to add or dismiss them">IE ${n}</span>`;
+}
+function inboxRow(i, { topicId = null } = {}) {
+  const topics = i.topicNames.length ? i.topicNames.map(esc).join(', ') : '<span class="muted">no topic suggested</span>';
+  const actions = i.state === 'pending'
+    ? `${i.topicIds.length ? `<button class="btn btn-sm btn-primary" data-action="inbox-add" data-id="${esc(i.id)}"${topicId ? ` data-topic="${esc(topicId)}"` : ''}>Add</button>` : ''}
+       <button class="btn btn-sm" data-action="inbox-edit" data-id="${esc(i.id)}" data-url="${esc(i.url)}" data-date="${esc(i.published)}" data-title="${esc(i.title)}" data-topics="${esc(i.topicIds.join(','))}">${i.topicIds.length ? 'Change topics' : 'Choose topics'}</button>
+       <button class="btn btn-sm" data-action="inbox-dismiss" data-id="${esc(i.id)}">Dismiss</button>`
+    : i.state === 'dismissed' ? `<span class="muted small">dismissed</span><button class="btn btn-sm" data-action="inbox-restore" data-id="${esc(i.id)}">Restore</button>`
+      : '<span class="chip good" style="padding:1px 8px">added</span>';
+  return `<div class="item" data-text="${esc((i.title + ' ' + i.seriesLabel + ' ' + i.topicNames.join(' ')).toLowerCase())}"><div class="item-main">
+    <div class="item-title"><a href="${esc(i.url)}" target="_blank" rel="noopener">${esc(i.title)}</a></div>
+    <div class="item-sub">${fmtDate(i.published, false)} · <span class="chip" style="padding:0 7px">${esc(i.seriesLabel)}</span>${topicId ? '' : ` · ${topics}`}</div></div>
+    <div class="item-actions">${actions}</div></div>`;
 }
 
 function pyqChip(weight, total, title = 'How often UPSC asked this topic, 2016–2026') {
@@ -213,7 +232,7 @@ function planItem(item, { showDue = false } = {}) {
   }
   if (item.noteUrl) actions += `<a class="btn btn-sm" href="${esc(item.noteUrl)}" target="_blank" rel="noopener">Open note</a>`;
   return `<div class="item${item.overdueDays > 0 ? ' overdue' : ''}${item.answer ? ' answer' : ''}">
-    <div class="item-main"><div class="item-title">${esc(item.title)}${item.answer ? ' <span class="chip warn" style="padding:1px 8px">✎ writing</span>' : ''}${item.caCount ? ` <span class="chip" style="padding:1px 8px" title="Current-affairs links on this topic">📰 ${item.caCount}</span>` : ''}${item.pyq ? pyqChip(item.pyq.weight, item.pyq.total) : ''}</div>
+    <div class="item-main"><div class="item-title">${esc(item.title)}${item.answer ? ' <span class="chip warn" style="padding:1px 8px">✎ writing</span>' : ''}${item.caCount ? ` <span class="chip" style="padding:1px 8px" title="Current-affairs links on this topic">📰 ${item.caCount}</span>` : ''}${ieChip(item.ieCount, item.topicId)}${item.pyq ? pyqChip(item.pyq.weight, item.pyq.total) : ''}</div>
       <div class="item-sub">${sub}${showDue && item.due ? ` · due ${fmtDate(item.due, false)}` : ''}${overdue}</div>${steps}
       ${item.type === 'retrieval' && item.pyq && item.pyq.latest ? `<div class="pyq-line small" title="Answer this from memory as part of the revision">Last asked ${item.pyq.latest.year} ${item.pyq.latest.exam === 'prelims' ? 'Prelims' : `Mains ${esc(item.pyq.latest.paper || '')}`}: ${esc(item.pyq.latest.text)}${item.pyq.latest.text.length >= 220 ? '…' : ''}</div>` : ''}</div>
     <div class="item-actions"><span class="mins">${fmtMins(item.minutes)}</span>${actions}</div></div>`;
@@ -327,6 +346,9 @@ RENDER.today = async () => {
     ${plan.overdue.map(i => planItem(i, { showDue: true })).join('')}</div>` : '';
   const caCard = d.ca && d.ca.state !== 'open' && plan.mode !== 'off' ? `<div class="card"><div class="card-title" style="margin-bottom:6px">Current affairs</div>
     <div class="small">${caLine(d.ca)}</div>${d.ca.state === 'catchup' ? '<button class="btn btn-sm" style="margin-top:8px" data-goto="ca">Magazine checklist →</button>' : ''}</div>` : '';
+  const extras = (d.extras || []).length && plan.mode !== 'off' ? `<div class="card"><div class="card-title" style="margin-bottom:8px">Optional</div>
+    ${d.extras.map(x => `<div class="item"><div class="item-main"><div class="item-title">${esc(x.title)}</div><ul class="item-steps">${x.steps.map(s => `<li>${esc(s)}</li>`).join('')}</ul></div>
+      <div class="item-actions"><span class="mins">${fmtMins(x.minutes)}</span><a class="btn btn-sm btn-primary" href="${esc(x.url)}" target="_blank" rel="noopener">Open quiz</a></div></div>`).join('')}</div>` : '';
   const doneList = (d.doneItems || []).filter(i => i.type !== 'done-log');
   const done = doneList.length ? `<div class="card"><div class="card-title" style="margin-bottom:8px">Done today</div>
     ${doneList.map(i => `<div class="small" style="margin:6px 0"><div class="spread"><span>${esc(i.title)}</span><span class="muted">${i.minutes ? fmtMins(i.minutes) : ''}</span></div>${i.detail ? `<div class="muted">${esc(i.detail)}</div>` : ''}</div>`).join('')}</div>` : '';
@@ -338,7 +360,7 @@ RENDER.today = async () => {
   $('#today-body').innerHTML = (plan.mode === 'off' ? `<div class="card">Declared off day. Nothing is scheduled and nothing turns red because of it.</div>` : '')
     + (guard.length ? `<div class="guard-banner"><b>Recovery mode (${guard.join(', ')}):</b> learning in that stream pauses and its time clears revision first.</div>` : '')
     + `<div class="today-layout"><div class="today-main">${actives}${lanesView(plan, { only: focus })}</div>
-       <div class="today-side">${lanesView(plan, { only: rest })}${caCard}${overdue}${done}${week}</div></div>`;
+       <div class="today-side">${lanesView(plan, { only: rest })}${extras}${caCard}${overdue}${done}${week}</div></div>`;
 };
 $('#today-off-btn').addEventListener('click', async e => {
   await act(api('/api/offdays/toggle', 'POST', { date: e.currentTarget.dataset.date }), r => r.off ? 'Marked as off day — plan reflowed' : 'Off day removed');
@@ -487,6 +509,7 @@ async function openTopic(id) {
     <button class="btn btn-sm" style="margin-top:6px" data-action="add-repair" data-id="${esc(t.id)}">+ Repair</button>
     <div class="card-title" style="margin:14px 0 6px">Current-affairs links</div>
     ${t.caNotes.length ? t.caNotes.map(n => `<div class="small" style="margin:4px 0">${fmtDate(n.date, false)} · ${n.url ? `<a href="${esc(n.url)}" target="_blank" rel="noopener">${esc(n.text || n.url)}</a>` : esc(n.text)}</div>`).join('') : '<div class="muted small">None yet.</div>'}
+    ${(t.inbox || []).length ? `<div class="small muted" style="margin:10px 0 4px">Suggested from UPSC Essentials (${t.inbox.length}). Add the useful ones, dismiss the rest.</div>${t.inbox.map(i => inboxRow(i, { topicId: t.id })).join('')}` : ''}
     <form class="row" data-form="topic-ca" data-id="${esc(t.id)}" style="margin-top:6px"><input class="form-input" name="url" placeholder="Paste news link (UPSC Key, article…)" style="flex:2"><input class="form-input" name="text" placeholder="What it adds (optional)" style="flex:2"><button class="btn btn-sm">+ CA link</button></form>
     <div class="card-title" style="margin:14px 0 6px">Links</div>
     <div class="pill-list">${t.links.map(l => `<span class="pill"><a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.title || l.url)}</a><button data-action="remove-link" data-id="${esc(t.id)}" data-link="${esc(l.id)}" aria-label="Remove link">×</button></span>`).join('') || '<span class="muted small">None.</span>'}</div>
@@ -1297,10 +1320,13 @@ async function openMainsImport() {
 
 // ── Current affairs ─────────────────────────────────────────────────────────
 let caTags = [];
+let inbox = { items: [], months: [] }, inboxMonth = '', inboxGroup = 'reading', inboxAll = false, pendingInboxEdit = null;
 RENDER.ca = async () => {
   let r;
-  try { [r] = await Promise.all([api('/api/ca'), loadTopicIndex()]); } catch (e) { $('#ca-body').innerHTML = esc(e.message); return; }
+  try { [r, inbox] = await Promise.all([api('/api/ca'), api('/api/ca/inbox'), loadTopicIndex()]); } catch (e) { $('#ca-body').innerHTML = esc(e.message); return; }
   caTags = [];
+  if (inboxMonth && !inbox.months.some(m => m.month === inboxMonth)) inboxMonth = '';
+  inboxMonth = inboxMonth || (inbox.months[0] && inbox.months[0].month) || '';
   const st = r.status;
   const months = (st.state === 'locked' ? st.projectedMonths : st.allMonths) || [];
   const done = new Set(st.doneMonths || []);
@@ -1314,7 +1340,17 @@ RENDER.ca = async () => {
         ${months.length ? `<div class="pill-list">${months.map(m => `<button type="button" class="btn btn-sm${done.has(m) ? ' btn-success' : ''}" data-action="ca-month" data-id="${m}">${done.has(m) ? '✓ ' : ''}${monthLabel(m)}</button>`).join('')}</div>
           <div class="muted small" style="margin-top:8px">${st.state === 'locked' ? 'These are read on Saturdays once current affairs opens (about ' + esc(st.magazineHours) + ' h each). You can tick any month early.' : 'Tick each month when finished.'}</div>` : '<div class="muted small">Nothing to catch up.</div>'}</div>
     </div>
-    <div class="card"><div class="card-title" style="margin-bottom:10px">Add to a topic</div><form data-form="ca">
+    <div class="card"><div class="spread" style="flex-wrap:wrap;gap:8px;margin-bottom:6px"><div class="card-title">UPSC Essentials inbox</div>
+      ${inbox.months.length ? `<div class="row"><select class="form-input" id="inbox-month" style="width:auto">${inbox.months.map(m => `<option value="${m.month}"${m.month === inboxMonth ? ' selected' : ''}>${monthLabel(m.month)} (${m.pending} to review)</option>`).join('')}</select>
+        <select class="form-input" id="inbox-group" style="width:auto">${[['reading', 'Key, Nuggets, Specials'], ['practice', 'Quizzes and Mains practice'], ['weekly', 'Weekly quiz and Top 20'], ['all', 'Everything']].map(([v, l]) => `<option value="${v}"${v === inboxGroup ? ' selected' : ''}>${l}</option>`).join('')}</select>
+        <label class="check"><input type="checkbox" id="inbox-all"${inboxAll ? ' checked' : ''}> Show added and dismissed</label></div>` : ''}</div>
+      <div class="muted small" style="margin-bottom:8px">${inbox.months.length ? (st.state === 'locked'
+        ? 'Collected every Sunday from Indian Express UPSC Essentials, with suggested topics. Nothing to do yet: once current affairs opens, go through each month here alongside its magazine. Suggestions also show on the topic pages.'
+        : 'Add the useful ones (they become CA links, dated the day they were published) and dismiss the rest. Suggestions also show on topic pages and on revision items (IE chip).')
+        + (inbox.updatedAt ? ` Last collected ${fmtDate(inbox.updatedAt.slice(0, 10), false)}.` : '')
+        : 'Empty so far. The Sunday run collects the week\'s UPSC Essentials articles here.'}</div>
+      <div id="inbox-list"></div></div>
+    <div class="card"><div class="card-title" style="margin-bottom:10px">Add to a topic</div><form data-form="ca"><input type="hidden" name="inboxId" value="">
       <div class="form-grid"><div class="form-group"><label class="form-label">Date</label><input class="form-input" type="date" name="date" value="${localISO()}"></div>
         <div class="form-group" style="grid-column:span 2"><label class="form-label">Topics</label><div class="row"><input class="form-input" id="ca-tag" list="topic-list" placeholder="Search a topic, then Add" style="flex:1"><button type="button" class="btn btn-sm" data-action="ca-tag">Add</button></div></div></div>
       <div class="pill-list" id="ca-tags" style="margin:8px 0"></div>
@@ -1330,7 +1366,31 @@ RENDER.ca = async () => {
     const q = e.target.value.toLowerCase();
     $$('#ca-list .item').forEach(n => n.classList.toggle('hidden', !n.dataset.text.includes(q)));
   });
+  drawInbox();
+  if ($('#inbox-month')) {
+    $('#inbox-month').addEventListener('change', e => { inboxMonth = e.target.value; drawInbox(); });
+    $('#inbox-group').addEventListener('change', e => { inboxGroup = e.target.value; drawInbox(); });
+    $('#inbox-all').addEventListener('change', e => { inboxAll = e.target.checked; drawInbox(); });
+  }
+  if (pendingInboxEdit) { const edit = pendingInboxEdit; pendingInboxEdit = null; fillCaForm(edit); }
 };
+function drawInbox() {
+  if (!$('#inbox-list')) return;
+  const rows = inbox.items.filter(i => i.published.startsWith(inboxMonth) && (inboxGroup === 'all' || i.group === inboxGroup) && (inboxAll || i.state === 'pending'));
+  $('#inbox-list').innerHTML = rows.map(i => inboxRow(i)).join('') || (inbox.months.length ? '<div class="muted small">Nothing here.</div>' : '');
+}
+function fillCaForm(edit) {
+  const form = $('form[data-form=ca]');
+  if (!form) return;
+  form.elements.url.value = edit.url;
+  form.elements.date.value = edit.date;
+  form.elements.text.value = edit.title;
+  form.elements.inboxId.value = edit.id;
+  caTags = (edit.topics || '').split(',').filter(Boolean);
+  drawCaTags();
+  form.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  toast('Choose the topics, then Save');
+}
 function drawCaTags() {
   $('#ca-tags').innerHTML = caTags.map(id => `<span class="pill">${esc(topicIndex.find(t => t.id === id)?.label || id)}<button type="button" data-action="ca-untag" data-id="${esc(id)}" aria-label="Remove tag">×</button></span>`).join('');
 }
@@ -1372,6 +1432,7 @@ RENDER.settings = async () => {
           <div class="form-group"><label class="form-label">…or by this date at the latest</label><input class="form-input" name="caCapDate" type="date" value="${esc(s.caCapDate || '')}"></div>
           <div class="form-group"><label class="form-label">Hours per monthly magazine</label><input class="form-input" name="caMagazineHours" type="number" step="0.5" min="0.5" max="12" value="${esc(s.caMagazineHours)}"></div>
         </div>
+        <label class="check" style="margin-top:8px"><input type="checkbox" name="ieQuizzes"${s.ieQuizzes !== false ? ' checked' : ''}> Show the optional Indian Express quizzes on Today (Wednesday: Polity, Friday: Economy, once you have started that subject)</label>
         <div class="muted small" style="margin:8px 0">Until then, the weekday 45 min and Saturday's hour go to learning. After that: UPSC Key daily, and Saturdays catch up the skipped months.</div>
         <button class="btn btn-primary btn-sm">Save current affairs</button></form></div>
     <div class="card"><div class="card-title" style="margin-bottom:10px">Plan structure</div>
@@ -1651,6 +1712,28 @@ const ACTIONS = {
   'delete-consolidation': async el => { if (confirm('Delete this layer review / subject test? It will show as due again.') && await act(api(`/api/consolidations/${encodeURIComponent(el.dataset.id)}`, 'DELETE'), 'Deleted')) refresh(); },
   'delete-test': async el => { if (confirm('Delete this test and its repairs?') && await act(api(`/api/tests/${encodeURIComponent(el.dataset.id)}`, 'DELETE'), 'Deleted')) refresh(); },
   'ca-tag': () => { const id = topicIdFromLabel($('#ca-tag').value); if (!id) { toast('Pick a topic from the list', 'warning'); return; } if (!caTags.includes(id)) caTags.push(id); $('#ca-tag').value = ''; drawCaTags(); },
+  'inbox-add': async el => {
+    const body = el.dataset.topic ? { topicIds: [el.dataset.topic] } : {};
+    if (await act(api(`/api/ca/inbox/${encodeURIComponent(el.dataset.id)}/add`, 'POST', body), 'Added as a CA link')) {
+      if (el.dataset.topic) openTopic(el.dataset.topic);
+      refresh();
+    }
+  },
+  'inbox-dismiss': async el => {
+    if (await act(api(`/api/ca/inbox/${encodeURIComponent(el.dataset.id)}/dismiss`, 'POST'), 'Dismissed')) {
+      const topicId = el.closest('.modal-box, #modal-box') ? $('form[data-form=topic-ca]')?.dataset.id : null;
+      if (topicId) openTopic(topicId);
+      refresh();
+    }
+  },
+  'inbox-restore': async el => { if (await act(api(`/api/ca/inbox/${encodeURIComponent(el.dataset.id)}/restore`, 'POST'), 'Back in the inbox')) refresh(); },
+  'inbox-edit': el => {
+    const edit = { id: el.dataset.id, url: el.dataset.url, date: el.dataset.date, title: el.dataset.title, topics: el.dataset.topics };
+    if (currentPage === 'ca' && !$('#modal').classList.contains('show')) { fillCaForm(edit); return; }
+    pendingInboxEdit = edit;
+    closeModal();
+    showPage('ca');
+  },
   'ca-untag': el => { caTags = caTags.filter(id => id !== el.dataset.id); drawCaTags(); },
   'ca-month': async el => { if (await act(api(`/api/ca/months/${encodeURIComponent(el.dataset.id)}/toggle`, 'POST'), r => r.done ? 'Month ticked' : 'Month unticked')) refresh(); },
   'delete-ca': async el => { if (await act(api(`/api/ca/${encodeURIComponent(el.dataset.id)}`, 'DELETE'))) refresh(); },
@@ -1837,7 +1920,7 @@ const FORMS = {
   },
   ca: async (form, f) => {
     if (!caTags.length && !confirm('Save without tagging a topic? It will not show up at revision time.')) return;
-    if (await act(api('/api/ca', 'POST', { date: f.date, text: f.text, url: f.url, topicIds: caTags }), 'Saved')) refresh();
+    if (await act(api('/api/ca', 'POST', { date: f.date, text: f.text, url: f.url, topicIds: caTags, inboxId: f.inboxId || null }), 'Saved')) refresh();
   },
   'note-link': async (form, f) => {
     if (await act(api(`/api/topics/${encodeURIComponent(form.dataset.id)}`, 'PUT', { noteUrl: f.noteUrl }), f.noteUrl ? 'Note linked' : 'Link removed')) { openTopic(form.dataset.id); refresh(); }
@@ -1847,7 +1930,7 @@ const FORMS = {
   },
   'ca-settings': async (form, f) => {
     const gate = Object.keys(f).filter(k => k.startsWith('gate-') && f[k]).map(k => k.slice(5));
-    if (await act(api('/api/settings', 'PUT', { caGateSubjects: gate, caCapDate: f.caCapDate, caMagazineHours: f.caMagazineHours }), 'Saved — the plan reflowed')) refresh();
+    if (await act(api('/api/settings', 'PUT', { caGateSubjects: gate, caCapDate: f.caCapDate, caMagazineHours: f.caMagazineHours, ieQuizzes: !!f.ieQuizzes }), 'Saved — the plan reflowed')) refresh();
   },
   'add-topics': async (form, f) => { if (await act(api(`/api/subjects/${encodeURIComponent(form.dataset.id)}/topics`, 'POST', f), r => `${r.added} topic(s) added`)) { closeModal(); refresh(); } },
   subject: async (form, f) => {
