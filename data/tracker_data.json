@@ -15014,7 +15014,8 @@
     "monthlyReviewHours": 3,
     "quarterlyReviewHours": 4,
     "reviewsFolderUrl": "",
-    "reviewMinWeeks": 6
+    "reviewMinWeeks": 6,
+    "saturdayReservedHours": 0
   },
   "studyLogs": [],
   "version": 4,
