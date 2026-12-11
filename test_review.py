@@ -74,17 +74,27 @@ class SnapshotTests(unittest.TestCase):
         self.assertEqual(snap["summary"]["revisions"], 4)
         self.assertEqual(snap["summary"]["weakTopics"], ["Historical Background of the Constitution"])  # scored 45 at R3
         prelims = snap["questionPlan"]["prelims"]
-        self.assertEqual(prelims["total"], 15)                           # 3 topics x 5, the weekly minimum
-        self.assertEqual(sum(t["count"] for t in prelims["perTopic"]) + prelims["crossTopic"]["count"], 15)
-        weak = next(t for t in prelims["perTopic"] if t["topicId"] == "polity-1-1")
-        self.assertGreater(weak["count"], next(t for t in prelims["perTopic"] if t["topicId"] == "polity-1-2")["count"])
-        self.assertEqual(prelims["crossTopic"]["count"], 2)              # 10% when 2+ subjects were touched
+        counts = {t["topicId"]: t["count"] for t in prelims["perTopic"]}
+        # At least 30 MCQs per topic; the weak (and high-weight) topic gets the 45 cap.
+        self.assertEqual(counts, {"polity-1-1": 45, "polity-1-2": 30, "sociology-1-1-1": 30})
+        self.assertEqual(prelims["crossTopic"]["count"], 10)             # 10% extra when 2+ subjects were touched
+        self.assertEqual(prelims["total"], 115)
         mains = snap["questionPlan"]["mains"]
-        self.assertEqual(mains["total"], 3)
+        self.assertEqual(mains["total"], 6)                              # 2 per topic
+        self.assertEqual(sorted(i["topicIds"][0] for i in mains["items"]),
+                         ["polity-1-1", "polity-1-1", "polity-1-2", "polity-1-2", "sociology-1-1-1", "sociology-1-1-1"])
         self.assertTrue(all(i["marks"] == 10 for i in mains["items"]))   # new topics get 10-markers
         time = snap["questionPlan"]["time"]
         self.assertEqual(time["fixNotesMinutes"], 45)
-        self.assertEqual(time["sitMinutes"], round(15 * 1.2 + 3 * 7))
+        self.assertEqual(time["sitMinutes"], round(115 * 1.2 + 6 * 7))
+
+    def test_monthly_keeps_its_totals(self):
+        cards = [{"id": f"t{i}", "name": f"T{i}", "subjectId": "polity", "subjectName": "Polity", "learnedOn": "2026-12-01",
+                  "weak": False, "tier": "new", "examType": "both", "paper": "GS2", "pyq": {}, "relatedTopicIds": []}
+                 for i in range(3)]
+        plan = review.question_plan("monthly", "both", cards, [])
+        self.assertEqual(plan["prelims"]["total"], 30)                   # 3 x 10, the monthly rule
+        self.assertEqual(plan["mains"]["total"], 6)
 
     def test_quarterly_uses_everything_learned(self):
         self.data["settings"]["reviewMinWeeks"] = 0

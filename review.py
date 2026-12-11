@@ -30,6 +30,13 @@ PRELIMS_RULES = {
     "quarterly": {"perTopic": 8, "min": 50, "max": 100},
 }
 MAINS_MAX = {"weekly": 4, "biweekly": 5, "monthly": 10, "quarterly": 20}
+# Weekly and bi-weekly papers test each topic in depth: at least 30 MCQs and 2 Mains questions per topic.
+# Weak and often-asked topics get 45 (a 1.5x boost, not stacked, so a week stays sittable); a topic still being learned gets half. Cross-topic
+# questions come on top. Monthly and quarterly papers keep the totals in PRELIMS_RULES and MAINS_MAX.
+PER_TOPIC_CYCLES = ("weekly", "biweekly")
+PER_TOPIC_PRELIMS = {"min": 30, "max": 45}
+PER_TOPIC_MAINS = 2
+PER_TOPIC_MAINS_MAX = 12                  # safety cap for an unusually busy week
 CROSS_SHARE = {"weekly": 0.10, "biweekly": 0.15, "monthly": 0.20, "quarterly": 0.30}
 OLDER_SHARE = {"monthly": 0.20}          # share of the monthly paper drawn from topics finished before the month
 FIX_NOTES_MINUTES = {"weekly": 45, "biweekly": 60, "monthly": 120, "quarterly": 150}
@@ -496,7 +503,19 @@ def question_plan(cycle, part, touched, older, floor=True, seed=0):
     want_mains = part in ("mains", "both")
     plan = {"prelims": None, "mains": None}
 
-    if want_prelims and pool:
+    per_topic_mode = cycle in PER_TOPIC_CYCLES and floor
+    if want_prelims and pool and per_topic_mode:
+        subjects = {c["subjectId"] for c in pool}
+        cross_cards = [c for c in pool if c["learnedOn"]]
+        counts = {}
+        for c in pool:
+            weight = (2 if c["weak"] else 1) * _pyq_factor(c)
+            count = min(PER_TOPIC_PRELIMS["max"], max(PER_TOPIC_PRELIMS["min"], int(round(PER_TOPIC_PRELIMS["min"] * weight))))
+            counts[c["id"]] = count if c["learnedOn"] else count // 2
+        main_count = sum(counts.values())
+        cross = int(round(main_count * CROSS_SHARE[cycle])) if len(subjects) >= 2 and len(cross_cards) >= 2 else 0
+        total, older_count, older = main_count + cross, 0, []
+    if want_prelims and pool and not per_topic_mode:
         # floor=False (maintenance papers): no minimum, so one old topic doesn't get 30 questions.
         total = max(prelims_rule["min"] if floor else 5, min(prelims_rule["max"], prelims_rule["perTopic"] * len(pool)))
         if cycle == "monthly" and older:
@@ -510,6 +529,7 @@ def question_plan(cycle, part, touched, older, floor=True, seed=0):
         # Weak topics get double weight; topics still being learned get half.
         weights = {c["id"]: (2 if c["weak"] else 1) * (0.5 if not c["learnedOn"] else 1) * _pyq_factor(c) for c in pool}
         counts = _allocate(main_count, weights)
+    if want_prelims and pool:
         per_topic = [{"topicId": c["id"], "topicName": c["name"], "subjectName": c["subjectName"],
                       "count": counts[c["id"]], "tier": c["tier"], "formats": TIER_FORMATS[c["tier"]],
                       "note": "still being learned: only basics from the part covered" if not c["learnedOn"] else "",
@@ -541,13 +561,22 @@ def question_plan(cycle, part, touched, older, floor=True, seed=0):
         if cycle in ("monthly", "quarterly"):
             eligible += [c for c in older if c["examType"] in ("both", "mains") and c not in eligible]
         cap = MAINS_MAX[cycle]
-        total = min(cap, len(eligible) * (1 if cycle in ("weekly", "biweekly") else 2))
+        if per_topic_mode:
+            total = min(PER_TOPIC_MAINS_MAX, len(eligible) * PER_TOPIC_MAINS)
+        else:
+            total = min(cap, len(eligible) * (1 if cycle in ("weekly", "biweekly") else 2))
         if total:
             subjects = {c["subjectId"] for c in eligible}
             mature = [c for c in eligible if c["tier"] != "new"]
             cross = int(round(total * CROSS_SHARE[cycle])) if len(subjects) >= 2 and len(mature) >= 2 else 0
             weights = {c["id"]: (2 if c["weak"] else 1) * _pyq_factor(c) for c in eligible}
-            counts = _allocate(total - cross, weights)
+            if per_topic_mode:
+                # Two questions on every topic; cross-topic questions are extra.
+                counts = {c["id"]: PER_TOPIC_MAINS for c in eligible}
+                while sum(counts.values()) > total:
+                    counts[min(counts, key=lambda k: (weights[k], -counts[k]))] -= 1
+            else:
+                counts = _allocate(total - cross, weights)
             items = []
             for card in eligible:
                 for _ in range(counts.get(card["id"], 0)):
