@@ -1941,6 +1941,8 @@ def api_save_settings():
         settings["weekendHours"] = number(payload["weekendHours"], "Weekend hours", 0, 16)
     if "sundayReservedHours" in payload:
         settings["sundayReservedHours"] = number(payload["sundayReservedHours"], "Sunday reserved hours", 0, 16)
+    if "saturdayReservedHours" in payload:
+        settings["saturdayReservedHours"] = number(payload["saturdayReservedHours"], "Saturday reserved hours", 0, 16)
     if "monthlyReviewHours" in payload:
         settings["monthlyReviewHours"] = number(payload["monthlyReviewHours"], "Monthly review hours (Saturday)", 0, 16)
     if "quarterlyReviewHours" in payload:

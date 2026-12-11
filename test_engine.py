@@ -225,6 +225,14 @@ class LaneTests(unittest.TestCase):
         self.data["offDays"] = ["2026-12-13"]
         self.assertEqual(self.lanes("2026-12-13")["mode"], "off")
 
+    def test_saturday_reserved_block(self):
+        self.data["settings"]["saturdayReservedHours"] = 2
+        saturday = self.lanes("2026-12-12")
+        self.assertEqual(saturday["lanes"], {"learn": 180, "rev": 180})    # taken from learning first
+        self.assertEqual(saturday["reservedMinutes"], 120)
+        self.assertNotIn("review", saturday)
+        self.assertEqual(self.lanes("2026-12-13")["reservedMinutes"], 90)   # Sunday keeps its own setting
+
     def test_reserved_block_has_no_tracker_work(self):
         plan = engine.build_plan(self.data, "2026-12-07")
         for day in ("2026-12-13", "2027-03-07", "2027-07-04"):

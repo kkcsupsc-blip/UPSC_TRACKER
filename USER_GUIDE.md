@@ -728,6 +728,7 @@ Do not wait for the Prelims result to start the Mains sprint.
 | Monthly / quarterly review hours | 3 / 4 | taken from the month's last Saturday (learning first) for the review's Prelims paper; 0 turns it off |
 | Reviews folder link | — | your **UPSC Reviews** folder on Google Drive, linked on the Reviews page (the paper links themselves come from the scheduled task) |
 | Sunday reserved hours | 1.5 | taken out of Sunday first; nothing from the tracker goes in it. What's left keeps the test/mock first, then essay, post-mortem, error log, learning, buffer. 0 = no reserved block |
+| Saturday reserved hours | 0 | an optional block every Saturday, taken out of learning first. On a monthly or quarterly review Saturday the larger of this and the review hours applies. Every Saturday hour costs about 1 hour of learning a week: 2 h pushes the Mains-ready gate past 31 Dec 2027 |
 | Reset week every N weeks | 10 | 0 turns reset weeks off |
 | Prelims / Mains | your dates | every derived date reflows |
 | Dates are provisional | on | shows a reminder on the Dashboard |

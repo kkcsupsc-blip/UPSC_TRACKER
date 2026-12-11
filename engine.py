@@ -24,6 +24,7 @@ DEFAULT_SETTINGS = {
     "weekdayHours": 4,
     "weekendHours": 8,
     "sundayReservedHours": 1.5,  # set aside every Sunday for the user's own plan; no tracker work goes here
+    "saturdayReservedHours": 0,  # set aside every Saturday (e.g. for review-paper work); taken from learning first
     "monthlyReviewHours": 3,    # taken from the month's last Saturday for the monthly review's Prelims paper
     "quarterlyReviewHours": 4,  # the same Saturday in Mar, Jun, Sep and Dec (quarterly review)
     "reviewMinWeeks": 6,        # no monthly / quarterly review until this many weeks after the start date
@@ -724,10 +725,12 @@ def day_lanes(data, day, settings=None, kd=None, ca_state=None):
             result = _day_lanes(data, day, settings, kd, ca_state, base, weekday, weekend, phase, budget)
             return _reserve(result, reserved, budget)
     if weekday == 5:
-        reserved = review_saturday_minutes(day, settings, budget)
+        review_minutes = review_saturday_minutes(day, settings, budget)
+        reserved = max(review_minutes, saturday_reserved_minutes(settings, budget))
         if reserved:
             result = _day_lanes(data, day, settings, kd, ca_state, base, weekday, weekend, phase, budget)
-            return {**_reserve(result, reserved, budget, SATURDAY_DROP_ORDER), "review": True}
+            result = _reserve(result, reserved, budget, SATURDAY_DROP_ORDER)
+            return {**result, "review": True} if review_minutes else result
     return _day_lanes(data, day, settings, kd, ca_state, base, weekday, weekend, phase, budget)
 
 
@@ -735,6 +738,16 @@ def sunday_reserved_minutes(settings, budget):
     """Minutes of a Sunday set aside for the user's own plan (never more than the day has)."""
     try:
         hours = float(settings.get("sundayReservedHours", 0) or 0)
+    except (TypeError, ValueError):
+        hours = 0
+    return max(0, min(budget, int(round(hours * 60))))
+
+
+def saturday_reserved_minutes(settings, budget):
+    """Minutes of every Saturday set aside (0 by default). A monthly / quarterly review Saturday uses the larger of
+    this and its review hours, not both."""
+    try:
+        hours = float(settings.get("saturdayReservedHours", 0) or 0)
     except (TypeError, ValueError):
         hours = 0
     return max(0, min(budget, int(round(hours * 60))))
@@ -1217,6 +1230,8 @@ def _fixed_items(plan, lanes, day, kd, sweep_subjects, sweep_cursor, data):
             title = "Reserved block"
             steps = ["First: fix your OneNote pages for every error from today's paper (about 45 min)",
                      "The rest is your own time: the tracker plans nothing here"]
+        elif weekday == 5:
+            title, steps = "Reserved block", ["Your own Saturday time: the tracker plans nothing here"]
         else:
             title, steps = "Reserved block", ["Your own Sunday time: the tracker plans nothing here"]
         items.append({"lane": "reserved", "type": "reserved", "title": title, "steps": steps,

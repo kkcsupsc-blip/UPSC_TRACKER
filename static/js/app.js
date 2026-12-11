@@ -1348,11 +1348,12 @@ RENDER.settings = async () => {
           <div class="form-group"><label class="form-label">Weekday hours</label><input class="form-input" name="weekdayHours" type="number" step="0.25" min="0" max="16" value="${s.weekdayHours}"></div>
           <div class="form-group"><label class="form-label">Saturday / Sunday hours (each)</label><input class="form-input" name="weekendHours" type="number" step="0.25" min="0" max="16" value="${s.weekendHours}"></div>
           <div class="form-group"><label class="form-label">Sunday reserved hours</label><input class="form-input" name="sundayReservedHours" type="number" step="0.25" min="0" max="16" value="${s.sundayReservedHours ?? 1.5}"></div>
+          <div class="form-group"><label class="form-label">Saturday reserved hours</label><input class="form-input" name="saturdayReservedHours" type="number" step="0.25" min="0" max="16" value="${s.saturdayReservedHours ?? 0}"></div>
           <div class="form-group"><label class="form-label">Monthly review (last Sat) hours</label><input class="form-input" name="monthlyReviewHours" type="number" step="0.25" min="0" max="16" value="${s.monthlyReviewHours ?? 3}"></div>
           <div class="form-group"><label class="form-label">Quarterly review (last Sat) hours</label><input class="form-input" name="quarterlyReviewHours" type="number" step="0.25" min="0" max="16" value="${s.quarterlyReviewHours ?? 4}"></div>
           <div class="form-group"><label class="form-label">Reviews folder link (Google Drive)</label><input class="form-input" name="reviewsFolderUrl" type="url" placeholder="https://drive.google.com/..." value="${esc(s.reviewsFolderUrl || '')}"></div>
           <div class="form-group"><label class="form-label">Reset week every N weeks</label><input class="form-input" name="resetEvery" type="number" min="0" max="52" value="${s.resetEvery}"></div>
-        </div><div class="muted small" style="margin:8px 0">Lanes split automatically: weekdays 12.5% revision · 69% learning · 19% current affairs; Saturday 50/37.5/12.5; Sunday: the reserved hours come out first and the tracker plans nothing in them; the rest goes to the weekly test, then error log, learning and buffer if hours remain (0 = no reserved block).</div>
+        </div><div class="muted small" style="margin:8px 0">Lanes split automatically: weekdays 12.5% revision · 69% learning · 19% current affairs; Saturday 50/37.5/12.5; Sunday: the reserved hours come out first and the tracker plans nothing in them; the rest goes to the weekly test, then error log, learning and buffer if hours remain (0 = no reserved block). Saturday reserved hours come out of learning first; on a monthly or quarterly review Saturday the larger of the two applies.</div>
         <button class="btn btn-primary btn-sm">Save hours</button></form></div>
       <div class="card"><div class="card-title" style="margin-bottom:10px">Exam dates</div>
         <form data-form="settings"><div class="form-grid">
@@ -1859,7 +1860,7 @@ const FORMS = {
   },
   settings: async (form, f) => {
     const payload = {};
-    for (const key of ['weekdayHours', 'weekendHours', 'sundayReservedHours', 'monthlyReviewHours', 'quarterlyReviewHours', 'reviewsFolderUrl', 'resetEvery', 'lockDays', 'cutoffDays', 'guardDays', 'startDate', 'phase1End', 'mainsGateDate', 'splitSwitchDate', 'paperALanguage']) if (key in f) payload[key] = f[key];
+    for (const key of ['weekdayHours', 'weekendHours', 'sundayReservedHours', 'saturdayReservedHours', 'monthlyReviewHours', 'quarterlyReviewHours', 'reviewsFolderUrl', 'resetEvery', 'lockDays', 'cutoffDays', 'guardDays', 'startDate', 'phase1End', 'mainsGateDate', 'splitSwitchDate', 'paperALanguage']) if (key in f) payload[key] = f[key];
     if ('prelims' in f) { payload.examDates = { prelims: f.prelims, mains: f.mains }; payload.examDatesProvisional = f.examDatesProvisional; }
     if (await act(api('/api/settings', 'PUT', payload), 'Saved — the plan reflowed')) refresh();
   },
