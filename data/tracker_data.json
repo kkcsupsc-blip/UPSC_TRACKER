@@ -14993,7 +14993,7 @@
     "examDatesProvisional": true,
     "lockDays": 31,
     "cutoffDays": 30,
-    "phase1End": "2027-06-30",
+    "phase1End": "2027-07-30",
     "mainsGateDate": "2027-12-31",
     "splitSwitchDate": "2027-09-01",
     "resetEvery": 10,
