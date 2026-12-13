@@ -175,7 +175,52 @@ class ApiTests(unittest.TestCase):
         with open(tracker.DATA_FILE, encoding="utf-8") as handle:
             return json.load(handle)
 
+    def manual(self):
+        data = self.data()
+        data["settings"]["caAutoAdd"] = False
+        with open(tracker.DATA_FILE, "w", encoding="utf-8") as handle:
+            json.dump(data, handle)
+
+    def test_auto_add_turns_suggestions_into_notes(self):
+        r = self.call("get", "/api/ca/inbox")
+        self.assertTrue(r["autoAdd"])
+        states = {i["id"]: i["state"] for i in r["items"]}
+        self.assertEqual((states["11000288"], states["10999463"], states["10997275"]), ("added", "added", "pending"))
+        notes = {n["inboxId"]: n for n in self.data()["caNotes"]}
+        self.assertEqual(set(notes), {"11000288", "10999463"})          # the quiz and Top 20 stay links
+        self.assertEqual((notes["11000288"]["date"], notes["11000288"]["topicIds"]), ("2026-12-11", [self.p1, self.p2]))
+        self.assertTrue(notes["11000288"]["auto"])
+        self.call("get", "/api/ca/inbox")                                         # never twice
+        self.assertEqual(len(self.data()["caNotes"]), 2)
+        self.assertEqual(self.call("get", f"/api/topics/{self.p1}")["inbox"], [])
+        self.assertEqual(len(self.call("get", f"/api/topics/{self.p1}")["caNotes"]), 2)
+
+        # Deleting an automatic link dismisses the article so it doesn't come back.
+        self.call("delete", f"/api/ca/{notes['10999463']['id']}")
+        self.call("get", "/api/ca/inbox")
+        self.assertEqual(self.data()["caInbox"]["10999463"]["state"], "dismissed")
+        self.assertEqual([n["inboxId"] for n in self.data()["caNotes"]], ["11000288"])
+
+    def test_auto_add_files_untagged_news_under_miscellaneous(self):
+        items = ca_inbox.parse_feed(FEED)
+        merged, _ = ca_inbox.merge(None, items, {"11000288": [self.p1]}, known_topics={self.p1})
+        with open(INBOX_FILE, "w", encoding="utf-8") as handle:
+            json.dump(merged, handle)
+        tracker._ca_inbox_cache.update(at=0.0, value=None)
+        self.call("get", "/api/ca/inbox")
+        notes = {n["inboxId"]: n for n in self.data()["caNotes"]}
+        self.assertEqual(set(notes), {"11000288", "10999463"})
+        self.assertEqual((notes["10999463"]["topicIds"], notes["10999463"]["misc"]), ([], True))
+        self.assertNotIn("misc", notes["11000288"])
+
+    def test_auto_add_off_leaves_suggestions(self):
+        self.call("put", "/api/settings", {"caAutoAdd": False})
+        r = self.call("get", "/api/ca/inbox")
+        self.assertFalse(r["autoAdd"])
+        self.assertEqual(self.data()["caNotes"], [])
+
     def test_inbox_add_dismiss_restore(self):
+        self.manual()
         r = self.call("get", "/api/ca/inbox")
         self.assertEqual(len(r["items"]), 4)
         self.assertEqual(r["months"][0], {"month": "2026-12", "total": 3, "pending": 2})   # the quiz isn't reading
@@ -205,6 +250,7 @@ class ApiTests(unittest.TestCase):
         self.assertNotIn("11000288", self.data()["caInbox"])
 
     def test_manual_add_with_inbox_id_marks_it_added(self):
+        self.manual()
         self.call("post", "/api/ca", {"url": "https://indianexpress.com/x", "text": "mine", "topicIds": [self.p2],
                                       "inboxId": "10999463"})
         self.assertEqual(self.data()["caInbox"]["10999463"]["state"], "added")
@@ -212,6 +258,7 @@ class ApiTests(unittest.TestCase):
         self.assertNotIn("999", self.data()["caInbox"])
 
     def test_topic_page_and_today(self):
+        self.manual()
         topic = self.call("get", f"/api/topics/{self.p1}")
         self.assertEqual({i["id"] for i in topic["inbox"]}, {"11000288", "10999463"})
         self.call("post", "/api/ca/inbox/10999463/dismiss")
@@ -234,6 +281,7 @@ class ApiTests(unittest.TestCase):
         self.assertEqual(self.call("get", "/api/today")["extras"][0]["url"], tracker.IE_QUIZ_URL)
 
     def test_revisions_show_suggestions_only_once_ca_is_open(self):
+        self.manual()
         self.call("post", f"/api/topics/{self.p1}/start")
         self.call("post", f"/api/topics/{self.p1}/finish", {"blurtPct": 60, "notesWritten": True, "hours": 2})
         tracker.app.config["TODAY"] = "2026-12-10"

@@ -144,7 +144,7 @@ Open the website in your phone's browser, then choose **Add to Home Screen** (Ch
 | **Topic Links** | The eagle view of how topics connect: a subject × subject grid of links (click a cell for the topic pairs) and 162 themes that cut across subjects |
 | **Mains Answers** | Your answer-writing streak, the score trend per paper, rubric scores by month, how often you followed the directive, a week-by-week view, and topics by score subject-wise with every score card; import the evaluator's tracker JSONs (several at once) |
 | **Tests & Errors** | Record a mock test or full paper, list mistakes (each becomes a repair), see answers per paper |
-| **Current Affairs** | Notes tagged to topics — they come back at that topic's next revision. Also the **UPSC Essentials inbox**: the collected articles by month, to add or dismiss |
+| **Current Affairs** | Notes tagged to topics — they come back at that topic's next revision. Also the **UPSC Essentials inbox**: the collected articles by month; those with suggested topics are added automatically |
 | **Settings** | Hours, exam dates, plan structure, notifications, theme, backup/import |
 | **HTML Pages** | Upload and open your micro-partition pages |
 | **Cheat Sheets** | Static reference: Mains directive words in four shapes, the two directive traps, intro/body/conclusion types, the GS4 case-study skeleton, and every Prelims MCQ format with how to attack it |
@@ -559,7 +559,7 @@ The Dashboard chip and the Current Affairs page show which stage you are in and 
 ### 12.2 Daily routine (once open)
 
 1. Read the **UPSC Key** and the day's **Knowledge Nugget** (about 45 minutes together).
-2. For anything useful, attach it to its topic. The quickest way is the **UPSC Essentials inbox** (§12.6): the article is usually already there with its topics suggested, so one **Add** does it. Otherwise:
+2. For anything useful, attach it to its topic. The quickest way is the **UPSC Essentials inbox** (§12.6): the article is usually already there and added to its topics automatically. Otherwise:
    - from the topic: open the topic → **+ CA link** → paste the link, optionally add what it adds; or
    - from **Current Affairs**: paste the link, search and add one or more topics, **Save**.
 3. **Saturday (1 hour):** add the best of the week's links to the Mains points of your notes.
@@ -613,9 +613,9 @@ Every **Sunday morning** a scheduled task reads the public article list of India
 - **Topic pages:** under *Current-affairs links*, the articles suggested for that topic, with the same buttons.
 - **Today:** an **IE n** chip on the topic you are learning (optional reading: most Nuggets are half static background), and, once current affairs is open, on revision items too. Click it to open the topic.
 
-Suggestions are only suggestions. They don't count on the CA Trends page, in review papers or in the 📰 count until you add them. Deleting a CA link that came from the inbox puts the article back in the inbox.
+**Automatic adding (on by default).** You don't have to press **Add**. The next time you open the tracker after the Sunday run, every article that came with suggested topics becomes a CA link on those topics by itself, dated the day it was published. So the articles show up under each topic's *Current-affairs links*, in the 📰 count, on the CA Trends page and in review papers without any clicks. News that no topic fitted is added too, under **Miscellaneous** (a CA link with no topic: type *miscellaneous* in the CA list's search to see them; you can re-add one with topics from the inbox's *Change topics* form if you later find where it belongs). What stays in the inbox is only the quizzes, Top 20 and weekly quiz, which are links to open, not notes. If an automatic link is wrong, delete it: it is marked dismissed and won't come back. Turn this off in **Settings → Current affairs** to go back to adding and dismissing each article yourself; then suggestions don't count anywhere until you add them, and deleting a link from the inbox puts the article back in the inbox.
 
-**While current affairs is locked you don't need to touch it.** It just fills up, so that when current affairs opens the months you catch up on from the magazine are already sorted by topic: read the month's magazine, then go through that month in the inbox and add what the magazine confirmed as important.
+**While current affairs is locked you don't need to touch it.** It just fills up, so that when current affairs opens the months you catch up on from the magazine are already sorted by topic: read the month's magazine, and use each topic's links to look up what the magazine flagged.
 
 What can't be automated: reading the articles (the UPSC Key and the magazine are for subscribers, so you read them signed in), downloading the magazine, and judging what is worth keeping. If indianexpress.com can't be reached one Sunday, the task says so and the next run catches up: the feed goes back about seven weeks.
 
