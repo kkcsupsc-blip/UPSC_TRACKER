@@ -15070,7 +15070,1775 @@
   "offDays": [],
   "repairs": [],
   "tests": [],
-  "caNotes": [],
+  "caNotes": [
+    {
+      "id": "d3096dd48920",
+      "date": "2026-12-12",
+      "url": "https://indianexpress.com/article/upsc-current-affairs/key-india-czech-strategic-himalayan-water-india-eu-trade-frictions-11002757/",
+      "topicIds": [
+        "international-relations-4-2",
+        "geography-5-1",
+        "environment-6-1",
+        "economy-7-4"
+      ],
+      "text": "UPSC Key: India-Czech Strategic Ties, Himalayan Water Risks and India-EU Trade Frictions",
+      "inboxId": "11002757",
+      "auto": true
+    },
+    {
+      "id": "952c397cc378",
+      "date": "2026-12-12",
+      "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-essentials/financial-prepared-quantum-rbi-survey-reveal-upsc-11001714/",
+      "topicIds": [
+        "economy-2-3",
+        "economy-2-6"
+      ],
+      "text": "Knowledge Nugget | What RBI’s ‘Q-SAFE’ Report reveals and how SETU can help",
+      "inboxId": "11001714",
+      "auto": true
+    },
+    {
+      "id": "671102115b42",
+      "date": "2026-12-11",
+      "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-key-sim-binding-high-seas-treaty-and-us-fed-tapering-11001851/",
+      "topicIds": [
+        "internal-security-1-4",
+        "geography-3-3",
+        "environment-7-2",
+        "economy-2-3"
+      ],
+      "text": "UPSC Key: SIM Binding, High Seas Treaty and US Fed Tapering",
+      "inboxId": "11001851",
+      "auto": true
+    },
+    {
+      "id": "57a475c0d019",
+      "date": "2026-12-11",
+      "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-essentials/cells-as-factories-how-india-is-scaling-synthetic-biology-11001070/",
+      "topicIds": [
+        "science-technology-2-1",
+        "science-technology-2-2"
+      ],
+      "text": "Cells as ‘Factories’: How India is scaling synthetic biology",
+      "inboxId": "11001070",
+      "auto": true
+    },
+    {
+      "id": "575932ce6640",
+      "date": "2026-12-11",
+      "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-essentials/uttarakhand-rudraksh-cultivation-ghost-villages-upsc-prelims-2027-11000949/",
+      "topicIds": [
+        "economy-4-2",
+        "geography-9-1"
+      ],
+      "text": "Knowledge Nugget | Why is Uttarakhand promoting Rudraksh cultivation and how is it linked to ghost villages?",
+      "inboxId": "11000949",
+      "auto": true
+    },
+    {
+      "id": "25300cfac242",
+      "date": "2026-12-10",
+      "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-key-ganga-water-treaty-greenfield-projects-and-un-secretary-general-11000288/",
+      "topicIds": [
+        "international-relations-2-3",
+        "economy-7-3",
+        "international-relations-5-1"
+      ],
+      "text": "UPSC Key: Ganga Water Treaty, Greenfield Projects and UN Secretary-General",
+      "inboxId": "11000288",
+      "auto": true
+    },
+    {
+      "id": "13bb98ebe076",
+      "date": "2026-12-10",
+      "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-essentials/international-mountain-day-2026-why-does-governance-in-the-mountains-follow-a-seasonal-calendar-10999699/",
+      "topicIds": [
+        "geography-5-1",
+        "polity-10-1"
+      ],
+      "text": "International Mountain Day 2026: why does governance in the mountains follow a seasonal calendar?",
+      "inboxId": "10999699",
+      "auto": true
+    },
+    {
+      "id": "3c48c4ab5f40",
+      "date": "2026-12-10",
+      "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-essentials/upsc-mains-answer-practice-gs-1-week-184-10999586/",
+      "topicIds": [
+        "science-technology-3-2",
+        "society-social-justice-1-1",
+        "society-social-justice-1-2"
+      ],
+      "text": "UPSC Mains Answer Practice — GS 1: AI’s role in preserving India’s diversity and women in British era (Week 184)",
+      "inboxId": "10999586",
+      "auto": true
+    },
+    {
+      "id": "34e6fddf0aab",
+      "date": "2026-12-10",
+      "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-essentials/knowledge-nugget-new-tb-vaccine-mtbvac-india-upsc-10999463/",
+      "topicIds": [
+        "science-technology-1-2"
+      ],
+      "text": "Knowledge Nugget | Over 100 years after BCG, a new TB vaccine enters the spotlight: What is MTBVac?",
+      "inboxId": "10999463",
+      "auto": true
+    },
+    {
+      "id": "e6c69c7d82ba",
+      "date": "2026-12-09",
+      "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-key-nipah-virus-mtbvac-and-tirumala-temple-inscriptions-10998813/",
+      "topicIds": [
+        "science-technology-1-2",
+        "ancient-medieval-culture-6-2"
+      ],
+      "text": "UPSC Key: Nipah Virus, MTBVac and Tirumala Temple Inscriptions",
+      "inboxId": "10998813",
+      "auto": true
+    },
+    {
+      "id": "589378f200b4",
+      "date": "2026-12-09",
+      "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-essentials/upsc-mains-answer-practice-gs-2-week-184-10998053/",
+      "topicIds": [
+        "international-relations-4-2",
+        "economy-7-4",
+        "international-relations-1-2"
+      ],
+      "text": "UPSC Mains Answer Practice — GS 2: India-EU Free Trade Agreement and importance of Indian diaspora (Week 184)",
+      "inboxId": "10998053",
+      "auto": true
+    },
+    {
+      "id": "d09caee69568",
+      "date": "2026-12-09",
+      "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-essentials/nugget-india-52nd-iias-governance-index-rank-index-position-upsc-10997969/",
+      "topicIds": [
+        "polity-10-1"
+      ],
+      "text": "Knowledge Nugget | IIAS Governance Index 2026: Amid concerns over global indices, what does this rank reveal about India?",
+      "inboxId": "10997969",
+      "auto": true
+    },
+    {
+      "id": "703e6c3560ad",
+      "date": "2026-12-09",
+      "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-essentials/neighbourhood-first-policy-india-china-pakistan-nepal-10997061/",
+      "topicIds": [
+        "international-relations-2-4"
+      ],
+      "text": "Neighbourhood First Policy: How does India balance regional leadership and strategic interests?",
+      "inboxId": "10997061",
+      "auto": true
+    },
+    {
+      "id": "6c063ff1b54d",
+      "date": "2026-12-08",
+      "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-resetting-india-canada-ganga-treaty-crossroads-ugc-equity-10996837/",
+      "topicIds": [
+        "international-relations-4-4",
+        "international-relations-2-3",
+        "society-social-justice-2-3"
+      ],
+      "text": "UPSC Key: Resetting India-Canada Ties, Ganga Water Treaty at a Crossroads and UGC Equity Rules",
+      "inboxId": "10996837",
+      "auto": true
+    },
+    {
+      "id": "86ebdecc66c1",
+      "date": "2026-12-08",
+      "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-essentials/upsc-mains-answer-practice-gs-3-week-184-10996509/",
+      "topicIds": [
+        "economy-2-3",
+        "science-technology-6-2"
+      ],
+      "text": "UPSC Mains Answer Practice — GS 3: Monetary policy and critical technologies (Week 184)",
+      "inboxId": "10996509",
+      "auto": true
+    },
+    {
+      "id": "060eaa793c45",
+      "date": "2026-12-08",
+      "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-essentials/are-fundamental-rights-absolute-understanding-constitutional-limitations-10996264/",
+      "topicIds": [
+        "polity-2-1"
+      ],
+      "text": "Are Fundamental Rights absolute? Understanding constitutional limitations",
+      "inboxId": "10996264",
+      "auto": true
+    },
+    {
+      "id": "e7d0f8f97cf3",
+      "date": "2026-12-08",
+      "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-essentials/commissionerate-india-different-traditional-police-system-upsc-10996224/",
+      "topicIds": [
+        "internal-security-1-7",
+        "polity-7-2"
+      ],
+      "text": "Knowledge Nugget | Bengaluru restructures police administration: How Commissionerate System works",
+      "inboxId": "10996224",
+      "auto": true
+    },
+    {
+      "id": "0cffe38ddd70",
+      "date": "2026-12-07",
+      "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-essentials/upsc-key-pm-on-deepam-row-ladakh-polls-and-yuge-yugeen-museum-10995487/",
+      "topicIds": [
+        "polity-4-4",
+        "polity-6-5",
+        "ancient-medieval-culture-7-2"
+      ],
+      "text": "UPSC Key: PM on Deepam Row, Ladakh Polls and Yuge Yugeen Museum",
+      "inboxId": "10995487",
+      "auto": true
+    },
+    {
+      "id": "e898f43db50b",
+      "date": "2026-12-07",
+      "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-essentials/how-early-buddhist-art-used-folk-motifs-to-convey-its-ideals-10994831/",
+      "topicIds": [
+        "ancient-medieval-culture-4-1",
+        "ancient-medieval-culture-2-1"
+      ],
+      "text": "How Early Buddhist art used folk motifs to convey its ideals",
+      "inboxId": "10994831",
+      "auto": true
+    },
+    {
+      "id": "f751d60e9dff",
+      "date": "2026-12-06",
+      "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-essentials/upsc-key-december-6-2026-cec-law-black-carbon-delimitation-10994069/",
+      "topicIds": [
+        "polity-8-1",
+        "environment-5-1",
+        "polity-9-1"
+      ],
+      "text": "UPSC Key : CEC Appointment Law, Black Carbon Study and Delimitation Bill",
+      "inboxId": "10994069",
+      "auto": true
+    },
+    {
+      "id": "6ef930b29f89",
+      "date": "2026-12-06",
+      "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-essentials/andhra-pradesh-ias-kartikeya-misra-toll-plaza-ethics-upsc-10993787/",
+      "topicIds": [
+        "ethics-4-1",
+        "ethics-2-3"
+      ],
+      "text": "‘Kaliyugam’: What an Andhra Pradesh IAS officer’s toll plaza episode teaches us about ethics",
+      "inboxId": "10993787",
+      "auto": true
+    },
+    {
+      "id": "7c0d089daf0c",
+      "date": "2026-12-06",
+      "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-essentials/knowledge-nugget-making-elephants-corridors-key-coexistence-upsc-10993510/",
+      "topicIds": [
+        "environment-3-3",
+        "environment-3-2"
+      ],
+      "text": "Knowledge Nugget | Making space for elephants : Why Karnataka’s Bheema row puts conservation in focus",
+      "inboxId": "10993510",
+      "auto": true
+    },
+    {
+      "id": "b5a9f0dc16b9",
+      "date": "2026-12-05",
+      "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-key-rbi-inflation-ladakh-hill-council-poll-and-social-media-risk-10993023/",
+      "topicIds": [
+        "economy-2-3",
+        "economy-2-1",
+        "polity-6-5",
+        "internal-security-1-4"
+      ],
+      "text": "UPSC Key: RBI’s Inflation Battle, Ladakh’s Hill Council Polls and Social Media’s Risks",
+      "inboxId": "10993023",
+      "auto": true
+    },
+    {
+      "id": "6b578df952e6",
+      "date": "2026-12-05",
+      "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-essentials/knowledge-nugget-upi-changing-merchant-fee-zero-mdr-policy-upsc-10992669/",
+      "topicIds": [
+        "economy-2-5",
+        "economy-2-6"
+      ],
+      "text": "Knowledge Nugget | UPI beyond zero Merchant Discount Rate: Decoding the changing economics of digital payments",
+      "inboxId": "10992669",
+      "auto": true
+    },
+    {
+      "id": "2e3636e39594",
+      "date": "2026-12-04",
+      "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-key-women-reservation-delhi-pollution-crisis-merit-equality-10991482/",
+      "topicIds": [
+        "polity-9-1",
+        "society-social-justice-1-2",
+        "environment-5-1",
+        "sociology-2-10-1"
+      ],
+      "text": "UPSC Key: Women’s Reservation, Delhi’s Pollution Crisis and Merit-Equality Debate",
+      "inboxId": "10991482",
+      "auto": true
+    },
+    {
+      "id": "7a2a1d7da3cc",
+      "date": "2026-12-04",
+      "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-essentials/nugget-shrub-recorded-1821-new-subterranean-fish-species-assam-upsc-10991063/",
+      "topicIds": [
+        "environment-2-1"
+      ],
+      "text": "Knowledge Nugget | Assam CM shares biodiversity findings: A shrub long lost and two new fishes. What makes them special?",
+      "inboxId": "10991063",
+      "auto": true
+    },
+    {
+      "id": "c00382333bcd",
+      "date": "2026-12-03",
+      "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-key-warren-buffett-parliamentary-whip-and-veerapandiya-kattabomman-10990340/",
+      "topicIds": [
+        "polity-9-3",
+        "modern-history-2-2"
+      ],
+      "text": "UPSC Key: Warren Buffett, Parliamentary Whip and Veerapandiya Kattabomman",
+      "inboxId": "10990340",
+      "auto": true
+    },
+    {
+      "id": "bc3b1652f820",
+      "date": "2026-12-03",
+      "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-essentials/upsc-mains-answer-practice-gs-1-week-183-10989809/",
+      "topicIds": [
+        "society-social-justice-1-1",
+        "society-social-justice-2-4",
+        "society-social-justice-2-2"
+      ],
+      "text": "UPSC Mains Answer Practice — GS 1: India’s linguistic diversity and socio-economic dimensions of anaemia (Week 183)",
+      "inboxId": "10989809",
+      "auto": true
+    },
+    {
+      "id": "9be341624152",
+      "date": "2026-12-03",
+      "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-essentials/parliamentary-whip-anti-defection-rule-power-disqualification-upsc-10989589/",
+      "topicIds": [
+        "polity-9-3"
+      ],
+      "text": "Knowledge Nugget | When MPs defy party orders: Parliamentary Whips and Anti-Defection Law",
+      "inboxId": "10989589",
+      "auto": true
+    },
+    {
+      "id": "d0443ddbc4c0",
+      "date": "2026-12-02",
+      "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-key-nari-shakti-vandan-adhiniyam-powers-of-rajya-sabha-and-dgp-appointment-10988655/",
+      "topicIds": [
+        "polity-9-1",
+        "society-social-justice-1-2",
+        "polity-3-4",
+        "internal-security-1-7"
+      ],
+      "text": "UPSC Key: Nari Shakti Vandan Adhiniyam, Powers of Rajya Sabha and DGP Appointment",
+      "inboxId": "10988655",
+      "auto": true
+    },
+    {
+      "id": "5c5c529655e1",
+      "date": "2026-12-02",
+      "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-essentials/upsc-mains-answer-practice-gs-2-week-183-10987908/",
+      "topicIds": [
+        "sociology-2-11-2",
+        "polity-9-1"
+      ],
+      "text": "UPSC Mains Answer Practice — GS 2: social conscience deficit and delimitation (Week 183)",
+      "inboxId": "10987908",
+      "auto": true
+    },
+    {
+      "id": "df3e26ddf9fa",
+      "date": "2026-12-02",
+      "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-essentials/toxic-cosmetic-india-regulatory-framework-upsc-health-10987611/",
+      "topicIds": [
+        "society-social-justice-2-2"
+      ],
+      "text": "Knowledge Nugget | Unsafe cosmetics: Health risks of skin-lightening products and how India regulates them",
+      "inboxId": "10987611",
+      "auto": true
+    },
+    {
+      "id": "ef9a94feeca5",
+      "date": "2026-12-01",
+      "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-key-the-constitution-amendment-bill-latest-census-figures-and-fiscal-deficit-10987037/",
+      "topicIds": [
+        "polity-2-4",
+        "economy-8-3",
+        "economy-3-1"
+      ],
+      "text": "UPSC Key: The Constitution amendment Bill, Latest Census Figures and Fiscal Deficit",
+      "inboxId": "10987037",
+      "auto": true
+    },
+    {
+      "id": "d26b19e9d9a2",
+      "date": "2026-12-01",
+      "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-essentials/upsc-mains-answer-practice-gs-3-week-183-10986106/",
+      "topicIds": [
+        "environment-3-2",
+        "economy-6-1",
+        "environment-6-2"
+      ],
+      "text": "UPSC Mains Answer Practice — GS 3: wildlife conservation and India’s progress in energy transition (Week 183)",
+      "inboxId": "10986106",
+      "auto": true
+    },
+    {
+      "id": "f13f39d2fd4e",
+      "date": "2026-12-01",
+      "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-essentials/nugget-cheer-pheasant-conservation-breedin-revive-himalyan-bird-upsc-10985861/",
+      "topicIds": [
+        "environment-2-3",
+        "environment-3-2"
+      ],
+      "text": "Knowledge Nugget | Cheer Pheasant: How conservation breeding is helping revive its wild population",
+      "inboxId": "10985861",
+      "auto": true
+    },
+    {
+      "id": "b916bf42e8a6",
+      "date": "2026-11-30",
+      "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-key-gerrymandering-ott-platforms-and-karthigai-deepam-festival-10985355/",
+      "topicIds": [
+        "polity-9-1",
+        "polity-2-5",
+        "ancient-medieval-culture-7-1"
+      ],
+      "text": "UPSC Key: Gerrymandering, OTT Platforms and Karthigai Deepam festival",
+      "inboxId": "10985355",
+      "auto": true
+    },
+    {
+      "id": "27c40fe21f41",
+      "date": "2026-11-30",
+      "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-essentials/type-1-diabetes-adults-whos-new-guidelines-why-matter-upsc-nugget-10984192/",
+      "topicIds": [
+        "science-technology-1-2",
+        "society-social-justice-2-2"
+      ],
+      "text": "Knowledge Nugget | Type 1 diabetes: What are the WHO’s new guidelines and why do they matter?",
+      "inboxId": "10984192",
+      "auto": true
+    },
+    {
+      "id": "6631e7b31a1b",
+      "date": "2026-11-29",
+      "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-key-sheikh-hasinas-return-to-bangladesh-delimitation-and-air-pollution-10983636/",
+      "topicIds": [
+        "international-relations-2-3",
+        "polity-9-1",
+        "environment-5-1"
+      ],
+      "text": "UPSC KEY: Sheikh Hasina eyes return to Bangladesh, delimitation, and air pollution",
+      "inboxId": "10983636",
+      "auto": true
+    },
+    {
+      "id": "e2f0b16bb67a",
+      "date": "2026-11-29",
+      "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-essentials/bisleri-upsc-ethics-case-study-fssai-drinking-water-chemicals-10983109/",
+      "topicIds": [
+        "ethics-4-3",
+        "ethics-6-1"
+      ],
+      "text": "The Bisleri Question: Why the green bottle offers ethics case study you can’t miss",
+      "inboxId": "10983109",
+      "auto": true
+    },
+    {
+      "id": "d944c3051b47",
+      "date": "2026-11-28",
+      "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-delimitation-antimicrobial-resistance-womens-reservation-10982470/",
+      "topicIds": [
+        "polity-9-1",
+        "science-technology-1-2",
+        "society-social-justice-1-2"
+      ],
+      "text": "UPSC Key: Delimitation Bill, Antimicrobial Resistance and Women’s Reservation",
+      "inboxId": "10982470",
+      "auto": true
+    },
+    {
+      "id": "c5424e73cbc6",
+      "date": "2026-11-28",
+      "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-essentials/nugget-wildlife-conservation-cheetah-reintroduction-gharial-upsc-10982269/",
+      "topicIds": [
+        "environment-3-2"
+      ],
+      "text": "Knowledge Nugget | Cheetahs, Vultures, Tigers and Rhinos: A quick look on how India is protecting its wildlife",
+      "inboxId": "10982269",
+      "auto": true
+    },
+    {
+      "id": "9e4152d59679",
+      "date": "2026-11-27",
+      "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-key-special-session-of-parliament-bharatiya-ganrajya-and-repatriation-of-gold-10981498/",
+      "topicIds": [
+        "polity-3-5",
+        "economy-7-2"
+      ],
+      "text": "UPSC Key: Special Session of Parliament, Bharatiya Ganrajya and Repatriation of Gold",
+      "inboxId": "10981498",
+      "auto": true
+    },
+    {
+      "id": "b050d76bfc10",
+      "date": "2026-11-27",
+      "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-essentials/nugget-olive-ridley-leatherback-nesting-habitat-conservation-10980777/",
+      "topicIds": [
+        "environment-3-2"
+      ],
+      "text": "Knowledge Nugget | Olive Ridley and Leatherback turtles: Nesting pattern, Habitat, and Conservation",
+      "inboxId": "10980777",
+      "auto": true
+    },
+    {
+      "id": "1fdc7784705c",
+      "date": "2026-11-27",
+      "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-essentials/upsc-mains-answer-practice-gs-1-week-182-10979260/",
+      "topicIds": [
+        "world-post-independence-2-2",
+        "modern-history-5-3"
+      ],
+      "text": "UPSC Mains Answer Practice — GS 1: Nehru’s contribution in tech infrastructure and Birsa Munda’s Ulgulan (Week 182)",
+      "inboxId": "10979260",
+      "auto": true
+    },
+    {
+      "id": "6721c05f4d52",
+      "date": "2026-11-26",
+      "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-key-colombo-security-conclave-constitution-day-and-olive-ridley-turtles-10979984/",
+      "topicIds": [
+        "international-relations-3-2",
+        "polity-1-1",
+        "environment-3-2"
+      ],
+      "text": "UPSC Key: Colombo Security Conclave, Constitution Day and Olive Ridley Turtles",
+      "inboxId": "10979984",
+      "auto": true
+    },
+    {
+      "id": "0878005bb1ac",
+      "date": "2026-11-26",
+      "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-essentials/nugget-great-indian-bustard-breeding-rewilding-and-species-upsc-10979279/",
+      "topicIds": [
+        "environment-3-2",
+        "environment-2-3"
+      ],
+      "text": "Knowledge Nugget | Great Indian Bustard in focus: Conservation, Rewilding, and Predator management",
+      "inboxId": "10979279",
+      "auto": true
+    },
+    {
+      "id": "d62bba3d4b96",
+      "date": "2026-11-26",
+      "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-essentials/upsc-issue-mahabharata-ancient-sites-indian-history-10966382/",
+      "topicIds": [
+        "ancient-medieval-culture-1-1",
+        "ancient-medieval-culture-7-2"
+      ],
+      "text": "From Mahabharata to ancient burial sites: Why India’s history made headlines in 2026",
+      "inboxId": "10966382",
+      "auto": true
+    },
+    {
+      "id": "c2db5369b284",
+      "date": "2026-11-25",
+      "url": "https://indianexpress.com/article/upsc-current-affairs/key-us-tariffs-bilkis-bano-case-thiruparankundram-dispute-upsc-10978015/",
+      "topicIds": [
+        "international-relations-4-1",
+        "economy-7-1",
+        "polity-5-1"
+      ],
+      "text": "UPSC Key: US Tariffs, Bilkis Bano Case and the Thiruparankundram Dispute",
+      "inboxId": "10978015",
+      "auto": true
+    },
+    {
+      "id": "7be67cacbe3f",
+      "date": "2026-11-25",
+      "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-essentials/upsc-mains-answer-practice-gs-2-week-182-10977549/",
+      "topicIds": [
+        "international-relations-5-2",
+        "international-relations-2-3"
+      ],
+      "text": "UPSC Mains Answer Practice — GS 2: Shanghai Cooperation Organisation and India-Bangladesh relations (Week 182)",
+      "inboxId": "10977549",
+      "auto": true
+    },
+    {
+      "id": "07a51630b318",
+      "date": "2026-11-25",
+      "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-essentials/nugget-bisleri-water-safety-risks-chemical-contaminants-upsc-10977531/",
+      "topicIds": [
+        "environment-5-2",
+        "society-social-justice-2-2"
+      ],
+      "text": "Knowledge Nugget | Bisleri water safety row: What are the health risks of chemical contaminants?",
+      "inboxId": "10977531",
+      "auto": true
+    },
+    {
+      "id": "b800bf1792c7",
+      "date": "2026-11-24",
+      "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-key-neighbourhood-first-policy-rohingya-genocide-and-minamata-convention-10976673/",
+      "topicIds": [
+        "international-relations-2-4",
+        "international-relations-2-3",
+        "environment-7-2"
+      ],
+      "text": "UPSC Key: Neighbourhood First Policy, Rohingya Genocide and Minamata Convention",
+      "inboxId": "10976673",
+      "auto": true
+    },
+    {
+      "id": "608d4626d7d0",
+      "date": "2026-11-24",
+      "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-essentials/upsc-mains-answer-practice-gs-3-week-182-10976310/",
+      "topicIds": [
+        "society-social-justice-2-2",
+        "economy-8-4"
+      ],
+      "text": "UPSC Mains Answer Practice — GS 3: India’s public spending on healthcare and climate finance (Week 182)",
+      "inboxId": "10976310",
+      "auto": true
+    },
+    {
+      "id": "f1aa9ec13ed0",
+      "date": "2026-11-24",
+      "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-essentials/upsc-nugget-epfo-rules-withdrawal-systematic-retirement-10976113/",
+      "topicIds": [
+        "society-social-justice-2-4"
+      ],
+      "text": "Knowledge Nugget | EPFO’s new rules explained: From easier PF withdrawals to payout plan for retirees",
+      "inboxId": "10976113",
+      "auto": true
+    },
+    {
+      "id": "3c39775482a5",
+      "date": "2026-11-23",
+      "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-key-failure-of-cop31-indraprastha-communique-and-fog-10975267/",
+      "topicIds": [
+        "environment-6-2",
+        "geography-2-3"
+      ],
+      "text": "UPSC Key: Failure of COP31, Indraprastha Communique and Fog",
+      "inboxId": "10975267",
+      "auto": true
+    },
+    {
+      "id": "a6d0e94cf975",
+      "date": "2026-11-23",
+      "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-essentials/pk-mishra-decisive-leadership-upsc-ethics-niti-aayog-10974752/",
+      "topicIds": [
+        "ethics-1-3",
+        "ethics-4-1"
+      ],
+      "text": "PM Modi’s Principal Secretary P K Mishra on ‘decisive leadership’: What are lessons in ethics?",
+      "inboxId": "10974752",
+      "auto": true
+    },
+    {
+      "id": "30506ae7b2e0",
+      "date": "2026-11-22",
+      "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-siang-multipurpose-project-fake-medical-climate-10973679/",
+      "topicIds": [
+        "geography-6-2",
+        "economy-6-1",
+        "society-social-justice-2-2",
+        "environment-6-2"
+      ],
+      "text": "UPSC Key: Siang Upper Multipurpose Project, Fake Medical Licences and Climate Talks",
+      "inboxId": "10973679",
+      "auto": true
+    },
+    {
+      "id": "ea357b3cc296",
+      "date": "2026-11-22",
+      "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-essentials/east-asia-summit-quad-sco-strategic-diplomacy-upsc-10973535/",
+      "topicIds": [
+        "international-relations-3-1",
+        "international-relations-3-2",
+        "international-relations-5-2",
+        "international-relations-1-2"
+      ],
+      "text": "Knowledge Nugget | East Asia Summit, QUAD and SCO forum: Strategic dialogue and Cultural diplomacy",
+      "inboxId": "10973535",
+      "auto": true
+    },
+    {
+      "id": "f979e4e59bac",
+      "date": "2026-11-21",
+      "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-key-sco-cultural-diplomacy-juvenile-justice-electoral-rolls-10972836/",
+      "topicIds": [
+        "international-relations-5-2",
+        "society-social-justice-2-1",
+        "polity-9-1"
+      ],
+      "text": "UPSC Key: SCO Cultural diplomacy, Juvenile Justice, Electoral Rolls",
+      "inboxId": "10972836",
+      "auto": true
+    },
+    {
+      "id": "636435575301",
+      "date": "2026-11-21",
+      "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-essentials/knowledge-nugget-cop31-outcomes-contentions-india-upsc-10972458/",
+      "topicIds": [
+        "environment-6-2"
+      ],
+      "text": "Knowledge Nugget | COP31: Key outcomes, Contentions and India’s position",
+      "inboxId": "10972458",
+      "auto": true
+    },
+    {
+      "id": "019045012fc6",
+      "date": "2026-11-20",
+      "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-key-shenzhen-peace-treaty-rohingyas-and-air-pollution-10971758/",
+      "topicIds": [
+        "international-relations-2-3",
+        "environment-5-1"
+      ],
+      "text": "UPSC Key: Shenzhen Peace Treaty, Rohingyas and Air pollution",
+      "inboxId": "10971758",
+      "auto": true
+    },
+    {
+      "id": "31c3a7432e29",
+      "date": "2026-11-20",
+      "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-essentials/knowledge-nugget-offices-constitutional-bar-office-profit-10970971/",
+      "topicIds": [
+        "polity-3-4"
+      ],
+      "text": "Knowledge Nugget | Holding two offices: What is the Constitutional bar on Office of Profit?",
+      "inboxId": "10970971",
+      "auto": true
+    },
+    {
+      "id": "89156d5c5549",
+      "date": "2026-11-19",
+      "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-key-shenzhen-international-system-ullas-and-voyager-1-10970278/",
+      "topicIds": [
+        "society-social-justice-2-3",
+        "science-technology-4-1"
+      ],
+      "text": "UPSC Key: Shenzhen International System, ULLAS and Voyager 1",
+      "inboxId": "10970278",
+      "auto": true
+    },
+    {
+      "id": "401fa0627f20",
+      "date": "2026-11-19",
+      "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-essentials/upsc-mains-answer-practice-gs-1-week-181-10969684/",
+      "topicIds": [
+        "environment-5-1",
+        "world-post-independence-1-2"
+      ],
+      "text": "UPSC Mains Answer Practice — GS 1: Air pollution and French Revolution (Week 181)",
+      "inboxId": "10969684",
+      "auto": true
+    },
+    {
+      "id": "3739f1b18730",
+      "date": "2026-11-19",
+      "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-essentials/knowledge-nugget-india-first-sustainable-aviation-fuel-plant-upsc-10968302/",
+      "topicIds": [
+        "economy-6-1",
+        "science-technology-5-2"
+      ],
+      "text": "Knowledge Nugget | India’s first sustainable aviation fuel plant: What makes this fuel a game-changer?",
+      "inboxId": "10968302",
+      "auto": true
+    },
+    {
+      "id": "179f5fd09078",
+      "date": "2026-11-18",
+      "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-key-east-asia-summit-unconditional-cash-transfers-and-small-island-developing-states-10968630/",
+      "topicIds": [
+        "international-relations-3-1",
+        "society-social-justice-2-4",
+        "environment-6-1"
+      ],
+      "text": "UPSC Key: East Asia Summit, Unconditional Cash Transfers and Small Island Developing States",
+      "inboxId": "10968630",
+      "auto": true
+    },
+    {
+      "id": "9b36091b57c0",
+      "date": "2026-11-18",
+      "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-essentials/knowledge-nugget-open-weight-ai-companies-pushing-wider-access-ai-10968311/",
+      "topicIds": [
+        "science-technology-3-2"
+      ],
+      "text": "Knowledge Nugget | Nvidia’s CEO exit puts its open-weight AI push in focus: Why it matters?",
+      "inboxId": "10968311",
+      "auto": true
+    },
+    {
+      "id": "c8319f5ba521",
+      "date": "2026-11-18",
+      "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-essentials/upsc-mains-answer-practice-gs-2-week-181-10968007/",
+      "topicIds": [
+        "international-relations-3-2",
+        "international-relations-2-2"
+      ],
+      "text": "UPSC Mains Answer Practice — GS 2: Quad and China’s growing influence in India’s neighbourhood (Week 181)",
+      "inboxId": "10968007",
+      "auto": true
+    },
+    {
+      "id": "03daed5d954d",
+      "date": "2026-11-17",
+      "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-key-quad-bilkis-bano-and-long-term-capital-gains-tax-10967058/",
+      "topicIds": [
+        "international-relations-3-2",
+        "economy-3-2"
+      ],
+      "text": "UPSC Key: QUAD, Bilkis Bano and Long-Term Capital Gains Tax",
+      "inboxId": "10967058",
+      "auto": true
+    },
+    {
+      "id": "4957f1373b43",
+      "date": "2026-11-17",
+      "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-essentials/upsc-mains-answer-practice-gs-3-week-181-10966361/",
+      "topicIds": [
+        "science-technology-1-2",
+        "economy-5-4"
+      ],
+      "text": "UPSC Mains Answer Practice — GS 3: challenges in eliminating tuberculosis and Production-Linked Incentive scheme (Week 181)",
+      "inboxId": "10966361",
+      "auto": true
+    },
+    {
+      "id": "92dbc1451b03",
+      "date": "2026-11-16",
+      "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-key-asean-karakoram-2026-and-air-quality-index-10965613/",
+      "topicIds": [
+        "international-relations-3-1",
+        "environment-5-1"
+      ],
+      "text": "UPSC Key: ASEAN, Karakoram 2026 and Air Quality Index",
+      "inboxId": "10965613",
+      "auto": true
+    },
+    {
+      "id": "b5d90cface34",
+      "date": "2026-11-16",
+      "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-essentials/knowledge-nugget-lithium-ion-battery-black-mass-upsc-10965290/",
+      "topicIds": [
+        "environment-5-2",
+        "geography-8-1"
+      ],
+      "text": "Knowledge Nugget | From battery waste to critical minerals: Why India has banned black mass exports",
+      "inboxId": "10965290",
+      "auto": true
+    },
+    {
+      "id": "0a539cd5f8c9",
+      "date": "2026-11-15",
+      "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-key-siang-upper-multipurpose-project-sco-forum-inflation-10963941/",
+      "topicIds": [
+        "geography-6-2",
+        "international-relations-5-2",
+        "economy-2-1"
+      ],
+      "text": "UPSC Key: Siang Upper Multipurpose Project, SCO Forum, and Inflation",
+      "inboxId": "10963941",
+      "auto": true
+    },
+    {
+      "id": "ae519b22605a",
+      "date": "2026-11-15",
+      "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-essentials/knowledge-nugget-new-covid-variant-pj-2-1-other-viral-diseases-upsc-10963770/",
+      "topicIds": [
+        "science-technology-1-2"
+      ],
+      "text": "Knowledge Nugget: Why is the new Covid variant PJ.2.1 drawing attention?",
+      "inboxId": "10963770",
+      "auto": true
+    },
+    {
+      "id": "e1ff50b91ac6",
+      "date": "2026-11-15",
+      "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-essentials/gautam-gambhir-sooryavanshi-upsc-ethics-decision-making-10963235/",
+      "topicIds": [
+        "ethics-1-1",
+        "ethics-2-1"
+      ],
+      "text": "Gautam Gambhir’s ‘right decisions, not popular decisions’: What lessons in ethics can we learn?",
+      "inboxId": "10963235",
+      "auto": true
+    },
+    {
+      "id": "74c64ea43040",
+      "date": "2026-11-14",
+      "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-key-voter-roll-irregularities-digital-childhood-and-el-nino-10963193/",
+      "topicIds": [
+        "polity-9-1",
+        "polity-2-5",
+        "geography-2-3"
+      ],
+      "text": "UPSC Key: Voter Roll Irregularities, Digital Childhood and El Niño",
+      "inboxId": "10963193",
+      "auto": true
+    },
+    {
+      "id": "caa05e34e1b7",
+      "date": "2026-11-14",
+      "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-essentials/nugget-greenjoules-agriwaste-fuel-biofuel-production-upsc-10962704/",
+      "topicIds": [
+        "economy-6-1",
+        "environment-5-2"
+      ],
+      "text": "Knowledge Nugget | India’s proposed largest Agriwaste-to-Fuel project: Why does biofuel production matter?",
+      "inboxId": "10962704",
+      "auto": true
+    },
+    {
+      "id": "f7ba16cc9316",
+      "date": "2026-11-13",
+      "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-key-household-inflation-quad-and-global-carbon-budget-10962062/",
+      "topicIds": [
+        "economy-2-1",
+        "international-relations-3-2",
+        "environment-6-1"
+      ],
+      "text": "UPSC Key: Household Inflation, QUAD and Global Carbon Budget",
+      "inboxId": "10962062",
+      "auto": true
+    },
+    {
+      "id": "653889ffafca",
+      "date": "2026-11-13",
+      "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-essentials/nugget-swachh-survekshan-2025-26-india-urban-cleanliness-10961426/",
+      "topicIds": [
+        "environment-5-2",
+        "polity-7-2"
+      ],
+      "text": "Knowledge Nugget | Swachh Survekshan Awards 2025-26: How does India assess urban cleanliness?",
+      "inboxId": "10961426",
+      "auto": true
+    },
+    {
+      "id": "51d0109af064",
+      "date": "2026-11-12",
+      "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-key-lithium-ion-battery-national-museum-and-pravasi-bharatiya-divas-10960632/",
+      "topicIds": [
+        "science-technology-5-2",
+        "ancient-medieval-culture-7-2",
+        "international-relations-1-2"
+      ],
+      "text": "UPSC Key: Lithium-ion Battery, National Museum and Pravasi Bharatiya Divas",
+      "inboxId": "10960632",
+      "auto": true
+    },
+    {
+      "id": "a916050a1ec1",
+      "date": "2026-11-12",
+      "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-essentials/upsc-mains-answer-practice-gs-1-week-180-10960307/",
+      "topicIds": [
+        "geography-5-1",
+        "geography-1-4",
+        "geography-2-1"
+      ],
+      "text": "UPSC Mains Answer Practice — GS 1: Geomorphological processes of the Himalayas and temperature inversion (Week 180)",
+      "inboxId": "10960307",
+      "auto": true
+    },
+    {
+      "id": "356157080f6f",
+      "date": "2026-11-12",
+      "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-essentials/knowledge-nugget-global-carbon-budget-emission-assessment-matter-10960027/",
+      "topicIds": [
+        "environment-6-1"
+      ],
+      "text": "Knowledge Nugget| Global Carbon Budget: Why does the latest emissions assessment matter?",
+      "inboxId": "10960027",
+      "auto": true
+    },
+    {
+      "id": "cdc46f7ba135",
+      "date": "2026-11-11",
+      "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-key-model-code-of-conduct-estimates-of-poverty-in-india-and-co%e2%82%82-emissions-10959302/",
+      "topicIds": [
+        "polity-9-1",
+        "economy-8-1",
+        "environment-6-1"
+      ],
+      "text": "UPSC Key: Model Code of Conduct, Estimates of Poverty in India and Carbon dioxide Emissions",
+      "inboxId": "10959302",
+      "auto": true
+    },
+    {
+      "id": "b84bf6826f8e",
+      "date": "2026-11-11",
+      "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-essentials/upsc-mains-answer-practice-gs-2-week-180-10958834/",
+      "topicIds": [
+        "international-relations-5-3",
+        "polity-6-2"
+      ],
+      "text": "UPSC Mains Answer Practice — GS 2: Emerging global order and Inter-State Council (Week 180)",
+      "inboxId": "10958834",
+      "auto": true
+    },
+    {
+      "id": "db535d67c1c5",
+      "date": "2026-11-11",
+      "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-essentials/nugget-pioxaniliprole-approval-regulate-india-insecticides-10958674/",
+      "topicIds": [
+        "economy-4-3"
+      ],
+      "text": "Knowledge Nugget | Pioxaniliprole: What makes India’s first indigenously developed insecticide significant?",
+      "inboxId": "10958674",
+      "auto": true
+    },
+    {
+      "id": "9253ead5834c",
+      "date": "2026-11-10",
+      "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-key-cop-31-ease-of-vehicle-ownership-index-and-demonetization-10957838/",
+      "topicIds": [
+        "environment-6-2",
+        "economy-2-1"
+      ],
+      "text": "UPSC Key: COP 31, Ease of Vehicle Ownership Index and Demonetization",
+      "inboxId": "10957838",
+      "auto": true
+    },
+    {
+      "id": "819d33d3b56b",
+      "date": "2026-11-10",
+      "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-essentials/nugget-forest-panari-project-panna-ranipur-tiger-corridor-10957460/",
+      "topicIds": [
+        "environment-3-1",
+        "environment-3-2"
+      ],
+      "text": "Knowledge Nugget | How has Madhya Pradesh’s Panari project put a tiger corridor in focus?",
+      "inboxId": "10957460",
+      "auto": true
+    },
+    {
+      "id": "dac04d9d5d2c",
+      "date": "2026-11-10",
+      "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-essentials/upsc-mains-answer-practice-gs-3-week-180-10957276/",
+      "topicIds": [
+        "economy-4-6",
+        "science-technology-6-3"
+      ],
+      "text": "UPSC Mains Answer Practice — GS 3: Food security and India’s technological self-reliance (Week 180)",
+      "inboxId": "10957276",
+      "auto": true
+    },
+    {
+      "id": "32161c2d3e79",
+      "date": "2026-11-09",
+      "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-key-siddis-of-gujarat-net-zero-and-multidimensional-poverty-10956795/",
+      "topicIds": [
+        "sociology-2-6-1",
+        "environment-6-2",
+        "economy-8-1"
+      ],
+      "text": "UPSC Key: Siddis of Gujarat, Net Zero and Multidimensional Poverty",
+      "inboxId": "10956795",
+      "auto": true
+    },
+    {
+      "id": "f109b2571616",
+      "date": "2026-11-08",
+      "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-essentials/knowledge-nugget-mahabharata-arthashastra-rajatarangini-unesco-upsc-10955327/",
+      "topicIds": [
+        "ancient-medieval-culture-7-2",
+        "ancient-medieval-culture-6-2"
+      ],
+      "text": "Knowledge Nugget | Mahabharata to Arthashastra: 3 Indian manuscripts earn UNESCO recognition",
+      "inboxId": "10955327",
+      "auto": true
+    },
+    {
+      "id": "a6d795fa65d2",
+      "date": "2026-11-07",
+      "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-key-nov-creamy-pollution-koreas-cyber-november-10954809/",
+      "topicIds": [
+        "sociology-2-10-1",
+        "environment-5-1",
+        "internal-security-1-4"
+      ],
+      "text": "UPSC Key: OBC Creamy Layer, Air Pollution and North Korea’s Cyber Threat",
+      "inboxId": "10954809",
+      "auto": true
+    },
+    {
+      "id": "17959e0bccc5",
+      "date": "2026-11-07",
+      "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-essentials/knowledge-nugget-global-biodiversity-cop17-cbd-india-10954297/",
+      "topicIds": [
+        "environment-7-2",
+        "environment-2-3"
+      ],
+      "text": "Knowledge Nugget | COP 17: What did Convention on Biological Diversity (CBD) achieve?",
+      "inboxId": "10954297",
+      "auto": true
+    },
+    {
+      "id": "ae7457a3ade0",
+      "date": "2026-11-06",
+      "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-key-middle-power-zero-fir-and-tuberculosis-10953791/",
+      "topicIds": [
+        "international-relations-1-1",
+        "polity-5-5",
+        "science-technology-1-2"
+      ],
+      "text": "UPSC Key: Middle Power, Zero FIR and Tuberculosis",
+      "inboxId": "10953791",
+      "auto": true
+    },
+    {
+      "id": "1bf617bae652",
+      "date": "2026-11-06",
+      "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-essentials/knowledge-nugget-ai-certin-anthropic-mythos-cybersecurity-india-10953204/",
+      "topicIds": [
+        "internal-security-1-4",
+        "science-technology-3-2"
+      ],
+      "text": "Knowledge Nugget | AI cybersecurity race: What does CERT-In’s access to Anthropic’s Mythos mean for India?",
+      "inboxId": "10953204",
+      "auto": true
+    },
+    {
+      "id": "278617dd377c",
+      "date": "2026-11-06",
+      "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-essentials/devdutt-how-heroes-and-villains-are-created-from-history-10953125/",
+      "topicIds": [
+        "ancient-medieval-culture-1-1"
+      ],
+      "text": "Art and Culture with Devdutt | From Pushyamitra to Aurangzeb: How heroes and villains are created from history",
+      "inboxId": "10953125",
+      "auto": true
+    },
+    {
+      "id": "600b7799736d",
+      "date": "2026-11-05",
+      "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-key-agneepath-scheme-safe-harbour-and-two-child-norm-10952381/",
+      "topicIds": [
+        "science-technology-6-1",
+        "polity-2-5",
+        "society-social-justice-1-3"
+      ],
+      "text": "UPSC Key: Agneepath Scheme, Safe Harbour and Two-Child Norm",
+      "inboxId": "10952381",
+      "auto": true
+    },
+    {
+      "id": "4a8ead59bf5a",
+      "date": "2026-11-05",
+      "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-essentials/indias-west-asia-policy-navigates-turmoil-and-strategic-compulsions-10952197/",
+      "topicIds": [
+        "international-relations-4-3"
+      ],
+      "text": "How India’s West Asia policy navigates regional turmoil and strategic compulsions",
+      "inboxId": "10952197",
+      "auto": true
+    },
+    {
+      "id": "2e5b677e52e8",
+      "date": "2026-11-05",
+      "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-essentials/upsc-mains-answer-practice-gs-1-week-179-10951820/",
+      "topicIds": [
+        "ancient-medieval-culture-5-1",
+        "world-post-independence-1-2"
+      ],
+      "text": "UPSC Mains Answer Practice — GS 1: Kalighat paintings and the French Revolution (Week 179)",
+      "inboxId": "10951820",
+      "auto": true
+    },
+    {
+      "id": "1f277bfc80ae",
+      "date": "2026-11-05",
+      "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-essentials/knowledge-nugget-arctic-seals-face-rising-extinction-upsc-10951603/",
+      "topicIds": [
+        "environment-3-2",
+        "environment-6-1"
+      ],
+      "text": "Knowledge Nugget | Arctic seals face rising extinction risk: Why are three species threatened by melting sea ice?",
+      "inboxId": "10951603",
+      "auto": true
+    },
+    {
+      "id": "11f2c023c398",
+      "date": "2026-11-04",
+      "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-key-form-6-critical-minerals-and-hornbill-festival-10950883/",
+      "topicIds": [
+        "polity-9-1",
+        "geography-8-1",
+        "ancient-medieval-culture-7-1"
+      ],
+      "text": "UPSC Key: Form 6, Critical Minerals and Hornbill Festival",
+      "inboxId": "10950883",
+      "auto": true
+    },
+    {
+      "id": "413263038b37",
+      "date": "2026-11-04",
+      "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-essentials/tukaram-mundhe-vs-fssai-who-really-calls-the-shots-on-food-safety-10950826/",
+      "topicIds": [
+        "society-social-justice-2-2",
+        "polity-8-7"
+      ],
+      "text": "Tukaram Mundhe vs FSSAI: Who really calls the shots on food safety",
+      "inboxId": "10950826",
+      "auto": true
+    },
+    {
+      "id": "03db05422b7d",
+      "date": "2026-11-04",
+      "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-essentials/upsc-blackbucks-to-return-to-chattisgarh-importance-of-species-10950227/",
+      "topicIds": [
+        "environment-3-2",
+        "environment-2-3"
+      ],
+      "text": "Knowledge Nugget | Blackbucks set to return to Gomarda, Chattisgarh: Why the species matters",
+      "inboxId": "10950227",
+      "auto": true
+    },
+    {
+      "id": "01ec95c680fc",
+      "date": "2026-11-04",
+      "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-essentials/upsc-mains-answer-practice-gs-2-week-179-10950146/",
+      "topicIds": [
+        "polity-6-2",
+        "polity-9-1"
+      ],
+      "text": "UPSC Mains Answer Practice — GS 2: Cooperative federalism and challenges in electoral roll verification (Week 179)",
+      "inboxId": "10950146",
+      "auto": true
+    },
+    {
+      "id": "b06d11fd73e2",
+      "date": "2026-11-03",
+      "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-essentials/what-happens-when-childhood-becomes-increasingly-mediated-by-algorithms-10949065/",
+      "topicIds": [
+        "sociology-2-11-2",
+        "polity-2-5"
+      ],
+      "text": "What happens when childhood becomes increasingly mediated by algorithms",
+      "inboxId": "10949065",
+      "auto": true
+    },
+    {
+      "id": "2cae9d2d71e7",
+      "date": "2026-11-03",
+      "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-key-police-personnel-in-india-corvettes-and-communist-party-of-china-10949030/",
+      "topicIds": [
+        "internal-security-1-7",
+        "science-technology-6-1"
+      ],
+      "text": "UPSC Key: Police Personnel in India, Corvettes and Communist Party of China",
+      "inboxId": "10949030",
+      "auto": true
+    },
+    {
+      "id": "f616d483a8dc",
+      "date": "2026-11-03",
+      "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-essentials/upsc-somnath-temple-gujarat-high-court-history-architecture-10948722/",
+      "topicIds": [
+        "ancient-medieval-culture-4-2"
+      ],
+      "text": "Knowledge Nugget | Somnath Temple in news: History, architecture and key facts",
+      "inboxId": "10948722",
+      "auto": true
+    },
+    {
+      "id": "0a2a2e2a76df",
+      "date": "2026-11-03",
+      "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-essentials/upsc-mains-answer-practice-gs-3-week-179-10948351/",
+      "topicIds": [
+        "economy-8-2",
+        "society-social-justice-2-4"
+      ],
+      "text": "UPSC Mains Answer Practice — GS 3: Employment generation and Social security for unorganised workers (Week 179)",
+      "inboxId": "10948351",
+      "auto": true
+    },
+    {
+      "id": "7be27840cc23",
+      "date": "2026-11-02",
+      "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-key-white-truffles-cyclone-murasu-and-liberalised-remittance-scheme-10947724/",
+      "topicIds": [
+        "internal-security-2-2",
+        "economy-7-2"
+      ],
+      "text": "UPSC Key: White Truffles, Cyclone Murasu and Liberalised Remittance Scheme",
+      "inboxId": "10947724",
+      "auto": true
+    },
+    {
+      "id": "8d4ac387923a",
+      "date": "2026-11-02",
+      "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-essentials/how-ageing-population-presents-both-challenges-and-opportunities-10947667/",
+      "topicIds": [
+        "society-social-justice-1-3",
+        "society-social-justice-2-1"
+      ],
+      "text": "How ageing population presents both challenges and opportunities",
+      "inboxId": "10947667",
+      "auto": true
+    },
+    {
+      "id": "18f8db210185",
+      "date": "2026-11-02",
+      "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-essentials/knowledge-nugget-bihar-museum-9th-asias-top-ranked-museum-upsc-10946992/",
+      "topicIds": [
+        "ancient-medieval-culture-7-2"
+      ],
+      "text": "Knowledge Nugget | Bihar Museum makes it to the world’s top 10: What you must know about its treasures",
+      "inboxId": "10946992",
+      "auto": true
+    },
+    {
+      "id": "bc2982aa41c9",
+      "date": "2026-11-01",
+      "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-key-g20-nvs-03-indias-poverty-challenge-10945800/",
+      "topicIds": [
+        "international-relations-5-2",
+        "science-technology-4-2",
+        "economy-8-1"
+      ],
+      "text": "UPSC Key: G20 foreign ministers’ meeting, NVS-03 and India’s poverty challenge",
+      "inboxId": "10945800",
+      "auto": true
+    },
+    {
+      "id": "7fac826034d0",
+      "date": "2026-11-01",
+      "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-essentials/upsc-ethics-india-privacy-law-media-groups-supreme-court-10945754/",
+      "topicIds": [
+        "ethics-6-2",
+        "ethics-5-1"
+      ],
+      "text": "Privacy versus public interest: Understanding the ethical dilemma",
+      "inboxId": "10945754",
+      "auto": true
+    },
+    {
+      "id": "90825cea9a4f",
+      "date": "2026-11-01",
+      "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-essentials/knowledge-nugget-hanging-glaciers-formation-risk-india-glof-upsc-10945667/",
+      "topicIds": [
+        "geography-1-5",
+        "internal-security-2-2"
+      ],
+      "text": "Knowledge Nugget | Badrinath to Alaknanda: Understanding the growing threat of hanging glaciers",
+      "inboxId": "10945667",
+      "auto": true
+    },
+    {
+      "id": "864b3b9cc6b2",
+      "date": "2026-10-31",
+      "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-key-indias-poverty-data-energy-security-and-ballot-papers-10945004/",
+      "topicIds": [
+        "economy-8-1",
+        "economy-6-1",
+        "polity-9-5"
+      ],
+      "text": "UPSC Key: India’s Poverty Data, Energy Security and Ballot Papers",
+      "inboxId": "10945004",
+      "auto": true
+    },
+    {
+      "id": "b7b573414f8c",
+      "date": "2026-10-31",
+      "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-essentials/upsc-reforms-civil-services-exam-former-uttarakhand-dgp-10944818/",
+      "topicIds": [
+        "polity-8-4"
+      ],
+      "text": "How should UPSC reform the Civil Services Examination? Former Uttarakhand DGP suggests six reforms",
+      "inboxId": "10944818",
+      "auto": true
+    },
+    {
+      "id": "05a5934677ff",
+      "date": "2026-10-30",
+      "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-key-hanging-glaciers-golden-crescent-and-administrative-reforms-3-0-10943939/",
+      "topicIds": [
+        "geography-1-5",
+        "internal-security-1-5",
+        "polity-10-1"
+      ],
+      "text": "UPSC Key: Hanging Glaciers, Golden Crescent and Administrative Reforms 3.0",
+      "inboxId": "10943939",
+      "auto": true
+    },
+    {
+      "id": "b07413230491",
+      "date": "2026-10-30",
+      "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-essentials/how-india-can-build-more-resilient-food-security-system-10943917/",
+      "topicIds": [
+        "economy-4-6"
+      ],
+      "text": "How India can build more resilient food security system",
+      "inboxId": "10943917",
+      "auto": true
+    },
+    {
+      "id": "0e4e2ca949b9",
+      "date": "2026-10-30",
+      "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-essentials/beyond-trending-what-is-feminist-international-relations-10943814/",
+      "topicIds": [],
+      "text": "Beyond Trending: What is feminist international relations?",
+      "inboxId": "10943814",
+      "auto": true,
+      "misc": true
+    },
+    {
+      "id": "3239496472c2",
+      "date": "2026-10-30",
+      "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-essentials/upsc-mains-answer-practice-gs-1-week-178-10941861/",
+      "topicIds": [
+        "geography-2-3",
+        "ancient-medieval-culture-2-5"
+      ],
+      "text": "UPSC Mains Answer Practice — GS 1: El Niño’s influence on tropical cyclones and the Chandela dynasty (Week 178)",
+      "inboxId": "10941861",
+      "auto": true
+    },
+    {
+      "id": "4c048a0134c8",
+      "date": "2026-10-29",
+      "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-essentials/how-to-explain-tensions-between-market-expansion-and-social-protection-10942243/",
+      "topicIds": [
+        "society-social-justice-2-4",
+        "sociology-2-7-2"
+      ],
+      "text": "How to explain tensions between market expansion and demand for social protection",
+      "inboxId": "10942243",
+      "auto": true
+    },
+    {
+      "id": "bdf1d8773370",
+      "date": "2026-10-29",
+      "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-key-logical-discrepancy-severe-cyclone-and-inter-state-council-10942102/",
+      "topicIds": [
+        "geography-2-3",
+        "polity-6-2"
+      ],
+      "text": "UPSC Key: Logical Discrepancy, Severe Cyclone and Inter-State Council",
+      "inboxId": "10942102",
+      "auto": true
+    },
+    {
+      "id": "96f687b0313e",
+      "date": "2026-10-29",
+      "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-essentials/knowledge-nugget-new-amphibian-gegeneophis-chandgadi-maharashtra-upsc-10941503/",
+      "topicIds": [
+        "environment-2-1",
+        "environment-4-3"
+      ],
+      "text": "Knowledge Nugget | New underground amphibian discovered in Western Ghats: What makes it significant?",
+      "inboxId": "10941503",
+      "auto": true
+    },
+    {
+      "id": "dcb4927b1fc8",
+      "date": "2026-10-29",
+      "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-essentials/upsc-issue-nobel-prize-2026-key-discoveries-winners-significance-10938610/",
+      "topicIds": [
+        "science-technology-6-3"
+      ],
+      "text": "UPSC Issue at a Glance | Nobel Prize 2026: Key discoveries, winners and their significance",
+      "inboxId": "10938610",
+      "auto": true
+    },
+    {
+      "id": "d869503b5e1c",
+      "date": "2026-10-28",
+      "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-key-knesset-voting-system-food-adulteration-and-multi-vector-foreign-policy-10940933/",
+      "topicIds": [
+        "polity-11-1",
+        "society-social-justice-2-2",
+        "international-relations-1-1"
+      ],
+      "text": "UPSC Key: Knesset voting system, Food Adulteration and Multi-Vector Foreign Policy",
+      "inboxId": "10940933",
+      "auto": true
+    },
+    {
+      "id": "b8cfa1c6e581",
+      "date": "2026-10-28",
+      "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-essentials/employment-to-export-how-indias-coir-sector-exemplifies-circular-bioeconomy-10940878/",
+      "topicIds": [
+        "economy-5-2"
+      ],
+      "text": "How India’s coir sector contributes to economic growth and supports livelihoods",
+      "inboxId": "10940878",
+      "auto": true
+    },
+    {
+      "id": "11f1a24071b2",
+      "date": "2026-10-28",
+      "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-essentials/upsc-mains-answer-practice-gs-2-week-178-10940109/",
+      "topicIds": [
+        "international-relations-4-1",
+        "international-relations-5-1"
+      ],
+      "text": "UPSC Mains Answer Practice — GS 2: India–US relations and role of United Nations in global conflicts (Week 178)",
+      "inboxId": "10940109",
+      "auto": true
+    },
+    {
+      "id": "2bb18d91331b",
+      "date": "2026-10-27",
+      "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-key-census-duty-godzilla-el-nino-and-e100-10939318/",
+      "topicIds": [
+        "economy-8-3",
+        "geography-2-3",
+        "economy-6-1"
+      ],
+      "text": "UPSC Key: Census duty, ‘Godzilla’ El Niño and E100",
+      "inboxId": "10939318",
+      "auto": true
+    },
+    {
+      "id": "134527e09be6",
+      "date": "2026-10-27",
+      "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-essentials/what-protests-across-europe-reveal-about-education-and-growth-10939292/",
+      "topicIds": [
+        "society-social-justice-2-3"
+      ],
+      "text": "What protests across Europe reveal about education and growth",
+      "inboxId": "10939292",
+      "auto": true
+    },
+    {
+      "id": "1f8819a1808b",
+      "date": "2026-10-27",
+      "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-essentials/knowledge-nugget-how-is-indian-railways-rethinking-safety-and-security-upsc-10938686/",
+      "topicIds": [
+        "economy-6-2"
+      ],
+      "text": "Knowledge Nugget | How is Indian Railways rethinking safety and security?",
+      "inboxId": "10938686",
+      "auto": true
+    },
+    {
+      "id": "3167969af8a9",
+      "date": "2026-10-27",
+      "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-essentials/upsc-mains-answer-practice-gs-3-week-178-10938509/",
+      "topicIds": [
+        "economy-6-1",
+        "environment-7-2"
+      ],
+      "text": "UPSC Mains Answer Practice — GS 3: role of agrivoltaics and global environmental regulations (Week 178)",
+      "inboxId": "10938509",
+      "auto": true
+    },
+    {
+      "id": "7d36a9ba436a",
+      "date": "2026-10-26",
+      "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-key-cyberterrorism-creamy-layer-row-and-cyclone-arnab-10937688/",
+      "topicIds": [
+        "internal-security-1-4",
+        "sociology-2-10-1",
+        "internal-security-2-2"
+      ],
+      "text": "UPSC Key: Cyberterrorism, Creamy Layer Row and Cyclone Arnab",
+      "inboxId": "10937688",
+      "auto": true
+    },
+    {
+      "id": "8906cbbf3f7e",
+      "date": "2026-10-26",
+      "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-essentials/how-buddhism-can-keep-diplomatic-negotiations-on-when-politics-stalls-10937669/",
+      "topicIds": [
+        "international-relations-1-2",
+        "ancient-medieval-culture-2-1"
+      ],
+      "text": "How Buddhism can keep diplomatic negotiations on, when politics stalls",
+      "inboxId": "10937669",
+      "auto": true
+    },
+    {
+      "id": "6d4e057b9ffa",
+      "date": "2026-10-26",
+      "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-essentials/knowledge-nugget-kashipur-excavations-hastinapur-mahabharata-circuit-upsc-10937040/",
+      "topicIds": [
+        "ancient-medieval-culture-1-1",
+        "ancient-medieval-culture-7-2"
+      ],
+      "text": "Knowledge Nugget | Kashipur Excavations: What links the site to the Mahabharata and Xuanzang?",
+      "inboxId": "10937040",
+      "auto": true
+    },
+    {
+      "id": "88f09a720467",
+      "date": "2026-10-25",
+      "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-key-farmer-id-obc-creamy-layer-row-uae-oil-spill-10936036/",
+      "topicIds": [
+        "economy-4-3",
+        "sociology-2-10-1",
+        "environment-5-2"
+      ],
+      "text": "UPSC Key: Farmer ID, OBC creamy layer and UAE Oil spill",
+      "inboxId": "10936036",
+      "auto": true
+    },
+    {
+      "id": "414e3275708d",
+      "date": "2026-10-25",
+      "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-essentials/knowledge-nugget-uae-oil-spill-impact-clean-up-methods-marpol-upsc-10935850/",
+      "topicIds": [
+        "environment-5-2"
+      ],
+      "text": "Knowledge Nugget | UAE oil spill: What happens when oil spills into the sea?",
+      "inboxId": "10935850",
+      "auto": true
+    },
+    {
+      "id": "5961a8a9f687",
+      "date": "2026-10-25",
+      "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-essentials/ias-vs-state-civil-services-power-justify-rudeness-ethics-case-study-kas-10935762/",
+      "topicIds": [
+        "ethics-4-1",
+        "ethics-2-2"
+      ],
+      "text": "IAS vs state civil services: Does power justify rudeness? An ethics case study on professional behaviour",
+      "inboxId": "10935762",
+      "auto": true
+    },
+    {
+      "id": "e42437123cf8",
+      "date": "2026-10-24",
+      "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-key-shamonda-virus-arunachal-stand-off-legislative-councils-upsc-10935200/",
+      "topicIds": [
+        "science-technology-1-2",
+        "international-relations-2-2",
+        "polity-4-3"
+      ],
+      "text": "UPSC Key: Shamonda Virus, Arunachal stand-off and Legislative Councils",
+      "inboxId": "10935200",
+      "auto": true
+    },
+    {
+      "id": "0629a33a675f",
+      "date": "2026-10-24",
+      "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-essentials/knowledge-nugget-rethinking-periodic-labour-force-survey-plfs-upsc-10934838/",
+      "topicIds": [
+        "economy-8-2"
+      ],
+      "text": "Knowledge Nugget | How is India’s statistics ministry rethinking its Periodic Labour Force Survey?",
+      "inboxId": "10934838",
+      "auto": true
+    },
+    {
+      "id": "506b65c97616",
+      "date": "2026-10-24",
+      "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-essentials/upsc-ethics-answer-practice-media-ethics-question-and-case-study-upsc-10934599/",
+      "topicIds": [
+        "ethics-6-2",
+        "ethics-6-1"
+      ],
+      "text": "UPSC Ethics Answer Practice: Media Ethics | Question and Case Study",
+      "inboxId": "10934599",
+      "auto": true
+    },
+    {
+      "id": "25237cf95452",
+      "date": "2026-10-23",
+      "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-essentials/devdutt-why-yoga-is-not-science-despite-vivekanandas-claim-10934110/",
+      "topicIds": [
+        "ethics-3-1",
+        "ancient-medieval-culture-6-1"
+      ],
+      "text": "Art and Culture with Devdutt | Why yoga is not science, despite Vivekananda’s claim",
+      "inboxId": "10934110",
+      "auto": true
+    },
+    {
+      "id": "0df2db91b15a",
+      "date": "2026-10-23",
+      "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-key-emissions-gap-report-php2shell-and-loss-and-damage-fund-10934074/",
+      "topicIds": [
+        "environment-6-2",
+        "internal-security-1-4"
+      ],
+      "text": "UPSC Key: Emissions Gap Report, PHP2Shell and Loss and Damage Fund",
+      "inboxId": "10934074",
+      "auto": true
+    },
+    {
+      "id": "ffddda42f666",
+      "date": "2026-10-23",
+      "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-essentials/beyond-trending-what-is-anarchy-10934045/",
+      "topicIds": [],
+      "text": "Beyond Trending: What is anarchy?",
+      "inboxId": "10934045",
+      "auto": true,
+      "misc": true
+    },
+    {
+      "id": "21b5c9297993",
+      "date": "2026-10-23",
+      "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-essentials/knowledge-nugget-mangroves-a-unique-and-vital-ecosystem-upsc-10933518/",
+      "topicIds": [
+        "environment-4-2"
+      ],
+      "text": "Knowledge Nugget | What makes Mangroves a unique and vital ecosystem?",
+      "inboxId": "10933518",
+      "auto": true
+    },
+    {
+      "id": "3daa0e28f6b9",
+      "date": "2026-10-22",
+      "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-key-drugs-in-bihar-air-pollution-in-delhi-and-painted-grey-ware-civilization-10932613/",
+      "topicIds": [
+        "internal-security-1-5",
+        "environment-5-1",
+        "ancient-medieval-culture-1-3"
+      ],
+      "text": "UPSC Key: Drugs in Bihar, Air pollution in Delhi and Painted Grey Ware civilization",
+      "inboxId": "10932613",
+      "auto": true
+    },
+    {
+      "id": "b940911ef72c",
+      "date": "2026-10-22",
+      "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-essentials/how-power-remains-deeply-tied-to-mapmaking-10932594/",
+      "topicIds": [],
+      "text": "How power remains deeply tied to mapmaking",
+      "inboxId": "10932594",
+      "auto": true,
+      "misc": true
+    },
+    {
+      "id": "421841f90f3e",
+      "date": "2026-10-22",
+      "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-essentials/upsc-mains-answer-practice-gs-1-week-177-10932066/",
+      "topicIds": [
+        "ancient-medieval-culture-2-5",
+        "society-social-justice-1-3"
+      ],
+      "text": "UPSC Mains Answer Practice — GS 1: Chola dynasty and influence of demographic changes on society (Week 177)",
+      "inboxId": "10932066",
+      "auto": true
+    },
+    {
+      "id": "2ab6d1cea97c",
+      "date": "2026-10-22",
+      "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-essentials/knowledge-nugget-sirpur-new-sites-in-unescos-tentative-list-upsc-10931738/",
+      "topicIds": [
+        "ancient-medieval-culture-7-2"
+      ],
+      "text": "Knowledge Nugget | Sirpur in UNESCO’s Tentative List: What makes this ancient site significant?",
+      "inboxId": "10931738",
+      "auto": true
+    }
+  ],
   "caMonthsDone": [],
   "subjectBatches": [
     "2026-12-new-subjects"
@@ -15079,5 +16847,736 @@
     "2026-12-topic-links"
   ],
   "consolidations": [],
-  "caInbox": {}
+  "caInbox": {
+    "11002757": {
+      "state": "added",
+      "date": "2026-12-13",
+      "auto": true
+    },
+    "11001714": {
+      "state": "added",
+      "date": "2026-12-13",
+      "auto": true
+    },
+    "11001851": {
+      "state": "added",
+      "date": "2026-12-13",
+      "auto": true
+    },
+    "11001070": {
+      "state": "added",
+      "date": "2026-12-13",
+      "auto": true
+    },
+    "11000949": {
+      "state": "added",
+      "date": "2026-12-13",
+      "auto": true
+    },
+    "11000288": {
+      "state": "added",
+      "date": "2026-12-13",
+      "auto": true
+    },
+    "10999699": {
+      "state": "added",
+      "date": "2026-12-13",
+      "auto": true
+    },
+    "10999586": {
+      "state": "added",
+      "date": "2026-12-13",
+      "auto": true
+    },
+    "10999463": {
+      "state": "added",
+      "date": "2026-12-13",
+      "auto": true
+    },
+    "10998813": {
+      "state": "added",
+      "date": "2026-12-13",
+      "auto": true
+    },
+    "10998053": {
+      "state": "added",
+      "date": "2026-12-13",
+      "auto": true
+    },
+    "10997969": {
+      "state": "added",
+      "date": "2026-12-13",
+      "auto": true
+    },
+    "10997061": {
+      "state": "added",
+      "date": "2026-12-13",
+      "auto": true
+    },
+    "10996837": {
+      "state": "added",
+      "date": "2026-12-13",
+      "auto": true
+    },
+    "10996509": {
+      "state": "added",
+      "date": "2026-12-13",
+      "auto": true
+    },
+    "10996264": {
+      "state": "added",
+      "date": "2026-12-13",
+      "auto": true
+    },
+    "10996224": {
+      "state": "added",
+      "date": "2026-12-13",
+      "auto": true
+    },
+    "10995487": {
+      "state": "added",
+      "date": "2026-12-13",
+      "auto": true
+    },
+    "10994831": {
+      "state": "added",
+      "date": "2026-12-13",
+      "auto": true
+    },
+    "10994069": {
+      "state": "added",
+      "date": "2026-12-13",
+      "auto": true
+    },
+    "10993787": {
+      "state": "added",
+      "date": "2026-12-13",
+      "auto": true
+    },
+    "10993510": {
+      "state": "added",
+      "date": "2026-12-13",
+      "auto": true
+    },
+    "10993023": {
+      "state": "added",
+      "date": "2026-12-13",
+      "auto": true
+    },
+    "10992669": {
+      "state": "added",
+      "date": "2026-12-13",
+      "auto": true
+    },
+    "10991482": {
+      "state": "added",
+      "date": "2026-12-13",
+      "auto": true
+    },
+    "10991063": {
+      "state": "added",
+      "date": "2026-12-13",
+      "auto": true
+    },
+    "10990340": {
+      "state": "added",
+      "date": "2026-12-13",
+      "auto": true
+    },
+    "10989809": {
+      "state": "added",
+      "date": "2026-12-13",
+      "auto": true
+    },
+    "10989589": {
+      "state": "added",
+      "date": "2026-12-13",
+      "auto": true
+    },
+    "10988655": {
+      "state": "added",
+      "date": "2026-12-13",
+      "auto": true
+    },
+    "10987908": {
+      "state": "added",
+      "date": "2026-12-13",
+      "auto": true
+    },
+    "10987611": {
+      "state": "added",
+      "date": "2026-12-13",
+      "auto": true
+    },
+    "10987037": {
+      "state": "added",
+      "date": "2026-12-13",
+      "auto": true
+    },
+    "10986106": {
+      "state": "added",
+      "date": "2026-12-13",
+      "auto": true
+    },
+    "10985861": {
+      "state": "added",
+      "date": "2026-12-13",
+      "auto": true
+    },
+    "10985355": {
+      "state": "added",
+      "date": "2026-12-13",
+      "auto": true
+    },
+    "10984192": {
+      "state": "added",
+      "date": "2026-12-13",
+      "auto": true
+    },
+    "10983636": {
+      "state": "added",
+      "date": "2026-12-13",
+      "auto": true
+    },
+    "10983109": {
+      "state": "added",
+      "date": "2026-12-13",
+      "auto": true
+    },
+    "10982470": {
+      "state": "added",
+      "date": "2026-12-13",
+      "auto": true
+    },
+    "10982269": {
+      "state": "added",
+      "date": "2026-12-13",
+      "auto": true
+    },
+    "10981498": {
+      "state": "added",
+      "date": "2026-12-13",
+      "auto": true
+    },
+    "10980777": {
+      "state": "added",
+      "date": "2026-12-13",
+      "auto": true
+    },
+    "10979260": {
+      "state": "added",
+      "date": "2026-12-13",
+      "auto": true
+    },
+    "10979984": {
+      "state": "added",
+      "date": "2026-12-13",
+      "auto": true
+    },
+    "10979279": {
+      "state": "added",
+      "date": "2026-12-13",
+      "auto": true
+    },
+    "10966382": {
+      "state": "added",
+      "date": "2026-12-13",
+      "auto": true
+    },
+    "10978015": {
+      "state": "added",
+      "date": "2026-12-13",
+      "auto": true
+    },
+    "10977549": {
+      "state": "added",
+      "date": "2026-12-13",
+      "auto": true
+    },
+    "10977531": {
+      "state": "added",
+      "date": "2026-12-13",
+      "auto": true
+    },
+    "10976673": {
+      "state": "added",
+      "date": "2026-12-13",
+      "auto": true
+    },
+    "10976310": {
+      "state": "added",
+      "date": "2026-12-13",
+      "auto": true
+    },
+    "10976113": {
+      "state": "added",
+      "date": "2026-12-13",
+      "auto": true
+    },
+    "10975267": {
+      "state": "added",
+      "date": "2026-12-13",
+      "auto": true
+    },
+    "10974752": {
+      "state": "added",
+      "date": "2026-12-13",
+      "auto": true
+    },
+    "10973679": {
+      "state": "added",
+      "date": "2026-12-13",
+      "auto": true
+    },
+    "10973535": {
+      "state": "added",
+      "date": "2026-12-13",
+      "auto": true
+    },
+    "10972836": {
+      "state": "added",
+      "date": "2026-12-13",
+      "auto": true
+    },
+    "10972458": {
+      "state": "added",
+      "date": "2026-12-13",
+      "auto": true
+    },
+    "10971758": {
+      "state": "added",
+      "date": "2026-12-13",
+      "auto": true
+    },
+    "10970971": {
+      "state": "added",
+      "date": "2026-12-13",
+      "auto": true
+    },
+    "10970278": {
+      "state": "added",
+      "date": "2026-12-13",
+      "auto": true
+    },
+    "10969684": {
+      "state": "added",
+      "date": "2026-12-13",
+      "auto": true
+    },
+    "10968302": {
+      "state": "added",
+      "date": "2026-12-13",
+      "auto": true
+    },
+    "10968630": {
+      "state": "added",
+      "date": "2026-12-13",
+      "auto": true
+    },
+    "10968311": {
+      "state": "added",
+      "date": "2026-12-13",
+      "auto": true
+    },
+    "10968007": {
+      "state": "added",
+      "date": "2026-12-13",
+      "auto": true
+    },
+    "10967058": {
+      "state": "added",
+      "date": "2026-12-13",
+      "auto": true
+    },
+    "10966361": {
+      "state": "added",
+      "date": "2026-12-13",
+      "auto": true
+    },
+    "10965613": {
+      "state": "added",
+      "date": "2026-12-13",
+      "auto": true
+    },
+    "10965290": {
+      "state": "added",
+      "date": "2026-12-13",
+      "auto": true
+    },
+    "10963941": {
+      "state": "added",
+      "date": "2026-12-13",
+      "auto": true
+    },
+    "10963770": {
+      "state": "added",
+      "date": "2026-12-13",
+      "auto": true
+    },
+    "10963235": {
+      "state": "added",
+      "date": "2026-12-13",
+      "auto": true
+    },
+    "10963193": {
+      "state": "added",
+      "date": "2026-12-13",
+      "auto": true
+    },
+    "10962704": {
+      "state": "added",
+      "date": "2026-12-13",
+      "auto": true
+    },
+    "10962062": {
+      "state": "added",
+      "date": "2026-12-13",
+      "auto": true
+    },
+    "10961426": {
+      "state": "added",
+      "date": "2026-12-13",
+      "auto": true
+    },
+    "10960632": {
+      "state": "added",
+      "date": "2026-12-13",
+      "auto": true
+    },
+    "10960307": {
+      "state": "added",
+      "date": "2026-12-13",
+      "auto": true
+    },
+    "10960027": {
+      "state": "added",
+      "date": "2026-12-13",
+      "auto": true
+    },
+    "10959302": {
+      "state": "added",
+      "date": "2026-12-13",
+      "auto": true
+    },
+    "10958834": {
+      "state": "added",
+      "date": "2026-12-13",
+      "auto": true
+    },
+    "10958674": {
+      "state": "added",
+      "date": "2026-12-13",
+      "auto": true
+    },
+    "10957838": {
+      "state": "added",
+      "date": "2026-12-13",
+      "auto": true
+    },
+    "10957460": {
+      "state": "added",
+      "date": "2026-12-13",
+      "auto": true
+    },
+    "10957276": {
+      "state": "added",
+      "date": "2026-12-13",
+      "auto": true
+    },
+    "10956795": {
+      "state": "added",
+      "date": "2026-12-13",
+      "auto": true
+    },
+    "10955327": {
+      "state": "added",
+      "date": "2026-12-13",
+      "auto": true
+    },
+    "10954809": {
+      "state": "added",
+      "date": "2026-12-13",
+      "auto": true
+    },
+    "10954297": {
+      "state": "added",
+      "date": "2026-12-13",
+      "auto": true
+    },
+    "10953791": {
+      "state": "added",
+      "date": "2026-12-13",
+      "auto": true
+    },
+    "10953204": {
+      "state": "added",
+      "date": "2026-12-13",
+      "auto": true
+    },
+    "10953125": {
+      "state": "added",
+      "date": "2026-12-13",
+      "auto": true
+    },
+    "10952381": {
+      "state": "added",
+      "date": "2026-12-13",
+      "auto": true
+    },
+    "10952197": {
+      "state": "added",
+      "date": "2026-12-13",
+      "auto": true
+    },
+    "10951820": {
+      "state": "added",
+      "date": "2026-12-13",
+      "auto": true
+    },
+    "10951603": {
+      "state": "added",
+      "date": "2026-12-13",
+      "auto": true
+    },
+    "10950883": {
+      "state": "added",
+      "date": "2026-12-13",
+      "auto": true
+    },
+    "10950826": {
+      "state": "added",
+      "date": "2026-12-13",
+      "auto": true
+    },
+    "10950227": {
+      "state": "added",
+      "date": "2026-12-13",
+      "auto": true
+    },
+    "10950146": {
+      "state": "added",
+      "date": "2026-12-13",
+      "auto": true
+    },
+    "10949065": {
+      "state": "added",
+      "date": "2026-12-13",
+      "auto": true
+    },
+    "10949030": {
+      "state": "added",
+      "date": "2026-12-13",
+      "auto": true
+    },
+    "10948722": {
+      "state": "added",
+      "date": "2026-12-13",
+      "auto": true
+    },
+    "10948351": {
+      "state": "added",
+      "date": "2026-12-13",
+      "auto": true
+    },
+    "10947724": {
+      "state": "added",
+      "date": "2026-12-13",
+      "auto": true
+    },
+    "10947667": {
+      "state": "added",
+      "date": "2026-12-13",
+      "auto": true
+    },
+    "10946992": {
+      "state": "added",
+      "date": "2026-12-13",
+      "auto": true
+    },
+    "10945800": {
+      "state": "added",
+      "date": "2026-12-13",
+      "auto": true
+    },
+    "10945754": {
+      "state": "added",
+      "date": "2026-12-13",
+      "auto": true
+    },
+    "10945667": {
+      "state": "added",
+      "date": "2026-12-13",
+      "auto": true
+    },
+    "10945004": {
+      "state": "added",
+      "date": "2026-12-13",
+      "auto": true
+    },
+    "10944818": {
+      "state": "added",
+      "date": "2026-12-13",
+      "auto": true
+    },
+    "10943939": {
+      "state": "added",
+      "date": "2026-12-13",
+      "auto": true
+    },
+    "10943917": {
+      "state": "added",
+      "date": "2026-12-13",
+      "auto": true
+    },
+    "10943814": {
+      "state": "added",
+      "date": "2026-12-13",
+      "auto": true
+    },
+    "10941861": {
+      "state": "added",
+      "date": "2026-12-13",
+      "auto": true
+    },
+    "10942243": {
+      "state": "added",
+      "date": "2026-12-13",
+      "auto": true
+    },
+    "10942102": {
+      "state": "added",
+      "date": "2026-12-13",
+      "auto": true
+    },
+    "10941503": {
+      "state": "added",
+      "date": "2026-12-13",
+      "auto": true
+    },
+    "10938610": {
+      "state": "added",
+      "date": "2026-12-13",
+      "auto": true
+    },
+    "10940933": {
+      "state": "added",
+      "date": "2026-12-13",
+      "auto": true
+    },
+    "10940878": {
+      "state": "added",
+      "date": "2026-12-13",
+      "auto": true
+    },
+    "10940109": {
+      "state": "added",
+      "date": "2026-12-13",
+      "auto": true
+    },
+    "10939318": {
+      "state": "added",
+      "date": "2026-12-13",
+      "auto": true
+    },
+    "10939292": {
+      "state": "added",
+      "date": "2026-12-13",
+      "auto": true
+    },
+    "10938686": {
+      "state": "added",
+      "date": "2026-12-13",
+      "auto": true
+    },
+    "10938509": {
+      "state": "added",
+      "date": "2026-12-13",
+      "auto": true
+    },
+    "10937688": {
+      "state": "added",
+      "date": "2026-12-13",
+      "auto": true
+    },
+    "10937669": {
+      "state": "added",
+      "date": "2026-12-13",
+      "auto": true
+    },
+    "10937040": {
+      "state": "added",
+      "date": "2026-12-13",
+      "auto": true
+    },
+    "10936036": {
+      "state": "added",
+      "date": "2026-12-13",
+      "auto": true
+    },
+    "10935850": {
+      "state": "added",
+      "date": "2026-12-13",
+      "auto": true
+    },
+    "10935762": {
+      "state": "added",
+      "date": "2026-12-13",
+      "auto": true
+    },
+    "10935200": {
+      "state": "added",
+      "date": "2026-12-13",
+      "auto": true
+    },
+    "10934838": {
+      "state": "added",
+      "date": "2026-12-13",
+      "auto": true
+    },
+    "10934599": {
+      "state": "added",
+      "date": "2026-12-13",
+      "auto": true
+    },
+    "10934110": {
+      "state": "added",
+      "date": "2026-12-13",
+      "auto": true
+    },
+    "10934074": {
+      "state": "added",
+      "date": "2026-12-13",
+      "auto": true
+    },
+    "10934045": {
+      "state": "added",
+      "date": "2026-12-13",
+      "auto": true
+    },
+    "10933518": {
+      "state": "added",
+      "date": "2026-12-13",
+      "auto": true
+    },
+    "10932613": {
+      "state": "added",
+      "date": "2026-12-13",
+      "auto": true
+    },
+    "10932594": {
+      "state": "added",
+      "date": "2026-12-13",
+      "auto": true
+    },
+    "10932066": {
+      "state": "added",
+      "date": "2026-12-13",
+      "auto": true
+    },
+    "10931738": {
+      "state": "added",
+      "date": "2026-12-13",
+      "auto": true
+    }
+  }
 }
