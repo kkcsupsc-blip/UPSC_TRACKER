@@ -185,6 +185,16 @@ function ieChip(n, topicId = null) {
   const open = topicId ? ` role="button" tabindex="0" data-action="detail" data-id="${esc(topicId)}" style="padding:1px 8px;cursor:pointer"` : ' style="padding:1px 8px"';
   return ` <span class="chip"${open} title="UPSC Essentials articles suggested for this topic: open the topic to add or dismiss them">IE ${n}</span>`;
 }
+// A saved CA link: tick it read (opening the link ticks it too), with its UPSC Essentials series and what that is.
+function caReadButton(n) {
+  return `<button class="btn btn-sm${n.read ? ' btn-success' : ''}" data-action="ca-read" data-id="${esc(n.id)}" data-read="${n.read ? 0 : 1}" title="${n.read ? 'Read on ' + esc(n.read) + '. Click to untick' : 'Tick when read'}">${n.read ? '☑ Read' : '☐ Read'}</button>`;
+}
+function caLinkTitle(n) {
+  return n.url ? `<a href="${esc(n.url)}" target="_blank" rel="noopener"${n.read ? '' : ` data-read-note="${esc(n.id)}"`}>${esc(n.text || n.url)}</a>` : esc(n.text);
+}
+function caSeriesChip(n) {
+  return n.seriesLabel ? `<span class="chip" style="padding:0 7px" title="${esc(n.seriesHint || '')}">${esc(n.seriesLabel)}</span>` : '';
+}
 function inboxRow(i, { topicId = null } = {}) {
   const topics = i.topicNames.length ? i.topicNames.map(esc).join(', ') : '<span class="muted">no topic suggested</span>';
   const actions = i.state === 'pending'
@@ -508,7 +518,8 @@ async function openTopic(id) {
       ${!r.done && !isMainsRepair(r.note) ? `<button class="btn btn-sm btn-success" data-action="repair-done" data-id="${esc(r.id)}" data-topic="${esc(t.id)}">Done</button>` : ''}</span></div>`).join('') : '<div class="muted small">None.</div>'}
     <button class="btn btn-sm" style="margin-top:6px" data-action="add-repair" data-id="${esc(t.id)}">+ Repair</button>
     <div class="card-title" style="margin:14px 0 6px">Current-affairs links</div>
-    ${t.caNotes.length ? t.caNotes.map(n => `<div class="small" style="margin:4px 0">${fmtDate(n.date, false)} · ${n.url ? `<a href="${esc(n.url)}" target="_blank" rel="noopener">${esc(n.text || n.url)}</a>` : esc(n.text)}</div>`).join('') : '<div class="muted small">None yet.</div>'}
+    ${t.caNotes.length ? `<div class="muted small" style="margin-bottom:4px">${t.caNotes.filter(n => !n.read).length} unread of ${t.caNotes.length}. Opening a link ticks it read. Not sure what a series is? Hover its label, or open Current Affairs → What are these?</div>`
+      + t.caNotes.map(n => `<div class="spread small" style="margin:4px 0;gap:10px${n.read ? ';opacity:.6' : ''}"><span>${fmtDate(n.date, false)} · ${caSeriesChip(n)} ${caLinkTitle(n)}</span><span style="flex-shrink:0">${caReadButton(n)}</span></div>`).join('') : '<div class="muted small">None yet.</div>'}
     ${(t.inbox || []).length ? `<div class="small muted" style="margin:10px 0 4px">Suggested from UPSC Essentials (${t.inbox.length}). Add the useful ones, dismiss the rest.</div>${t.inbox.map(i => inboxRow(i, { topicId: t.id })).join('')}` : ''}
     <form class="row" data-form="topic-ca" data-id="${esc(t.id)}" style="margin-top:6px"><input class="form-input" name="url" placeholder="Paste news link (UPSC Key, article…)" style="flex:2"><input class="form-input" name="text" placeholder="What it adds (optional)" style="flex:2"><button class="btn btn-sm">+ CA link</button></form>
     <div class="card-title" style="margin:14px 0 6px">Links</div>
@@ -1320,6 +1331,7 @@ async function openMainsImport() {
 
 // ── Current affairs ─────────────────────────────────────────────────────────
 let caTags = [];
+let caShow = 'unread';
 let inbox = { items: [], months: [] }, inboxMonth = '', inboxGroup = 'reading', inboxAll = false, pendingInboxEdit = null;
 RENDER.ca = async () => {
   let r;
@@ -1359,15 +1371,22 @@ RENDER.ca = async () => {
       <div class="form-group"><label class="form-label">Link</label><input class="form-input" name="url" placeholder="https://indianexpress.com/… (UPSC Key, article)"></div>
       <div class="form-group"><label class="form-label">Note (optional)</label><textarea class="form-input" name="text" rows="2" placeholder="Fact, data point, judgment — and why it matters for the topic"></textarea></div>
       <button class="btn btn-primary">Save</button></form></div>
-    <input class="form-input" id="ca-filter" placeholder="Filter…" style="max-width:320px;margin-bottom:10px">
-    <div id="ca-list">${r.notes.map(n => `<div class="item" data-text="${esc(((n.text || '') + ' ' + (n.url || '') + ' ' + n.topicNames.join(' ') + (n.topicIds.length ? '' : ' miscellaneous')).toLowerCase())}"><div class="item-main">
-      <div class="item-title">${n.url ? `<a href="${esc(n.url)}" target="_blank" rel="noopener">${esc(n.text || n.url)}</a>` : esc(n.text)}</div>
-      <div class="item-sub">${fmtDate(n.date)}${n.topicNames.length ? ' · ' + n.topicNames.map(esc).join(', ') : ' · <span class="chip" style="padding:0 7px">Miscellaneous</span>'}</div></div>
-      <div class="item-actions"><button class="btn btn-sm" data-action="delete-ca" data-id="${esc(n.id)}">Delete</button></div></div>`).join('') || '<div class="muted">Nothing saved yet.</div>'}</div>`;
-  $('#ca-filter').addEventListener('input', e => {
-    const q = e.target.value.toLowerCase();
-    $$('#ca-list .item').forEach(n => n.classList.toggle('hidden', !n.dataset.text.includes(q)));
-  });
+    <div class="card"><details><summary class="card-title" style="cursor:pointer">What are these? (UPSC Key, Knowledge Nugget…)</summary>
+      <div class="small" style="margin-top:8px">Indian Express has a UPSC section called <b>UPSC Essentials</b>. It publishes a few kinds of articles; the tracker collects their links every Sunday and files them under your topics:</div>
+      ${(r.seriesGuide || []).map(g => `<div class="small" style="margin:6px 0"><b>${esc(g.label)}</b>: ${esc(g.hint)}</div>`).join('')}
+      <div class="small muted" style="margin-top:8px">How to use them: open a link from the topic you are studying and read it; it is ticked read. You don't have to read everything: the UPSC Key daily once current affairs opens, Nuggets on topics you are learning, the rest when useful.</div></details></div>
+    <div class="row" style="margin-bottom:10px;gap:8px"><input class="form-input" id="ca-filter" placeholder="Filter… (a topic, Nugget, miscellaneous)" style="max-width:320px">
+      <select class="form-input" id="ca-show" style="width:auto"><option value="unread"${caShow === 'unread' ? ' selected' : ''}>Unread (${r.notes.filter(n => !n.read).length})</option><option value="all"${caShow === 'all' ? ' selected' : ''}>All (${r.notes.length})</option></select></div>
+    <div id="ca-list">${r.notes.map(n => `<div class="item${caShow === 'unread' && n.read ? ' hidden' : ''}" data-read="${n.read ? 1 : 0}" data-text="${esc(((n.text || '') + ' ' + (n.url || '') + ' ' + (n.seriesLabel || '') + ' ' + n.topicNames.join(' ') + (n.topicIds.length ? '' : ' miscellaneous')).toLowerCase())}"><div class="item-main">
+      <div class="item-title">${caLinkTitle(n)}</div>
+      <div class="item-sub">${fmtDate(n.date)}${n.seriesLabel ? ' · ' + caSeriesChip(n) : ''}${n.topicNames.length ? ' · ' + n.topicNames.map(esc).join(', ') : ' · <span class="chip" style="padding:0 7px">Miscellaneous</span>'}</div></div>
+      <div class="item-actions">${caReadButton(n)}<button class="btn btn-sm" data-action="delete-ca" data-id="${esc(n.id)}">Delete</button></div></div>`).join('') || '<div class="muted">Nothing saved yet.</div>'}</div>`;
+  const filterCa = () => {
+    const q = $('#ca-filter').value.toLowerCase();
+    $$('#ca-list .item').forEach(n => n.classList.toggle('hidden', !n.dataset.text.includes(q) || (caShow === 'unread' && n.dataset.read === '1')));
+  };
+  $('#ca-filter').addEventListener('input', filterCa);
+  $('#ca-show').addEventListener('change', e => { caShow = e.target.value; filterCa(); });
   drawInbox();
   if ($('#inbox-month')) {
     $('#inbox-month').addEventListener('change', e => { inboxMonth = e.target.value; drawInbox(); });
@@ -1739,6 +1758,7 @@ const ACTIONS = {
   },
   'ca-untag': el => { caTags = caTags.filter(id => id !== el.dataset.id); drawCaTags(); },
   'ca-month': async el => { if (await act(api(`/api/ca/months/${encodeURIComponent(el.dataset.id)}/toggle`, 'POST'), r => r.done ? 'Month ticked' : 'Month unticked')) refresh(); },
+  'ca-read': async el => { if (await act(api(`/api/ca/${encodeURIComponent(el.dataset.id)}/read`, 'POST', { read: el.dataset.read === '1' }), el.dataset.read === '1' ? 'Ticked read' : 'Marked unread')) refresh(); },
   'delete-ca': async el => { if (await act(api(`/api/ca/${encodeURIComponent(el.dataset.id)}`, 'DELETE'))) refresh(); },
   'cal-day': el => showCalDay(el.dataset.date),
   'toggle-off': async el => { await act(api('/api/offdays/toggle', 'POST', { date: el.dataset.date }), r => r.off ? 'Off day — plan reflowed' : 'Off day removed'); RENDER.calendar(); },
@@ -1963,6 +1983,19 @@ document.addEventListener('click', event => {
   event.stopPropagation();
   ACTIONS[el.dataset.action](el);
 });
+// Opening a CA link ticks it read (the article opens in a new tab; the button updates here).
+document.addEventListener('click', event => {
+  const link = event.target.closest('a[data-read-note]');
+  if (!link) return;
+  const id = link.dataset.readNote;
+  delete link.dataset.readNote;
+  api(`/api/ca/${encodeURIComponent(id)}/read`, 'POST', { read: true }).then(() => {
+    const button = document.querySelector(`[data-action="ca-read"][data-id="${CSS.escape(id)}"]`);
+    if (button) { button.textContent = '☑ Read'; button.classList.add('btn-success'); button.dataset.read = '0'; }
+    const row = link.closest('[data-read]');
+    if (row) row.dataset.read = '1';
+  }).catch(() => {});
+}, true);
 document.addEventListener('submit', event => {
   const form = event.target.closest('form[data-form]');
   if (!form || !FORMS[form.dataset.form]) return;
