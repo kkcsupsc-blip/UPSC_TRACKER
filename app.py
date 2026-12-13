@@ -948,7 +948,8 @@ def api_topic(topic_id):
         "prerequisites": [{"id": p, "name": by_id[p]["name"], "status": by_id[p].get("status")} for p in topic.get("prerequisiteIds", []) if p in by_id],
         "related": related_view(data, topic),
         "repairs": repairs,
-        "caNotes": [n for n in data.get("caNotes", []) if topic_id in n.get("topicIds", [])],
+        "caNotes": [ca_note_view(n, series=inbox_series()) for n in sorted(data.get("caNotes", []), key=lambda n: n.get("date", ""), reverse=True)
+                    if topic_id in n.get("topicIds", [])],
         "inbox": inbox_pending_by_topic(data).get(topic_id, [])[:30],
         "mainsCheckItems": [{"key": key, "label": label} for key, label in engine.MAINS_CHECK],
         "practiceEntries": sorted(reversed(topic.get("practice", [])), key=lambda e: e.get("date", ""), reverse=True),
@@ -1097,9 +1098,13 @@ def api_ca():
         notes = [n for n in notes if topic in n.get("topicIds", [])]
     names = {t["id"]: t["name"] for _, t in engine.all_topics(data)}
     plan = plan_for(data)
-    return jsonify({"notes": [n | {"topicNames": [names.get(t, t) for t in n.get("topicIds", [])]}
+    series = inbox_series()
+    return jsonify({"notes": [ca_note_view(n, names, series)
                               for n in sorted(notes, key=lambda n: n.get("date", ""), reverse=True)],
-                    "status": plan["projection"]["ca"], "today": today()})
+                    "status": plan["projection"]["ca"], "today": today(),
+                    "seriesGuide": [{"key": k, "label": ca_inbox.series_label(k), "hint": ca_inbox.series_hint(k)}
+                                    for k in ("key", "nugget", "special", "mains-practice", "ethics", "ethics-practice",
+                                              "art-culture", "beyond-trending", "issue-glance", "top20", "weekly-quiz", "quiz")]})
 
 
 @app.route("/api/ca/months/<month>/toggle", methods=["POST"])
@@ -1187,6 +1192,21 @@ def auto_add_inbox(data, index=None):
         except ApiError:
             pass        # the backup isn't loaded yet: try again on the next page load
     return added
+
+
+def ca_note_view(note, names=None, series=None):
+    """A CA note with its topic names, and its UPSC Essentials series (label and what it is) when it came from the inbox."""
+    view = dict(note)
+    if names is not None:
+        view["topicNames"] = [names.get(t, t) for t in note.get("topicIds", [])]
+    key = (series or {}).get(note.get("inboxId"))
+    if key:
+        view.update(series=key, seriesLabel=ca_inbox.series_label(key), seriesHint=ca_inbox.series_hint(key))
+    return view
+
+
+def inbox_series():
+    return {i["id"]: i["series"] for i in ca_inbox_index()["items"]}
 
 
 def load_data_with_inbox():
@@ -2101,6 +2121,21 @@ def api_add_ca():
     data["caNotes"].append(note)
     save_data(data)
     return jsonify({"ok": True, "id": note["id"]})
+
+
+@app.route("/api/ca/<note_id>/read", methods=["POST"])
+def api_ca_read(note_id):
+    """Tick a CA link as read ({"read": true}, the default) or untick it."""
+    data = load_data()
+    note = next((n for n in data["caNotes"] if n["id"] == note_id), None)
+    if not note:
+        raise ApiError("That CA link is gone", 404)
+    if body().get("read", True):
+        note["read"] = note.get("read") or today()
+    else:
+        note.pop("read", None)
+    save_data(data)
+    return jsonify({"ok": True, "read": note.get("read")})
 
 
 @app.route("/api/ca/<note_id>", methods=["DELETE"])

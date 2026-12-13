@@ -213,6 +213,21 @@ class ApiTests(unittest.TestCase):
         self.assertEqual((notes["10999463"]["topicIds"], notes["10999463"]["misc"]), ([], True))
         self.assertNotIn("misc", notes["11000288"])
 
+    def test_ca_links_carry_series_and_tick_read(self):
+        notes = self.call("get", "/api/ca")
+        guide = {g["key"]: g for g in notes["seriesGuide"]}
+        self.assertIn("Knowledge Nugget", guide["nugget"]["label"])
+        nugget = next(n for n in notes["notes"] if n["inboxId"] == "10999463")
+        self.assertEqual((nugget["series"], nugget["seriesLabel"]), ("nugget", "Knowledge Nugget"))
+        self.assertTrue(nugget["seriesHint"])
+        self.assertNotIn("read", nugget)
+        self.call("post", f"/api/ca/{nugget['id']}/read", {"read": True})
+        topic = self.call("get", f"/api/topics/{self.p1}")
+        self.assertEqual(next(n for n in topic["caNotes"] if n["id"] == nugget["id"])["read"], "2026-12-09")
+        self.call("post", f"/api/ca/{nugget['id']}/read", {"read": False})
+        self.assertNotIn("read", next(n for n in self.data()["caNotes"] if n["id"] == nugget["id"]))
+        self.call("post", "/api/ca/nope/read", {}, status=404)
+
     def test_auto_add_off_leaves_suggestions(self):
         self.call("put", "/api/settings", {"caAutoAdd": False})
         r = self.call("get", "/api/ca/inbox")

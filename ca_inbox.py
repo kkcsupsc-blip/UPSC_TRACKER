@@ -39,6 +39,29 @@ SERIES = {
     "quiz-history": ("History quiz", "practice", False),
     "quiz": ("Subject quiz", "practice", False),
 }
+# What each series is, in one line (shown next to the links in the tracker).
+_QUIZ_HINT = "5 Prelims-style MCQs on one subject, with answers explained. Try them before reading the explanations."
+HINTS = {
+    "key": "Daily. The day's main news stories, each mapped to the UPSC syllabus with background and practice questions. The one daily read.",
+    "nugget": "A short explainer on one thing in the news (a species, scheme, index or place). Mostly static background: good for Prelims facts.",
+    "special": "A longer explainer on a theme (policy, history, society). Good material for Mains answers.",
+    "ethics": "A news event used as an ethics lesson. Useful examples for GS4 answers and case studies.",
+    "art-culture": "Devdutt Pattanaik's column on art, culture and mythology. Optional background for Art and Culture.",
+    "beyond-trending": "Explains the concept behind a trending debate. Optional, useful for essays.",
+    "issue-glance": "A one-page roundup of a big issue. Quick revision.",
+    "top20": "Every Monday: the past week's 20 key facts in one list. Quick weekly revision.",
+    "weekly-quiz": "Every Saturday: 10 questions on the week's news, with answers.",
+    "mains-practice": "Two Mains questions with points for a model answer. Practise writing or outlining one.",
+    "ethics-practice": "A GS4 question and case study to practise.",
+    "quiz-polity": _QUIZ_HINT, "quiz-economy": _QUIZ_HINT, "quiz-st": _QUIZ_HINT, "quiz-envgeo": _QUIZ_HINT,
+    "quiz-ir": _QUIZ_HINT, "quiz-history": _QUIZ_HINT, "quiz": _QUIZ_HINT,
+}
+
+
+def series_hint(key):
+    return HINTS.get(key, HINTS["special"])
+
+
 QUIZ_SUBJECTS = (("polity", "quiz-polity"), ("economy", "quiz-economy"), ("science and technology", "quiz-st"),
                  ("environment and geography", "quiz-envgeo"), ("international relations", "quiz-ir"),
                  ("history", "quiz-history"))
