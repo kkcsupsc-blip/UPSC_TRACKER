@@ -1157,9 +1157,9 @@ def inbox_view(data, index=None):
 
 
 def auto_add_inbox(data, index=None):
-    """With caAutoAdd on, every collected article that came with suggested topics (still in your tracker) and that
-    you haven't decided on becomes a CA link on those topics, dated the day it was published. Saves when anything
-    was added; returns how many."""
+    """With caAutoAdd on, every collected news article you haven't decided on becomes a CA link, dated the day it
+    was published: on its suggested topics, or under Miscellaneous (no topic) when none fitted. Quizzes and Top 20
+    stay in the inbox as links. Saves when anything was added; returns how many."""
     if not engine.settings_of(data).get("caAutoAdd", True):
         return 0
     index = index or ca_inbox_index()
@@ -1169,10 +1169,16 @@ def auto_add_inbox(data, index=None):
     added = 0
     for item in index["items"]:
         topics = [t for t in item["topicIds"] if t in known]
-        if item["id"] in decided or item["id"] in linked or not topics:
+        if item["id"] in decided or item["id"] in linked:
             continue
-        data["caNotes"].append({"id": new_id(), "date": item["published"], "url": item["url"], "topicIds": topics,
-                                "text": item["title"], "inboxId": item["id"], "auto": True})
+        # News no topic fitted goes to Miscellaneous (a CA link with no topic); quizzes and Top 20 stay links.
+        if not topics and not ca_inbox.taggable(item["series"]):
+            continue
+        note = {"id": new_id(), "date": item["published"], "url": item["url"], "topicIds": topics,
+                "text": item["title"], "inboxId": item["id"], "auto": True}
+        if not topics:
+            note["misc"] = True
+        data["caNotes"].append(note)
         decided[item["id"]] = {"state": "added", "date": today(), "auto": True}
         added += 1
     if added:

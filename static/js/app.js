@@ -1345,7 +1345,7 @@ RENDER.ca = async () => {
         <select class="form-input" id="inbox-group" style="width:auto">${[['reading', 'Key, Nuggets, Specials'], ['practice', 'Quizzes and Mains practice'], ['weekly', 'Weekly quiz and Top 20'], ['all', 'Everything']].map(([v, l]) => `<option value="${v}"${v === inboxGroup ? ' selected' : ''}>${l}</option>`).join('')}</select>
         <label class="check"><input type="checkbox" id="inbox-all"${inboxAll ? ' checked' : ''}> Show added and dismissed</label></div>` : ''}</div>
       <div class="muted small" style="margin-bottom:8px">${inbox.months.length ? (inbox.autoAdd
-        ? 'Collected every Sunday from Indian Express UPSC Essentials. Articles with suggested topics are added to those topics automatically, dated the day they were published, so there is nothing to do here. Left below: articles no topic fitted (choose topics or dismiss them, or just ignore them). Delete a CA link you don\'t want and it stays out.'
+        ? 'Collected every Sunday from Indian Express UPSC Essentials. Articles with suggested topics are added to those topics automatically, dated the day they were published, so there is nothing to do here. News no topic fitted goes to your CA links under Miscellaneous (search the list for it). Left below are only the quizzes, Top 20 and weekly quiz, to open when you want. Delete a CA link you don\'t want and it stays out.'
         : st.state === 'locked'
         ? 'Collected every Sunday from Indian Express UPSC Essentials, with suggested topics. Nothing to do yet: once current affairs opens, go through each month here alongside its magazine. Suggestions also show on the topic pages.'
         : 'Add the useful ones (they become CA links, dated the day they were published) and dismiss the rest. Suggestions also show on topic pages and on revision items (IE chip).')
@@ -1360,9 +1360,9 @@ RENDER.ca = async () => {
       <div class="form-group"><label class="form-label">Note (optional)</label><textarea class="form-input" name="text" rows="2" placeholder="Fact, data point, judgment — and why it matters for the topic"></textarea></div>
       <button class="btn btn-primary">Save</button></form></div>
     <input class="form-input" id="ca-filter" placeholder="Filter…" style="max-width:320px;margin-bottom:10px">
-    <div id="ca-list">${r.notes.map(n => `<div class="item" data-text="${esc(((n.text || '') + ' ' + (n.url || '') + ' ' + n.topicNames.join(' ')).toLowerCase())}"><div class="item-main">
+    <div id="ca-list">${r.notes.map(n => `<div class="item" data-text="${esc(((n.text || '') + ' ' + (n.url || '') + ' ' + n.topicNames.join(' ') + (n.topicIds.length ? '' : ' miscellaneous')).toLowerCase())}"><div class="item-main">
       <div class="item-title">${n.url ? `<a href="${esc(n.url)}" target="_blank" rel="noopener">${esc(n.text || n.url)}</a>` : esc(n.text)}</div>
-      <div class="item-sub">${fmtDate(n.date)}${n.topicNames.length ? ' · ' + n.topicNames.map(esc).join(', ') : ''}</div></div>
+      <div class="item-sub">${fmtDate(n.date)}${n.topicNames.length ? ' · ' + n.topicNames.map(esc).join(', ') : ' · <span class="chip" style="padding:0 7px">Miscellaneous</span>'}</div></div>
       <div class="item-actions"><button class="btn btn-sm" data-action="delete-ca" data-id="${esc(n.id)}">Delete</button></div></div>`).join('') || '<div class="muted">Nothing saved yet.</div>'}</div>`;
   $('#ca-filter').addEventListener('input', e => {
     const q = e.target.value.toLowerCase();

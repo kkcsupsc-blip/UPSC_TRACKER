@@ -187,7 +187,7 @@ class ApiTests(unittest.TestCase):
         states = {i["id"]: i["state"] for i in r["items"]}
         self.assertEqual((states["11000288"], states["10999463"], states["10997275"]), ("added", "added", "pending"))
         notes = {n["inboxId"]: n for n in self.data()["caNotes"]}
-        self.assertEqual(set(notes), {"11000288", "10999463"})
+        self.assertEqual(set(notes), {"11000288", "10999463"})          # the quiz and Top 20 stay links
         self.assertEqual((notes["11000288"]["date"], notes["11000288"]["topicIds"]), ("2026-12-11", [self.p1, self.p2]))
         self.assertTrue(notes["11000288"]["auto"])
         self.call("get", "/api/ca/inbox")                                         # never twice
@@ -200,6 +200,18 @@ class ApiTests(unittest.TestCase):
         self.call("get", "/api/ca/inbox")
         self.assertEqual(self.data()["caInbox"]["10999463"]["state"], "dismissed")
         self.assertEqual([n["inboxId"] for n in self.data()["caNotes"]], ["11000288"])
+
+    def test_auto_add_files_untagged_news_under_miscellaneous(self):
+        items = ca_inbox.parse_feed(FEED)
+        merged, _ = ca_inbox.merge(None, items, {"11000288": [self.p1]}, known_topics={self.p1})
+        with open(INBOX_FILE, "w", encoding="utf-8") as handle:
+            json.dump(merged, handle)
+        tracker._ca_inbox_cache.update(at=0.0, value=None)
+        self.call("get", "/api/ca/inbox")
+        notes = {n["inboxId"]: n for n in self.data()["caNotes"]}
+        self.assertEqual(set(notes), {"11000288", "10999463"})
+        self.assertEqual((notes["10999463"]["topicIds"], notes["10999463"]["misc"]), ([], True))
+        self.assertNotIn("misc", notes["11000288"])
 
     def test_auto_add_off_leaves_suggestions(self):
         self.call("put", "/api/settings", {"caAutoAdd": False})
