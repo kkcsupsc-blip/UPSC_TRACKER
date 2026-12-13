@@ -186,8 +186,22 @@ function ieChip(n, topicId = null) {
   return ` <span class="chip"${open} title="UPSC Essentials articles suggested for this topic: open the topic to add or dismiss them">IE ${n}</span>`;
 }
 // A saved CA link: tick it read (opening the link ticks it too), with its UPSC Essentials series and what that is.
-function caReadButton(n) {
-  return `<button class="btn btn-sm${n.read ? ' btn-success' : ''}" data-action="ca-read" data-id="${esc(n.id)}" data-read="${n.read ? 0 : 1}" title="${n.read ? 'Read on ' + esc(n.read) + '. Click to untick' : 'Tick when read'}">${n.read ? '☑ Read' : '☐ Read'}</button>`;
+function caReadButton(n, compact = false) {
+  const label = compact ? (n.read ? '☑' : '☐') : (n.read ? '☑ Read' : '☐ Read');
+  return `<button class="btn btn-sm${n.read ? ' btn-success' : ''}"${compact ? ' style="flex-shrink:0;min-width:34px;font-size:15px;padding:2px 8px"' : ''} data-action="ca-read" data-id="${esc(n.id)}" data-read="${n.read ? 0 : 1}" data-compact="${compact ? 1 : 0}" title="${n.read ? 'Read on ' + esc(n.read) + '. Click to untick' : 'Tick when read'}">${label}</button>`;
+}
+// Update a read tick in place (works in the topic window too, which a page refresh doesn't redraw).
+function markCaButton(el, read) {
+  const compact = el.dataset.compact === '1';
+  el.textContent = compact ? (read ? '☑' : '☐') : (read ? '☑ Read' : '☐ Read');
+  el.classList.toggle('btn-success', read);
+  el.dataset.read = read ? '0' : '1';
+  const row = el.closest('[data-read-row]');
+  if (row) { row.dataset.readRow = read ? '1' : '0'; row.style.opacity = read ? '.6' : ''; }
+  const item = el.closest('#ca-list .item');
+  if (item) item.dataset.read = read ? '1' : '0';
+  const count = document.getElementById('ca-unread-count');
+  if (count) count.textContent = document.querySelectorAll('[data-read-row="0"]').length;
 }
 function caLinkTitle(n) {
   return n.url ? `<a href="${esc(n.url)}" target="_blank" rel="noopener"${n.read ? '' : ` data-read-note="${esc(n.id)}"`}>${esc(n.text || n.url)}</a>` : esc(n.text);
@@ -518,8 +532,8 @@ async function openTopic(id) {
       ${!r.done && !isMainsRepair(r.note) ? `<button class="btn btn-sm btn-success" data-action="repair-done" data-id="${esc(r.id)}" data-topic="${esc(t.id)}">Done</button>` : ''}</span></div>`).join('') : '<div class="muted small">None.</div>'}
     <button class="btn btn-sm" style="margin-top:6px" data-action="add-repair" data-id="${esc(t.id)}">+ Repair</button>
     <div class="card-title" style="margin:14px 0 6px">Current-affairs links</div>
-    ${t.caNotes.length ? `<div class="muted small" style="margin-bottom:4px">${t.caNotes.filter(n => !n.read).length} unread of ${t.caNotes.length}. Opening a link ticks it read. Not sure what a series is? Hover its label, or open Current Affairs → What are these?</div>`
-      + t.caNotes.map(n => `<div class="spread small" style="margin:4px 0;gap:10px${n.read ? ';opacity:.6' : ''}"><span>${fmtDate(n.date, false)} · ${caSeriesChip(n)} ${caLinkTitle(n)}</span><span style="flex-shrink:0">${caReadButton(n)}</span></div>`).join('') : '<div class="muted small">None yet.</div>'}
+    ${t.caNotes.length ? `<div class="muted small" style="margin-bottom:4px"><span id="ca-unread-count">${t.caNotes.filter(n => !n.read).length}</span> unread of ${t.caNotes.length}. Opening a link ticks it read. Not sure what a series is? Hover its label, or open Current Affairs → What are these?</div>`
+      + t.caNotes.map(n => `<div class="small" data-read-row="${n.read ? 1 : 0}" style="display:flex;align-items:flex-start;gap:8px;margin:6px 0${n.read ? ';opacity:.6' : ''}">${caReadButton(n, true)}<span style="padding-top:3px">${fmtDate(n.date, false)} · ${caSeriesChip(n)} ${caLinkTitle(n)}</span></div>`).join('') : '<div class="muted small">None yet.</div>'}
     ${(t.inbox || []).length ? `<div class="small muted" style="margin:10px 0 4px">Suggested from UPSC Essentials (${t.inbox.length}). Add the useful ones, dismiss the rest.</div>${t.inbox.map(i => inboxRow(i, { topicId: t.id })).join('')}` : ''}
     <form class="row" data-form="topic-ca" data-id="${esc(t.id)}" style="margin-top:6px"><input class="form-input" name="url" placeholder="Paste news link (UPSC Key, article…)" style="flex:2"><input class="form-input" name="text" placeholder="What it adds (optional)" style="flex:2"><button class="btn btn-sm">+ CA link</button></form>
     <div class="card-title" style="margin:14px 0 6px">Links</div>
@@ -1758,7 +1772,11 @@ const ACTIONS = {
   },
   'ca-untag': el => { caTags = caTags.filter(id => id !== el.dataset.id); drawCaTags(); },
   'ca-month': async el => { if (await act(api(`/api/ca/months/${encodeURIComponent(el.dataset.id)}/toggle`, 'POST'), r => r.done ? 'Month ticked' : 'Month unticked')) refresh(); },
-  'ca-read': async el => { if (await act(api(`/api/ca/${encodeURIComponent(el.dataset.id)}/read`, 'POST', { read: el.dataset.read === '1' }), el.dataset.read === '1' ? 'Ticked read' : 'Marked unread')) refresh(); },
+  'ca-read': async el => {
+    const read = el.dataset.read === '1';
+    if (!await act(api(`/api/ca/${encodeURIComponent(el.dataset.id)}/read`, 'POST', { read }), read ? 'Ticked read' : 'Marked unread')) return;
+    markCaButton(el, read);
+  },
   'delete-ca': async el => { if (await act(api(`/api/ca/${encodeURIComponent(el.dataset.id)}`, 'DELETE'))) refresh(); },
   'cal-day': el => showCalDay(el.dataset.date),
   'toggle-off': async el => { await act(api('/api/offdays/toggle', 'POST', { date: el.dataset.date }), r => r.off ? 'Off day — plan reflowed' : 'Off day removed'); RENDER.calendar(); },
@@ -1991,9 +2009,7 @@ document.addEventListener('click', event => {
   delete link.dataset.readNote;
   api(`/api/ca/${encodeURIComponent(id)}/read`, 'POST', { read: true }).then(() => {
     const button = document.querySelector(`[data-action="ca-read"][data-id="${CSS.escape(id)}"]`);
-    if (button) { button.textContent = '☑ Read'; button.classList.add('btn-success'); button.dataset.read = '0'; }
-    const row = link.closest('[data-read]');
-    if (row) row.dataset.read = '1';
+    if (button) markCaButton(button, true);
   }).catch(() => {});
 }, true);
 document.addEventListener('submit', event => {
