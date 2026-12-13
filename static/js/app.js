@@ -1344,7 +1344,9 @@ RENDER.ca = async () => {
       ${inbox.months.length ? `<div class="row"><select class="form-input" id="inbox-month" style="width:auto">${inbox.months.map(m => `<option value="${m.month}"${m.month === inboxMonth ? ' selected' : ''}>${monthLabel(m.month)} (${m.pending} to review)</option>`).join('')}</select>
         <select class="form-input" id="inbox-group" style="width:auto">${[['reading', 'Key, Nuggets, Specials'], ['practice', 'Quizzes and Mains practice'], ['weekly', 'Weekly quiz and Top 20'], ['all', 'Everything']].map(([v, l]) => `<option value="${v}"${v === inboxGroup ? ' selected' : ''}>${l}</option>`).join('')}</select>
         <label class="check"><input type="checkbox" id="inbox-all"${inboxAll ? ' checked' : ''}> Show added and dismissed</label></div>` : ''}</div>
-      <div class="muted small" style="margin-bottom:8px">${inbox.months.length ? (st.state === 'locked'
+      <div class="muted small" style="margin-bottom:8px">${inbox.months.length ? (inbox.autoAdd
+        ? 'Collected every Sunday from Indian Express UPSC Essentials. Articles with suggested topics are added to those topics automatically, dated the day they were published, so there is nothing to do here. Left below: articles no topic fitted (choose topics or dismiss them, or just ignore them). Delete a CA link you don\'t want and it stays out.'
+        : st.state === 'locked'
         ? 'Collected every Sunday from Indian Express UPSC Essentials, with suggested topics. Nothing to do yet: once current affairs opens, go through each month here alongside its magazine. Suggestions also show on the topic pages.'
         : 'Add the useful ones (they become CA links, dated the day they were published) and dismiss the rest. Suggestions also show on topic pages and on revision items (IE chip).')
         + (inbox.updatedAt ? ` Last collected ${fmtDate(inbox.updatedAt.slice(0, 10), false)}.` : '')
@@ -1432,6 +1434,7 @@ RENDER.settings = async () => {
           <div class="form-group"><label class="form-label">…or by this date at the latest</label><input class="form-input" name="caCapDate" type="date" value="${esc(s.caCapDate || '')}"></div>
           <div class="form-group"><label class="form-label">Hours per monthly magazine</label><input class="form-input" name="caMagazineHours" type="number" step="0.5" min="0.5" max="12" value="${esc(s.caMagazineHours)}"></div>
         </div>
+        <label class="check" style="margin-top:8px"><input type="checkbox" name="caAutoAdd"${s.caAutoAdd !== false ? ' checked' : ''}> Add UPSC Essentials articles to their suggested topics automatically (turn off to add or dismiss each one yourself)</label>
         <label class="check" style="margin-top:8px"><input type="checkbox" name="ieQuizzes"${s.ieQuizzes !== false ? ' checked' : ''}> Show the optional Indian Express quizzes on Today (Wednesday: Polity, Friday: Economy, once you have started that subject)</label>
         <div class="muted small" style="margin:8px 0">Until then, the weekday 45 min and Saturday's hour go to learning. After that: UPSC Key daily, and Saturdays catch up the skipped months.</div>
         <button class="btn btn-primary btn-sm">Save current affairs</button></form></div>
@@ -1930,7 +1933,7 @@ const FORMS = {
   },
   'ca-settings': async (form, f) => {
     const gate = Object.keys(f).filter(k => k.startsWith('gate-') && f[k]).map(k => k.slice(5));
-    if (await act(api('/api/settings', 'PUT', { caGateSubjects: gate, caCapDate: f.caCapDate, caMagazineHours: f.caMagazineHours, ieQuizzes: !!f.ieQuizzes }), 'Saved — the plan reflowed')) refresh();
+    if (await act(api('/api/settings', 'PUT', { caGateSubjects: gate, caCapDate: f.caCapDate, caMagazineHours: f.caMagazineHours, ieQuizzes: !!f.ieQuizzes, caAutoAdd: !!f.caAutoAdd }), 'Saved — the plan reflowed')) refresh();
   },
   'add-topics': async (form, f) => { if (await act(api(`/api/subjects/${encodeURIComponent(form.dataset.id)}/topics`, 'POST', f), r => `${r.added} topic(s) added`)) { closeModal(); refresh(); } },
   subject: async (form, f) => {

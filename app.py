@@ -584,7 +584,7 @@ def view_upload(filename):
 
 @app.route("/api/dashboard")
 def api_dashboard():
-    data = load_data()
+    data = load_data_with_inbox()
     day = today()
     plan = plan_for(data, day)
     settings, kd = plan["settings"], plan["keyDates"]
@@ -615,7 +615,7 @@ def api_dashboard():
 
 @app.route("/api/today")
 def api_today():
-    data = load_data()
+    data = load_data_with_inbox()
     day = today()
     plan = plan_for(data, day, until=engine.add_days(day, 14))
     done_today = []
@@ -928,7 +928,7 @@ def api_subjects():
 
 @app.route("/api/topics/<topic_id>")
 def api_topic(topic_id):
-    data = load_data()
+    data = load_data_with_inbox()
     subject, topic = get_topic(data, topic_id)
     day = today()
     off = frozenset(data.get("offDays", []))
@@ -973,7 +973,7 @@ def api_pyq():
 @app.route("/api/pyq/ca")
 def api_pyq_ca():
     """Current-affairs trend from the CA-tagged PYQs, with your CA notes per topic next to each topic's CA weight."""
-    data = load_data()
+    data = load_data_with_inbox()
     subjects = [{"id": s["id"], "name": s["name"], "topics": s.get("topics", [])} for s in engine.ordered_subjects(data)]
     notes = {}
     for note in data.get("caNotes", []):
@@ -1090,7 +1090,7 @@ def api_tests():
 
 @app.route("/api/ca")
 def api_ca():
-    data = load_data()
+    data = load_data_with_inbox()
     notes = data.get("caNotes", [])
     topic = request.args.get("topic")
     if topic:
@@ -1156,6 +1156,39 @@ def inbox_view(data, index=None):
     return items
 
 
+def auto_add_inbox(data, index=None):
+    """With caAutoAdd on, every collected article that came with suggested topics (still in your tracker) and that
+    you haven't decided on becomes a CA link on those topics, dated the day it was published. Saves when anything
+    was added; returns how many."""
+    if not engine.settings_of(data).get("caAutoAdd", True):
+        return 0
+    index = index or ca_inbox_index()
+    known = {t["id"] for _, t in engine.all_topics(data)}
+    decided = data.setdefault("caInbox", {})
+    linked = {n.get("inboxId") for n in data.get("caNotes", []) if n.get("inboxId")}
+    added = 0
+    for item in index["items"]:
+        topics = [t for t in item["topicIds"] if t in known]
+        if item["id"] in decided or item["id"] in linked or not topics:
+            continue
+        data["caNotes"].append({"id": new_id(), "date": item["published"], "url": item["url"], "topicIds": topics,
+                                "text": item["title"], "inboxId": item["id"], "auto": True})
+        decided[item["id"]] = {"state": "added", "date": today(), "auto": True}
+        added += 1
+    if added:
+        try:
+            save_data(data)
+        except ApiError:
+            pass        # the backup isn't loaded yet: try again on the next page load
+    return added
+
+
+def load_data_with_inbox():
+    data = load_data()
+    auto_add_inbox(data)
+    return data
+
+
 def inbox_pending_by_topic(data, index=None):
     """Pending suggestions per topic id."""
     found = {}
@@ -1188,7 +1221,7 @@ def ie_quiz_extra(data, day):
 
 @app.route("/api/ca/inbox")
 def api_ca_inbox():
-    data = load_data()
+    data = load_data_with_inbox()
     index = ca_inbox_index()
     items = inbox_view(data, index)
     months = {}
@@ -1200,7 +1233,8 @@ def api_ca_inbox():
     if month:
         items = [i for i in items if i["published"].startswith(month)]
     return jsonify({"items": items, "months": sorted(months.values(), key=lambda m: m["month"], reverse=True),
-                    "updatedAt": index.get("updatedAt"), "status": engine.ca_status(data, today())})
+                    "updatedAt": index.get("updatedAt"), "status": engine.ca_status(data, today()),
+                    "autoAdd": bool(engine.settings_of(data).get("caAutoAdd", True))})
 
 
 def _inbox_item(item_id):
@@ -2069,9 +2103,13 @@ def api_delete_ca(note_id):
     gone = [n for n in data["caNotes"] if n["id"] == note_id]
     data["caNotes"] = [n for n in data["caNotes"] if n["id"] != note_id]
     for note in gone:
-        # A note made from the UPSC Essentials inbox goes back to being a suggestion.
+        # A note made from the UPSC Essentials inbox goes back to being a suggestion; with auto-add on it is
+        # dismissed instead, so it isn't added again.
         if note.get("inboxId") and not any(n.get("inboxId") == note["inboxId"] for n in data["caNotes"]):
-            data.get("caInbox", {}).pop(note["inboxId"], None)
+            if engine.settings_of(data).get("caAutoAdd", True):
+                data.setdefault("caInbox", {})[note["inboxId"]] = {"state": "dismissed", "date": today()}
+            else:
+                data.get("caInbox", {}).pop(note["inboxId"], None)
     save_data(data)
     return jsonify({"ok": True})
 
@@ -2124,6 +2162,8 @@ def api_save_settings():
         settings["caMagazineHours"] = number(payload["caMagazineHours"], "Hours per monthly magazine", 0.5, 12)
     if "ieQuizzes" in payload:
         settings["ieQuizzes"] = bool(payload["ieQuizzes"])
+    if "caAutoAdd" in payload:
+        settings["caAutoAdd"] = bool(payload["caAutoAdd"])
     if "caGateSubjects" in payload:
         ids = payload["caGateSubjects"]
         known = {s["id"] for s in data["subjects"]}

@@ -49,6 +49,8 @@ DEFAULT_SETTINGS = {
     # Optional 10-minute Indian Express quizzes on Today for subjects you have started:
     # Wednesday = Tuesday evening's Polity quiz, Friday = Thursday evening's Economy quiz.
     "ieQuizzes": True,
+    # UPSC Essentials inbox: articles that came with suggested topics become CA links on their own.
+    "caAutoAdd": True,
     "ntfy": {"enabled": False, "topic": "", "server": "https://ntfy.sh"},
 }
 
