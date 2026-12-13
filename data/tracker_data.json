@@ -15016,7 +15016,8 @@
     "reviewsFolderUrl": "",
     "reviewMinWeeks": 6,
     "saturdayReservedHours": 0,
-    "ieQuizzes": true
+    "ieQuizzes": true,
+    "caAutoAdd": true
   },
   "studyLogs": [],
   "version": 4,
