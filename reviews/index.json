@@ -1,3 +1,126 @@
 {
-  "papers": []
+  "folderUrl": "https://drive.google.com/drive/folders/1VkGxX9LXSHkqMHYDwSQv7oafu9B4LB2E",
+  "dateFolders": {
+    "2026-12-20": "https://drive.google.com/drive/folders/1nzTcDdEWZYFzp7DP8nXurTs_IxFdzbQY"
+  },
+  "papers": [
+    {
+      "date": "2026-12-20",
+      "cycle": "weekly",
+      "group": "full",
+      "title": "Full question paper",
+      "url": "https://drive.google.com/file/d/1ld_Qe4JmiIORk-LyMYLbZmyyM8KmeRPC/view?usp=drivesdk"
+    },
+    {
+      "date": "2026-12-20",
+      "cycle": "weekly",
+      "group": "full",
+      "title": "Full answer key",
+      "url": "https://drive.google.com/file/d/1rY6EtzKAO51V3VukGeTUgj-F1DYesfV1/view?usp=drivesdk"
+    },
+    {
+      "date": "2026-12-20",
+      "cycle": "weekly",
+      "group": "topic",
+      "subject": "Polity and Governance",
+      "topic": "Historical Background of the Constitution",
+      "topicIds": [
+        "polity-1-1"
+      ],
+      "folderUrl": "https://drive.google.com/drive/folders/1n78c-v17sxFiRs0ge7eauMpnl0eb0Lsd",
+      "title": "Question paper",
+      "url": "https://drive.google.com/file/d/1GW1U6TVikVDzUl_NZMW5NdbKve4yeqPd/view?usp=drivesdk"
+    },
+    {
+      "date": "2026-12-20",
+      "cycle": "weekly",
+      "group": "topic",
+      "subject": "Polity and Governance",
+      "topic": "Historical Background of the Constitution",
+      "topicIds": [
+        "polity-1-1"
+      ],
+      "folderUrl": "https://drive.google.com/drive/folders/1n78c-v17sxFiRs0ge7eauMpnl0eb0Lsd",
+      "title": "Answer key",
+      "url": "https://drive.google.com/file/d/1G0f2A9T7dT29MWAQO0j077GkhunOYRNl/view?usp=drivesdk"
+    },
+    {
+      "date": "2026-12-20",
+      "cycle": "weekly",
+      "group": "topic",
+      "subject": "Polity and Governance",
+      "topic": "Preamble of the Constitution",
+      "topicIds": [
+        "polity-1-2"
+      ],
+      "folderUrl": "https://drive.google.com/drive/folders/1g5SwIayiyxNlfDSU_58vfRB_iBSvdJB7",
+      "title": "Question paper",
+      "url": "https://drive.google.com/file/d/1Xa-INMIQQ7B8AVZGqmBwXT-UExem9683/view?usp=drivesdk"
+    },
+    {
+      "date": "2026-12-20",
+      "cycle": "weekly",
+      "group": "topic",
+      "subject": "Polity and Governance",
+      "topic": "Preamble of the Constitution",
+      "topicIds": [
+        "polity-1-2"
+      ],
+      "folderUrl": "https://drive.google.com/drive/folders/1g5SwIayiyxNlfDSU_58vfRB_iBSvdJB7",
+      "title": "Answer key",
+      "url": "https://drive.google.com/file/d/1vPGnBdd5UNzOHFzSAENhNrYcp5nlf6-t/view?usp=drivesdk"
+    },
+    {
+      "date": "2026-12-20",
+      "cycle": "weekly",
+      "group": "topic",
+      "subject": "Polity and Governance",
+      "topic": "Salient Features of the Constitution",
+      "topicIds": [
+        "polity-1-3"
+      ],
+      "folderUrl": "https://drive.google.com/drive/folders/1opx-IZq5SsixjXUbf7Nm-tC0hCXaodn7",
+      "title": "Question paper",
+      "url": "https://drive.google.com/file/d/1SQJO1VjXb0NFsDNg1aF8WLxti5EYvVMm/view?usp=drivesdk"
+    },
+    {
+      "date": "2026-12-20",
+      "cycle": "weekly",
+      "group": "topic",
+      "subject": "Polity and Governance",
+      "topic": "Salient Features of the Constitution",
+      "topicIds": [
+        "polity-1-3"
+      ],
+      "folderUrl": "https://drive.google.com/drive/folders/1opx-IZq5SsixjXUbf7Nm-tC0hCXaodn7",
+      "title": "Answer key",
+      "url": "https://drive.google.com/file/d/1S0MErxehQA9HZFU6hKrovW-HtFuZHXF6/view?usp=drivesdk"
+    },
+    {
+      "date": "2026-12-20",
+      "cycle": "weekly",
+      "group": "topic",
+      "subject": "Sociology Paper I",
+      "topic": "Modernity & the Emergence of Sociology",
+      "topicIds": [
+        "sociology-1-1-1"
+      ],
+      "folderUrl": "https://drive.google.com/drive/folders/1x4yegpTDqnpLRN-iAg-xcmxVMPJ9pJnc",
+      "title": "Question paper",
+      "url": "https://drive.google.com/file/d/1bqxwLBXsiLqGsRKkWr6Lt_1hy_DU2zse/view?usp=drivesdk"
+    },
+    {
+      "date": "2026-12-20",
+      "cycle": "weekly",
+      "group": "topic",
+      "subject": "Sociology Paper I",
+      "topic": "Modernity & the Emergence of Sociology",
+      "topicIds": [
+        "sociology-1-1-1"
+      ],
+      "folderUrl": "https://drive.google.com/drive/folders/1x4yegpTDqnpLRN-iAg-xcmxVMPJ9pJnc",
+      "title": "Answer key",
+      "url": "https://drive.google.com/file/d/1LDbuwrYSlv7T1_Uw3q-C6RlvhKhbUlVQ/view?usp=drivesdk"
+    }
+  ]
 }
