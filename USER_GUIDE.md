@@ -14,7 +14,7 @@ A quick list of everything that changed recently, with where to read more.
 | --- | --- | --- |
 | **All 14 subjects are in** | The seven remaining GS subjects (IR, Ancient/Medieval/Art & Culture, S&T, Society, Ethics, Internal Security/DM, World/Post-Independence History) were added for you: **14 subjects, 311 topics**. Your progress on the first seven was not touched. CSAT is not a subject with topics; it is its own time block in the plan | §13.5, §11.3 |
 | **Sunday reserved block is 1 h 30** | Sunday keeps 1 h 30 for checking the review paper and fixing your notes, and the rest of that block is yours. It used to be 5 h, which pushed Sociology back by weeks | §5 |
-| **Review papers every weekend** | A scheduled task makes your question paper and answer key as PDFs at **2:59 AM IST** on Saturdays and Sundays, puts them in the **UPSC Reviews** folder on your Google Drive and lists them on the **Reviews** page. Formats and Mains directive words change from paper to paper. If you haven't studied anything yet, you get a **warm-up paper of real PYQs** on the topics coming next | §10.3 |
+| **Review papers every weekend** | A scheduled task makes your question paper and answer key as PDFs at **2:59 AM IST** on Saturdays and Sundays, puts them in the **UPSC Reviews** folder on your Google Drive and lists them on the **Reviews** page. Formats and Mains directive words change from paper to paper. If you studied nothing in the week, **no paper is made**: papers only cover topics you are learning or revising | §10.3 |
 | **PYQ Map for every subject** | Every UPSC question from 2016 to 2026 is tagged to your topics in all 14 subjects. Each topic gets a heatmap row and a weight (high / medium / low) | §10.4 |
 | **Topic links and the eagle view** | Each topic lists related topics, mostly from other subjects (about 2,100 links). The **Topic Links** page shows how whole subjects connect | §10.6 |
 | **Mains evaluator and score cards** | Send a question and your answer to the Mains evaluator in Claude, then import only the small **…-tracker.json** it gives you. Each answer becomes a score card on its topic, with streak, trends, rubric and a **directive check** that tracks your directive slips | §10.5 |
@@ -441,7 +441,7 @@ Mains-only topics (Sociology, Ethics and the Mains-only topics of IR, Society an
       Cross-topic and cross-subject /   question paper + answer key
   ```
   The **Reviews** page shows the same layout: subject, then topic, each with its paper and key, and each topic's links also sit beside its row in **Log your results per topic**. Monthly and quarterly papers stay as one paper and one key in the date folder, since you sit them as a single exam-style test. Most Saturdays have no paper; Saturday papers appear only on monthly and quarterly weekends.
-- **Weeks with nothing new still get a paper.** If you learned or revised nothing in the window, the paper becomes a **maintenance paper** on topics you learned earlier. If you haven't learned any topic yet (the first few papers, such as 13 Dec 2026), it is a **warm-up paper**: real UPSC PYQs on the next three topics in each stream, reprinted as UPSC asked them, so you see what to look for before you study those topics. Warm-up papers keep the PYQs' own formats, so they are mostly single-answer questions.
+- **Weeks with nothing new get no paper.** If you learned or revised nothing in the window, the scheduled run skips that review: nothing is added to Google Drive or the Reviews page. Papers only ever cover topics you are actually studying. (You can still ask for a maintenance or PYQ warm-up paper by hand.)
 - **After the paper:** check with the key, then fill in **Log your results per topic** at the bottom of the review on the Reviews page (Prelims attempted, correct and wrong, and Mains marks, per topic). A topic whose revision is due within 3 days gets it **counted as that revision**, so it leaves your Today list. Every other topic gets the result as practice (its grip moves, its dates don't). Then log the wrong answers and cross-topic mistakes in Tests & Errors (each becomes a repair), and use the start of your reserved block to fix your OneNote pages. The answer key's "Fix in notes" lines tell you what to add.
 - **Current affairs in the paper:** once current affairs opens, a share of each paper carries a news angle, rising from 10–15% in 2027 to UPSC's own share in 2028 (§12.5).
 - **Evaluating your Mains answers:** send each Mains question and your answer to the Mains evaluator and import the result (§10.5).
@@ -813,7 +813,7 @@ Dates must stay in order: start < phase 1 end < Mains-ready gate < cutoff < Hard
 
 **The Mains import says "That isn't valid JSON" or "no score.awarded".** Paste the whole **…-tracker.json**, from the first `{` to the last `}`. A PDF, a screenshot or part of the file won't work.
 
-**My weekend paper is all single-answer questions.** It is a warm-up paper of real PYQs (you haven't learned a topic in the window yet). Normal papers mix all the formats.
+**There is no paper this weekend.** You learned or revised nothing in the review window, so the run skipped it. Papers only cover topics you are studying.
 
 **Where do I see CSAT?** CSAT has no topics, so it isn't on Subjects or the PYQ Map. It appears as CSAT blocks on Today in its phases, and you record papers in Tests & Errors (§11.3).
 

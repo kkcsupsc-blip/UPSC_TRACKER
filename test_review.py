@@ -163,6 +163,21 @@ class SnapshotTests(unittest.TestCase):
             os.unlink(handle.name)
 
 
+    def test_cli_skips_idle_week(self):
+        # kishore wants papers only on topics he is studying: an idle week gives no paper from the CLI.
+        with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False) as handle:
+            json.dump(seed(), handle)
+        try:
+            cmd = [sys.executable, os.path.join(HERE, "tools", "review_snapshot.py"), "--data", handle.name, "--date", "2026-12-13"]
+            out = json.loads(subprocess.run(cmd, capture_output=True, text=True, check=True).stdout)
+            self.assertIsNone(out["cycle"])
+            self.assertEqual(out["skippedCycle"], "weekly")
+            out = json.loads(subprocess.run(cmd + ["--allow-idle"], capture_output=True, text=True, check=True).stdout)
+            self.assertEqual(out["questionPlan"]["mode"], "pyq-warmup")
+        finally:
+            os.unlink(handle.name)
+
+
 class CalendarTests(unittest.TestCase):
     def test_review_saturday_and_sunday(self):
         data = seed()
