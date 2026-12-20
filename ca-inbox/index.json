@@ -1,8 +1,337 @@
 {
  "version": 1,
  "source": "https://indianexpress.com/section/upsc-current-affairs/feed/",
- "updatedAt": "2026-12-13T07:19:03+05:30",
+ "updatedAt": "2026-12-20T07:22:40+05:30",
  "items": [
+  {
+   "id": "11013040",
+   "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-essentials/upsc-weekly-current-affairs-quiz-december-13-december-19-11013040/",
+   "title": "UPSC Weekly Current Affairs Quiz (December 13 – December 19): 10 key questions with detailed answers for Prelims 2027",
+   "series": "weekly-quiz",
+   "published": "2026-12-19",
+   "topicIds": []
+  },
+  {
+   "id": "11012718",
+   "url": "https://indianexpress.com/article/upsc-current-affairs/social-media-children-indias-research-partner-eu-vantara-upsc-key-11012718/",
+   "title": "UPSC Key: Social Media Curbs for Children, India’s New Research Partnership with EU and Vantara Inquiry",
+   "series": "key",
+   "published": "2026-12-19",
+   "topicIds": [
+    "polity-2-5",
+    "international-relations-4-2",
+    "environment-3-1"
+   ]
+  },
+  {
+   "id": "11012409",
+   "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-essentials/green-ammonia-indian-oil-project-clean-energy-ambitions-upsc-11012409/",
+   "title": "Knowledge Nugget | Indian Oil Corporation’s green ammonia project: Why does it matter for India?",
+   "series": "nugget",
+   "published": "2026-12-19",
+   "topicIds": [
+    "science-technology-5-2",
+    "economy-6-1"
+   ]
+  },
+  {
+   "id": "11011932",
+   "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-essentials/upsc-daily-subject-quiz-environment-and-geography-week-193-11011932/",
+   "title": "UPSC Essentials daily subject quiz : Environment and Geography MCQs on river rejuvenation, wood frog, and more (Week 193)",
+   "series": "quiz-envgeo",
+   "published": "2026-12-18",
+   "topicIds": []
+  },
+  {
+   "id": "11011759",
+   "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-key-house-of-lords-climate-finance-taxonomy-and-outer-space-treaty-11011759/",
+   "title": "UPSC Key: House of Lords, Climate Finance Taxonomy and Outer Space Treaty",
+   "series": "key",
+   "published": "2026-12-18",
+   "topicIds": [
+    "polity-11-1",
+    "economy-8-4",
+    "science-technology-4-2"
+   ]
+  },
+  {
+   "id": "11011152",
+   "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-essentials/how-dharmashastra-shaped-indian-polity-11011152/",
+   "title": "Art and Culture with Devdutt | How Dharmashastra shaped Indian polity",
+   "series": "art-culture",
+   "published": "2026-12-18",
+   "topicIds": [
+    "ancient-medieval-culture-1-3",
+    "ethics-3-1"
+   ]
+  },
+  {
+   "id": "11011000",
+   "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-essentials/genome-editing-vs-gmos-what-makes-indias-new-rice-different-11011000/",
+   "title": "Genome editing vs GMOs: What makes India’s new rice different?",
+   "series": "special",
+   "published": "2026-12-18",
+   "topicIds": [
+    "science-technology-2-2",
+    "environment-2-4"
+   ]
+  },
+  {
+   "id": "11010949",
+   "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-essentials/one-blood-test-multiple-cancers-galleri-what-it-could-mean-india-11010949/",
+   "title": "Knowledge Nugget | Galleri: How does one blood test detect multiple cancers, and what could it mean for India?",
+   "series": "nugget",
+   "published": "2026-12-18",
+   "topicIds": [
+    "science-technology-1-2"
+   ]
+  },
+  {
+   "id": "11010435",
+   "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-essentials/upsc-essentials-daily-subject-wise-quiz-economy-mcqs-on-orinoco-oil-belt-responsible-adoption-of-artificial-intelligence-and-more-week-193-11010435/",
+   "title": "UPSC Essentials | Daily subject-wise quiz : Economy MCQs on Orinoco Oil Belt, Responsible Adoption of Artificial Intelligence and more (Week 193)",
+   "series": "quiz-economy",
+   "published": "2026-12-17",
+   "topicIds": []
+  },
+  {
+   "id": "11010319",
+   "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-key-types-of-trade-agreements-nitrogen-fixation-and-asansol-mine-tragedy-11010319/",
+   "title": "UPSC Key: Types of Trade Agreements, Nitrogen Fixation and Asansol mine tragedy",
+   "series": "key",
+   "published": "2026-12-17",
+   "topicIds": [
+    "economy-7-4",
+    "environment-1-2",
+    "geography-8-1"
+   ]
+  },
+  {
+   "id": "11009925",
+   "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-essentials/upsc-mains-answer-practice-gs-1-week-185-11009925/",
+   "title": "UPSC Mains Answer Practice — GS 1: B.R. Ambedkar and political unity in early years post-Independence (Week 185)",
+   "series": "mains-practice",
+   "published": "2026-12-17",
+   "topicIds": [
+    "world-post-independence-2-1",
+    "modern-history-9-2"
+   ]
+  },
+  {
+   "id": "11009579",
+   "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-essentials/himalayan-springs-how-do-they-form-and-why-are-they-important-11009579/",
+   "title": "Himalayan springs: How do they form and why are they important?",
+   "series": "special",
+   "published": "2026-12-17",
+   "topicIds": [
+    "geography-6-3",
+    "geography-5-1"
+   ]
+  },
+  {
+   "id": "11008321",
+   "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-essentials/knowledge-nugget-mehndi-henna-unescos-heritage-list-india-upsc-11008321/",
+   "title": "Knowledge Nugget | From ancient Egypt to Indian weddings: Why has henna earned a place on UNESCO’s heritage list?",
+   "series": "nugget",
+   "published": "2026-12-17",
+   "topicIds": [
+    "ancient-medieval-culture-7-1"
+   ]
+  },
+  {
+   "id": "11008919",
+   "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-essentials/upsc-daily-subject-wise-quiz-science-and-technology-week-193-11008919/",
+   "title": "UPSC Essentials | Daily subject-wise quiz : Science and Technology MCQs on rare-earth permanent magnets, applications of GPUs and more (Week 193)",
+   "series": "quiz-st",
+   "published": "2026-12-16",
+   "topicIds": []
+  },
+  {
+   "id": "11008847",
+   "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-key-interim-trade-deal-martial-tunes-and-pietra-dura-11008847/",
+   "title": "UPSC Key: Interim Trade Deal, Martial Tunes and Pietra Dura",
+   "series": "key",
+   "published": "2026-12-16",
+   "topicIds": [
+    "economy-7-4",
+    "ancient-medieval-culture-5-3",
+    "ancient-medieval-culture-4-3"
+   ]
+  },
+  {
+   "id": "11007941",
+   "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-essentials/upsc-mains-answer-practice-gs-2-week-185-11007941/",
+   "title": "UPSC Mains Answer Practice — GS 2: India-Central Europe Relations and Digital Governance (Week 185)",
+   "series": "mains-practice",
+   "published": "2026-12-16",
+   "topicIds": [
+    "international-relations-4-2",
+    "polity-10-2"
+   ]
+  },
+  {
+   "id": "11007897",
+   "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-essentials/india-bangladesh-ganga-water-sharing-treaty-farakka-11007897/",
+   "title": "India-Bangladesh Water Cooperation: What shapes transboundary river governance?",
+   "series": "special",
+   "published": "2026-12-16",
+   "topicIds": [
+    "international-relations-2-3",
+    "geography-6-2"
+   ]
+  },
+  {
+   "id": "11007776",
+   "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-essentials/unproven-stem-cell-therapy-autism-science-government-stepping-11007776/",
+   "title": "Knowledge Nugget | Stem Cell Therapy for Autism: Science, risks and why the government is stepping in?",
+   "series": "nugget",
+   "published": "2026-12-16",
+   "topicIds": [
+    "science-technology-2-1",
+    "society-social-justice-2-2"
+   ]
+  },
+  {
+   "id": "11007184",
+   "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-essentials/upsc-prelims-2027-polity-quiz-week-193-11007184/",
+   "title": "UPSC Prelims 2027 Polity Quiz (Week 193): MCQs on scheduled offences under PMLA, SIM binding, and more",
+   "series": "quiz-polity",
+   "published": "2026-12-15",
+   "topicIds": []
+  },
+  {
+   "id": "11007076",
+   "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-key-g20-summit-cloud-computing-and-healthcare-sector-in-india-11007076/",
+   "title": "UPSC Key: G20 Summit, Cloud Computing and Healthcare sector in India",
+   "series": "key",
+   "published": "2026-12-15",
+   "topicIds": [
+    "international-relations-5-2",
+    "science-technology-3-1",
+    "society-social-justice-2-2"
+   ]
+  },
+  {
+   "id": "11006422",
+   "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-essentials/upsc-mains-answer-practice-gs-3-week-185-11006422/",
+   "title": "UPSC Mains Answer Practice — GS 3: Post-quantum cryptography and foreign exchange reserves (Week 185)",
+   "series": "mains-practice",
+   "published": "2026-12-15",
+   "topicIds": [
+    "science-technology-3-3",
+    "economy-7-2"
+   ]
+  },
+  {
+   "id": "11006288",
+   "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-essentials/election-administration-what-does-constitution-provide-and-what-have-courts-held-11006288/",
+   "title": "Election Administration: What does Constitution provide and what have Courts held?",
+   "series": "special",
+   "published": "2026-12-15",
+   "topicIds": [
+    "polity-8-1",
+    "polity-9-1"
+   ]
+  },
+  {
+   "id": "11006219",
+   "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-essentials/wash-improvements-public-health-whos-2026-report-reveals-upsc-11006219/",
+   "title": "Knowledge Nugget | India’s WASH Progress: 2.5 million deaths averted, what does WHO’s latest report reveal?",
+   "series": "nugget",
+   "published": "2026-12-15",
+   "topicIds": [
+    "society-social-justice-2-2",
+    "environment-5-2"
+   ]
+  },
+  {
+   "id": "11005500",
+   "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-key-india-canada-trade-deal-republic-day-and-twin-cyclones-11005500/",
+   "title": "UPSC Key: India-Canada Trade Deal, Republic Day and Twin Cyclones",
+   "series": "key",
+   "published": "2026-12-14",
+   "topicIds": [
+    "economy-7-4",
+    "geography-2-3"
+   ]
+  },
+  {
+   "id": "11004998",
+   "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-essentials/knowledge-nugget-human-development-report-2026-mpi-india-upsc-11004998/",
+   "title": "Knowledge Nugget: What does the Human Development Report 2026 reveal?",
+   "series": "nugget",
+   "published": "2026-12-14",
+   "topicIds": [
+    "economy-8-3"
+   ]
+  },
+  {
+   "id": "11004887",
+   "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-essentials/upsc-essentials-history-quiz-mcq-culture-prelims-2027-11004887/",
+   "title": "UPSC Essentials History Quiz this week: India’s historical personalities and cultural past (December 14, 2026)",
+   "series": "quiz-history",
+   "published": "2026-12-14",
+   "topicIds": []
+  },
+  {
+   "id": "11004796",
+   "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-essentials/how-geography-shaped-the-history-of-ancient-india-11004796/",
+   "title": "How geography shaped the history of ancient India",
+   "series": "special",
+   "published": "2026-12-14",
+   "topicIds": [
+    "ancient-medieval-culture-1-1"
+   ]
+  },
+  {
+   "id": "10998237",
+   "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-essentials/top-20-upsc-current-affairs-pointers-of-the-past-week-december-7-to-13-2026-10998237/",
+   "title": "Top 20 UPSC Current Affairs Pointers of the past week | December 7 to 13, 2026",
+   "series": "top20",
+   "published": "2026-12-14",
+   "topicIds": []
+  },
+  {
+   "id": "11004198",
+   "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-essentials/upsc-daily-subject-quiz-international-relations-week-192-11004198/",
+   "title": "UPSC Essentials daily subject quiz : International Relations MCQs (Week 192) — Check out answers with explanations",
+   "series": "quiz-ir",
+   "published": "2026-12-13",
+   "topicIds": []
+  },
+  {
+   "id": "11003775",
+   "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-key-india-canada-ties-ak-203-sim-binding-11003775/",
+   "title": "UPSC Key: India-Canada ties reset, AK-203, and SIM binding",
+   "series": "key",
+   "published": "2026-12-13",
+   "topicIds": [
+    "science-technology-6-1",
+    "internal-security-1-4"
+   ]
+  },
+  {
+   "id": "11003647",
+   "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-essentials/knowledge-nugget-un-high-seas-treaty-india-ratified-unclos-upsc-11003647/",
+   "title": "Knowledge Nugget | What does the UN High Seas Treaty ratified by India mean?",
+   "series": "nugget",
+   "published": "2026-12-13",
+   "topicIds": [
+    "geography-3-3",
+    "environment-7-2"
+   ]
+  },
+  {
+   "id": "11003542",
+   "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-essentials/civil-servants-ethics-4-questions-answered-upsc-exam-11003542/",
+   "title": "Civil Servants and Ethics: Who will teach those who believe they know it all? 4 questions answered",
+   "series": "ethics",
+   "published": "2026-12-13",
+   "topicIds": [
+    "ethics-2-2",
+    "ethics-4-1"
+   ]
+  },
   {
    "id": "11003146",
    "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-essentials/upsc-weekly-current-affairs-quiz-december-06-december-12-11003146/",
