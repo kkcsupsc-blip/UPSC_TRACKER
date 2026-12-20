@@ -386,3 +386,18 @@ details.mains-topic > summary::before, details.mains-topic[open] > summary::befo
 .tg-latest b { display: block; font-size: 18px; }
 .tg-up { color: var(--success, #3fb27f); font-weight: 600; }
 .tg-down { color: var(--danger, #e05252); font-weight: 600; }
+
+/* Prelims answer sheet: big tap targets for a phone or tablet */
+.net-bar { flex: 1; min-width: 60px; height: 8px; background: var(--bg3); border-radius: 999px; overflow: hidden; }
+.net-bar span { display: block; height: 100%; border-radius: 999px; }
+.sheet { margin-top: 10px; }
+.sheet-topic { font-weight: 600; font-size: 13px; margin: 12px 0 4px; color: var(--text2); }
+.sheet-row { display: flex; align-items: center; gap: 10px; padding: 6px 0; border-top: 1px solid var(--bg4); flex-wrap: wrap; }
+.sheet-n { font-weight: 700; min-width: 30px; }
+.sheet-fmt { flex: 1; min-width: 110px; }
+.sheet-bubbles { display: flex; gap: 8px; }
+.bubble { width: 44px; height: 44px; border-radius: 50%; border: 2px solid var(--border, #555); background: transparent; color: var(--text); font-weight: 700; font-size: 15px; cursor: pointer; touch-action: manipulation; }
+.bubble.on { background: var(--teal); border-color: var(--teal); color: #000; }
+.bubble.skip { width: 36px; border-style: dashed; }
+.bubble.skip.on { background: var(--bg3); border-color: var(--text3); color: var(--text2); }
+.sheet-save { position: sticky; bottom: 0; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; padding: 10px 0 4px; background: var(--bg2); border-top: 1px solid var(--bg4); margin-top: 8px; }

@@ -14,6 +14,7 @@ Calendar (all dates IST):
 from datetime import timedelta
 
 import engine
+import prelims as prelims_sheets
 import pyq
 from engine import add_days, d, iso
 
@@ -337,6 +338,7 @@ def _topic_card(data, subject, topic, today, off, repairs):
         "caLinks": len(topic.get("links", [])),
         "pyq": pyq.brief_for_plan(topic["id"], subject["id"]),
         "caWeight": pyq.ca_weight(topic["id"]),
+        "prelimsProfile": prelims_sheets.topic_profile(data, topic["id"], today),
     }
 
 
@@ -674,6 +676,7 @@ def snapshot(data, day, cycle_info=None, today=None):
             fallback_cards = upcoming
     if plan.get("mode") != "pyq-warmup":
         apply_ca_share(plan, touched + older, ca_share(day, data, settings))
+        add_strengthen(plan, data, info["cycle"], today)
     summary["noProgress"] = not touched
     return {
         "date": day, "cycle": info["cycle"], "label": CYCLE_LABELS[info["cycle"]], "part": info["part"],
@@ -686,6 +689,22 @@ def snapshot(data, day, cycle_info=None, today=None):
         "pyqPatterns": {sid: pyq.patterns(sid) for sid in sorted({c["subjectId"] for c in touched + fallback_cards})
                         if sid in pyq.load().get("subjectsTagged", [])},
     }
+
+
+def add_strengthen(plan, data, cycle, today):
+    """Extra MCQs on your weakest topic × format spots from marked Prelims answer sheets (any learned topic,
+    not only this window's). They come after the main Prelims questions as their own section."""
+    pre = plan.get("prelims")
+    if not pre:
+        return plan
+    extra = prelims_sheets.strengthen_plan(data, today, cycle=cycle)
+    pre["strengthen"] = extra
+    if extra["count"]:
+        time = plan["time"]
+        time["sitMinutes"] += int(round(extra["count"] * MCQ_SIT_MINUTES))
+        time["analyseMinutes"] += int(round(extra["count"] * MCQ_ANALYSE_MINUTES))
+        time["totalMinutes"] = time["sitMinutes"] + time["analyseMinutes"] + time["fixNotesMinutes"]
+    return plan
 
 
 WARMUP_PER_STREAM = 3      # topics coming up next, per stream

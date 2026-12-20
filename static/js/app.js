@@ -962,6 +962,7 @@ RENDER.reviews = async () => {
       <ul class="item-steps">${pre.perTopic.map(x => `<li>${esc(x.topicName)}: ${x.count} <span class="muted">(${(x.formatSlots || x.formats).map(f => f.replace(/-/g, ' ')).join(', ')})</span>${x.pyqWeight === 'high' ? pyqChip('high') : ''}${caChip(x.caCount)}</li>`).join('')}
       ${pre.olderTopics.length ? `<li>Earlier topics: ${pre.olderTopics.reduce((n, x) => n + x.count, 0)} across ${pre.olderTopics.length}</li>` : ''}
       ${pre.crossTopic.pairs.map(x => `<li>Link: ${x.names.map(esc).join(' ↔ ')}</li>`).join('')}</ul>
+      ${pre.strengthen && pre.strengthen.count ? `<div class="small" style="margin-top:6px"><b>+${pre.strengthen.count}</b> Strengthen MCQs on your weak spots: ${pre.strengthen.items.map(i => `${esc(i.topicName)} (${i.count} × ${esc(i.formatLabel.toLowerCase())})`).join(', ')}</div>` : ''}
       ${pre.formatMix ? `<div class="muted small" style="margin-top:4px">Formats: ${Object.entries(pre.formatMix).map(([f, n]) => `${esc(f.replace(/-/g, ' '))} ${n}`).join(' · ')}${pre.negativeStems ? ` · ${pre.negativeStems} NOT-stem` : ''}</div>` : ''}` : ''}
     ${mains ? `<div class="spread small" style="margin-top:8px"><span><b>${mains.total}</b> Mains questions</span><span class="muted">${mains.totalMarks} marks</span></div>
       <ul class="item-steps">${mains.items.map(x => `<li>${x.marks} marks · ${x.topicNames.map(esc).join(' ↔ ')}${x.directiveGroup ? ` <span class="muted">(${esc(x.directive || 'no directive')} · ${esc(x.directiveGroup)} · ${esc((x.frame || '').replace(/-/g, ' '))} · ${esc((x.lens || '').replace(/-/g, ' '))})</span>` : ''}${x.caIntegrated ? caChip(1, true) : ''}</li>`).join('')}</ul>` : ''}
@@ -975,10 +976,16 @@ RENDER.reviews = async () => {
   (mains ? mains.items.filter(x => !x.crossTopic && x.topicIds.length === 1) : []).forEach(x => resultTopics.set(x.topicIds[0], x.topicNames[0]));
   const ids = [...resultTopics.keys()];
   const resultCell = (k, id) => `<td><input class="form-input" style="max-width:80px" name="${k}-${esc(id)}" type="number" min="0" max="500" step="${k === 'mm' ? '0.5' : '1'}" inputmode="decimal"></td>`;
+  // With an answer key for this paper, Prelims is marked question by question on the Prelims page instead.
+  const sheetMode = Boolean(r.prelimsKey || r.prelimsSheet);
+  const sheetNote = !pre ? '' : r.prelimsSheet ? `<div class="small" style="margin-bottom:8px;color:var(--green)">Prelims marked on the answer sheet ✓ <a href="#" data-action="go-prelims-sheet" data-id="">See strengths and weaknesses</a></div>`
+    : r.prelimsKey ? `<div class="row" style="margin-bottom:8px"><button class="btn btn-primary btn-sm" data-action="go-prelims-sheet" data-id="${esc(r.prelimsKey)}">Mark your Prelims answers</button><span class="muted small">Tap A–D per question; each topic's score is filled in for you.</span></div>` : '';
+  const resultKeys = sheetMode ? ['mm'] : ['pa', 'pc', 'pw', 'mm'];
   const results = ids.length && q.mode !== 'pyq-warmup' && !s.preview ? `<div class="card"><div class="card-title" style="margin-bottom:4px">Log your results per topic</div>
     <div class="muted small" style="margin-bottom:8px">After checking the answer key, enter each topic's score. A topic with a revision due within 3 days gets it counted as that revision; the rest are saved as practice. Cross-topic questions and mistakes still go to Tests &amp; Errors.</div>
-    <form data-form="review-results" data-date="${esc(s.date)}" data-label="${esc(s.label)}"><div class="table-wrap"><table><thead><tr><th>Topic</th><th>Prelims attempted</th><th>Correct</th><th>Wrong</th><th>Mains marks</th><th>Out of</th></tr></thead><tbody>
-      ${ids.map(id => `<tr data-result-row="${esc(id)}"><td>${esc(resultTopics.get(id))}${(byTopic[id] || []).length ? `<div class="small">${byTopic[id].map(p => `<a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.title.toLowerCase())}</a>`).join(' · ')}</div>` : ''}</td>${['pa', 'pc', 'pw', 'mm'].map(k => resultCell(k, id)).join('')}
+    ${sheetNote}
+    <form data-form="review-results" data-date="${esc(s.date)}" data-label="${esc(s.label)}"><div class="table-wrap"><table><thead><tr><th>Topic</th>${sheetMode ? '' : '<th>Prelims attempted</th><th>Correct</th><th>Wrong</th>'}<th>Mains marks</th><th>Out of</th></tr></thead><tbody>
+      ${ids.map(id => `<tr data-result-row="${esc(id)}"><td>${esc(resultTopics.get(id))}${(byTopic[id] || []).length ? `<div class="small">${byTopic[id].map(p => `<a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.title.toLowerCase())}</a>`).join(' · ')}</div>` : ''}</td>${resultKeys.map(k => resultCell(k, id)).join('')}
         <td><select class="form-input" style="max-width:80px" name="mx-${esc(id)}"><option>10</option><option>15</option><option>20</option></select></td></tr>`).join('')}</tbody></table></div>
       <button class="btn btn-primary" style="margin-top:8px">Save results</button></form></div>` : '';
   $('#reviews-body').innerHTML = `${head}<div class="card">${kpis}</div><div class="grid-2">${topics}${plan}</div>${results}`;
@@ -1989,6 +1996,178 @@ const FORMS = {
     if (await act(api('/api/settings', 'PUT', payload), 'Saved — the plan reflowed')) refresh();
   },
   ntfy: async (form, f) => { if (await act(api('/api/settings', 'PUT', { ntfy: f }), 'Saved')) refresh(); },
+};
+
+// ── Prelims: answer sheets, strengths and weaknesses ───────────────────────
+// Each review paper comes with an answer key (every MCQ tagged to its topic and format). Tap the letter you
+// marked for each question; the tracker scores it, counts each topic's result and builds the analysis below.
+let prelimsGrid = null;      // the open answer sheet: { keyId, raw, title, date, questions, marked }
+let prelimsOpenTopic = null;
+const LETTERS_UI = ['a', 'b', 'c', 'd'];
+const netColor = v => v >= 70 ? 'var(--green)' : v >= 50 ? 'var(--teal)' : v >= 35 ? 'var(--yellow)' : 'var(--red)';
+function netBar(v) {
+  const w = Math.max(0, Math.min(100, v));
+  return `<div class="net-bar" title="Net ${v}% (UPSC marking: +2 right, −⅔ wrong)"><span style="width:${w}%;background:${netColor(v)}"></span></div>`;
+}
+function dimTable(rows, head) {
+  if (!rows.length) return '<div class="muted small">No questions yet.</div>';
+  return `<div class="table-wrap"><table class="history"><thead><tr><th>${esc(head)}</th><th>Qs</th><th>✓</th><th>✗</th><th>–</th><th style="min-width:110px">Net</th></tr></thead><tbody>
+    ${rows.map(r => `<tr><td>${esc(r.label)}</td><td>${r.questions}</td><td>${r.correct}</td><td>${r.wrong}</td><td>${r.skipped}</td>
+      <td><div class="row" style="gap:6px;flex-wrap:nowrap"><b style="color:${netColor(r.weighted)};min-width:44px">${r.weighted}%</b>${netBar(r.weighted)}</div></td></tr>`).join('')}</tbody></table></div>`;
+}
+function saveGridDraft() { if (prelimsGrid) try { localStorage.setItem('upsc-sheet-' + (prelimsGrid.keyId || 'paste'), JSON.stringify(prelimsGrid.marked)); } catch (e) { /* ignore */ } }
+function loadGridDraft(id) { try { return JSON.parse(localStorage.getItem('upsc-sheet-' + (id || 'paste')) || '{}'); } catch (e) { return {}; } }
+function clearGridDraft(id) { try { localStorage.removeItem('upsc-sheet-' + (id || 'paste')); } catch (e) { /* ignore */ } }
+function gridCard() {
+  const g = prelimsGrid;
+  const done = g.questions.filter(q => g.marked[q.n]).length;
+  let lastTopic = '';
+  const rows = g.questions.map(q => {
+    const topic = q.crossTopic ? 'Cross-topic: ' + q.topicNames.join(' ↔ ') : (q.topicNames[0] || 'Untagged');
+    const label = q.strengthen ? 'Strengthen · ' + topic : topic;
+    const headRow = label !== lastTopic ? `<div class="sheet-topic">${esc(label)}</div>` : '';
+    lastTopic = label;
+    const pick = g.marked[q.n] || '';
+    return `${headRow}<div class="sheet-row"><span class="sheet-n">${q.n}</span><span class="sheet-fmt muted small">${esc(q.formatLabel)}${q.ca ? ' · CA' : ''}</span>
+      <span class="sheet-bubbles">${LETTERS_UI.map(l => `<button type="button" class="bubble${pick === l ? ' on' : ''}" data-action="sheet-mark" data-n="${q.n}" data-id="${l}" aria-label="Question ${q.n}: ${l}">${l.toUpperCase()}</button>`).join('')}
+      <button type="button" class="bubble skip${!pick ? ' on' : ''}" data-action="sheet-mark" data-n="${q.n}" data-id="" aria-label="Question ${q.n}: left blank">–</button></span></div>`;
+  }).join('');
+  const unknown = [...new Set(g.questions.flatMap(q => q.unknownTopics || []))];
+  return `<div class="card" id="answer-sheet"><div class="spread"><div><div class="card-title">Answer sheet · ${esc(g.title)}${g.date ? ` · ${fmtDate(g.date)}` : ''}</div>
+      <div class="muted small">Tap the letter you marked on your paper. Leave a question on – if you left it blank. Your taps are kept on this device until you save.</div></div>
+      <button class="btn btn-sm" data-action="sheet-close">Close</button></div>
+    ${unknown.length ? `<div class="small" style="color:var(--orange);margin-top:6px">Not in your tracker: ${unknown.map(esc).join(', ')}. Those questions count in the totals only.</div>` : ''}
+    <div class="sheet">${rows}</div>
+    <div class="sheet-save"><span class="small"><b>${done}</b> of ${g.questions.length} marked · ${g.questions.length - done} blank</span>
+      <button class="btn btn-primary" data-action="sheet-save">Check against the key and save</button></div></div>`;
+}
+RENDER.prelims = async () => {
+  let r;
+  try { r = await api('/api/prelims'); } catch (e) { $('#prelims-body').innerHTML = `<div class="card">${esc(e.message)}</div>`; return; }
+  const waiting = r.keys.filter(k => !k.marked);
+  const keyName = id => { const m = id.match(/^(\d{4}-\d{2}-\d{2})-?(.*)$/); return m ? `${fmtDate(m[1])}${m[2] ? ' · ' + m[2].replace(/-/g, ' ') : ''}` : id; };
+  const markCard = `<div class="card"><div class="spread"><div class="card-title">Mark a paper</div>
+      <button class="btn btn-sm" data-action="sheet-paste">Paste an answer key</button></div>
+    ${waiting.length ? `<div class="row" style="gap:8px;flex-wrap:wrap;margin-top:8px">${waiting.map(k => `<button class="btn btn-primary" data-action="sheet-open" data-id="${esc(k.id)}">Mark ${esc(keyName(k.id))}</button>`).join('')}</div>`
+      : `<div class="muted small" style="margin-top:6px">${r.keys.length ? 'Every paper with a key is marked. ' : ''}Each review paper's answer key arrives here with the PDFs on review morning. Sit the paper, then come back and tap your answers.</div>`}
+    <div class="muted small" style="margin-top:8px">Every question in the key is already tagged to its topic and format by the paper itself, so the tracker files each answer on the right topic. A topic's own questions count as its Prelims result (a revision due within 3 days is counted, otherwise it is practice), the same as typing totals on the Reviews page. Cross-topic questions count only here.</div></div>`;
+  const sheet = prelimsGrid ? gridCard() : '';
+  if (!r.overall) {
+    $('#prelims-body').innerHTML = `${sheet}${markCard}<div class="card muted small">Your strengths and weaknesses appear here after the first marked paper: by topic, by question format, by difficulty and current affairs, with the traps that caught you.</div>`;
+    return;
+  }
+  const o = r.overall;
+  const kpis = `<div class="card"><div class="kpis">
+      <div class="kpi"><span class="big">${r.papers.length}</span><span class="muted small">papers marked</span></div>
+      <div class="kpi"><span class="big">${o.questions}</span><span class="muted small">questions · ${o.skipped} blank</span></div>
+      <div class="kpi"><span class="big" style="color:${netColor(o.weighted)}">${o.weighted}%</span><span class="muted small">net score (recent counts more) · cut-off ≈ 45–50%</span></div>
+      <div class="kpi"><span class="big">${o.accuracy ?? '—'}${o.accuracy != null ? '%' : ''}</span><span class="muted small">right when you answered</span></div></div>
+    ${r.habit ? `<div class="small" style="margin-top:8px;color:var(--yellow)">${esc(r.habit)}</div>` : ''}</div>`;
+  const spotRow = (s, weak) => `<li><b>${esc(s.topicName)}</b> · ${esc(s.formatLabel)} <span style="color:${netColor(s.weighted)}">${s.weighted}%</span>
+    <div class="muted small">${esc(s.subjectName)} · ${weak ? esc(s.why) : `${s.correct} of ${s.questions} right`}</div></li>`;
+  const spots = `<div class="grid-2"><div class="card"><div class="card-title" style="margin-bottom:6px">Weak spots: topic × question type</div>
+      ${r.weakSpots.length ? `<ul class="item-steps">${r.weakSpots.map(s => spotRow(s, true)).join('')}</ul>` : '<div class="muted small">No weak spot yet (a spot needs at least 2 questions under 50% net).</div>'}</div>
+    <div class="card"><div class="card-title" style="margin-bottom:6px">Strengths</div>
+      ${r.strongSpots.length ? `<ul class="item-steps">${r.strongSpots.map(s => spotRow(s, false)).join('')}</ul>` : '<div class="muted small">Strengths show at 70% net or more on at least 2 questions.</div>'}</div></div>`;
+  const st = r.strengthen;
+  const strengthen = `<div class="card"><div class="card-title" style="margin-bottom:4px">Extra questions in your next weekly paper</div>
+    <div class="muted small" style="margin-bottom:6px">Each review paper adds a <b>Strengthen</b> section on your weakest topic × question type, from any topic you have learned. It shrinks as you fix them.</div>
+    ${st.count ? `<ul class="item-steps">${st.items.map(i => `<li>${i.count} × ${esc(i.formatLabel)} on <b>${esc(i.topicName)}</b> <span class="muted small">(${esc(i.subjectName)})</span>${i.traps.length ? `<div class="muted small">Aimed at: ${i.traps.map(esc).join(' · ')}</div>` : ''}</li>`).join('')}</ul>`
+      : '<div class="muted small">Nothing to strengthen right now.</div>'}</div>`;
+  const dims = `<div class="grid-2"><div class="card"><div class="card-title" style="margin-bottom:6px">By question type</div>${dimTable(r.formats, 'Format')}</div>
+    <div class="card"><div class="card-title" style="margin-bottom:6px">By difficulty, current affairs and stem</div>${dimTable(r.difficulty, 'Difficulty')}<div style="height:8px"></div>${dimTable(r.ca, 'Kind')}<div style="height:8px"></div>${dimTable(r.negative, 'Stem')}</div></div>`;
+  const topicRow = t => {
+    const open = prelimsOpenTopic === t.topicId;
+    return `<tr data-action="prelims-topic" data-id="${esc(t.topicId)}" style="cursor:pointer"><td>${open ? '▾' : '▸'} ${esc(t.name)}</td><td>${t.questions}</td>
+      <td><div class="row" style="gap:6px;flex-wrap:nowrap"><b style="color:${netColor(t.weighted)};min-width:44px">${t.weighted}%</b>${netBar(t.weighted)}</div></td>
+      <td class="small">${t.weaknesses.map(w => `<span class="chip bad">${esc(w)}</span>`).join(' ')} ${t.strengths.map(w => `<span class="chip good">${esc(w)}</span>`).join(' ')}</td></tr>
+      ${open ? `<tr><td colspan="4"><div class="grid-2">${dimTable(t.formats, 'Format')}<div>${dimTable(t.difficulty, 'Difficulty')}<div style="height:6px"></div>${dimTable(t.ca, 'Kind')}</div></div>
+        ${t.habit ? `<div class="small" style="color:var(--yellow);margin-top:6px">${esc(t.habit)}</div>` : ''}
+        ${t.traps.length ? `<div class="small" style="margin-top:6px"><b>Traps that caught you:</b> ${t.traps.map(esc).join(' · ')}</div>` : ''}
+        <div style="margin-top:6px"><button class="btn btn-sm" data-action="open-topic" data-id="${esc(t.topicId)}">Open topic</button></div></td></tr>` : ''}`;
+  };
+  const bySubject = {};
+  r.topics.forEach(t => (bySubject[t.subjectId] = bySubject[t.subjectId] || []).push(t));
+  const topics = `<div class="card"><div class="card-title" style="margin-bottom:4px">Topic-wise, subject by subject (weakest first)</div>
+    <div class="muted small" style="margin-bottom:8px">Tap a topic for its question types, difficulty, current affairs and the traps you fell for.</div>
+    ${r.subjects.map(s => `<div style="margin-top:10px"><div class="spread"><div class="item-title">${esc(s.subjectName)}</div><span class="small" style="color:${netColor(s.weighted)}">${s.weighted}% net · ${s.questions} Qs</span></div>
+      <div class="table-wrap"><table class="history"><thead><tr><th>Topic</th><th>Qs</th><th style="min-width:110px">Net</th><th>Weak / strong types</th></tr></thead>
+      <tbody>${(bySubject[s.subjectId] || []).map(topicRow).join('')}</tbody></table></div></div>`).join('')}</div>`;
+  const misses = r.misses.length ? `<div class="card"><div class="card-title" style="margin-bottom:6px">Recent wrong answers</div><ul class="item-steps">
+    ${r.misses.map(m => `<li>Q${m.n} ${fmtDate(m.date, false)} · ${m.topicNames.map(esc).join(' ↔ ')} · ${esc(m.formatLabel)}: you marked <b>${esc(m.marked.toUpperCase())}</b>, answer <b>${esc(m.answer.toUpperCase())}</b>${m.trap ? `<div class="muted small">${esc(m.trap)}</div>` : ''}</li>`).join('')}</ul></div>` : '';
+  const papers = `<div class="card"><div class="card-title" style="margin-bottom:6px">Marked papers</div><div class="table-wrap"><table class="history"><tbody>
+    ${r.papers.map(p => `<tr><td>${fmtDate(p.date)}<div class="muted small">${esc(p.title || '')}</div></td><td>${p.marks} / ${p.outOf}</td><td style="color:${netColor(p.net)}">${p.net}%</td>
+      <td class="small">${p.correct} ✓ · ${p.wrong} ✗ · ${p.skipped} –</td>
+      <td><button class="btn btn-sm" data-action="sheet-view" data-id="${esc(p.id)}">Answers</button> <button class="btn btn-sm" data-action="sheet-delete" data-id="${esc(p.id)}">Remove</button></td></tr>`).join('')}</tbody></table></div></div>`;
+  $('#prelims-body').innerHTML = waiting.length ? `${sheet}${markCard}${kpis}${spots}${strengthen}${dims}${topics}${misses}${papers}`
+    : `${sheet}${kpis}${spots}${strengthen}${dims}${topics}${misses}${markCard}${papers}`;
+};
+async function openSheet(keyId) {
+  const k = await act(api(`/api/prelims/keys/${encodeURIComponent(keyId)}`));
+  if (!k) return;
+  if (k.marked) { toast('This paper is already marked', 'warning'); return; }
+  prelimsGrid = { keyId, title: k.title, date: k.date, questions: k.questions, marked: loadGridDraft(keyId) };
+  await RENDER.prelims();
+  $('#answer-sheet')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+function openPasteKey() {
+  openModal(`<div class="modal-header"><div class="modal-title">Paste an answer key</div><button class="modal-close" data-action="close" aria-label="Close">×</button></div>
+    <form data-form="sheet-paste"><div class="muted small" style="margin-bottom:6px">For a paper made in chat: paste its answer-key.json (or the whole paper.json). Every question must carry its topic ids.</div>
+      <textarea class="form-input" name="key" rows="10" required placeholder='{"date": "2026-12-20", "questions": [{"n": 1, "topicIds": ["polity-1-1"], "format": "direct", "answer": "b"}]}'></textarea>
+      <button class="btn btn-primary" style="margin-top:8px">Open the answer sheet</button></form>`);
+}
+async function viewSheet(id) {
+  const s = await act(api(`/api/prelims/sheets/${encodeURIComponent(id)}`));
+  if (!s) return;
+  const mark = q => q.result === 'correct' ? '<span style="color:var(--green)">✓</span>' : q.result === 'wrong' ? '<span style="color:var(--red)">✗</span>' : '<span class="muted">–</span>';
+  openModal(`<div class="modal-header"><div class="modal-title">${esc(s.title || 'Paper')} · ${fmtDate(s.date)}</div><button class="modal-close" data-action="close" aria-label="Close">×</button></div>
+    <div class="table-wrap"><table class="history"><thead><tr><th>Q</th><th></th><th>You</th><th>Key</th><th>Topic · type</th></tr></thead><tbody>
+    ${s.questions.map(q => `<tr><td>${q.n}</td><td>${mark(q)}</td><td>${esc((q.marked || '–').toUpperCase())}</td><td>${esc(q.answer.toUpperCase())}</td>
+      <td class="small">${q.topicNames.map(esc).join(' ↔ ') || '—'} · ${esc(q.formatLabel)}${q.result === 'wrong' && q.trap ? `<div class="muted">${esc(q.trap)}</div>` : ''}</td></tr>`).join('')}</tbody></table></div>`, true);
+}
+Object.assign(ACTIONS, {
+  'sheet-open': el => openSheet(el.dataset.id),
+  'sheet-paste': () => openPasteKey(),
+  'sheet-close': () => { prelimsGrid = null; RENDER.prelims(); },
+  'sheet-mark': el => {
+    if (!prelimsGrid) return;
+    const n = el.dataset.n;
+    if (el.dataset.id) prelimsGrid.marked[n] = el.dataset.id; else delete prelimsGrid.marked[n];
+    saveGridDraft();
+    el.parentElement.querySelectorAll('.bubble').forEach(b => b.classList.toggle('on', b.dataset.id === (prelimsGrid.marked[n] || '')));
+    const done = prelimsGrid.questions.filter(q => prelimsGrid.marked[q.n]).length;
+    const counter = $('#answer-sheet .sheet-save .small');
+    if (counter) counter.innerHTML = `<b>${done}</b> of ${prelimsGrid.questions.length} marked · ${prelimsGrid.questions.length - done} blank`;
+  },
+  'sheet-save': async () => {
+    const g = prelimsGrid;
+    if (!g) return;
+    const blank = g.questions.length - g.questions.filter(q => g.marked[q.n]).length;
+    if (blank && !confirm(`${blank} question${blank === 1 ? '' : 's'} left blank. Save anyway?`)) return;
+    const res = await act(api('/api/prelims/sheets', 'POST', { keyId: g.keyId || null, key: g.raw || null, date: g.date || null, marked: g.marked }));
+    if (!res) return;
+    clearGridDraft(g.keyId);
+    prelimsGrid = null;
+    toast(`${res.marks} of ${res.outOf} marks · ${res.correct} right, ${res.wrong} wrong, ${res.skipped} blank${res.counted ? ` · ${res.counted} revision${res.counted === 1 ? '' : 's'} counted` : ''}`);
+    RENDER.prelims();
+  },
+  'sheet-view': el => viewSheet(el.dataset.id),
+  'sheet-delete': async el => {
+    if (!confirm('Remove this marked paper? Its results come off the topics too.')) return;
+    const res = await act(api(`/api/prelims/sheets/${encodeURIComponent(el.dataset.id)}`, 'DELETE'));
+    if (!res) return;
+    toast(res.keptRevisions.length ? `Removed. A later revision exists on ${res.keptRevisions.join(', ')}, so that counted revision stays: undo it from the topic if needed.` : 'Removed', res.keptRevisions.length ? 'warning' : 'success');
+    RENDER.prelims();
+  },
+  'prelims-topic': el => { prelimsOpenTopic = prelimsOpenTopic === el.dataset.id ? null : el.dataset.id; RENDER.prelims(); },
+  'go-prelims-sheet': el => { showPage('prelims'); if (el.dataset.id) openSheet(el.dataset.id); },
+});
+FORMS['sheet-paste'] = async (form, f) => {
+  const k = await act(api('/api/prelims/parse', 'POST', { key: f.key }));
+  if (!k) return;
+  closeModal();
+  prelimsGrid = { keyId: null, raw: f.key, title: k.title, date: k.date, questions: k.questions, marked: {} };
+  showPage('prelims');
 };
 
 document.addEventListener('click', event => {

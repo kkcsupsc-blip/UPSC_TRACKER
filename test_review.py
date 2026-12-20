@@ -202,6 +202,11 @@ class RenderTests(unittest.TestCase):
             for path in paths[:-1]:
                 with open(path, "rb") as handle:
                     self.assertEqual(handle.read(5), b"%PDF-")
+            # The tracker's answer sheet key: every MCQ with its topic, format and answer.
+            with open(os.path.join(out, "answer-key.json"), encoding="utf-8") as handle:
+                key = json.load(handle)
+            self.assertEqual(len(key["questions"]), 12)
+            self.assertTrue(all(x["topicIds"] and x["answer"] in "abcd" and x["format"] for x in key["questions"]))
             # A weekly paper is also split: date folder > subject > topic, plus one cross-topic folder.
             with open(os.path.join(out, "manifest.json"), encoding="utf-8") as handle:
                 manifest = json.load(handle)

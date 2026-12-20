@@ -12,6 +12,7 @@ A quick list of everything that changed recently, with where to read more.
 
 | Change | In plain words | See |
 | --- | --- | --- |
+| Prelims Answers page | Tap A–D for each question of a review paper; the tracker scores it, files every answer on its topic and shows strengths and weaknesses by topic and question type. Weak spots get extra Strengthen questions in the next paper. | 10.5a |
 | **All 14 subjects are in** | The seven remaining GS subjects (IR, Ancient/Medieval/Art & Culture, S&T, Society, Ethics, Internal Security/DM, World/Post-Independence History) were added for you: **14 subjects, 311 topics**. Your progress on the first seven was not touched. CSAT is not a subject with topics; it is its own time block in the plan | §13.5, §11.3 |
 | **Sunday reserved block is 1 h 30** | Sunday keeps 1 h 30 for checking the review paper and fixing your notes, and the rest of that block is yours. It used to be 5 h, which pushed Sociology back by weeks | §5 |
 | **Review papers every weekend** | A scheduled task makes your question paper and answer key as PDFs at **2:59 AM IST** on Saturdays and Sundays, puts them in the **UPSC Reviews** folder on your Google Drive and lists them on the **Reviews** page. Formats and Mains directive words change from paper to paper. If you haven't studied anything yet, you get a **warm-up paper of real PYQs** on the topics coming next | §10.3 |
@@ -483,6 +484,19 @@ Every Mains answer you log becomes a **score card on its topic**. Score cards fe
 - **Week by week:** a week picker, like on the Reviews page. For any week it shows how many answers you wrote, your average overall and per paper, directives followed and slips, the weakest rubric lines, and every score card from that week.
 - **Topics by Mains score:** grouped by subject, weakest subject first. Open a subject to see its topics, and open a topic to see every score card on it, each with an **Open the report** link.
 - **Repairs:** a low answer (under 25%) opens the usual "rebuild the answer" repair. An answer from 25% to 40% that has a rubric opens a short repair for its weakest line, using the evaluator's first fix.
+
+### 10.5a Prelims answers: answer sheet, strengths and weaknesses
+
+Each review paper comes with an **answer key** (saved by the morning run next to the PDFs). Every question in it already carries the topic it was written for and its format (how many statements, Statement-I/II, pair matching…), so you never tag anything yourself.
+
+1. Sit the paper from the PDF.
+2. Open **Prelims Answers** (or **Mark your Prelims answers** on the Reviews page) and tap **Mark <date>**.
+3. Tap the letter you marked for each question; leave **–** for a blank. Taps are kept on the device until you save, so you can stop halfway.
+4. Tap **Check against the key and save**. You get your marks (+2 right, −⅔ wrong).
+
+What happens to the result: each topic's own questions become that topic's Prelims result for the paper, exactly as if you had typed attempted / correct / wrong on the Reviews page (a revision due within 3 days is counted; otherwise it is practice). Cross-topic questions count only on the Prelims page. **Remove** on a marked paper takes it all back.
+
+The page shows your net score (recent papers count more), weak and strong **topic × question type** spots, results by format, difficulty, current affairs and NOT-stems, each topic with the traps you fell for, and your recent wrong answers. Every review paper then adds a **Strengthen** section: extra questions on your weakest topic × question type spots, aimed at those traps. A paper made in chat can be marked too: **Paste an answer key** and paste its answer-key.json.
 
 ### 10.6 Topic links and the eagle view
 

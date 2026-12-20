@@ -1353,7 +1353,8 @@ def prelims_net(attempted, correct, wrong):
 
 
 def band_of(value, bands):
-    return next(name for floor, name in bands if value >= floor)
+    """The band for a score; a negative net (more wrong than right) falls in the lowest band."""
+    return next((name for floor, name in bands if value >= floor), bands[-1][1])
 
 
 def _weight(entry_date, today):
