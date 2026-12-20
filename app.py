@@ -14,6 +14,7 @@ import base64
 import copy
 import json
 import os
+import re
 import secrets
 import tempfile
 import threading
@@ -30,6 +31,7 @@ from werkzeug.utils import secure_filename
 import ca_inbox
 import engine
 import mains as mains_cards
+import prelims as prelims_sheets
 import pyq
 import review
 
@@ -878,7 +880,10 @@ def api_reviews():
     index = review_index()
     return jsonify({"today": day, "next": upcoming, "past": past, "snapshot": snap,
                     "papers": index["papers"], "folderUrl": index["folderUrl"] or settings.get("reviewsFolderUrl") or None,
-                    "dateFolderUrl": index.get("dateFolders", {}).get(snap.get("date") or target)})
+                    "dateFolderUrl": index.get("dateFolders", {}).get(snap.get("date") or target),
+                    "prelimsKey": next((k for k in review_key_ids() if k.startswith(snap.get("date") or target)), None),
+                    "prelimsSheet": next(({"id": x["id"], "keyId": x.get("keyId")} for x in data.get("prelimsSheets", [])
+                                          if x.get("date") == (snap.get("date") or target)), None)})
 
 
 @app.route("/api/calendar/day/<day>")
@@ -1057,6 +1062,193 @@ def api_mains_import():
     save_data(data)
     return jsonify({"ok": True, "practice": engine.practice_summary(topic, today()), "repairs": [n for _, n in notes],
                     "streak": mains_cards.overview(data, today())["streak"]})
+
+
+# ── Prelims answer sheets ───────────────────────────────────────────────────
+# The scheduled review run commits each paper's answer key (answer-key.json from the renderer) to the data
+# branch as reviews/keys/<date>-<cycle>.json. You mark your answers on the Prelims page; the sheet is
+# stored in tracker_data.json under "prelimsSheets".
+
+_REVIEW_KEYS_DIR = "reviews/keys"
+_review_keys_cache = {"at": 0.0, "value": None, "files": {}}
+_KEY_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_-]{0,59}$")
+
+
+def review_key_ids():
+    """Answer keys on the data branch (or in REVIEW_KEYS_DIR without GitHub), newest first. Cached 10 minutes."""
+    if time.time() - _review_keys_cache["at"] < 600 and _review_keys_cache["value"] is not None:
+        return _review_keys_cache["value"]
+    names = []
+    if GITHUB_TOKEN and GITHUB_REPO:
+        listing = _gh_api(f"contents/{_REVIEW_KEYS_DIR}?ref={GITHUB_BRANCH}")
+        if isinstance(listing, list):
+            names = [item.get("name", "") for item in listing if item.get("type") == "file"]
+    elif os.environ.get("REVIEW_KEYS_DIR") and os.path.isdir(os.environ["REVIEW_KEYS_DIR"]):
+        names = os.listdir(os.environ["REVIEW_KEYS_DIR"])
+    ids = sorted({n[:-5] for n in names if n.endswith(".json") and _KEY_ID.match(n[:-5])}, reverse=True)
+    _review_keys_cache.update(at=time.time(), value=ids)
+    return ids
+
+
+def review_key(key_id):
+    """One answer key, cleaned. Raises ApiError if it is missing or unreadable."""
+    if not _KEY_ID.match(str(key_id or "")):
+        raise ApiError("Unknown answer key", 404)
+    cached = _review_keys_cache["files"].get(key_id)
+    if cached:
+        return cached
+    stored = None
+    if GITHUB_TOKEN and GITHUB_REPO:
+        stored = _gh_file(f"{_REVIEW_KEYS_DIR}/{key_id}.json")[0]
+    elif os.environ.get("REVIEW_KEYS_DIR"):
+        try:
+            with open(os.path.join(os.environ["REVIEW_KEYS_DIR"], f"{key_id}.json"), encoding="utf-8") as handle:
+                stored = json.load(handle)
+        except (OSError, ValueError):
+            stored = None
+    if stored is None:
+        raise ApiError("That answer key isn't there yet", 404)
+    try:
+        key = prelims_sheets.clean_key(stored)
+    except ValueError as error:
+        raise ApiError(f"The answer key can't be read: {error}") from None
+    _review_keys_cache["files"][key_id] = key
+    return key
+
+
+def _key_for_grid(key, data):
+    """The key without answers or traps (so the grid can't give anything away), with your topic names."""
+    names = {t["id"]: t["name"] for _, t in engine.all_topics(data)}
+    return {"date": key["date"], "cycle": key["cycle"], "title": key["title"],
+            "questions": [{"n": q["n"], "format": q["format"], "formatLabel": prelims_sheets.FORMAT_LABELS.get(q["format"], q["format"]),
+                           "topicIds": q["topicIds"], "topicNames": [names.get(t, q["topic"] or t) for t in q["topicIds"]],
+                           "unknownTopics": [t for t in q["topicIds"] if t not in names],
+                           "crossTopic": q["crossTopic"], "strengthen": q["strengthen"], "ca": q["ca"]}
+                          for q in key["questions"]]}
+
+
+def _key_from_paste(raw):
+    if isinstance(raw, str):
+        try:
+            raw = json.loads(raw)
+        except ValueError:
+            raise ApiError("That isn't valid JSON: paste the whole answer-key.json or paper.json") from None
+    try:
+        return prelims_sheets.clean_key(raw)
+    except ValueError as error:
+        raise ApiError(str(error)) from None
+
+
+@app.route("/api/prelims")
+def api_prelims():
+    """The Prelims page: strengths and weaknesses from every marked sheet, and the keys still to mark."""
+    data = load_data()
+    view = prelims_sheets.overview(data, today())
+    marked = {s.get("keyId") for s in data.get("prelimsSheets", []) if s.get("keyId")}
+    view["keys"] = [{"id": k, "marked": k in marked} for k in review_key_ids()[:24]]
+    return jsonify(view)
+
+
+@app.route("/api/prelims/keys/<key_id>")
+def api_prelims_key(key_id):
+    data = load_data()
+    view = _key_for_grid(review_key(key_id), data)
+    view["id"] = key_id
+    view["marked"] = any(s.get("keyId") == key_id for s in data.get("prelimsSheets", []))
+    return jsonify(view)
+
+
+@app.route("/api/prelims/parse", methods=["POST"])
+def api_prelims_parse():
+    """Read a pasted answer key and return the answer grid (nothing is saved)."""
+    return jsonify(_key_for_grid(_key_from_paste(body().get("key")), load_data()))
+
+
+@app.route("/api/prelims/sheets", methods=["POST"])
+def api_prelims_sheet():
+    """Score your marked answers against the key, save the sheet, and count each topic's result.
+
+    A topic's single-topic questions become its Prelims result for the paper, exactly as if you had typed
+    attempted / correct / wrong on the Reviews page (a revision due within 3 days is counted, otherwise it
+    is saved as practice). Cross-topic questions only feed the strengths and weaknesses."""
+    data = load_data()
+    payload = body()
+    key_id = payload.get("keyId")
+    if key_id:
+        key = review_key(key_id)
+        if any(s.get("keyId") == key_id for s in data.get("prelimsSheets", [])):
+            raise ApiError("You already marked this paper. Remove that sheet first to mark it again.", 409)
+    else:
+        key, key_id = _key_from_paste(payload.get("key")), None
+    day = valid_date(payload.get("date") or key["date"] or today())
+    try:
+        questions = prelims_sheets.score_sheet(key, payload.get("marked"))
+    except ValueError as error:
+        raise ApiError(str(error)) from None
+    known = {t["id"] for _, t in engine.all_topics(data)}
+    for q in questions:
+        q["topicIds"] = [t for t in q["topicIds"] if t in known]
+    label = key["title"] if key["title"] != "Review paper" else review.CYCLE_LABELS.get(key["cycle"], "Review paper")
+    rows = [{"topicId": tid, "prelims": result} for tid, result in prelims_sheets.topic_results(questions).items()]
+    outcomes, effects = apply_review_results(data, day, label, rows) if rows else ([], [])
+    marks, out_of = prelims_sheets.sheet_marks(questions)
+    sheet = {"id": new_id(), "keyId": key_id, "date": day, "cycle": key["cycle"], "title": label,
+             "questions": questions, "effects": effects, "saved": today()}
+    data.setdefault("prelimsSheets", []).append(sheet)
+    save_data(data)
+    return jsonify({"ok": True, "id": sheet["id"], "marks": marks, "outOf": out_of, "results": outcomes,
+                    "counted": sum(1 for o in outcomes if o["counted"]),
+                    "correct": sum(1 for q in questions if q["result"] == "correct"),
+                    "wrong": sum(1 for q in questions if q["result"] == "wrong"),
+                    "skipped": sum(1 for q in questions if q["result"] == "skipped")})
+
+
+@app.route("/api/prelims/sheets/<sheet_id>")
+def api_prelims_sheet_view(sheet_id):
+    """A saved sheet with the answers, so you can go through each question you got wrong."""
+    data = load_data()
+    sheet = next((s for s in data.get("prelimsSheets", []) if s.get("id") == sheet_id), None)
+    if not sheet:
+        raise ApiError("Sheet not found", 404)
+    names = {t["id"]: t["name"] for _, t in engine.all_topics(data)}
+    return jsonify({**{k: sheet.get(k) for k in ("id", "keyId", "date", "cycle", "title")},
+                    "questions": [{**q, "formatLabel": prelims_sheets.FORMAT_LABELS.get(q["format"], q["format"]),
+                                   "topicNames": [names.get(t, t) for t in q["topicIds"]]} for q in sheet["questions"]]})
+
+
+@app.route("/api/prelims/sheets/<sheet_id>", methods=["DELETE"])
+def api_prelims_sheet_delete(sheet_id):
+    """Take a sheet back: its practice entries and repairs go, and a revision it counted is undone if it is
+    still that topic's latest one."""
+    data = load_data()
+    sheet = next((s for s in data.get("prelimsSheets", []) if s.get("id") == sheet_id), None)
+    if not sheet:
+        raise ApiError("Sheet not found", 404)
+    kept = []
+    for effect in sheet.get("effects", []):
+        found = engine.find_topic(data, effect.get("topicId"))
+        topic = found[1] if found else None
+        if not topic:
+            continue
+        rid = effect.get("retrievalId")
+        if rid:
+            retrievals = topic.get("retrievals", [])
+            if retrievals and retrievals[-1].get("id") == rid:
+                record = retrievals.pop()
+                if record.get("setMainsReady"):
+                    topic["mainsReady"] = None
+                data["studyLogs"] = [l for l in data["studyLogs"] if l.get("source") != rid]
+                data["repairs"] = [r for r in data["repairs"] if r.get("source") != rid]
+            else:
+                kept.append(topic["name"])
+                continue
+        ids = set(effect.get("practiceIds") or [])
+        topic["practice"] = [p for p in topic.get("practice", []) if p.get("id") not in ids]
+        data["studyLogs"] = [l for l in data["studyLogs"] if l.get("source") not in ids]
+        data["repairs"] = [r for r in data["repairs"] if r.get("source") not in ids]
+    data["prelimsSheets"] = [s for s in data["prelimsSheets"] if s.get("id") != sheet_id]
+    save_data(data)
+    return jsonify({"ok": True, "keptRevisions": kept})
 
 
 @app.route("/api/docs/<name>")
@@ -1619,8 +1811,19 @@ def api_review_results():
     if not isinstance(rows, list) or not rows:
         raise ApiError("Enter at least one topic's result")
     label = str(payload.get("label") or "Review paper")[:80]
+    outcomes, _ = apply_review_results(data, day, label, rows)
+    if not outcomes:
+        raise ApiError("Enter at least one topic's result")
+    save_data(data)
+    return jsonify({"ok": True, "results": outcomes, "counted": sum(1 for o in outcomes if o["counted"])})
+
+
+def apply_review_results(data, day, label, rows):
+    """Count or log each topic's result (see api_review_results). Returns (outcomes, effects): effects lists
+    what was written per topic (the revision's id if one was counted, and the practice entry ids), so an
+    answer sheet can be taken back."""
     off = frozenset(data.get("offDays", []))
-    outcomes = []
+    outcomes, effects = [], []
     for row in rows:
         if not isinstance(row, dict):
             raise ApiError("Each result must be an object")
@@ -1631,6 +1834,7 @@ def api_review_results():
             raise ApiError(f"{topic['name']}: {error}") from None
         if not prelims and not mains:
             continue
+        before = {p.get("id") for p in topic.get("practice", [])}
         state = engine.lifecycle(topic, off) if engine.is_learned(topic) else None
         already = any(r.get("date") == day for r in topic.get("retrievals", []))
         counts = (state and not already and state["stage"] not in ("RC1", "RC2")
@@ -1644,10 +1848,10 @@ def api_review_results():
             notes = log_practice(data, subject, topic, day, prelims, mains)
             outcomes.append({"topicId": topic["id"], "topicName": topic["name"], "counted": False,
                              "repairs": [n for _, n in notes]})
-    if not outcomes:
-        raise ApiError("Enter at least one topic's result")
-    save_data(data)
-    return jsonify({"ok": True, "results": outcomes, "counted": sum(1 for o in outcomes if o["counted"])})
+        effects.append({"topicId": topic["id"],
+                        "retrievalId": topic["retrievals"][-1]["id"] if counts else None,
+                        "practiceIds": [p["id"] for p in topic.get("practice", []) if p.get("id") not in before]})
+    return outcomes, effects
 
 
 @app.route("/api/consolidations", methods=["POST"])
@@ -2277,7 +2481,7 @@ def api_fresh_start():
                       "sheet": {"front": False, "back": False}, "learningSeconds": 0, "timerStartedAt": None,
                       "practice": [], "mainsChecks": [], "mainsReady": None})
     data.update({"studyLogs": [], "repairs": [], "tests": [], "caNotes": [], "offDays": [], "caMonthsDone": [],
-                 "consolidations": [], "caInbox": {}})
+                 "consolidations": [], "caInbox": {}, "prelimsSheets": []})
     save_data(data)
     return jsonify({"ok": True})
 

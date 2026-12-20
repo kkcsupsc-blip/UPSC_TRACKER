@@ -142,7 +142,7 @@ def mcq_block(q, with_key=False):
             if q.get(field):
                 flow.append(rich(f"<b>{label}:</b> {escape(str(q[field]))}", "key"))
     meta = " · ".join(x for x in [q.get("topic"), q.get("_link"), FORMAT_LABELS.get(q.get("format"), q.get("format")), q.get("difficulty"),
-                                  "current affairs" if q.get("ca") else ""] if x)
+                                  "current affairs" if q.get("ca") else "", "strengthen" if q.get("strengthen") else ""] if x)
     flow.append(p(meta, "meta"))
     return KeepTogether(flow)
 
@@ -217,7 +217,13 @@ def build(paper, path, with_key):
         flow += [p(f"• {line}") for line in lines] + [Spacer(1, 4 * mm)]
     if prelims:
         flow.append(p("Part A · Prelims", "h2"))
-        flow += [mcq_block(q, with_key) for q in prelims]
+        main = [q for q in prelims if not q.get("strengthen")]
+        extra = [q for q in prelims if q.get("strengthen")]
+        flow += [mcq_block(q, with_key) for q in main]
+        if extra:
+            flow.append(p("Strengthen · extra questions on your weak spots", "h2"))
+            flow.append(p("Drawn from the topics and question formats you got wrong most often in earlier answer sheets.", "meta"))
+            flow += [mcq_block(q, with_key) for q in extra]
         if with_key:
             flow += [Spacer(1, 4 * mm), p("Answer summary", "h2"),
                      p("   ".join(f"{q.get('n')}-{q.get('answer')}" for q in prelims))]
@@ -243,7 +249,11 @@ def validate(paper):
     for q in paper.get("mains") or []:
         if q.get("marks") not in (10, 15, 20, 125):
             problems.append(f"Mains {q.get('n')}: unusual marks {q.get('marks')}")
-    fmts = [q.get("format") for q in paper.get("prelims") or []]
+    numbers = [q.get("n") for q in paper.get("prelims") or []]
+    if len(set(numbers)) != len(numbers):
+        problems.append("Prelims: question numbers must be unique (the answer sheet matches by number)")
+    # Strengthen questions target your weak formats on purpose, so they sit outside the 40% check.
+    fmts = [q.get("format") for q in paper.get("prelims") or [] if not q.get("strengthen")]
     # A warm-up paper reprints official PYQs as UPSC set them, so their format mix is not ours to balance.
     if paper.get("mode") != "pyq-warmup" and len(fmts) >= 10 and max(fmts.count(f) for f in set(fmts)) > 0.4 * len(fmts):
         problems.append("Prelims: one format is over 40% of the paper; follow formatSlots from the plan")
@@ -252,6 +262,22 @@ def validate(paper):
 
 CROSS_FOLDER = "Cross-topic and cross-subject"
 SPLIT_CYCLES = ("weekly", "biweekly")
+
+
+KEY_FIELDS = ("n", "topicIds", "topic", "subject", "format", "difficulty", "ca", "crossTopic", "strengthen", "answer", "trap")
+NEGATIVE = re.compile(r"\b(NOT|not correct|incorrect|not true|false)\b")
+
+
+def answer_key_json(paper):
+    """The compact key the tracker's Prelims answer sheet scores against (no PDFs, no explanations)."""
+    questions = []
+    for q in paper.get("prelims") or []:
+        row = {k: q.get(k) for k in KEY_FIELDS if q.get(k) not in (None, "", [])}
+        row["answer"] = str(q.get("answer", "")).lower()
+        row["negative"] = bool(NEGATIVE.search(f"{q.get('stem') or ''} {q.get('question') or ''}"))
+        questions.append(row)
+    label = paper.get("title") or CYCLE_LABELS.get(paper.get("cycle"), "Review")
+    return {"date": paper.get("date"), "cycle": paper.get("cycle"), "title": label, "questions": questions}
 
 
 def subject_names(paper, snapshot):
@@ -355,6 +381,15 @@ def main():
     build(paper, paths[0], with_key=False)
     build(paper, paths[1], with_key=True)
     print("\n".join(paths))
+    if paper.get("prelims"):
+        key_path = os.path.join(args.out_dir, "answer-key.json")
+        with open(key_path, "w", encoding="utf-8") as handle:
+            json.dump(answer_key_json(paper), handle, indent=1, ensure_ascii=False)
+        # On stderr, so stdout stays the list of PDFs. Untagged questions still score, but count for no topic.
+        print(f"answer key for the tracker: {key_path}", file=sys.stderr)
+        untagged = [str(q.get("n")) for q in paper["prelims"] if not q.get("topicIds")]
+        if untagged:
+            print(f"warning: no topicIds on Prelims {', '.join(untagged)}; the answer sheet can't file them on a topic", file=sys.stderr)
     split = args.split == "topic" or (args.split == "auto" and paper.get("cycle") in SPLIT_CYCLES)
     if not split:
         return

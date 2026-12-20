@@ -36,6 +36,12 @@ The plan's `formatSlots` and `directive` already respect these tiers.
 
 Weak topics (`weak: true`, open repairs, low bands) already get more questions in the plan, and so do topics UPSC asks often (`pyq.weight` high gets 1.5×, low 0.75×). Aim weak-topic questions at the gaps named in `openRepairs`.
 
+**kishore's own Prelims record.** Each topic card has `prelimsProfile` (null until he has marked a paper on the tracker's answer sheet): `net` and `band` from his marked answers, `weakFormats` and `strongFormats` (question types he gets wrong or right on this topic), `weakDifficulty`, `habit` (over-guessing or leaving too many blank) and `recentTraps` (the traps of questions he got wrong). Within the plan's `formatSlots`, test the weak angles again with fresh statements, and never re-ask a question he got wrong word for word.
+
+## Strengthen questions (`questionPlan.prelims.strengthen`)
+
+The tracker scores every marked answer sheet by topic and question type, and the plan's `strengthen` block lists his weakest topic × format spots across **all** learned topics (not only this window's): each item has `topicId`, `topicName`, `subjectName`, `format`, `count`, `why` and `traps`. For each item write exactly `count` extra MCQs on that topic, all in that `format`, aimed at the `traps` listed (the same misconception, a new fact or a new set of statements). Mark each one `"strengthen": true` and number them after the main Prelims questions (they print as their own "Strengthen" section). Stay inside the topic's scope; they are not current-affairs slots and do not count towards `formatMix`. When `strengthen.count` is 0, write none.
+
 ## Prelims: writing each MCQ
 
 Formats (codes match `formats` in the plan):
@@ -126,6 +132,8 @@ Write one JSON file with exactly this shape, then render it:
 }
 ```
 
+**Every MCQ needs its `topicIds` and a unique `n`.** The renderer writes `answer-key.json` from them, and the tracker's Prelims answer sheet uses it to file each of kishore's answers on its topic and question type. A question tagged to the wrong topic puts his result on the wrong topic.
+
 `subject` is the topic card's `subjectName` (it names the subject folder in Drive); a question tagged to two or more topics may leave it out. Tag every question to exactly the topics it tests: a question with one `topicId` goes in that topic's folder, and one with two or more (or `"crossTopic": true`) goes in the cross-topic folder. `statements` and `pairs` may be empty for formats that do not use them. Each pair is `["left", "right"]`. Options are written without the (a)–(d) labels; the renderer adds them. `answer` is the letter.
 
 Render both PDFs (reportlab is required: `pip install reportlab` if it is missing):
@@ -134,7 +142,7 @@ Render both PDFs (reportlab is required: `pip install reportlab` if it is missin
 python .claude/skills/upsc-question-framer/scripts/render_pdf.py paper.json --snapshot snapshot.json --out-dir out/
 ```
 
-This writes `out/<date>-<cycle>-paper.pdf` (the full paper: questions with an answer grid, no answers) and `out/<date>-<cycle>-answer-key.pdf` (answers, explanations, traps and Mains outlines).
+This writes `out/<date>-<cycle>-paper.pdf` (the full paper: questions with an answer grid, no answers), `out/<date>-<cycle>-answer-key.pdf` (answers, explanations, traps and Mains outlines) and `out/answer-key.json` (the compact key for the tracker's answer sheet: per MCQ its number, topic ids, format, difficulty, CA flag, answer and trap).
 
 For a **weekly or bi-weekly** paper it also splits the paper by topic, under `out/topics/<Subject>/<Topic>/` (that topic's question paper and answer key) and `out/topics/Cross-topic and cross-subject/` (every question tagged to two or more topics, each labelled cross-topic or cross-subject), and writes `out/manifest.json`, which lists every folder and file to upload with its Drive file name. Question numbers in the split PDFs match the full paper. Monthly and quarterly papers are not split: they are sat as one exam-style test. Open the paper PDF and one topic PDF and check a page or two before delivering.
 
@@ -144,7 +152,8 @@ The scheduled run never makes these (the snapshot CLI skips idle weeks); they co
 
 ## Before you deliver: check
 
-- Counts match the plan: total MCQs, per topic, cross-topic, Mains count and marks.
+- Counts match the plan: total MCQs, per topic, cross-topic, Mains count and marks, plus each `strengthen` item's count in its format, marked `"strengthen": true`.
+- Every MCQ has `topicIds` and a unique `n` (the answer sheet depends on them).
 - CA counts match `questionPlan.ca`: each `caCount` and `caIntegrated` slot has a `"ca": true` question with a dated, sourced CA anchor in the answer key.
 - Every MCQ's `format` matches its slot in `formatSlots`, the paper's format counts match `formatMix`, and `negativeStems` MCQs use a NOT/incorrect stem. The renderer refuses a paper where one format is over 40%, except a warm-up paper (below).
 - Every Mains question uses its plan `directive` (or none, for `no-directive`), its `frame`, and an outline whose `structure` fits the directive's shape.
@@ -173,6 +182,6 @@ The scheduled run never makes these (the snapshot CLI skips idle weeks); they co
       "folderUrl": "<cross folder link>", "title": "Question paper", "url": "..."}
    ]}
   ```
-  Copy `group`, `subject`, `topic` and `topicIds` from the manifest entry. Monthly and quarterly papers use `{"date", "cycle", "title": "Question paper" | "Answer key", "url"}` with no `group`, and their date folder link also goes in `dateFolders`. Commit only that JSON (never the PDFs) with the message "Review papers <date>". The tracker's Reviews page groups these links by subject and topic and puts each topic's paper and key beside its score row.
-- **In chat:** give kishore the full paper and answer key PDFs (and the per-topic ones if he asks) and a three-line summary: what was covered, the number of questions, and the time plan from `questionPlan.time`.
+  Copy `group`, `subject`, `topic` and `topicIds` from the manifest entry. Monthly and quarterly papers use `{"date", "cycle", "title": "Question paper" | "Answer key", "url"}` with no `group`, and their date folder link also goes in `dateFolders`. Also copy `out/answer-key.json` to `reviews/keys/<date>-<cycle>.json` on the same branch (`mkdir -p reviews/keys`, then `cp`), so the tracker's Prelims page offers the paper's answer sheet. If a permission check refuses any of those key steps, skip the key (say so in the summary) and still commit reviews/index.json. Commit only those two JSON files (never the PDFs) with the message "Review papers <date>". The tracker's Reviews page groups these links by subject and topic and puts each topic's paper and key beside its score row.
+- **In chat:** give kishore the full paper and answer key PDFs, and the `answer-key.json` (he can paste it on the Prelims page under "Paste an answer key", or, if this session can push to the data branch, commit it as `reviews/keys/<date>-<name>.json` so it shows up by itself) (and the per-topic ones if he asks) and a three-line summary: what was covered, the number of questions, and the time plan from `questionPlan.time`.
 - Evaluating his answers is a separate step, done in Claude when he uploads them. The answer key's outlines are the rubric.
