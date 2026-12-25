@@ -35,6 +35,14 @@ progress-free copy of the same subjects.
 | Internal Security and Disaster Management | 9 | Stream 2 #5 | 30 h | GS 3 |
 | World History and Post-Independence India | 10 | Stream 2 #6 | 35 h | GS 1 |
 
+## 2028 books and syllabus update
+
+[alignment_2028.json](alignment_2028.json) brings the books in line with the final 2028 resource map, and the topics in
+line with the corrected `_2028` topic architecture documents: new page numbers, 24 topics with added syllabus points and
+145 topics with corrected facts. The app applies it **once** (`engine.apply_content_updates`), also after an old backup
+or the seed is imported. The seed files keep the original books. Progress is never touched, and a book list or topic
+note you edited yourself is kept. Topics, budgets, order and dates did not change.
+
 ## Rebuild
 
 To reset an installation, use **Settings → Import backup** with `upsc_subjects_seed.json`, or

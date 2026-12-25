@@ -14,6 +14,7 @@ import json
 import zlib
 import os
 import math
+import re
 from datetime import date, datetime, timedelta, timezone
 
 IST = timezone(timedelta(hours=5, minutes=30))
@@ -1724,6 +1725,64 @@ def add_subject_batches(data, files=None):
             for topic in subject["topics"]:
                 _topic_shape(topic)
             data["subjects"].append(subject)
+        applied.append(batch.get("batch"))
+        changed = True
+    return changed
+
+
+CONTENT_UPDATE_FILES = (os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "alignment_2028.json"),)
+
+
+def _resource_key(resources):
+    return [tuple(str(item.get(key, "")) for key in ("tier", "title", "scope")) for item in resources or [] if isinstance(item, dict)]
+
+
+def _with_content_notes(topic, update, old_page):
+    """The topic's notes with the new PDF page and the update's lines. Anything the user wrote stays."""
+    notes = topic.get("notes") or ""
+    if old_page is not None:
+        notes = re.sub(rf"^(Topic [^\n]*\| PDF page ){old_page}(?=\n|$)", rf"\g<1>{update['page']}", notes, count=1)
+    lines = [f"{label}: {update[key]}" for key, label in (("add", "2028 addition"), ("correct", "2028 correction")) if update.get(key)]
+    return "\n".join(part for part in (notes, *(line for line in lines if line not in notes)) if part)
+
+
+def apply_content_updates(data, files=None):
+    """Apply each published books-and-syllabus update once to an existing tracker. Returns True when something changed.
+
+    Only descriptive fields change: a subject's sourceDocument and resources, and a topic's source document/page and
+    notes. Status, dates, hours, revisions, practice, links and current affairs are never touched. A resource list the
+    user edited is kept, as are their own topic notes. The update is recorded in data["contentUpdates"], so later
+    edits by the user stay; subjects or topics that are not in the tracker are skipped.
+    """
+    if not data.get("subjects"):
+        return False
+    files = CONTENT_UPDATE_FILES if files is None else files
+    applied = data.setdefault("contentUpdates", [])
+    changed = False
+    for path in files:
+        try:
+            with open(path, encoding="utf-8") as handle:
+                batch = json.load(handle)
+        except (OSError, ValueError):
+            continue
+        if batch.get("batch") in applied:
+            continue
+        for subject in data["subjects"]:
+            update = batch.get("subjects", {}).get(subject.get("id"))
+            if not update:
+                continue
+            if _resource_key(subject.get("resources")) in ([], _resource_key(update["replacesResources"])):
+                subject["resources"] = copy.deepcopy(update["resources"])
+            old_document, subject["sourceDocument"] = subject.get("sourceDocument"), update["sourceDocument"]
+            for topic in subject["topics"]:
+                change = update["topics"].get(topic["id"])
+                if not change:
+                    continue
+                source = topic.get("source") or {}
+                ours = bool(source.get("document")) and source.get("document") == old_document
+                topic["notes"] = _with_content_notes(topic, change, source.get("page") if ours else None)
+                if ours:
+                    source.update(document=update["sourceDocument"], page=change["page"])
         applied.append(batch.get("batch"))
         changed = True
     return changed

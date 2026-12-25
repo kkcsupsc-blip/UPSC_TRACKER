@@ -485,6 +485,15 @@ function relatedSection(t) {
     <form class="row" data-form="add-related" data-id="${esc(t.id)}" style="margin-top:6px">${topicOptions()}<input class="form-input" name="topic" list="topic-list" placeholder="Link another topic" style="flex:3"><button class="btn btn-sm">Link</button></form>
     <div class="muted small" style="margin-top:4px">Hover a topic to see why it is linked. The <span class="topic-name" data-action="go-links">Topic Links</span> page shows the whole map.</div>`;
 }
+// What the 2028 architecture documents say about this topic: added syllabus points and corrected facts.
+function syllabusSection(t) {
+  const lines = (t.notes || '').split('\n').map(line => line.trim()).filter(Boolean);
+  if (!lines.length) return '';
+  return `<div class="card-title" style="margin:14px 0 6px">Syllabus notes</div>${lines.map(line => {
+    const mark = line.match(/^(2028 (?:addition|correction)): (.*)$/);
+    return `<div class="small" style="margin:4px 0">${mark ? `<b>${esc(mark[1])}:</b> ${esc(mark[2])}` : `<span class="muted">${esc(line)}</span>`}</div>`;
+  }).join('')}`;
+}
 async function openTopic(id) {
   let t;
   try { [t] = await Promise.all([api(`/api/topics/${encodeURIComponent(id)}`), topicIndex.length ? null : loadTopicIndex()]); } catch (e) { toast(e.message, 'warning'); return; }
@@ -511,6 +520,7 @@ async function openTopic(id) {
     ${t.next ? `<div class="card" style="padding:12px"><div class="spread"><b>Next: ${esc(t.task.label)}</b><span class="small">${fmtDate(t.next.due)} · ~${fmtMins(t.nextMinutes)}</span></div>
       <ul class="item-steps">${t.task.steps.map(s => `<li>${esc(s)}</li>`).join('')}</ul></div>` : ''}
     <div class="row" style="margin:10px 0">${actions.join('')}</div>
+    ${syllabusSection(t)}
     ${practiceSection(t)}
     ${pyqSection(t)}
     ${relatedSection(t)}
