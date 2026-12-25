@@ -26,6 +26,8 @@ HEADING = re.compile(r"^(\d{1,2}\.\d{1,2})\s+(.+)$")
 LAYER = re.compile(r"^LAYER\s+(\d+)\s*[:\-]\s*(.+)$", re.IGNORECASE)
 METADATA = re.compile(r"^(?:Pre[- ]requisites?|Inter[- ](?:dependencies|linkages)|Reading Protocol|Conceptual Weight|Exam Frequency|Prelims Importance|Mains Importance)\b", re.IGNORECASE)
 
+# The original books per subject. data/alignment_2028.json replaces them with the final 2028 resource map when the
+# app loads (engine.apply_content_updates), so change a book there, not here.
 RESOURCES = {
     "economy": [
         ("foundation", "NCERT Class 11 Indian Economic Development and Class 12 Introductory Macroeconomics", "Concept chapters corresponding to the numbered Economy topics", ""),

@@ -1,0 +1,127 @@
+import copy
+import json
+import os
+import unittest
+
+import engine
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+# The only fields an update may change.
+SUBJECT_FIELDS = {"sourceDocument", "resources", "topics"}
+TOPIC_FIELDS = {"source", "notes"}
+
+
+def load(name):
+    with open(os.path.join(HERE, "data", name), encoding="utf-8") as handle:
+        return json.load(handle)
+
+
+def tracker():
+    data = load("upsc_subjects_seed.json")
+    engine.migrate(data)
+    engine.add_subject_batches(data)
+    engine.add_topic_links(data)
+    return data
+
+
+def by_id(data):
+    return {s["id"]: s for s in data["subjects"]}
+
+
+def topic(data, topic_id):
+    return next(t for _, t in engine.all_topics(data) if t["id"] == topic_id)
+
+
+class ContentUpdateTests(unittest.TestCase):
+    def test_file_covers_every_subject_and_topic(self):
+        batch, data = load("alignment_2028.json")["subjects"], tracker()
+        self.assertEqual(set(batch), {s["id"] for s in data["subjects"]})
+        for subject in data["subjects"]:
+            update = batch[subject["id"]]
+            self.assertEqual(set(update["topics"]), {t["id"] for t in subject["topics"]})
+            self.assertEqual(engine._resource_key(update["replacesResources"]), engine._resource_key(subject["resources"]))
+            self.assertEqual({r["tier"] for r in update["resources"]}, {"foundation", "spine", "depth"})
+            for item in update["resources"]:
+                # The edit form's limits; it also splits a line on an em dash.
+                self.assertTrue(len(item["title"]) <= 200 and len(item["scope"]) <= 300 and len(item["reason"]) <= 300)
+                self.assertNotIn("\u2014", item["title"] + item["scope"])
+            pages = [update["topics"][t["id"]]["page"] for t in subject["topics"]]
+            self.assertEqual(pages, sorted(pages))
+
+    def test_only_books_and_notes_change(self):
+        data = tracker()
+        learned = topic(data, "polity-3-3")
+        learned.update(status="learned", startDate="2026-12-10", completionDate="2026-12-12", learningSeconds=7200,
+                       retrievals=[{"id": "r1", "date": "2026-12-13", "stage": "R1", "score": 70}],
+                       noteUrl="https://example.com", practice=[{"id": "p1"}])
+        data["studyLogs"] = [{"id": "l1", "topicId": "polity-3-3", "date": "2026-12-10", "hours": 2, "kind": "learning"}]
+        before = copy.deepcopy(data)
+        self.assertTrue(engine.apply_content_updates(data))
+        self.assertEqual({k: v for k, v in data.items() if k not in ("subjects", "contentUpdates")},
+                         {k: v for k, v in before.items() if k not in ("subjects", "contentUpdates")})
+        self.assertEqual([s["id"] for s in data["subjects"]], [s["id"] for s in before["subjects"]])
+        for old, new in zip(before["subjects"], data["subjects"]):
+            self.assertEqual({k: v for k, v in old.items() if k not in SUBJECT_FIELDS},
+                             {k: v for k, v in new.items() if k not in SUBJECT_FIELDS})
+            for old_topic, new_topic in zip(old["topics"], new["topics"], strict=True):
+                self.assertEqual({k: v for k, v in old_topic.items() if k not in TOPIC_FIELDS},
+                                 {k: v for k, v in new_topic.items() if k not in TOPIC_FIELDS})
+                for key in ("code", "name", "layerNumber", "layerName"):
+                    self.assertEqual(old_topic["source"][key], new_topic["source"][key])
+        self.assertIn("2028 addition: Attorney General", topic(data, "polity-3-3")["notes"])
+
+    def test_books_follow_the_final_map(self):
+        data = tracker()
+        engine.apply_content_updates(data)
+        spine = {s["id"]: " ".join(r["title"] for r in s["resources"] if r["tier"] == "spine") for s in data["subjects"]}
+        self.assertIn("Governance in India", spine["polity"])
+        self.assertIn("Vol 2", spine["sociology-2"])
+        self.assertIn("Leong", spine["geography"])
+        self.assertNotIn("PMF", spine["environment"])
+        titles = " ".join(r["title"] for s in data["subjects"] for r in s["resources"])
+        for dropped in ("Vikash Ranjan", "PMF", "Subba Rao", "NIOS", "MSO-001"):
+            self.assertNotIn(dropped, titles)
+
+    def test_applies_once_and_keeps_later_edits(self):
+        data = tracker()
+        engine.apply_content_updates(data)
+        by_id(data)["economy"]["resources"] = [{"tier": "spine", "title": "My book", "scope": "", "reason": ""}]
+        topic(data, "polity-3-3")["notes"] = "Mine"
+        before = copy.deepcopy(data)
+        self.assertFalse(engine.apply_content_updates(data))
+        self.assertEqual(data, before)
+
+    def test_users_own_books_and_notes_are_kept(self):
+        data = tracker()
+        mine = [{"tier": "spine", "title": "My book", "scope": "", "reason": ""}]
+        by_id(data)["economy"]["resources"] = copy.deepcopy(mine)
+        topic(data, "polity-3-3")["notes"] = "My own line"
+        engine.apply_content_updates(data)
+        self.assertEqual(by_id(data)["economy"]["resources"], mine)
+        self.assertTrue(topic(data, "polity-3-3")["notes"].startswith("My own line\n2028 addition: "))
+
+    def test_note_page_matches_source_page(self):
+        data = tracker()
+        engine.apply_content_updates(data)
+        for _, item in engine.all_topics(data):
+            self.assertTrue(item["notes"].split("\n")[0].endswith(f"| PDF page {item['source']['page']}"), item["id"])
+            self.assertIn("_2028.pdf", item["source"]["document"])
+
+    def test_deleted_and_own_subjects_are_left_alone(self):
+        data = tracker()
+        data["subjects"] = [s for s in data["subjects"] if s["id"] != "ethics"]
+        own = {"id": "essay", "name": "Essay", "topics": []}
+        engine._subject_shape(own, 20)
+        data["subjects"].append(copy.deepcopy(own))
+        engine.apply_content_updates(data)
+        self.assertNotIn("ethics", by_id(data))
+        self.assertEqual(by_id(data)["essay"], own)
+
+    def test_empty_tracker_is_left_alone(self):
+        data = engine.default_data()
+        self.assertFalse(engine.apply_content_updates(data))
+        self.assertNotIn("contentUpdates", data)
+
+
+if __name__ == "__main__":
+    unittest.main()

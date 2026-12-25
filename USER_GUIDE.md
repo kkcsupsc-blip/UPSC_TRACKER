@@ -678,6 +678,8 @@ The first real check comes after about **10 Polity topics (mid-January 2027)**.
 
 The seven remaining GS subjects were **added for you** in December 2026 from the topic architectures, with their topics, layers, bounded sources, budgets, targets and papers. Nothing about your first seven subjects or your progress changed. If you delete one of these subjects later, it is not added back.
 
+**2028 books and syllabus (December 2026).** Every subject now shows the books from your final 2028 resource map, with the hours and the layers each book is for. Where a subject has parts (Geography, Ancient and Medieval with Culture, World and Post-independence, Internal Security), each part has its own main book. Topic pages have a **Syllabus notes** section: a **2028 addition** is a syllabus point to study under that topic, and a **2028 correction** is a fact that changed since the older architecture document. Page numbers point to the `_2028` documents. Topics, budgets, dates and your progress did not change.
+
 | Stream | Order | Subject | Topics | Budget | Paper | Target | Mains-ready gate |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | GS Core | 1–5 | Polity, Economy, Geography, Environment, Modern History | (from the start) | | | | |

@@ -1,0 +1,1841 @@
+{
+ "batch": "2028-alignment-2026-12",
+ "createdAt": "2026-12-25",
+ "note": "Books from the final 2028 resource map; additions and corrections from the _2028 topic architecture documents. Applied once by engine.apply_content_updates.",
+ "subjects": {
+  "economy": {
+   "sourceDocument": "ECONOMY/UPSC_Economy_Topic_Architecture_2028.pdf",
+   "replacesResources": [
+    {
+     "tier": "foundation",
+     "title": "NCERT Class 11 Indian Economic Development and Class 12 Introductory Macroeconomics",
+     "scope": "Concept chapters corresponding to the numbered Economy topics"
+    },
+    {
+     "tier": "spine",
+     "title": "Nitin Singhania - Indian Economy",
+     "scope": "Topic-matched chapters; source PDF recommends 7th edition, 2026-27"
+    },
+    {
+     "tier": "depth",
+     "title": "Economic Survey, Union Budget and RBI/NPCI releases",
+     "scope": "Relevant chapter, table or official release for the current topic only"
+    }
+   ],
+   "resources": [
+    {
+     "tier": "foundation",
+     "title": "NCERT Class 12, Introductory Macroeconomics; Class 11, Indian Economic Development",
+     "scope": "14 h. Class 12 in full. Class 11: 1950-91, reforms, human capital, rural development, employment, sustainable development.",
+     "reason": ""
+    },
+    {
+     "tier": "spine",
+     "title": "Nitin Singhania, Indian Economy, 7th ed.",
+     "scope": "72 h. Skip five-year plan histories and scheme lists.",
+     "reason": ""
+    },
+    {
+     "tier": "depth",
+     "title": "Economic Survey 2026-27, Union Budget 2027-28, RBI and NPCI releases",
+     "scope": "24 h with the row below. PRS summary first, then only the chapters that match your topics.",
+     "reason": "Current policy and figures"
+    },
+    {
+     "tier": "depth",
+     "title": "Agriculture ministry annual report and India Year Book, agriculture chapter",
+     "scope": "Facts only, with one page on the technology missions in farming.",
+     "reason": "GS3 line on technology missions, asked in 2026"
+    }
+   ],
+   "topics": {
+    "economy-1-1": {
+     "page": 3
+    },
+    "economy-1-2": {
+     "page": 4,
+     "correct": "GDP base year is 2022-23."
+    },
+    "economy-1-3": {
+     "page": 5,
+     "correct": "The Rao-Manmohan model belongs to the 8th Plan, not the 6th."
+    },
+    "economy-1-4": {
+     "page": 6
+    },
+    "economy-1-5": {
+     "page": 7
+    },
+    "economy-2-1": {
+     "page": 9,
+     "correct": "New series: CPI base 2024, WPI base 2022-23, new Producer Price Indices."
+    },
+    "economy-2-2": {
+     "page": 10,
+     "correct": "Small finance banks: priority target 60%. 28 regional rural banks. IBC Amendment Act 2026."
+    },
+    "economy-2-3": {
+     "page": 12,
+     "correct": "Repo rate 6.00% (4 December 2026). Inflation target kept to March 2031."
+    },
+    "economy-2-4": {
+     "page": 13,
+     "correct": "Insurance allows 100% foreign investment. Unified Pension Scheme added."
+    },
+    "economy-2-5": {
+     "page": 15,
+     "correct": "MUDRA has Tarun Plus, up to Rs 20 lakh. Data protection rules are notified."
+    },
+    "economy-2-6": {
+     "page": 16,
+     "correct": "MUDRA has Tarun Plus, up to Rs 20 lakh. Data protection rules are notified."
+    },
+    "economy-3-1": {
+     "page": 18
+    },
+    "economy-3-2": {
+     "page": 19,
+     "correct": "Income-tax Act 2025 in force since 1 April 2026; MAT 14%; equalisation levy ended; 15% rate window for new factories closed."
+    },
+    "economy-3-3": {
+     "page": 20,
+     "correct": "GST slabs are 5% and 18%, with 40% on a few goods."
+    },
+    "economy-3-4": {
+     "page": 22,
+     "correct": "Debt-to-GDP is the new fiscal anchor; deficit figures updated."
+    },
+    "economy-4-1": {
+     "page": 24
+    },
+    "economy-4-2": {
+     "page": 25,
+     "correct": "Leading rice States updated."
+    },
+    "economy-4-3": {
+     "page": 26,
+     "add": "Technology missions in farming: oilseeds and edible oils, pulses, cotton, horticulture. For each: aim, year, result."
+    },
+    "economy-4-4": {
+     "page": 28
+    },
+    "economy-4-5": {
+     "page": 29
+    },
+    "economy-4-6": {
+     "page": 31
+    },
+    "economy-4-7": {
+     "page": 32
+    },
+    "economy-5-1": {
+     "page": 34,
+     "correct": "IIP base year is 2022-23."
+    },
+    "economy-5-2": {
+     "page": 35,
+     "correct": "New MSME limits (April 2025). Labour codes in force since 21 November 2025."
+    },
+    "economy-5-3": {
+     "page": 36,
+     "correct": "14 Maharatna companies; National Monetisation Pipeline 2.0."
+    },
+    "economy-5-4": {
+     "page": 37,
+     "correct": "New startup definition (February 2026); Semiconductor Mission 2.0."
+    },
+    "economy-6-1": {
+     "page": 39,
+     "correct": "SHANTI Act 2025; climate targets for 2035."
+    },
+    "economy-6-2": {
+     "page": 40,
+     "correct": "Logistics cost is near 8% of GDP (official 2025 study)."
+    },
+    "economy-6-3": {
+     "page": 42
+    },
+    "economy-7-1": {
+     "page": 44,
+     "correct": "Trade figures for 2025-26."
+    },
+    "economy-7-2": {
+     "page": 45,
+     "correct": "Trade figures for 2025-26."
+    },
+    "economy-7-3": {
+     "page": 46,
+     "correct": "Trade figures for 2025-26. Insurance allows 100% foreign investment."
+    },
+    "economy-7-4": {
+     "page": 47,
+     "correct": "WTO has 166 members. UK, Oman, New Zealand and EFTA deals in force; EU deal signed; Canada and US deals not signed."
+    },
+    "economy-8-1": {
+     "page": 50,
+     "correct": "VB-G RAM G Act (125 days) replaces MGNREGA. Multidimensional poverty figures now carry the right years."
+    },
+    "economy-8-2": {
+     "page": 51,
+     "correct": "Use PLFS 2025 figures."
+    },
+    "economy-8-3": {
+     "page": 52,
+     "correct": "HDI 0.700, rank 127. Fertility from NFHS-6, sex ratio from SRS 2024."
+    },
+    "economy-8-4": {
+     "page": 54,
+     "correct": "SHANTI Act 2025; climate targets for 2035."
+    }
+   }
+  },
+  "environment": {
+   "sourceDocument": "ENVIRONMENT AND ECOLOGY/UPSC_Environment_Ecology_Topic_Architecture_2028.pdf",
+   "replacesResources": [
+    {
+     "tier": "foundation",
+     "title": "NCERT Class 12 Ecology unit",
+     "scope": "Ecology and biodiversity foundations for the numbered topics"
+    },
+    {
+     "tier": "spine",
+     "title": "Shankar IAS Environment OR PMF IAS Environment",
+     "scope": "Choose one book only; read chapters mapped to the current topic"
+    },
+    {
+     "tier": "depth",
+     "title": "MoEFCC, PIB, IUCN, UNFCCC and Ramsar official sources",
+     "scope": "Dated legal/status/convention updates relevant to the current topic"
+    }
+   ],
+   "resources": [
+    {
+     "tier": "foundation",
+     "title": "NCERT Class 12 Biology, ecology unit",
+     "scope": "5 h.",
+     "reason": ""
+    },
+    {
+     "tier": "spine",
+     "title": "Shankar IAS, Environment (newest edition in June 2027)",
+     "scope": "40 h. The one main book.",
+     "reason": ""
+    },
+    {
+     "tier": "depth",
+     "title": "UNFCCC, CBD, Ramsar and CITES summaries; IUCN listings; environment ministry rules",
+     "scope": "15 h. Conventions, India's climate reports, and rules on waste, forests and wildlife.",
+     "reason": "Changing facts and rules"
+    }
+   ],
+   "topics": {
+    "environment-1-1": {
+     "page": 3
+    },
+    "environment-1-2": {
+     "page": 4,
+     "correct": "Brown carbon is a type of soot in the air, not carbon stored in soil."
+    },
+    "environment-1-3": {
+     "page": 5
+    },
+    "environment-2-1": {
+     "page": 7
+    },
+    "environment-2-2": {
+     "page": 8,
+     "correct": "In HIPPO, O is overharvesting. Living Planet Index is 73%."
+    },
+    "environment-2-3": {
+     "page": 9,
+     "correct": "Biological Diversity Rules 2024; 150 elephant corridors."
+    },
+    "environment-2-4": {
+     "page": 11,
+     "correct": "GM mustard split verdict and the first genome-edited rice varieties added."
+    },
+    "environment-3-1": {
+     "page": 12,
+     "correct": "Wildlife Act has four schedules now. 58 tiger reserves. Keoladeo is a national park."
+    },
+    "environment-3-2": {
+     "page": 13,
+     "correct": "Snow leopard and one-horned rhino are Vulnerable, pangolin and Gangetic dolphin Endangered, blackbuck Least Concern. Check the list again."
+    },
+    "environment-3-3": {
+     "page": 14
+    },
+    "environment-4-1": {
+     "page": 17,
+     "correct": "Any forest diversion needs central approval. CAMPA share is 90:10. The 2023 forest amendment is explained correctly."
+    },
+    "environment-4-2": {
+     "page": 18,
+     "correct": "103 Ramsar sites. No Development Zone distances corrected. High Seas Treaty is in force."
+    },
+    "environment-4-3": {
+     "page": 20
+    },
+    "environment-5-1": {
+     "page": 22,
+     "correct": "PM E-DRIVE replaces FAME. Sulphur-control rule relaxed in July 2025."
+    },
+    "environment-5-2": {
+     "page": 23,
+     "correct": "Solid Waste Rules 2026 and construction waste rules 2025 in force since 1 April 2026. Single-use plastic ban covers 19 items. 311 polluted river stretches."
+    },
+    "environment-5-3": {
+     "page": 25,
+     "correct": "Second action plan on antimicrobial resistance."
+    },
+    "environment-6-1": {
+     "page": 27,
+     "correct": "Coastline is 11,098.81 km."
+    },
+    "environment-6-2": {
+     "page": 28,
+     "correct": "2035 targets, $300 billion finance goal, COP30 and COP31, carbon market rules, EU carbon border charge from January 2026."
+    },
+    "environment-7-1": {
+     "page": 31,
+     "correct": "Environment is not an entry in the Concurrent List by name. The seven Acts under the green tribunal are corrected."
+    },
+    "environment-7-2": {
+     "page": 33,
+     "correct": "Supreme Court ruling of July 2026 on late clearance. India's Kigali target is 85%. 103 Ramsar sites."
+    },
+    "environment-8-1": {
+     "page": 35,
+     "correct": "Use SDG India Index 2023-24."
+    }
+   }
+  },
+  "geography": {
+   "sourceDocument": "GEOGRAPHY/UPSC_Geography_Topic_Architecture_2028.pdf",
+   "replacesResources": [
+    {
+     "tier": "foundation",
+     "title": "NCERT Class 11 and 12 Geography - four books",
+     "scope": "Physical and Indian Geography chapters mapped to the current topic"
+    },
+    {
+     "tier": "spine",
+     "title": "G.C. Leong and an atlas",
+     "scope": "Leong for climatology/landforms only; atlas for the current topic's locations"
+    },
+    {
+     "tier": "depth",
+     "title": "Majid Husain - Geography of India",
+     "scope": "Only relevant Indian resources, industry or economic-geography chapters"
+    }
+   ],
+   "resources": [
+    {
+     "tier": "foundation",
+     "title": "Part A, Layers 1-4: NCERT Class 11, Fundamentals of Physical Geography",
+     "scope": "16 h. Older print for minerals and rocks, soils and life on the Earth.",
+     "reason": ""
+    },
+    {
+     "tier": "foundation",
+     "title": "Part C, Layers 8-9: NCERT Class 12, Fundamentals of Human Geography",
+     "scope": "8 h. Chapters 4 to 6 on primary, secondary and tertiary activities also serve topic 10.2.",
+     "reason": ""
+    },
+    {
+     "tier": "spine",
+     "title": "Part A, Layers 1-4 (Physical): G.C. Leong",
+     "scope": "22 h. Landforms, oceans, weather and climate types. Skip its farming, industry and population chapters.",
+     "reason": ""
+    },
+    {
+     "tier": "spine",
+     "title": "Part B, Layers 5-7 (Physical India): NCERT Class 11, India: Physical Environment, with an atlas",
+     "scope": "18 h. Put it on blank maps: rivers, passes, ranges, soils.",
+     "reason": ""
+    },
+    {
+     "tier": "spine",
+     "title": "Part C, Layers 8-9 (Human and economic): NCERT Class 12, India: People and Economy",
+     "scope": "12 h. Older print for migration and manufacturing industries.",
+     "reason": ""
+    },
+    {
+     "tier": "spine",
+     "title": "Part D, Layer 10 (World and maps): atlas",
+     "scope": "10 h. Straits, seas, lakes, rivers, volcanoes and borders. 20 minutes, three times a week.",
+     "reason": ""
+    },
+    {
+     "tier": "depth",
+     "title": "Majid Husain, Indian and World Geography, 8th ed.",
+     "scope": "Most of 24 h: Part A 4, B 8, C 8, D 4. Only Indian physical geography, soils, minerals, energy, industry, farming, world resources and industrial regions.",
+     "reason": "Topics the main books leave thin"
+    },
+    {
+     "tier": "depth",
+     "title": "One-page notes: El Nino and Indian Ocean Dipole, jet streams, cyclones, ocean treaties, changing ice and lakes, groundwater",
+     "scope": "Within the same 24 h. Layers 2, 3 and 6.",
+     "reason": "What Leong lacks"
+    }
+   ],
+   "topics": {
+    "geography-1-1": {
+     "page": 4,
+     "correct": "Oceanic crust is 5-10 km thick. The oldest rocks are the Archaean gneisses, not Dharwar."
+    },
+    "geography-1-2": {
+     "page": 5,
+     "correct": "Seismic zones II to V still apply; the 2025 code with Zone VI was withdrawn."
+    },
+    "geography-1-3": {
+     "page": 6
+    },
+    "geography-1-4": {
+     "page": 7,
+     "correct": "Feldspar turns to clay by hydrolysis, not hydration."
+    },
+    "geography-1-5": {
+     "page": 9,
+     "correct": "Coastline is 11,098.81 km."
+    },
+    "geography-2-1": {
+     "page": 11
+    },
+    "geography-2-2": {
+     "page": 12
+    },
+    "geography-2-3": {
+     "page": 13,
+     "correct": "13 countries name cyclones, not 8."
+    },
+    "geography-2-4": {
+     "page": 15,
+     "add": "Changes in ice caps, glaciers, lakes, plants and animals, and their effects.",
+     "correct": "2035 climate targets and latest climate conferences added."
+    },
+    "geography-3-1": {
+     "page": 17,
+     "correct": "65,000 km is the whole ridge system, not the Mid-Atlantic Ridge."
+    },
+    "geography-3-2": {
+     "page": 18
+    },
+    "geography-3-3": {
+     "page": 19,
+     "correct": "Coastline is 11,098.81 km. Deep Ocean Mission has six themes. High Seas Treaty added."
+    },
+    "geography-4-1": {
+     "page": 21
+    },
+    "geography-4-2": {
+     "page": 22
+    },
+    "geography-4-3": {
+     "page": 23,
+     "correct": "103 Ramsar sites."
+    },
+    "geography-5-1": {
+     "page": 26,
+     "correct": "Siachen is the second-longest glacier outside the polar regions."
+    },
+    "geography-5-2": {
+     "page": 27
+    },
+    "geography-5-3": {
+     "page": 28,
+     "correct": "Highest peak of the Eastern Ghats: the NCERT and survey answers differ, both are given."
+    },
+    "geography-5-4": {
+     "page": 30,
+     "correct": "Coastline is 11,098.81 km. Kolleru is a freshwater lake."
+    },
+    "geography-6-1": {
+     "page": 32,
+     "correct": "The monsoon normally covers India by about 8 July."
+    },
+    "geography-6-2": {
+     "page": 33,
+     "correct": "Chenab is the largest tributary of the Indus, not the longest. Indus Waters Treaty is in abeyance."
+    },
+    "geography-6-3": {
+     "page": 34,
+     "correct": "730 of 6,762 groundwater units are over-exploited; 60.63% is drawn each year. 103 Ramsar sites."
+    },
+    "geography-7-1": {
+     "page": 37
+    },
+    "geography-7-2": {
+     "page": 38,
+     "correct": "Use ISFR 2023 figures."
+    },
+    "geography-7-3": {
+     "page": 40,
+     "correct": "58 tiger reserves, 22,446 elephants, 891 lions. Corbett is in Uttarakhand. Project Cheetah added."
+    },
+    "geography-8-1": {
+     "page": 42,
+     "correct": "Copper and zinc mines corrected. National Critical Mineral Mission and the 2025 mining amendment added."
+    },
+    "geography-8-2": {
+     "page": 43,
+     "correct": "Pashmina is wool, not silk."
+    },
+    "geography-8-3": {
+     "page": 44,
+     "correct": "Leading rice States, sunflower State and cropping intensity updated."
+    },
+    "geography-9-1": {
+     "page": 46,
+     "correct": "Census 2027 is under way. Sex ratio at birth is 918 (SRS 2024), not 1,020."
+    },
+    "geography-9-2": {
+     "page": 47,
+     "correct": "Urban share was 31.16% in Census 2011. Smart Cities Mission and HRIDAY are closed. Waste rules of 2026."
+    },
+    "geography-9-3": {
+     "page": 48,
+     "correct": "Disaster Management (Amendment) Act 2025. Heatwaves and lightning are now notified disasters."
+    },
+    "geography-9-4": {
+     "page": 49
+    },
+    "geography-9-5": {
+     "page": 51
+    },
+    "geography-10-1": {
+     "page": 54,
+     "correct": "OPEC has 11 members. Lithium, rare earth, copper and oil rankings corrected."
+    },
+    "geography-10-2": {
+     "page": 55,
+     "add": "Where primary, secondary and tertiary industries locate, by world region."
+    }
+   }
+  },
+  "modern-history": {
+   "sourceDocument": "MODERN_HISTORY/UPSC_Modern_History_Topic_Architecture_2028.pdf",
+   "replacesResources": [
+    {
+     "tier": "foundation",
+     "title": "NCERT Themes in Indian History Part III",
+     "scope": "Analytical context for the numbered Modern History topics"
+    },
+    {
+     "tier": "spine",
+     "title": "Spectrum - A Brief History of Modern India",
+     "scope": "Topic-matched chapters, chronology and event matrices"
+    },
+    {
+     "tier": "depth",
+     "title": "Bipan Chandra or Sekhar Bandyopadhyay",
+     "scope": "One targeted analytical supplement for the current topic"
+    }
+   ],
+   "resources": [
+    {
+     "tier": "foundation",
+     "title": "NCERT, Themes in Indian History Part III, pre-2023 print",
+     "scope": "8 h.",
+     "reason": ""
+    },
+    {
+     "tier": "spine",
+     "title": "Spectrum, A Brief History of Modern India, 31st ed.",
+     "scope": "42 h. Decline of the Mughals to the Nehru years, with the chapters on British policies, press and education.",
+     "reason": ""
+    },
+    {
+     "tier": "depth",
+     "title": "Bipan Chandra, India's Struggle for Independence",
+     "scope": "Part of 15 h. Gandhian movements, peasants, workers and the Left only.",
+     "reason": "Mains depth on mass movements"
+    },
+    {
+     "tier": "depth",
+     "title": "Sekhar Bandyopadhyay, From Plassey to Partition",
+     "scope": "Rest of the 15 h. Colonial impact and social movements only. Read early, when Sociology Paper 2 opens.",
+     "reason": "Interpretation; reuse for Sociology Paper 2"
+    }
+   ],
+   "topics": {
+    "modern-history-1-1": {
+     "page": 3
+    },
+    "modern-history-1-2": {
+     "page": 4,
+     "correct": "Goa was taken in 1510 and became the capital in 1530. English factories: Masulipatnam 1611, Surat 1613."
+    },
+    "modern-history-2-1": {
+     "page": 6
+    },
+    "modern-history-2-2": {
+     "page": 7,
+     "add": "Annexation of Sindh, 1843."
+    },
+    "modern-history-3-1": {
+     "page": 9,
+     "add": "Growth of the press; education from 1813 to 1947."
+    },
+    "modern-history-3-2": {
+     "page": 10,
+     "add": "Lytton, Ripon and Curzon: press law, local self-government, Ilbert Bill, universities, Partition of Bengal."
+    },
+    "modern-history-4-1": {
+     "page": 12
+    },
+    "modern-history-4-2": {
+     "page": 13
+    },
+    "modern-history-4-3": {
+     "page": 14
+    },
+    "modern-history-5-1": {
+     "page": 16
+    },
+    "modern-history-5-2": {
+     "page": 17,
+     "correct": "Theosophical headquarters moved to Adyar in 1882, not 1886."
+    },
+    "modern-history-5-3": {
+     "page": 18
+    },
+    "modern-history-6-1": {
+     "page": 20
+    },
+    "modern-history-6-2": {
+     "page": 21
+    },
+    "modern-history-7-1": {
+     "page": 23
+    },
+    "modern-history-7-2": {
+     "page": 24
+    },
+    "modern-history-7-3": {
+     "page": 25,
+     "add": "Leaders from other regions, such as Rani Gaidinliu and V.O. Chidambaram Pillai; Third Round Table Conference.",
+     "correct": "Dharasana is in Gujarat, not Peshawar."
+    },
+    "modern-history-7-4": {
+     "page": 26,
+     "add": "Naval revolt of February 1946."
+    },
+    "modern-history-8-1": {
+     "page": 29
+    },
+    "modern-history-8-2": {
+     "page": 30
+    },
+    "modern-history-9-1": {
+     "page": 32,
+     "correct": "Present status of Article 370 added."
+    },
+    "modern-history-9-2": {
+     "page": 33
+    }
+   }
+  },
+  "polity": {
+   "sourceDocument": "POLITY/UPSC_Polity_Governance_Topic_Architecture_2028.pdf",
+   "replacesResources": [
+    {
+     "tier": "foundation",
+     "title": "NCERT Class 11 Indian Constitution at Work",
+     "scope": "Constitutional reasoning for the corresponding topic"
+    },
+    {
+     "tier": "spine",
+     "title": "M. Laxmikanth - Indian Polity",
+     "scope": "Topic-matched chapters; source PDF recommends 8th edition"
+    },
+    {
+     "tier": "depth",
+     "title": "Bare Constitution, PRS, D.D. Basu and landmark judgments",
+     "scope": "Relevant provisions or one targeted legislative/doctrinal issue only"
+    }
+   ],
+   "resources": [
+    {
+     "tier": "foundation",
+     "title": "NCERT Class 11, Indian Constitution at Work",
+     "scope": "8 h. Read once, no notes.",
+     "reason": ""
+    },
+    {
+     "tier": "spine",
+     "title": "M. Laxmikanth, Indian Polity, 8th ed.",
+     "scope": "74 h. Layers 1 to 9 and 11.",
+     "reason": ""
+    },
+    {
+     "tier": "spine",
+     "title": "M. Laxmikanth, Governance in India, 4th ed.",
+     "scope": "14 h. Layer 10 only. Skip its chapters on constitutional bodies.",
+     "reason": ""
+    },
+    {
+     "tier": "depth",
+     "title": "Bare Constitution, PRS summaries of new laws, one-page notes on landmark judgments",
+     "scope": "24 h with the two rows below. Parliament, Centre-State, emergency, amendment, Schedules.",
+     "reason": "Exact wording, new laws and Mains reasoning"
+    },
+    {
+     "tier": "depth",
+     "title": "2nd ARC summaries on citizen-centric administration and local governance",
+     "scope": "Layers 8 and 10.",
+     "reason": "Mains reasoning on governance"
+    },
+    {
+     "tier": "depth",
+     "title": "D.D. Basu, selected chapters",
+     "scope": "Basic structure, federalism and services only.",
+     "reason": "Only where a judgment note is not enough"
+    }
+   ],
+   "topics": {
+    "polity-1-1": {
+     "page": 3
+    },
+    "polity-1-2": {
+     "page": 4
+    },
+    "polity-1-3": {
+     "page": 4
+    },
+    "polity-1-4": {
+     "page": 5,
+     "correct": "Kerala is renamed Keralam from 25 August 2026."
+    },
+    "polity-1-5": {
+     "page": 6
+    },
+    "polity-2-1": {
+     "page": 7
+    },
+    "polity-2-2": {
+     "page": 8,
+     "correct": "The Socialist, Gandhian and Liberal grouping is not from the Sapru Committee."
+    },
+    "polity-2-3": {
+     "page": 9,
+     "correct": "The 86th Amendment is of 2002, not 2003."
+    },
+    "polity-2-4": {
+     "page": 10,
+     "correct": "India is not the only country with a basic structure doctrine."
+    },
+    "polity-2-5": {
+     "page": 11,
+     "correct": "Data protection rules notified in November 2025; link to RTI."
+    },
+    "polity-3-1": {
+     "page": 13
+    },
+    "polity-3-2": {
+     "page": 14
+    },
+    "polity-3-3": {
+     "page": 14,
+     "add": "Attorney General (Articles 76, 88) and Solicitor General: appointment, duties, right to speak in the House, limits."
+    },
+    "polity-3-4": {
+     "page": 15,
+     "correct": "Lok Sabha maximum is 850 (815 + 35) under the 107th Amendment, 2026."
+    },
+    "polity-3-5": {
+     "page": 16
+    },
+    "polity-3-6": {
+     "page": 18
+    },
+    "polity-3-7": {
+     "page": 19
+    },
+    "polity-4-1": {
+     "page": 21,
+     "correct": "Assent to Bills: the Supreme Court opinion of 20 November 2025 removed fixed time limits and deemed assent."
+    },
+    "polity-4-2": {
+     "page": 22,
+     "add": "Advocate General (Articles 165, 177): appointment, duties, limits.",
+     "correct": "A Chief Minister may be a member of either House."
+    },
+    "polity-4-3": {
+     "page": 23,
+     "correct": "Assembly maximum is 650, earlier 500."
+    },
+    "polity-4-4": {
+     "page": 24
+    },
+    "polity-5-1": {
+     "page": 25,
+     "correct": "Sanctioned strength is the Chief Justice and 37 judges."
+    },
+    "polity-5-2": {
+     "page": 26
+    },
+    "polity-5-3": {
+     "page": 27,
+     "correct": "Tribunals Reforms Act 2026 replaces the 2021 Act."
+    },
+    "polity-5-4": {
+     "page": 27,
+     "add": "Separation of powers on one page: Articles 50, 121, 122, 211 and 212, checks and balances, contrast with the USA.",
+     "correct": "Pending cases are above 5 crore."
+    },
+    "polity-5-5": {
+     "page": 29
+    },
+    "polity-6-1": {
+     "page": 31
+    },
+    "polity-6-2": {
+     "page": 32
+    },
+    "polity-6-3": {
+     "page": 32,
+     "correct": "16th Finance Commission report is out for 2026-31: 41% share."
+    },
+    "polity-6-4": {
+     "page": 34
+    },
+    "polity-6-5": {
+     "page": 35
+    },
+    "polity-7-1": {
+     "page": 37
+    },
+    "polity-7-2": {
+     "page": 38
+    },
+    "polity-7-3": {
+     "page": 39
+    },
+    "polity-8-1": {
+     "page": 40
+    },
+    "polity-8-2": {
+     "page": 41
+    },
+    "polity-8-3": {
+     "page": 41,
+     "correct": "16th Finance Commission report is out for 2026-31: 41% share."
+    },
+    "polity-8-4": {
+     "page": 42
+    },
+    "polity-8-5": {
+     "page": 43
+    },
+    "polity-8-6": {
+     "page": 44
+    },
+    "polity-8-7": {
+     "page": 45,
+     "correct": "RTI exemption for personal information was changed by the data protection Act."
+    },
+    "polity-9-1": {
+     "page": 47,
+     "correct": "Each State's share of seats follows the 1971 Census until 2051 (107th Amendment, Delimitation Act 2026). Court hearing on 6 January 2027."
+    },
+    "polity-9-2": {
+     "page": 47,
+     "add": "Special Intensive Revision of electoral rolls (Supreme Court, 27 May 2026)."
+    },
+    "polity-9-3": {
+     "page": 48,
+     "correct": "The 52nd Amendment is of 1985."
+    },
+    "polity-9-4": {
+     "page": 49,
+     "correct": "Income-tax section numbers changed from 1 April 2026."
+    },
+    "polity-9-5": {
+     "page": 50,
+     "correct": "Women's reservation follows the first delimitation under the 107th Amendment. The 129th Bill is still with a committee."
+    },
+    "polity-10-1": {
+     "page": 52,
+     "correct": "MGNREGA was repealed on 1 July 2026; the VB-G RAM G Act gives 125 days."
+    },
+    "polity-10-2": {
+     "page": 52
+    },
+    "polity-10-3": {
+     "page": 53
+    },
+    "polity-10-4": {
+     "page": 54
+    },
+    "polity-10-5": {
+     "page": 55,
+     "correct": "Labour codes are in force. Includes transgender persons, with the 2026 amendment."
+    },
+    "polity-10-6": {
+     "page": 55,
+     "correct": "MGNREGA was repealed on 1 July 2026; the VB-G RAM G Act gives 125 days. Labour codes are in force."
+    },
+    "polity-10-7": {
+     "page": 56,
+     "correct": "The FCRA and higher education regulator Bills are pending, not law."
+    },
+    "polity-10-8": {
+     "page": 57,
+     "correct": "The FCRA and higher education regulator Bills are pending, not law. Use NFHS-6 and SAMPADA for nutrition."
+    },
+    "polity-11-1": {
+     "page": 59
+    },
+    "polity-11-2": {
+     "page": 60,
+     "correct": "Add the 107th Amendment."
+    },
+    "polity-11-3": {
+     "page": 61
+    }
+   }
+  },
+  "sociology-1": {
+   "sourceDocument": "SOCIOLOGY/PAPER 1/UPSC_Sociology_Paper1_Topic_Architecture_2028.pdf",
+   "replacesResources": [
+    {
+     "tier": "foundation",
+     "title": "NCERT Sociology and IGNOU ESO",
+     "scope": "Only concepts needing grounding before the numbered topic"
+    },
+    {
+     "tier": "spine",
+     "title": "Nitin Sangwan - Essential Sociology",
+     "scope": "Paper I chapters matched to the numbered source topics"
+    },
+    {
+     "tier": "depth",
+     "title": "Ritzer, IGNOU MSO-001 or Haralambos",
+     "scope": "Thinker depth or the specific institution/stratification section identified in the PDF"
+    }
+   ],
+   "resources": [
+    {
+     "tier": "foundation",
+     "title": "NCERT Class 11 Sociology, both books",
+     "scope": "14 h. If a basic idea is unclear, read that unit in IGNOU ESO-11.",
+     "reason": ""
+    },
+    {
+     "tier": "spine",
+     "title": "Nitin Sangwan, Essential Sociology, Vol 1, 3rd ed.",
+     "scope": "76 h. Paper 1 chapters.",
+     "reason": ""
+    },
+    {
+     "tier": "depth",
+     "title": "George Ritzer, Sociological Theory",
+     "scope": "24 h. Only Marx, Durkheim, Weber, Parsons, Merton, and Mead with symbolic interactionism. ESO-13 if one is hard to follow.",
+     "reason": "Thinkers: UPSC expects more than the main book"
+    },
+    {
+     "tier": "depth",
+     "title": "IGNOU MSO-002, selected units",
+     "scope": "14 h. Research methods, Layer 3.",
+     "reason": "About 80 of 400 printed marks in 2026"
+    },
+    {
+     "tier": "depth",
+     "title": "Haralambos, selected chapters",
+     "scope": "18 h. Stratification, religion, family, education, work and power.",
+     "reason": "Institutions beyond the main book"
+    },
+    {
+     "tier": "depth",
+     "title": "One-page notes: Srnicek, Crenshaw, Kandiyoti, Glaser and Strauss",
+     "scope": "4 h. Platform capitalism, intersectionality, patriarchal bargain, grounded theory, precarity, cyclical theories of change.",
+     "reason": "Newer ideas for Mains"
+    }
+   ],
+   "topics": {
+    "sociology-1-1-1": {
+     "page": 4
+    },
+    "sociology-1-1-2": {
+     "page": 5
+    },
+    "sociology-1-1-3": {
+     "page": 6
+    },
+    "sociology-1-2-1": {
+     "page": 7
+    },
+    "sociology-1-2-2": {
+     "page": 8
+    },
+    "sociology-1-2-3": {
+     "page": 9
+    },
+    "sociology-1-2-4": {
+     "page": 10
+    },
+    "sociology-1-2-5": {
+     "page": 11
+    },
+    "sociology-1-3-1": {
+     "page": 12
+    },
+    "sociology-1-3-2": {
+     "page": 13
+    },
+    "sociology-1-3-3": {
+     "page": 13
+    },
+    "sociology-1-4-1": {
+     "page": 16
+    },
+    "sociology-1-4-2": {
+     "page": 17,
+     "add": "Poverty, deprivation and exclusion as concepts (Unit 5a)."
+    },
+    "sociology-1-4-3": {
+     "page": 18,
+     "add": "Pressure groups and political parties (Unit 7b)."
+    },
+    "sociology-1-4-4": {
+     "page": 19,
+     "add": "Animism, naturism, totemism, monism, pluralism, sects and cults (Unit 8b)."
+    },
+    "sociology-1-5-1": {
+     "page": 21,
+     "add": "Agents of social change; education and change; science, technology and change (Units 10c, d, e)."
+    },
+    "sociology-1-5-2": {
+     "page": 22
+    },
+    "sociology-1-5-3": {
+     "page": 22
+    }
+   }
+  },
+  "sociology-2": {
+   "sourceDocument": "SOCIOLOGY/PAPER 2/UPSC_Sociology_Paper2_Topic_Architecture_2028.pdf",
+   "replacesResources": [
+    {
+     "tier": "foundation",
+     "title": "NCERT Class 12 Sociology",
+     "scope": "Indian-society concepts relevant to the numbered topic"
+    },
+    {
+     "tier": "spine",
+     "title": "Vikash Ranjan - Applied Sociology",
+     "scope": "Paper II topic-matched chapters; Sangwan Vol 2 is a single-spine alternative"
+    },
+    {
+     "tier": "depth",
+     "title": "Selected Indian sociologists and dated official survey data",
+     "scope": "Only the authored study or data source relevant to the current topic"
+    }
+   ],
+   "resources": [
+    {
+     "tier": "foundation",
+     "title": "NCERT Class 12 Sociology, both books",
+     "scope": "8 h.",
+     "reason": ""
+    },
+    {
+     "tier": "spine",
+     "title": "Nitin Sangwan, Essential Sociology, Vol 2, 3rd ed.",
+     "scope": "62 h. Paper 2 chapters.",
+     "reason": ""
+    },
+    {
+     "tier": "depth",
+     "title": "B.K. Nagla, Indian Sociological Thought",
+     "scope": "16 h. Ghurye, Dumont, Srinivas, Dube, D.P. Mukerji, Desai, Yogendra Singh and Ambedkar only.",
+     "reason": "Indian thinkers named by UPSC"
+    },
+    {
+     "tier": "depth",
+     "title": "IGNOU ESO-12 and ESO-14, selected units",
+     "scope": "16 h. ESO-12: Scheduled Castes and untouchability (Unit 22), class (23), tribes (25, 26). ESO-14: class and stratification.",
+     "reason": "Untouchability, class and tribes"
+    },
+    {
+     "tier": "depth",
+     "title": "Originals: Srinivas, Yogendra Singh, A.R. Desai, selected chapters",
+     "scope": "14 h. Social Change in Modern India; Caste in Modern India; Modernization of Indian Tradition; Social Background of Indian Nationalism.",
+     "reason": "First-hand arguments for Mains"
+    },
+    {
+     "tier": "depth",
+     "title": "One page on Andre Beteille, Caste, Class and Power",
+     "scope": "4 h.",
+     "reason": "Named often by UPSC and not covered in Nagla"
+    }
+   ],
+   "topics": {
+    "sociology-2-1-1": {
+     "page": 4
+    },
+    "sociology-2-1-2": {
+     "page": 5
+    },
+    "sociology-2-2-1": {
+     "page": 7,
+     "add": "Reproductive health; child and infant mortality.",
+     "correct": "NFHS-6 for fertility; SRS for sex ratio and infant mortality."
+    },
+    "sociology-2-2-2": {
+     "page": 8
+    },
+    "sociology-2-3-1": {
+     "page": 10,
+     "add": "Untouchability: forms and perspectives.",
+     "correct": "Census 2027 will count caste."
+    },
+    "sociology-2-3-2": {
+     "page": 11
+    },
+    "sociology-2-4-1": {
+     "page": 13
+    },
+    "sociology-2-4-2": {
+     "page": 13,
+     "correct": "MGNREGA was repealed on 1 July 2026 and replaced by the VB-G RAM G Act."
+    },
+    "sociology-2-5-1": {
+     "page": 15,
+     "correct": "NFHS-6 replaces NFHS-5; SRS for sex ratio and infant mortality."
+    },
+    "sociology-2-6-1": {
+     "page": 17,
+     "add": "Colonial policies on tribes, including the \"criminal tribes\"."
+    },
+    "sociology-2-6-2": {
+     "page": 18
+    },
+    "sociology-2-7-1": {
+     "page": 20,
+     "add": "Constitution, law and social change; education and social change."
+    },
+    "sociology-2-7-2": {
+     "page": 21
+    },
+    "sociology-2-8-1": {
+     "page": 22,
+     "add": "Industrial class structure; the old and the new middle class."
+    },
+    "sociology-2-8-2": {
+     "page": 23,
+     "correct": "Transgender law as amended in 2026; start of women's reservation; female work participation is rising."
+    },
+    "sociology-2-9-1": {
+     "page": 25
+    },
+    "sociology-2-9-2": {
+     "page": 25
+    },
+    "sociology-2-10-1": {
+     "page": 27,
+     "correct": "Census 2027 will count caste."
+    },
+    "sociology-2-10-2": {
+     "page": 28,
+     "add": "Cooperatives.",
+     "correct": "MGNREGA was repealed on 1 July 2026 and replaced by the VB-G RAM G Act. NFHS-6 replaces NFHS-5."
+    },
+    "sociology-2-11-1": {
+     "page": 29
+    },
+    "sociology-2-11-2": {
+     "page": 30,
+     "add": "Growth of modern industry, urban settlements, working class, child labour and slums."
+    }
+   }
+  },
+  "international-relations": {
+   "sourceDocument": "IR/UPSC_International_Relations_Topic_Architecture_2028.pdf",
+   "replacesResources": [
+    {
+     "tier": "foundation",
+     "title": "NCERT Class 12 Contemporary World Politics",
+     "scope": "Vocabulary: the UN, groupings, the post-Cold War order"
+    },
+    {
+     "tier": "spine",
+     "title": "MEA bilateral briefs and the MEA Annual Report",
+     "scope": "One page per neighbour, major partner and grouping"
+    },
+    {
+     "tier": "depth",
+     "title": "Shivshankar Menon, Choices (selectively); ORF / Gateway House / MP-IDSA briefs",
+     "scope": "Mains arguments and frameworks for the current topic"
+    }
+   ],
+   "resources": [
+    {
+     "tier": "foundation",
+     "title": "NCERT Class 12, Contemporary World Politics",
+     "scope": "4 h. Older print for the Cold War and US hegemony chapters.",
+     "reason": ""
+    },
+    {
+     "tier": "spine",
+     "title": "Ashok Kumar and Rajesh Mohan, International Relations, 2nd ed. (McGraw Hill, 2025)",
+     "scope": "22 h.",
+     "reason": ""
+    },
+    {
+     "tier": "depth",
+     "title": "Foreign ministry country briefs and latest annual report",
+     "scope": "14 h with the row below. One page each: neighbours, major powers, West Asia, Africa, groupings, UN agencies.",
+     "reason": "Current position for each country"
+    },
+    {
+     "tier": "depth",
+     "title": "One brief from ORF, Gateway House or MP-IDSA; Menon, Choices (one chapter, optional)",
+     "scope": "Only for a disputed topic.",
+     "reason": "Mains arguments"
+    }
+   ],
+   "topics": {
+    "international-relations-1-1": {
+     "page": 3,
+     "correct": "The new NCERT has dropped the Cold War and US hegemony chapters. Use an older print."
+    },
+    "international-relations-1-2": {
+     "page": 4
+    },
+    "international-relations-2-1": {
+     "page": 5,
+     "correct": "Indus Waters Treaty in abeyance since April 2025; Court of Arbitration ruling of August 2026."
+    },
+    "international-relations-2-2": {
+     "page": 6
+    },
+    "international-relations-2-3": {
+     "page": 6,
+     "correct": "New governments in Bangladesh and Nepal. The Ganga Water Treaty expired on 12 December 2026."
+    },
+    "international-relations-2-4": {
+     "page": 7,
+     "correct": "Myanmar has a new President since April 2026, after an army-run election."
+    },
+    "international-relations-3-1": {
+     "page": 8,
+     "correct": "BIMSTEC charter signed in 2022, in force 2024. AITIGA review still open."
+    },
+    "international-relations-3-2": {
+     "page": 9,
+     "correct": "Quad leaders met in November 2026."
+    },
+    "international-relations-4-1": {
+     "page": 10,
+     "correct": "India-US interim trade deal announced on 14 December 2026, not signed yet. Older NCERT print for US hegemony."
+    },
+    "international-relations-4-2": {
+     "page": 11,
+     "correct": "UK agreement in force since 15 July 2026; EU agreement signed on 16 December 2026."
+    },
+    "international-relations-4-3": {
+     "page": 11,
+     "correct": "UAE is out of OPEC; Oman agreement in force; Chabahar waiver ended; Iran war and Hormuz."
+    },
+    "international-relations-4-4": {
+     "page": 12
+    },
+    "international-relations-5-1": {
+     "page": 13,
+     "correct": "Caretaker UN Secretary-General from 1 January 2027."
+    },
+    "international-relations-5-2": {
+     "page": 14,
+     "correct": "BRICS has eleven members, India chaired in 2026. SCO has ten, Pakistan chairs for 2026-27."
+    },
+    "international-relations-5-3": {
+     "page": 14,
+     "correct": "India-US interim trade deal announced on 14 December 2026, not signed yet."
+    }
+   }
+  },
+  "ancient-medieval-culture": {
+   "sourceDocument": "ancient_medieval_art_culture/UPSC_Ancient_Medieval_Art_Culture_Topic_Architecture_2028.pdf",
+   "replacesResources": [
+    {
+     "tier": "foundation",
+     "title": "Old NCERT (R.S. Sharma, Satish Chandra) or Tamil Nadu Class 11; NCERT Class 11 An Introduction to Indian Art",
+     "scope": "Skeleton for the current period or art form"
+    },
+    {
+     "tier": "spine",
+     "title": "R.S. Sharma, India's Ancient Past; Satish Chandra (medieval); NIOS Indian Culture and Heritage + CCRT",
+     "scope": "One source per area, revised three times"
+    },
+    {
+     "tier": "depth",
+     "title": "Upinder Singh (Mauryas, Guptas, early medieval South India); Nitin Singhania for lookups only",
+     "scope": "Only PYQ-hit themes"
+    }
+   ],
+   "resources": [
+    {
+     "tier": "foundation",
+     "title": "NCERT Class 11, An Introduction to Indian Art; Class 12 art book (Part II) for painting",
+     "scope": "10 h. Class 12 Part II for miniature, Bengal school and folk painting.",
+     "reason": ""
+    },
+    {
+     "tier": "spine",
+     "title": "Ancient (Layers 1-2): R.S. Sharma, India's Ancient Past",
+     "scope": "22 h.",
+     "reason": ""
+    },
+    {
+     "tier": "spine",
+     "title": "Medieval (Layer 3): Satish Chandra, old NCERT",
+     "scope": "12 h.",
+     "reason": ""
+    },
+    {
+     "tier": "spine",
+     "title": "Culture (Layers 4-7): Nitin Singhania, Indian Art and Culture, selected chapters",
+     "scope": "28 h. Architecture, sculpture, painting, music, dance, theatre, literature, philosophy, ancient science. CCRT website for pictures only.",
+     "reason": ""
+    },
+    {
+     "tier": "depth",
+     "title": "Upinder Singh, selected chapters",
+     "scope": "10 h. Mauryas to early medieval South India.",
+     "reason": "Questions beyond the main book"
+    },
+    {
+     "tier": "depth",
+     "title": "Heritage, GI and craft lists",
+     "scope": "8 h. UNESCO, GI tags, excavations.",
+     "reason": "Lists change every year"
+    }
+   ],
+   "topics": {
+    "ancient-medieval-culture-1-1": {
+     "page": 3
+    },
+    "ancient-medieval-culture-1-2": {
+     "page": 4
+    },
+    "ancient-medieval-culture-1-3": {
+     "page": 4
+    },
+    "ancient-medieval-culture-2-1": {
+     "page": 6
+    },
+    "ancient-medieval-culture-2-2": {
+     "page": 7
+    },
+    "ancient-medieval-culture-2-3": {
+     "page": 7
+    },
+    "ancient-medieval-culture-2-4": {
+     "page": 8
+    },
+    "ancient-medieval-culture-2-5": {
+     "page": 8
+    },
+    "ancient-medieval-culture-3-1": {
+     "page": 10
+    },
+    "ancient-medieval-culture-3-2": {
+     "page": 10
+    },
+    "ancient-medieval-culture-3-3": {
+     "page": 11
+    },
+    "ancient-medieval-culture-3-4": {
+     "page": 11,
+     "correct": "The NCERT chapter on the Mughal court is not in the new print. Use an older print."
+    },
+    "ancient-medieval-culture-3-5": {
+     "page": 12
+    },
+    "ancient-medieval-culture-4-1": {
+     "page": 13
+    },
+    "ancient-medieval-culture-4-2": {
+     "page": 14
+    },
+    "ancient-medieval-culture-4-3": {
+     "page": 14
+    },
+    "ancient-medieval-culture-5-1": {
+     "page": 15,
+     "correct": "Miniature, Bengal school and folk painting are in the Class 12 art NCERT (Part II), not Class 11."
+    },
+    "ancient-medieval-culture-5-2": {
+     "page": 15
+    },
+    "ancient-medieval-culture-5-3": {
+     "page": 16
+    },
+    "ancient-medieval-culture-5-4": {
+     "page": 16,
+     "correct": "Koodiyattam is Sanskrit theatre, not folk theatre."
+    },
+    "ancient-medieval-culture-6-1": {
+     "page": 17
+    },
+    "ancient-medieval-culture-6-2": {
+     "page": 17
+    },
+    "ancient-medieval-culture-6-3": {
+     "page": 18
+    },
+    "ancient-medieval-culture-7-1": {
+     "page": 19,
+     "correct": "UNESCO intangible heritage: 17 elements, with Deepavali (2025) and henna (2026)."
+    },
+    "ancient-medieval-culture-7-2": {
+     "page": 19,
+     "correct": "45 World Heritage Sites, with Sarnath (July 2026)."
+    }
+   }
+  },
+  "science-technology": {
+   "sourceDocument": "SCIENCE_AND_TECHNOLOGY/UPSC_Science_Technology_Topic_Architecture_2028.pdf",
+   "replacesResources": [
+    {
+     "tier": "foundation",
+     "title": "NCERT Science Classes 9-10, biology chapters only",
+     "scope": "Life-science gap only; skip for computing, space, energy, defence"
+    },
+    {
+     "tier": "spine",
+     "title": "Ravi P. Agrahari, Courseware on Science & Technology, 9th ed. (McGraw Hill, 2025)",
+     "scope": "Topic chapters, then a one-page note: how it works + India's angle"
+    },
+    {
+     "tier": "depth",
+     "title": "PIB (DST, MeitY, DBT, Space, Atomic Energy, IndiaAI), ISRO and IN-SPACe",
+     "scope": "Mission name, ministry, launch year, target, implementing body"
+    }
+   ],
+   "resources": [
+    {
+     "tier": "foundation",
+     "title": "NCERT Science Classes 9 and 10, biology chapters",
+     "scope": "4 h. The last hour goes to end-of-chapter questions in physics and chemistry.",
+     "reason": ""
+    },
+    {
+     "tier": "spine",
+     "title": "Ravi P. Agrahari, Science & Technology, 9th ed. (McGraw Hill, 2025)",
+     "scope": "20 h. Full: energy, batteries, materials, space, biotech, health. Next: defence, nuclear, patents. Skim electronics and IT.",
+     "reason": ""
+    },
+    {
+     "tier": "depth",
+     "title": "Government year-end reviews, ISRO, IN-SPACe and IndiaAI Mission",
+     "scope": "16 h. Atomic Energy, Space, Science, Biotechnology, Electronics, New and Renewable Energy.",
+     "reason": "Mission facts from the source"
+    }
+   ],
+   "topics": {
+    "science-technology-1-1": {
+     "page": 3,
+     "add": "Everyday physics and chemistry: one hour on NCERT 9 and 10 end-of-chapter questions."
+    },
+    "science-technology-1-2": {
+     "page": 4,
+     "correct": "\"Why do we fall ill\" is not in the new Class 9 book. Use an older print."
+    },
+    "science-technology-2-1": {
+     "page": 5
+    },
+    "science-technology-2-2": {
+     "page": 6
+    },
+    "science-technology-3-1": {
+     "page": 7,
+     "correct": "Semiconductor Mission 2.0 and the number of approved chip units updated."
+    },
+    "science-technology-3-2": {
+     "page": 8,
+     "correct": "Size of the IndiaAI computing pool updated."
+    },
+    "science-technology-3-3": {
+     "page": 8
+    },
+    "science-technology-4-1": {
+     "page": 9
+    },
+    "science-technology-4-2": {
+     "page": 10,
+     "correct": "NISAR was launched in July 2025. Vikram-1, the PSLV-C62 failure and the new Gaganyaan date added."
+    },
+    "science-technology-5-1": {
+     "page": 11,
+     "correct": "SHANTI Act 2025 replaces the two older nuclear laws."
+    },
+    "science-technology-5-2": {
+     "page": 12
+    },
+    "science-technology-6-1": {
+     "page": 13,
+     "correct": "Third Arihant-class submarine."
+    },
+    "science-technology-6-2": {
+     "page": 13
+    },
+    "science-technology-6-3": {
+     "page": 14
+    }
+   }
+  },
+  "society-social-justice": {
+   "sourceDocument": "INDIAN_SOCIETY/UPSC_Indian_Society_Social_Justice_Topic_Architecture_2028.pdf",
+   "replacesResources": [
+    {
+     "tier": "foundation",
+     "title": "NCERT Class 12 Indian Society; NCERT Class 12 Politics in India since Independence",
+     "scope": "Concepts and institutions the current topic needs"
+    },
+    {
+     "tier": "spine",
+     "title": "Sociology Paper 2 notes tagged GS1 (Society); India Year Book + ministry annual reports (Social Justice)",
+     "scope": "No new book for Society; one card per scheme for Social Justice"
+    },
+    {
+     "tier": "depth",
+     "title": "2nd ARC, NITI Aayog, PRS; NFHS-6, PLFS, Census 2027",
+     "scope": "Frameworks and one dated fact per answer"
+    }
+   ],
+   "resources": [
+    {
+     "tier": "foundation",
+     "title": "NCERT Class 12 Sociology, already read for the optional",
+     "scope": "2 h. Skim only.",
+     "reason": ""
+    },
+    {
+     "tier": "spine",
+     "title": "Your own Sociology Paper 2 notes (Society) and governance notes (Social Justice)",
+     "scope": "18 h. No new book.",
+     "reason": ""
+    },
+    {
+     "tier": "depth",
+     "title": "India Year Book, ministry annual reports, NITI Aayog and Parliament committee findings",
+     "scope": "15 h. Lookup only. One page per vulnerable group: law, commission, main scheme, latest figure.",
+     "reason": "A current law and a dated figure in each answer"
+    }
+   ],
+   "topics": {
+    "society-social-justice-1-1": {
+     "page": 3
+    },
+    "society-social-justice-1-2": {
+     "page": 4,
+     "correct": "Anaemia and sex ratio at birth are not in NFHS-6: use SAMPADA and SRS. Women's work participation is rising."
+    },
+    "society-social-justice-1-3": {
+     "page": 4,
+     "correct": "Latest fertility, infant mortality and ageing figures. Delimitation follows the 107th Amendment."
+    },
+    "society-social-justice-1-4": {
+     "page": 5
+    },
+    "society-social-justice-1-5": {
+     "page": 5
+    },
+    "society-social-justice-1-6": {
+     "page": 6
+    },
+    "society-social-justice-2-1": {
+     "page": 7,
+     "correct": "Transgender law as amended in 2026."
+    },
+    "society-social-justice-2-2": {
+     "page": 8,
+     "correct": "Latest birth and mortality figures."
+    },
+    "society-social-justice-2-3": {
+     "page": 8,
+     "correct": "The single-regulator Bill for higher education is not law yet."
+    },
+    "society-social-justice-2-4": {
+     "page": 9,
+     "correct": "Nutrition from NFHS-6, anaemia from SAMPADA. Labour codes in force. MGNREGA replaced."
+    },
+    "society-social-justice-2-5": {
+     "page": 9,
+     "correct": "The FCRA amendment Bill of 2026 is still pending."
+    }
+   }
+  },
+  "ethics": {
+   "sourceDocument": "ETHICS/UPSC_Ethics_Integrity_Aptitude_Topic_Architecture_2028.pdf",
+   "replacesResources": [
+    {
+     "tier": "foundation",
+     "title": "Michael Sandel, Justice lectures (Harvard, free online)",
+     "scope": "Only where a moral theory is involved"
+    },
+    {
+     "tier": "spine",
+     "title": "Niraj Kumar, Lexicon (or Subba Rao & Roy Chowdhury, 9th ed., 2026) - pick one",
+     "scope": "Precise definitions for the current topic"
+    },
+    {
+     "tier": "depth",
+     "title": "2nd ARC 4th Report, Ethics in Governance (summary); AI and technology ethics cases",
+     "scope": "Probity, accountability and tech-ethics cases"
+    }
+   ],
+   "resources": [
+    {
+     "tier": "foundation",
+     "title": "Michael Sandel, Justice lectures (free online)",
+     "scope": "8 h. Utilitarianism, Kant, Rawls and Aristotle only.",
+     "reason": ""
+    },
+    {
+     "tier": "spine",
+     "title": "Lexicon for Ethics, 13th ed.",
+     "scope": "34 h. Definitions, thinkers and case chapters. The only main book.",
+     "reason": ""
+    },
+    {
+     "tier": "depth",
+     "title": "2nd ARC 4th Report, summary",
+     "scope": "4 h.",
+     "reason": "Probity and accountability"
+    },
+    {
+     "tier": "depth",
+     "title": "Own one-page notes: Indian thinkers; ethics in foreign policy, funding, companies, AI and surveillance",
+     "scope": "10 h. Gandhi, Kautilya, Vivekananda, Ambedkar.",
+     "reason": "Asked in GS4 2026"
+    },
+    {
+     "tier": "depth",
+     "title": "Five worked case studies",
+     "scope": "4 h. Learn the method, not a template.",
+     "reason": "Section B"
+    }
+   ],
+   "topics": {
+    "ethics-1-1": {
+     "page": 3
+    },
+    "ethics-1-2": {
+     "page": 3
+    },
+    "ethics-1-3": {
+     "page": 4
+    },
+    "ethics-2-1": {
+     "page": 5
+    },
+    "ethics-2-2": {
+     "page": 5
+    },
+    "ethics-2-3": {
+     "page": 6
+    },
+    "ethics-3-1": {
+     "page": 7
+    },
+    "ethics-3-2": {
+     "page": 7
+    },
+    "ethics-4-1": {
+     "page": 9
+    },
+    "ethics-4-2": {
+     "page": 9
+    },
+    "ethics-4-3": {
+     "page": 10
+    },
+    "ethics-5-1": {
+     "page": 11,
+     "correct": "RTI: Section 8(1)(j) on personal information has changed."
+    },
+    "ethics-5-2": {
+     "page": 11
+    },
+    "ethics-5-3": {
+     "page": 12
+    },
+    "ethics-6-1": {
+     "page": 13
+    },
+    "ethics-6-2": {
+     "page": 13,
+     "correct": "AI, surveillance and environmental ethics: use your own one-page notes with real cases."
+    }
+   }
+  },
+  "internal-security": {
+   "sourceDocument": "INTERNAL_SECURITY/UPSC_Internal_Security_Disaster_Management_Topic_Architecture_2028.pdf",
+   "replacesResources": [
+    {
+     "tier": "foundation",
+     "title": "Polity and Geography notes already read (Art. 370, Schedules, borders, hazards)",
+     "scope": "Only where the topic needs a base"
+    },
+    {
+     "tier": "spine",
+     "title": "Ashok Kumar & Vipul Anekant, Challenges to Internal Security of India; NDMA guidelines + NDMP",
+     "scope": "Security chapters; disaster framework and hazard guidelines"
+    },
+    {
+     "tier": "depth",
+     "title": "MHA annual report, FATF updates, PIB; Sendai Framework, 2nd ARC 3rd Report (summary)",
+     "scope": "Current numbers and Mains frameworks"
+    }
+   ],
+   "resources": [
+    {
+     "tier": "foundation",
+     "title": "Your own Polity and Geography notes",
+     "scope": "2 h.",
+     "reason": ""
+    },
+    {
+     "tier": "spine",
+     "title": "Ashok Kumar and Vipul Anekant, Challenges to Internal Security of India, 8th ed.",
+     "scope": "13 h. Layer 1.",
+     "reason": ""
+    },
+    {
+     "tier": "spine",
+     "title": "NDMA guidelines and National Disaster Management Plan, summary",
+     "scope": "7 h. Layer 2.",
+     "reason": ""
+    },
+    {
+     "tier": "depth",
+     "title": "Disaster Management (Amendment) Act 2025, Home Ministry annual report, FATF updates, Sendai Framework, 2nd ARC 3rd Report (summary)",
+     "scope": "8 h.",
+     "reason": "Current law and Mains frameworks"
+    }
+   ],
+   "topics": {
+    "internal-security-1-1": {
+     "page": 3,
+     "correct": "No district is in the \"affected\" category since April 2026."
+    },
+    "internal-security-1-2": {
+     "page": 4,
+     "correct": "President's Rule in Manipur ended on 4 February 2026. Check the Ladakh talks again."
+    },
+    "internal-security-1-3": {
+     "page": 4,
+     "correct": "PRAHAAR, the national counter-terrorism policy of February 2026."
+    },
+    "internal-security-1-4": {
+     "page": 5
+    },
+    "internal-security-1-5": {
+     "page": 5
+    },
+    "internal-security-1-6": {
+     "page": 6,
+     "correct": "Vibrant Villages II; new laws on immigration (2025) and the central forces (2026)."
+    },
+    "internal-security-1-7": {
+     "page": 6,
+     "correct": "Vibrant Villages II; new laws on immigration (2025) and the central forces (2026)."
+    },
+    "internal-security-2-1": {
+     "page": 7,
+     "correct": "Disaster Management (Amendment) Act 2025. Heatwaves and lightning are now notified disasters."
+    },
+    "internal-security-2-2": {
+     "page": 8,
+     "correct": "Seismic zones remain II to V."
+    }
+   }
+  },
+  "world-post-independence": {
+   "sourceDocument": "WORLD_HISTORY/UPSC_World_History_Post_Independence_Topic_Architecture_2028.pdf",
+   "replacesResources": [
+    {
+     "tier": "foundation",
+     "title": "Old NCERT Class 9-10 history, Class 11 Themes in World History; NCERT Class 12 Politics in India since Independence",
+     "scope": "NCERT is enough for most world-history questions"
+    },
+    {
+     "tier": "spine",
+     "title": "Bipan Chandra et al., India Since Independence (selected chapters)",
+     "scope": "Post-independence standard"
+    },
+    {
+     "tier": "depth",
+     "title": "Norman Lowe, Mastering Modern World History (gaps only); Guha, India After Gandhi (examples only)",
+     "scope": "Only for a specific gap"
+    }
+   ],
+   "resources": [
+    {
+     "tier": "foundation",
+     "title": "NCERT Class 12, Politics in India since Independence",
+     "scope": "5 h. Layer 2. Older print for Rise of Popular Movements.",
+     "reason": ""
+    },
+    {
+     "tier": "spine",
+     "title": "World (Layer 1): old NCERT Class 9 and 10 history and Class 11 Themes in World History",
+     "scope": "11 h. Older print for the Industrial Revolution.",
+     "reason": ""
+    },
+    {
+     "tier": "spine",
+     "title": "Post-independence (Layer 2): Bipan Chandra, India Since Independence, selected chapters",
+     "scope": "12 h.",
+     "reason": ""
+    },
+    {
+     "tier": "depth",
+     "title": "Norman Lowe, Mastering Modern World History",
+     "scope": "7 h with examples for linguistic states and the Emergency. Gaps only.",
+     "reason": "Only where NCERT is unclear"
+    }
+   ],
+   "topics": {
+    "world-post-independence-1-1": {
+     "page": 3,
+     "correct": "The Industrial Revolution chapter is not in the new Class 11 NCERT. Use an older print."
+    },
+    "world-post-independence-1-2": {
+     "page": 4
+    },
+    "world-post-independence-1-3": {
+     "page": 4
+    },
+    "world-post-independence-1-4": {
+     "page": 5
+    },
+    "world-post-independence-1-5": {
+     "page": 5
+    },
+    "world-post-independence-1-6": {
+     "page": 6,
+     "correct": "The Cold War Era chapter is not in the new Class 12 NCERT. Use an older print."
+    },
+    "world-post-independence-2-1": {
+     "page": 7,
+     "correct": "2019 reorganisation of Jammu and Kashmir added."
+    },
+    "world-post-independence-2-2": {
+     "page": 7
+    },
+    "world-post-independence-2-3": {
+     "page": 8
+    },
+    "world-post-independence-2-4": {
+     "page": 8,
+     "correct": "Rise of Popular Movements is not in the new Class 12 NCERT. Use an older print."
+    }
+   }
+  }
+ }
+}
