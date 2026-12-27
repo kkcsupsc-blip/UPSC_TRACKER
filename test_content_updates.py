@@ -123,5 +123,40 @@ class ContentUpdateTests(unittest.TestCase):
         self.assertNotIn("contentUpdates", data)
 
 
+class DateUpdateTests(unittest.TestCase):
+    def live(self):
+        data = tracker()
+        data["settings"] = {**data.get("settings", {}), "startDate": "2026-12-14", "splitSwitchDate": "2027-09-01"}
+        targets = load("start_dates_2027_01.json")["targets"]
+        for subject in data["subjects"]:
+            subject["targetDate"] = targets[subject["id"]]["from"]
+        return data
+
+    def test_every_subject_moves_and_nothing_is_planned_before_the_start(self):
+        data, targets = self.live(), load("start_dates_2027_01.json")["targets"]
+        self.assertTrue(engine.apply_date_updates(data))
+        self.assertEqual(data["settings"]["startDate"], "2027-01-01")
+        self.assertEqual({s["id"]: s["targetDate"] for s in data["subjects"]}, {k: v["to"] for k, v in targets.items()})
+        days = engine.build_plan(data, "2026-12-27", until="2027-01-02")["days"]
+        self.assertTrue(all(not plan["items"] for day, plan in days.items() if day < "2027-01-01"))
+        self.assertTrue(days["2027-01-01"]["items"])
+
+    def test_runs_once_and_keeps_the_users_dates(self):
+        data = self.live()
+        by_id(data)["economy"]["targetDate"] = "2027-06-01"
+        engine.apply_date_updates(data)
+        self.assertEqual(by_id(data)["economy"]["targetDate"], "2027-06-01")
+        data["settings"]["startDate"] = "2027-01-05"
+        self.assertFalse(engine.apply_date_updates(data))
+        self.assertEqual(data["settings"]["startDate"], "2027-01-05")
+
+    def test_another_start_date_skips_the_update(self):
+        data = self.live()
+        data["settings"]["startDate"] = "2027-02-01"
+        before = copy.deepcopy(data)
+        self.assertFalse(engine.apply_date_updates(data))
+        self.assertEqual(data, before)
+
+
 if __name__ == "__main__":
     unittest.main()
