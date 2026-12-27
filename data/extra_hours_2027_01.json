@@ -1,0 +1,20 @@
+{
+  "batch": "2027-01-extra-hours",
+  "settings": {
+    "startDate": {"from": "2027-01-01", "to": "2027-01-01"},
+    "extraGsHours": {"from": 0, "to": 3},
+    "extraGsFrom": {"from": "", "to": "2027-01-01"},
+    "dailyPracticeMinutes": {"from": 0, "to": 20},
+    "dailyPracticeFrom": {"from": "", "to": "2027-01-01"}
+  },
+  "targets": {
+    "polity": {"from": "2027-03-10", "to": "2027-02-22"},
+    "economy": {"from": "2027-05-18", "to": "2027-04-22"},
+    "geography": {"from": "2027-08-14", "to": "2027-06-28"},
+    "environment": {"from": "2027-09-27", "to": "2027-08-06"},
+    "modern-history": {"from": "2027-11-19", "to": "2027-09-13"},
+    "international-relations": {"from": "2027-12-24", "to": "2027-10-13"},
+    "ancient-medieval-culture": {"from": "2028-03-07", "to": "2027-12-04"},
+    "science-technology": {"from": "2028-03-19", "to": "2028-01-05"}
+  }
+}

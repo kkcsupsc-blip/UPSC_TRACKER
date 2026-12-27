@@ -30,6 +30,14 @@ DEFAULT_SETTINGS = {
     "quarterlyReviewHours": 4,  # the same Saturday in Mar, Jun, Sep and Dec (quarterly review)
     "reviewMinWeeks": 6,        # no monthly / quarterly review until this many weeks after the start date
     "reviewsFolderUrl": "",     # Google Drive folder with the review papers (shown on the Reviews page)
+    # Extra GS Core hours on Wednesday and Friday, on top of weekdayHours, from extraGsFrom until the learning cutoff.
+    # The day's own Stream 2 plan is untouched. 0 or no date = off.
+    "extraGsHours": 0,
+    "extraGsFrom": "",
+    # A daily slot (one Mains answer + a few MCQs) on top of every day's hours, from dailyPracticeFrom until the
+    # Hard Lock. 0 or no date = off.
+    "dailyPracticeMinutes": 0,
+    "dailyPracticeFrom": "",
     "startDate": "2026-12-07",
     "examDates": {"prelims": "2028-05-28", "mains": "2028-08-25"},
     "examDatesProvisional": True,
@@ -98,7 +106,7 @@ LANE_LABELS = {
     "errlog": "Error log", "buffer": "Spillover buffer", "sweep": "Note sweep",
     "mock": "Mock exam", "csat": "CSAT", "review": "Post-mortem", "answers": "Answer writing",
     "essay": "Essay", "ethics": "Ethics case studies", "interview": "Interview prep",
-    "reserved": "Reserved block",
+    "reserved": "Reserved block", "extra": "Extra GS Core block", "practice": "Daily practice",
 }
 # Sunday lanes given up to the reserved block, first to last. The test or mock is kept longest.
 SATURDAY_DROP_ORDER = ("learn", "sweep", "ca", "rev")
@@ -712,7 +720,37 @@ def _split(total, shares, fill=True):
     return lanes
 
 
+EXTRA_GS_WEEKDAYS = (2, 4)       # Wednesday and Friday, the Stream 2 weekdays
+
+
+def _extra_minutes(settings, key, start_key, day, scale):
+    """Minutes of an optional extra block on `day` (0 before its start date or when it is off)."""
+    start = settings.get(start_key)
+    try:
+        amount = float(settings.get(key, 0) or 0)
+    except (TypeError, ValueError):
+        amount = 0
+    return max(0, int(round(amount * scale))) if start and iso(day) >= start else 0
+
+
 def day_lanes(data, day, settings=None, kd=None, ca_state=None):
+    """The day's lanes, plus the optional extra blocks on top of its normal hours."""
+    settings = settings or settings_of(data)
+    kd = kd or key_dates(settings)
+    day = iso(day)
+    result = _planned_lanes(data, day, settings, kd, ca_state)
+    extras = {}
+    if result["mode"] == "normal" and d(day).weekday() in EXTRA_GS_WEEKDAYS:
+        extras["extra"] = _extra_minutes(settings, "extraGsHours", "extraGsFrom", day, 60)
+    if result["mode"] in ("normal", "reset", "sweep"):
+        extras["practice"] = _extra_minutes(settings, "dailyPracticeMinutes", "dailyPracticeFrom", day, 1)
+    extras = {lane: minutes for lane, minutes in extras.items() if minutes}
+    if not extras:
+        return result
+    return {**result, "budget": result["budget"] + sum(extras.values()), "lanes": {**result["lanes"], **extras}}
+
+
+def _planned_lanes(data, day, settings=None, kd=None, ca_state=None):
     settings = settings or settings_of(data)
     kd = kd or key_dates(settings)
     day = iso(day)
@@ -888,6 +926,18 @@ class _Item:
         return PRIORITY.get(self.stage, 6)
 
 
+def _split_extra(data, used, lanes, today, stream_of):
+    """Credit today's logged time to the extra GS Core block: GS learning, and revision beyond the revision lane."""
+    if "extra" not in lanes:
+        return used
+    subject_of = {t["id"]: s["id"] for s, t in all_topics(data)}
+    gs = sum(float(log.get("hours", 0) or 0) * 60 for log in data.get("studyLogs", [])
+             if log.get("date") == today and log.get("kind", "learning") == "learning"
+             and stream_of.get(subject_of.get(log.get("topicId"))) == "gs")
+    over = max(0, used.get("rev", 0) - lanes.get("rev", 0))
+    return {**used, "learn": max(0, used.get("learn", 0) - gs), "extra": gs + over}
+
+
 def _logged_today(data, today):
     used = {}
     for log in data.get("studyLogs", []):
@@ -984,6 +1034,59 @@ def build_plan(data, today=None, until=None):
     def place(item, lane, minutes, plan):
         plan["items"].append(_render_item(index, item, lane, minutes, today, off, ca_ctx))
 
+    def learn_in(target, left, plan, lane="learn"):
+        """Spend up to `left` learning minutes on a stream's active topic, then its next ones. Returns what is left."""
+        is_today = plan["date"] == today
+        while left > 0:
+            current = active.get(target)
+            if current is None:
+                if not queues[target]:
+                    break
+                if is_today:
+                    # Suggest the next unparked topic; a parked one only if nothing else is left.
+                    topic, subject = next(((t, s) for t, s in queues[target] if t.get("status") != "parked"),
+                                          queues[target][0])
+                    resume = topic.get("status") == "parked"
+                    plan["items"].append({"lane": lane, "type": "start", "topicId": topic["id"],
+                                          "topicName": topic["name"], "subjectId": subject["id"],
+                                          "subjectName": subject["name"], "stream": target, "minutes": left,
+                                          "title": f"{'Resume parked' if resume else 'Start next'}: {topic['name']}",
+                                          "steps": learning_steps(subject, not any(is_learned(t) for t in subject.get("topics", [])))})
+                    left = 0
+                    break
+                topic, subject = queues[target].pop(0)
+                current = active[target] = {"topic": topic, "subject": subject,
+                                            "remaining": pace[subject["id"]] * 60}
+            spend = min(left, current["remaining"])
+            if not is_today:
+                # Today's slot is only a plan: remaining time shrinks with time you actually log,
+                # so a started topic stays on the calendar until you finish it.
+                current["remaining"] -= spend
+            left -= spend
+            topic, subject = current["topic"], current["subject"]
+            if spend >= 1:
+                plan["items"].append({"lane": lane, "type": "learning", "topicId": topic["id"],
+                                      "topicName": topic["name"], "subjectId": subject["id"],
+                                      "subjectName": subject["name"], "stream": target,
+                                      "minutes": int(round(spend)),
+                                      "title": f"Learn: {topic['name']}",
+                                      "steps": learning_steps(subject, not any(is_learned(t) for t in subject.get("topics", []))),
+                                      "projected": topic.get("status") != "learning",
+                                      "remainingMinutes": int(round(max(0, current["remaining"] - spend))) if is_today else None})
+            if current["remaining"] <= 0.5:
+                if is_today:
+                    break  # never auto-finish real topics; the user finishes them
+                sid = subject["id"]
+                pending.append(_Item("stage", topic["id"], sid, target, "R1", add_days(plan["date"], 1), stage_minutes("R1", pace[sid]),
+                                     projected=True))
+                remaining_topics[sid] -= 1
+                if remaining_topics[sid] <= 0:
+                    finish[sid] = plan["date"]
+                active.pop(target, None)
+            else:
+                break
+        return left
+
     while day <= until:
         unlock = ca_unlock_date(data, settings, finish)
         if day >= unlock and ca["backlog"] is None:
@@ -996,7 +1099,7 @@ def build_plan(data, today=None, until=None):
         lanes = dict(lanes_info["lanes"])
         is_today = day == today
         if is_today:
-            for lane, minutes in used_today.items():
+            for lane, minutes in _split_extra(data, used_today, lanes, today, stream_of).items():
                 if lane in lanes:
                     lanes[lane] = max(0, lanes[lane] - int(round(minutes)))
         planned = dict(lanes_info["lanes"])
@@ -1050,54 +1153,7 @@ def build_plan(data, today=None, until=None):
             for target in order:
                 if learn_left <= 0 or plan["guard"].get(target):
                     continue
-                while learn_left > 0:
-                    current = active.get(target)
-                    if current is None:
-                        if not queues[target]:
-                            break
-                        if is_today:
-                            # Suggest the next unparked topic; a parked one only if nothing else is left.
-                            topic, subject = next(((t, s) for t, s in queues[target] if t.get("status") != "parked"),
-                                                  queues[target][0])
-                            resume = topic.get("status") == "parked"
-                            plan["items"].append({"lane": "learn", "type": "start", "topicId": topic["id"],
-                                                  "topicName": topic["name"], "subjectId": subject["id"],
-                                                  "subjectName": subject["name"], "stream": target, "minutes": learn_left,
-                                                  "title": f"{'Resume parked' if resume else 'Start next'}: {topic['name']}",
-                                                  "steps": learning_steps(subject, not any(is_learned(t) for t in subject.get("topics", [])))})
-                            learn_left = 0
-                            break
-                        topic, subject = queues[target].pop(0)
-                        current = active[target] = {"topic": topic, "subject": subject,
-                                                    "remaining": pace[subject["id"]] * 60}
-                    spend = min(learn_left, current["remaining"])
-                    if not is_today:
-                        # Today's slot is only a plan: remaining time shrinks with time you actually log,
-                        # so a started topic stays on the calendar until you finish it.
-                        current["remaining"] -= spend
-                    learn_left -= spend
-                    topic, subject = current["topic"], current["subject"]
-                    if spend >= 1:
-                        plan["items"].append({"lane": "learn", "type": "learning", "topicId": topic["id"],
-                                              "topicName": topic["name"], "subjectId": subject["id"],
-                                              "subjectName": subject["name"], "stream": target,
-                                              "minutes": int(round(spend)),
-                                              "title": f"Learn: {topic['name']}",
-                                              "steps": learning_steps(subject, not any(is_learned(t) for t in subject.get("topics", []))),
-                                              "projected": topic.get("status") != "learning",
-                                              "remainingMinutes": int(round(max(0, current["remaining"] - spend))) if is_today else None})
-                    if current["remaining"] <= 0.5:
-                        if is_today:
-                            break  # never auto-finish real topics; the user finishes them
-                        sid = subject["id"]
-                        pending.append(_Item("stage", topic["id"], sid, target, "R1", add_days(day, 1), stage_minutes("R1", pace[sid]),
-                                             projected=True))
-                        remaining_topics[sid] -= 1
-                        if remaining_topics[sid] <= 0:
-                            finish[sid] = day
-                        active.pop(target, None)
-                    else:
-                        break
+                learn_left = learn_in(target, learn_left, plan)
                 if is_today and any(i.get("lane") == "learn" and i.get("type") in ("learning", "start") for i in plan["items"]):
                     break
             lanes["learn"] = int(round(learn_left))
@@ -1109,6 +1165,22 @@ def build_plan(data, today=None, until=None):
                 lanes["learn"] -= item.minutes
                 place(item, "learn", item.minutes, plan)
                 placed.add(id(item))
+
+        # Extra GS Core block: GS revisions still waiting come first, then GS learning (Stream 2 once GS is finished).
+        if lanes.get("extra"):
+            left = lanes["extra"]
+            for item in due_now:
+                if id(item) not in placed and item.stream == "gs" and item.minutes <= left:
+                    left -= item.minutes
+                    place(item, "extra", item.minutes, plan)
+                    placed.add(id(item))
+            for target in STREAMS:
+                if left > 0:
+                    before = len(plan["items"])
+                    left = learn_in(target, left, plan, "extra")
+                    if is_today and len(plan["items"]) > before:
+                        break  # one topic to work on; its minutes are the whole block
+            lanes["extra"] = int(round(left))
 
         for item in due_now:
             if id(item) in placed:
@@ -1201,6 +1273,12 @@ def _fixed_items(plan, lanes, day, kd, sweep_subjects, sweep_cursor, data):
                 paper=test.get("paper"), review=slot["cycle"])
         else:
             add("test", test["title"], test["parts"] + include, paper=test.get("paper"))
+    if lanes.get("practice"):
+        add("practice", "Daily practice: one Mains answer + a few MCQs", [
+            "One 150-word answer (7 min) to a Mains PYQ, only on a topic you have already learned",
+            "If a timed answer is already due today, it counts: use the time for MCQs",
+            "MCQs on learned topics for the rest of the slot (about 8 in 10 min)",
+            "Record both on their topics (+ Practice)"])
     if lanes.get("errlog"):
         add("errlog", "Error log", ["Log every mistake from the test", "Classify: concept / memory / misreading / structure",
                                     "Each one becomes a 15-min repair"])
@@ -1309,7 +1387,8 @@ def _learning_pool(data, settings, kd, today):
     total = 0
     day = max(today, kd["start"])
     while day < kd["cutoff"]:
-        total += day_lanes(data, day, settings, kd)["lanes"].get("learn", 0)
+        lanes = day_lanes(data, day, settings, kd)["lanes"]
+        total += lanes.get("learn", 0) + lanes.get("extra", 0)
         day = add_days(day, 1)
     return total / 60
 
@@ -1788,11 +1867,12 @@ def apply_content_updates(data, files=None):
     return changed
 
 
-DATE_UPDATE_FILES = (os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "start_dates_2027_01.json"),)
+DATE_UPDATE_FILES = tuple(os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", name)
+                          for name in ("start_dates_2027_01.json", "extra_hours_2027_01.json"))
 
 
 def apply_date_updates(data, files=None):
-    """Apply each published change of plan dates once to an existing tracker. Returns True when something changed.
+    """Apply each published change of plan dates or hours once to an existing tracker. Returns True when something changed.
 
     A date moves only while it still holds the value the update was written for ("from"), so a date the user has
     changed since is kept. A start-date change whose "from" no longer matches skips the whole update. Progress is
@@ -1811,7 +1891,7 @@ def apply_date_updates(data, files=None):
                 or (start and settings.get("startDate") != start["from"])):
             continue
         for key, move in batch.get("settings", {}).items():
-            if settings.get(key) == move["from"]:
+            if settings.get(key, DEFAULT_SETTINGS.get(key)) == move["from"]:
                 settings[key] = move["to"]
         for subject in data["subjects"]:
             move = batch.get("targets", {}).get(subject.get("id"))
