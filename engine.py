@@ -1868,7 +1868,7 @@ def apply_content_updates(data, files=None):
 
 
 DATE_UPDATE_FILES = tuple(os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", name)
-                          for name in ("start_dates_2027_01.json", "extra_hours_2027_01.json"))
+                          for name in ("start_dates_2027_01.json", "extra_hours_2027_01.json", "saturday_split_2027_09.json"))
 
 
 def apply_date_updates(data, files=None):

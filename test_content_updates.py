@@ -136,9 +136,13 @@ class DateUpdateTests(unittest.TestCase):
         data, targets = self.live(), load("start_dates_2027_01.json")["targets"]
         self.assertTrue(engine.apply_date_updates(data))
         self.assertEqual(data["settings"]["startDate"], "2027-01-01")
-        later = load("extra_hours_2027_01.json")["targets"]
-        self.assertEqual({k: v["from"] for k, v in later.items()}, {k: targets[k]["to"] for k in later})
-        self.assertEqual({s["id"]: s["targetDate"] for s in data["subjects"]}, {k: v["to"] for k, v in {**targets, **later}.items()})
+        final = {k: v["to"] for k, v in targets.items()}
+        for name in ("extra_hours_2027_01.json", "saturday_split_2027_09.json"):
+            later = load(name)["targets"]
+            self.assertEqual({k: v["from"] for k, v in later.items()}, {k: final[k] for k in later})
+            final.update({k: v["to"] for k, v in later.items()})
+        self.assertEqual({s["id"]: s["targetDate"] for s in data["subjects"]}, final)
+        self.assertEqual(data["settings"]["splitSwitchDate"], "2027-09-01")
         days = engine.build_plan(data, "2026-12-27", until="2027-01-02")["days"]
         self.assertTrue(all(not plan["items"] for day, plan in days.items() if day < "2027-01-01"))
         self.assertTrue(days["2027-01-01"]["items"])

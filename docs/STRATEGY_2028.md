@@ -77,7 +77,7 @@ The two streams exist for **interleaving** (switching subjects across days impro
 - **GS Core stream** (Mon / Tue / Thu / Sat): Polity, Economy, Geography, Environment, Modern History, IR, then Ancient/Medieval/Art & Culture and S&T. Every topic is studied for both exams.
 - **Stream 2** (Wed / Fri / Sun): Sociology P1 → P2, then the GS Mains specials (Society/Social Justice, Ethics, Security/Disaster Management, World/Post-Independence History).
 
-Learning hours split **12.25 h GS Core : 7.5 h Stream 2** until Dec 2027, then **50 : 50 from Jan 2028**; Ethics still finishes by December.
+Learning hours split **12.25 h GS Core : 7.5 h Stream 2** until Aug 2027, then **50 : 50 from Sep 2027**, so the Mains specials are finished by December.
 
 ### 2.2 The normal week
 
@@ -92,7 +92,7 @@ Learning hours split **12.25 h GS Core : 7.5 h Stream 2** until Dec 2027, then *
 | Sun | 2 h **Stream 2** | — | 3 h test (rotation in §4.3) + 1 h error log | 2 h spillover |
 | **Total** | **19.75 h** | **5.5 h** | **8.75 h** | **2 h** |
 
-From Jan 2028, Saturday's 4 h block alternates weekly between GS Core and Stream 2 to reach the 50 : 50 split.
+From Sep 2027, Saturday's 4 h block alternates weekly between GS Core and Stream 2 to reach the 50 : 50 split.
 
 Rules:
 - **Revision first** each day.
@@ -148,9 +148,9 @@ When you add a subject, its budget has to come from the pool, so any over-commit
 | 3 | **Geography** | 35 | **110 h** | ~3.1 h | → **28 Jun 2027** | GS1 core; base for Environment and agriculture |
 | 4 | **Environment & Ecology** | 21 | **60 h** | ~2.9 h | → **6 Aug 2027** | GS3 + very high Prelims weight |
 | 5 | **Modern History** | 22 | **65 h** | ~3.0 h | → **13 Sep 2027** | GS1 core |
-| 6* | International Relations | ~12 | **40 h** | ~3.3 h | → **13 Oct 2027** | GS2 core; static spine + CA |
-| 7* | Ancient + Medieval + Art & Culture | ~30 | **90 h** | ~3.0 h | → **4 Dec 2027** | Fact-heavy and Prelims-dominant, so learned closest to Prelims. Art & Culture also covers GS1 |
-| 8* | Science & Technology | ~15 | **40 h** | ~2.7 h | → **5 Jan 2028** | Mostly current; freshest is best for Prelims; GS3 |
+| 6* | International Relations | ~12 | **40 h** | ~3.3 h | → **17 Oct 2027** | GS2 core; static spine + CA |
+| 7* | Ancient + Medieval + Art & Culture | ~30 | **90 h** | ~3.0 h | → **21 Dec 2027** | Fact-heavy and Prelims-dominant, so learned closest to Prelims. Art & Culture also covers GS1 |
+| 8* | Science & Technology | ~15 | **40 h** | ~2.7 h | → **17 Jan 2028** | Mostly current; freshest is best for Prelims; GS3 |
 
 ### 3.3 Stream 2
 
@@ -379,7 +379,7 @@ Every topic's retrieval history, sheets and error log stay in the tracker. Whate
 
 ## 9. Capacity verdict
 
-> **1 January 2027 start:** the figures below were worked out for the original 7 December start (~2,590 gross hours). The later start leaves about 2,430. From 1 January, Wednesday and Friday also carry 3 extra GS Core hours each, and every day a 20-minute practice slot. Learning is now projected to finish around 7 Jan 2028 and the Mains-ready gate around 15 Dec 2027.
+> **1 January 2027 start:** the figures below were worked out for the original 7 December start (~2,590 gross hours). The later start leaves about 2,430. From 1 January, Wednesday and Friday also carry 3 extra GS Core hours each, and every day a 20-minute practice slot. Learning is now projected to finish around 7 Jan 2028 and the Mains-ready gate around 28 Nov 2027.
 
 Where the ~2,590 gross hours went before the lock:
 
@@ -408,7 +408,7 @@ So:
 | Phase | Deliverable | Done when |
 |---|---|---|
 | **0. Secure & clean** | Credentials out of source (env var + salted hash); remove ~3,750 commented legacy lines in `app.py`; reset the 2 test-click topics | No secret in repo; tests pass |
-| **1. Calendar, streams & lanes** | Hours 4/8/8; provisional exam dates and derived lock/cutoff; **GS Core / Stream 2** with day-of-week assignment and the Jan 2028 50 : 50 switch; lanes incl. buffer; **one active topic per stream enforced**; **backlog guard enforced**; reset weeks; Off days | Second same-stream start refused; guard pauses learning in tests |
+| **1. Calendar, streams & lanes** | Hours 4/8/8; provisional exam dates and derived lock/cutoff; **GS Core / Stream 2** with day-of-week assignment and the Sep 2027 50 : 50 switch; lanes incl. buffer; **one active topic per stream enforced**; **backlog guard enforced**; reset weeks; Off days | Second same-stream start refused; guard pauses learning in tests |
 | **2. Integrated lifecycle engine** | L0/R1/R3/R7/R15/R30 + alternating maintenance; sheet front/back checkboxes; durations from actual L; score capture (recall %, MCQ %, rubric); §5.1 gaps; §5.2 triage; repairs in Lane 2; migration from the 11-stage model | A simulated topic follows §4.2; rubric ≤ 3 resets |
 | **3. Budgets, roadmap & gates** | Per-topic estimates removed; subject budgets (sum checked against pool); guides; queues per §3.2–3.3; projection from real pace; **phase gates incl. Mains-ready**; dashboard slack | Pace changes move dates; gate risk flagged |
 | **4. Retention & writing visibility** | Health, staleness heatmap, Sunday rotation builder (§4.3), **answer counter per paper**, error log → repair → retest, CA tagged to topics | Every topic has a next-due date; answer counts per paper visible |

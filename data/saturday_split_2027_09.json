@@ -1,0 +1,12 @@
+{
+  "batch": "2027-09-saturday-split",
+  "settings": {
+    "startDate": {"from": "2027-01-01", "to": "2027-01-01"},
+    "splitSwitchDate": {"from": "2028-01-01", "to": "2027-09-01"}
+  },
+  "targets": {
+    "international-relations": {"from": "2027-10-13", "to": "2027-10-17"},
+    "ancient-medieval-culture": {"from": "2027-12-04", "to": "2027-12-21"},
+    "science-technology": {"from": "2028-01-05", "to": "2028-01-17"}
+  }
+}
