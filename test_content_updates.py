@@ -136,7 +136,9 @@ class DateUpdateTests(unittest.TestCase):
         data, targets = self.live(), load("start_dates_2027_01.json")["targets"]
         self.assertTrue(engine.apply_date_updates(data))
         self.assertEqual(data["settings"]["startDate"], "2027-01-01")
-        self.assertEqual({s["id"]: s["targetDate"] for s in data["subjects"]}, {k: v["to"] for k, v in targets.items()})
+        later = load("extra_hours_2027_01.json")["targets"]
+        self.assertEqual({k: v["from"] for k, v in later.items()}, {k: targets[k]["to"] for k in later})
+        self.assertEqual({s["id"]: s["targetDate"] for s in data["subjects"]}, {k: v["to"] for k, v in {**targets, **later}.items()})
         days = engine.build_plan(data, "2026-12-27", until="2027-01-02")["days"]
         self.assertTrue(all(not plan["items"] for day, plan in days.items() if day < "2027-01-01"))
         self.assertTrue(days["2027-01-01"]["items"])
@@ -149,6 +151,38 @@ class DateUpdateTests(unittest.TestCase):
         data["settings"]["startDate"] = "2027-01-05"
         self.assertFalse(engine.apply_date_updates(data))
         self.assertEqual(data["settings"]["startDate"], "2027-01-05")
+
+    def test_extra_gs_block_adds_to_wednesday_and_friday(self):
+        data = self.live()
+        plain = engine.build_plan(copy.deepcopy(data), "2027-01-01", until="2027-01-20")["days"]
+        engine.apply_date_updates(data)
+        self.assertEqual((data["settings"]["extraGsHours"], data["settings"]["dailyPracticeMinutes"]), (3, 20))
+        built = engine.build_plan(data, "2026-12-31", until="2028-05-10")
+        days, dates = built["days"], built["keyDates"]
+        wednesday = days["2027-01-06"]
+        self.assertEqual(wednesday["lanesPlanned"], {**plain["2027-01-06"]["lanesPlanned"], "extra": 180, "practice": 20})
+        self.assertEqual(wednesday["budget"], 440)
+        extra = [i for i in wednesday["items"] if i["lane"] == "extra"]
+        self.assertTrue(extra and all(i["stream"] == "gs" for i in extra))
+        self.assertLessEqual(sum(i["minutes"] for i in extra), 181)
+        self.assertTrue(all(i["stream"] == "s2" for i in wednesday["items"] if i["lane"] == "learn"))
+        self.assertNotIn("extra", days["2027-01-07"]["lanesPlanned"])
+        self.assertIn("practice", days["2027-01-07"]["lanesPlanned"])
+        for day, plan in days.items():
+            if day >= dates["cutoff"]:
+                self.assertNotIn("extra", plan["lanesPlanned"])
+            if day >= dates["lock"]:
+                self.assertNotIn("practice", plan["lanesPlanned"])
+
+    def test_gs_time_logged_on_an_extra_day_fills_the_extra_block_only(self):
+        data = self.live()
+        engine.apply_date_updates(data)
+        topic(data, "polity-1-1")["status"] = "learning"
+        data["studyLogs"] = [{"id": "l", "topicId": "polity-1-1", "date": "2027-01-06", "hours": 1, "kind": "learning"}]
+        plan = engine.build_plan(data, "2027-01-06", until="2027-01-07")["days"]["2027-01-06"]
+        minutes = lambda lane: sum(i["minutes"] for i in plan["items"] if i["lane"] == lane)
+        self.assertEqual(minutes("learn"), 210)
+        self.assertLessEqual(minutes("extra"), 120)
 
     def test_another_start_date_skips_the_update(self):
         data = self.live()

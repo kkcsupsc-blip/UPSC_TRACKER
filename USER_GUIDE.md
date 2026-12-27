@@ -175,6 +175,8 @@ Keyboard: keys **1–9** switch to the first nine screens in the menu, **Esc** c
 | Sat | 4 h **GS Core** (alternates with Stream 2 from Jan 2028) | 3 h revision batch | 1 h consolidation — **2 h monthly-magazine catch-up** (3 h learning) until the skipped months are done |
 | Sun | 2 h **Stream 2** | — | 3 h **review paper** · 1 h error log · 30 min spillover · **1 h 30 reserved block** |
 
+- **Extra GS Core block (Wednesday and Friday, 3 h, from 1 Jan 2027):** on top of the normal 4 hours, so those days are 7 hours. The Stream 2 plan for the day doesn't change. The block takes GS revisions that are waiting first, then GS learning. It stops at the learning cutoff and is skipped in reset weeks. Change the hours or start date in **Settings → Study hours** (0 = off).
+- **Daily practice (20 min, from 1 Jan 2027):** one 150-word Mains answer and a few MCQs on topics you have already learned, on top of the day's hours, every day until the Hard Lock. If a timed answer is already due that day, it counts. Record both with **+ Practice**.
 - **Revision first** every day — retrieval works best when you are fresh.
 - **GS Core** = Polity → Economy → Geography → Environment → Modern History → IR → Ancient/Medieval/Art & Culture → S&T.
 - **Stream 2** = Sociology I → Sociology II → Society/Social Justice → Ethics → Security/Disaster Management → World/Post-Independence History.
@@ -683,9 +685,9 @@ The seven remaining GS subjects were **added for you** in December 2026 from the
 | Stream | Order | Subject | Topics | Budget | Paper | Target | Mains-ready gate |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | GS Core | 1–5 | Polity, Economy, Geography, Environment, Modern History | (from the start) | | | | |
-| GS Core | 6 | International Relations | 15 | 40 h | GS 2 | 24 Dec 2027 | yes |
-| GS Core | 7 | Ancient, Medieval History and Art & Culture | 25 | 90 h | GS 1 | 7 Mar 2028 | no |
-| GS Core | 8 | Science & Technology | 14 | 40 h | GS 3 | 19 Mar 2028 | no |
+| GS Core | 6 | International Relations | 15 | 40 h | GS 2 | 13 Oct 2027 | yes |
+| GS Core | 7 | Ancient, Medieval History and Art & Culture | 25 | 90 h | GS 1 | 4 Dec 2027 | no |
+| GS Core | 8 | Science & Technology | 14 | 40 h | GS 3 | 5 Jan 2028 | no |
 | Stream 2 | 1–2 | Sociology I, Sociology II | (from the start) | | | | |
 | Stream 2 | 3 | Indian Society and Social Justice | 11 | 35 h | GS 1 | 8 Nov 2027 | yes |
 | Stream 2 | 4 | Ethics, Integrity and Aptitude | 16 | 60 h | GS 4 | 31 Dec 2027 | yes |
@@ -694,7 +696,7 @@ The seven remaining GS subjects were **added for you** in December 2026 from the
 
 **CSAT** and **Essay** are not subjects: they are lanes in the plan (§11.3, §10.1).
 
-**What it did to the plan** (checked on your data when they were added): the learning budget grew from 735 h to about 1,065 h, against about 1,325 h available. With the 1 January 2027 start, learning is projected to finish around 18 Mar 2028 (cutoff 20 Mar 2028), and the Mains-ready gate around 29 Dec 2027 (gate 31 Dec 2027), so there is almost no spare time. Keep an eye on **Roadmap → Capacity**: *budgets fit* must stay green.
+**What it did to the plan** (checked on your data when they were added): the learning budget grew from 735 h to about 1,065 h, against about 1,325 h available. With the 1 January 2027 start and the extra GS Core hours, learning is projected to finish around 7 Jan 2028 (cutoff 20 Mar 2028), and the Mains-ready gate around 15 Dec 2027 (gate 31 Dec 2027). Keep an eye on **Roadmap → Capacity**: *budgets fit* must stay green.
 
 ---
 
@@ -771,6 +773,8 @@ Do not wait for the Prelims result to start the Mains sprint.
 | Prelims / Mains | your dates | every derived date reflows |
 | Dates are provisional | on | shows a reminder on the Dashboard |
 | Paper A language | — | for your records |
+| Extra GS Core hours (Wed & Fri) | 3, from 1 Jan 2027 | on top of weekday hours; waiting GS revisions first, then GS learning; until the learning cutoff |
+| Daily practice minutes | 20, from 1 Jan 2027 | one Mains answer and a few MCQs, on top of the day's hours; until the Hard Lock |
 | Foundation starts | 1 Jan 2027 | start of P1 and of the reset-week count |
 | Phase 1 ends | 30 Jun 2027 | P1 → P2 (Sunday rotation changes) |
 | Mains-ready gate | 31 Dec 2027 | P2 → P3; the gate date |

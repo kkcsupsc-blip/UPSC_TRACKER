@@ -674,7 +674,7 @@ def real_view(plan_day, suggestions=True):
         if not item.get("projected") and not suggestion:
             items.append(item)
         elif item.get("type") in ("learning", "start"):
-            slot = slots.setdefault(item["stream"], {"lane": "learn", "type": "slot", "stream": item["stream"], "minutes": 0,
+            slot = slots.setdefault((item["lane"], item["stream"]), {"lane": item["lane"], "type": "slot", "stream": item["stream"], "minutes": 0,
                                                      "title": f"{engine.STREAM_LABELS[item['stream']]} learning slot",
                                                      "steps": ["Start a topic in this stream and it will show here"]})
             slot["minutes"] += item["minutes"]
@@ -2387,6 +2387,13 @@ def api_save_settings():
         settings["sundayReservedHours"] = number(payload["sundayReservedHours"], "Sunday reserved hours", 0, 16)
     if "saturdayReservedHours" in payload:
         settings["saturdayReservedHours"] = number(payload["saturdayReservedHours"], "Saturday reserved hours", 0, 16)
+    if "extraGsHours" in payload:
+        settings["extraGsHours"] = number(payload["extraGsHours"] or 0, "Extra GS Core hours", 0, 8)
+    if "dailyPracticeMinutes" in payload:
+        settings["dailyPracticeMinutes"] = int(number(payload["dailyPracticeMinutes"] or 0, "Daily practice minutes", 0, 120))
+    for key, label in (("extraGsFrom", "Extra GS Core start date"), ("dailyPracticeFrom", "Daily practice start date")):
+        if key in payload:
+            settings[key] = valid_date(payload[key], label, allow_future=True) if payload[key] else ""
     if "monthlyReviewHours" in payload:
         settings["monthlyReviewHours"] = number(payload["monthlyReviewHours"], "Monthly review hours (Saturday)", 0, 16)
     if "quarterlyReviewHours" in payload:

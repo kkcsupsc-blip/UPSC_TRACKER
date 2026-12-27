@@ -8,7 +8,7 @@ const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const STREAM = { gs: 'GS Core', s2: 'Stream 2' };
 const LANE = { rev: 'Revision', learn: 'Learning', ca: 'Current affairs', test: 'Sunday test', errlog: 'Error log', buffer: 'Spillover buffer',
-  sweep: 'Note sweep', mock: 'Mock exam', csat: 'CSAT', review: 'Post-mortem', answers: 'Answer writing', essay: 'Essay', ethics: 'Ethics', interview: 'Interview prep', reserved: 'Reserved block' };
+  sweep: 'Note sweep', mock: 'Mock exam', csat: 'CSAT', review: 'Post-mortem', answers: 'Answer writing', essay: 'Essay', ethics: 'Ethics', interview: 'Interview prep', reserved: 'Reserved block', extra: 'Extra GS Core block', practice: 'Daily practice' };
 const PAPER = { GS1: 'GS 1', GS2: 'GS 2', GS3: 'GS 3', GS4: 'GS 4', OPT1: 'Sociology I', OPT2: 'Sociology II', ESSAY: 'Essay', PRELIMS: 'Prelims', CSAT: 'CSAT', LANG: 'Language' };
 const THEMES = [
   ['black-gold', 'Black & Gold', ['#0a0a0a', '#d4af37']], ['midnight-navy', 'Midnight Navy', ['#0f1117', '#6366f1']],
@@ -263,7 +263,7 @@ function planItem(item, { showDue = false } = {}) {
 }
 
 function lanesView(plan, { compact = false, only = null } = {}) {
-  const order = (only || ['rev', 'learn', 'sweep', 'answers', 'mock', 'csat', 'review', 'test', 'errlog', 'essay', 'ethics', 'ca', 'buffer', 'interview', 'reserved']);
+  const order = (only || ['rev', 'learn', 'extra', 'practice', 'sweep', 'answers', 'mock', 'csat', 'review', 'test', 'errlog', 'essay', 'ethics', 'ca', 'buffer', 'interview', 'reserved']);
   const groups = {};
   (plan.items || []).forEach(item => { (groups[item.lane] = groups[item.lane] || []).push(item); });
   const planned = plan.lanesPlanned || plan.lanes || {};
@@ -379,7 +379,7 @@ RENDER.today = async () => {
   const actives = d.active.length ? `<div class="grid-2">${d.active.map(activeCard).join('')}</div>` : '';
   const week = `<div class="card"><div class="card-title" style="margin-bottom:8px">Next 7 days</div><div class="grid-3">${d.week.map(w =>
     `<div class="small"><b>${fmtDate(w.date, false)}</b> <span class="mode-tag mode-${esc(w.mode)}">${esc(w.mode)}</span><div class="muted">${fmtMins(w.budget)} · ${w.items} task${w.items === 1 ? '' : 's'}</div></div>`).join('')}</div></div>`;
-  const focus = ['rev', 'learn', 'sweep', 'answers', 'mock'];
+  const focus = ['rev', 'learn', 'extra', 'practice', 'sweep', 'answers', 'mock'];
   const rest = ['csat', 'review', 'test', 'reserved', 'errlog', 'essay', 'ethics', 'ca', 'buffer', 'interview'];
   $('#today-body').innerHTML = (plan.mode === 'off' ? `<div class="card">Declared off day. Nothing is scheduled and nothing turns red because of it.</div>` : '')
     + (guard.length ? `<div class="guard-banner"><b>Recovery mode (${guard.join(', ')}):</b> learning in that stream pauses and its time clears revision first.</div>` : '')
@@ -1461,11 +1461,15 @@ RENDER.settings = async () => {
           <div class="form-group"><label class="form-label">Saturday / Sunday hours (each)</label><input class="form-input" name="weekendHours" type="number" step="0.25" min="0" max="16" value="${s.weekendHours}"></div>
           <div class="form-group"><label class="form-label">Sunday reserved hours</label><input class="form-input" name="sundayReservedHours" type="number" step="0.25" min="0" max="16" value="${s.sundayReservedHours ?? 1.5}"></div>
           <div class="form-group"><label class="form-label">Saturday reserved hours</label><input class="form-input" name="saturdayReservedHours" type="number" step="0.25" min="0" max="16" value="${s.saturdayReservedHours ?? 0}"></div>
+          <div class="form-group"><label class="form-label">Extra GS Core hours (Wed &amp; Fri, each)</label><input class="form-input" name="extraGsHours" type="number" step="0.25" min="0" max="8" value="${s.extraGsHours ?? 0}"></div>
+          <div class="form-group"><label class="form-label">Extra GS Core hours start on</label><input class="form-input" name="extraGsFrom" type="date" value="${esc(s.extraGsFrom || '')}"></div>
+          <div class="form-group"><label class="form-label">Daily practice minutes</label><input class="form-input" name="dailyPracticeMinutes" type="number" step="5" min="0" max="120" value="${s.dailyPracticeMinutes ?? 0}"></div>
+          <div class="form-group"><label class="form-label">Daily practice starts on</label><input class="form-input" name="dailyPracticeFrom" type="date" value="${esc(s.dailyPracticeFrom || '')}"></div>
           <div class="form-group"><label class="form-label">Monthly review (last Sat) hours</label><input class="form-input" name="monthlyReviewHours" type="number" step="0.25" min="0" max="16" value="${s.monthlyReviewHours ?? 3}"></div>
           <div class="form-group"><label class="form-label">Quarterly review (last Sat) hours</label><input class="form-input" name="quarterlyReviewHours" type="number" step="0.25" min="0" max="16" value="${s.quarterlyReviewHours ?? 4}"></div>
           <div class="form-group"><label class="form-label">Reviews folder link (Google Drive)</label><input class="form-input" name="reviewsFolderUrl" type="url" placeholder="https://drive.google.com/..." value="${esc(s.reviewsFolderUrl || '')}"></div>
           <div class="form-group"><label class="form-label">Reset week every N weeks</label><input class="form-input" name="resetEvery" type="number" min="0" max="52" value="${s.resetEvery}"></div>
-        </div><div class="muted small" style="margin:8px 0">Lanes split automatically: weekdays 12.5% revision · 69% learning · 19% current affairs; Saturday 50/37.5/12.5; Sunday: the reserved hours come out first and the tracker plans nothing in them; the rest goes to the weekly test, then error log, learning and buffer if hours remain (0 = no reserved block). Saturday reserved hours come out of learning first; on a monthly or quarterly review Saturday the larger of the two applies.</div>
+        </div><div class="muted small" style="margin:8px 0">Lanes split automatically: weekdays 12.5% revision · 69% learning · 19% current affairs; Saturday 50/37.5/12.5; Sunday: the reserved hours come out first and the tracker plans nothing in them; the rest goes to the weekly test, then error log, learning and buffer if hours remain (0 = no reserved block). Saturday reserved hours come out of learning first; on a monthly or quarterly review Saturday the larger of the two applies. Extra GS Core hours and daily practice come on top of these hours, from their start dates.</div>
         <button class="btn btn-primary btn-sm">Save hours</button></form></div>
       <div class="card"><div class="card-title" style="margin-bottom:10px">Exam dates</div>
         <form data-form="settings"><div class="form-grid">
@@ -2001,7 +2005,7 @@ const FORMS = {
   },
   settings: async (form, f) => {
     const payload = {};
-    for (const key of ['weekdayHours', 'weekendHours', 'sundayReservedHours', 'saturdayReservedHours', 'monthlyReviewHours', 'quarterlyReviewHours', 'reviewsFolderUrl', 'resetEvery', 'lockDays', 'cutoffDays', 'guardDays', 'startDate', 'phase1End', 'mainsGateDate', 'splitSwitchDate', 'paperALanguage']) if (key in f) payload[key] = f[key];
+    for (const key of ['weekdayHours', 'weekendHours', 'sundayReservedHours', 'saturdayReservedHours', 'extraGsHours', 'extraGsFrom', 'dailyPracticeMinutes', 'dailyPracticeFrom', 'monthlyReviewHours', 'quarterlyReviewHours', 'reviewsFolderUrl', 'resetEvery', 'lockDays', 'cutoffDays', 'guardDays', 'startDate', 'phase1End', 'mainsGateDate', 'splitSwitchDate', 'paperALanguage']) if (key in f) payload[key] = f[key];
     if ('prelims' in f) { payload.examDates = { prelims: f.prelims, mains: f.mains }; payload.examDatesProvisional = f.examDatesProvisional; }
     if (await act(api('/api/settings', 'PUT', payload), 'Saved — the plan reflowed')) refresh();
   },

@@ -143,14 +143,14 @@ When you add a subject, its budget has to come from the pool, so any over-commit
 
 | # | Subject | Topics | **Budget** | Guide/topic | Simulated first pass | Why here |
 |---|---|---|---|---|---|---|
-| 1 | **Polity & Governance** | 57 | **120 h** | ~2.1 h | → **10 Mar 2027** | Foundation for GS2 and Governance; mostly static |
-| 2 | **Economy** | 37 | **110 h** | ~3.0 h | → **18 May 2027** | GS3 core; overlaps Budget & Economic Survey (Feb 2027) |
-| 3 | **Geography** | 35 | **110 h** | ~3.1 h | → **14 Aug 2027** | GS1 core; base for Environment and agriculture |
-| 4 | **Environment & Ecology** | 21 | **60 h** | ~2.9 h | → **27 Sep 2027** | GS3 + very high Prelims weight |
-| 5 | **Modern History** | 22 | **65 h** | ~3.0 h | → **19 Nov 2027** | GS1 core |
-| 6* | International Relations | ~12 | **40 h** | ~3.3 h | → **24 Dec 2027** | GS2 core; static spine + CA |
-| 7* | Ancient + Medieval + Art & Culture | ~30 | **90 h** | ~3.0 h | → **7 Mar 2028** | Fact-heavy and Prelims-dominant, so learned closest to Prelims. Art & Culture also covers GS1 |
-| 8* | Science & Technology | ~15 | **40 h** | ~2.7 h | → **19 Mar 2028** | Mostly current; freshest is best for Prelims; GS3 |
+| 1 | **Polity & Governance** | 57 | **120 h** | ~2.1 h | → **22 Feb 2027** | Foundation for GS2 and Governance; mostly static |
+| 2 | **Economy** | 37 | **110 h** | ~3.0 h | → **22 Apr 2027** | GS3 core; overlaps Budget & Economic Survey (Feb 2027) |
+| 3 | **Geography** | 35 | **110 h** | ~3.1 h | → **28 Jun 2027** | GS1 core; base for Environment and agriculture |
+| 4 | **Environment & Ecology** | 21 | **60 h** | ~2.9 h | → **6 Aug 2027** | GS3 + very high Prelims weight |
+| 5 | **Modern History** | 22 | **65 h** | ~3.0 h | → **13 Sep 2027** | GS1 core |
+| 6* | International Relations | ~12 | **40 h** | ~3.3 h | → **13 Oct 2027** | GS2 core; static spine + CA |
+| 7* | Ancient + Medieval + Art & Culture | ~30 | **90 h** | ~3.0 h | → **4 Dec 2027** | Fact-heavy and Prelims-dominant, so learned closest to Prelims. Art & Culture also covers GS1 |
+| 8* | Science & Technology | ~15 | **40 h** | ~2.7 h | → **5 Jan 2028** | Mostly current; freshest is best for Prelims; GS3 |
 
 ### 3.3 Stream 2
 
@@ -379,7 +379,7 @@ Every topic's retrieval history, sheets and error log stay in the tracker. Whate
 
 ## 9. Capacity verdict
 
-> **1 January 2027 start:** the figures below were worked out for the original 7 December start (~2,590 gross hours). The later start leaves about 2,430. Learning is now projected to finish around 18 Mar 2028 and the Mains-ready gate around 29 Dec 2027, about two days inside each limit.
+> **1 January 2027 start:** the figures below were worked out for the original 7 December start (~2,590 gross hours). The later start leaves about 2,430. From 1 January, Wednesday and Friday also carry 3 extra GS Core hours each, and every day a 20-minute practice slot. Learning is now projected to finish around 7 Jan 2028 and the Mains-ready gate around 15 Dec 2027.
 
 Where the ~2,590 gross hours went before the lock:
 
