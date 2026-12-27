@@ -1,8 +1,328 @@
 {
  "version": 1,
  "source": "https://indianexpress.com/section/upsc-current-affairs/feed/",
- "updatedAt": "2026-12-20T07:22:40+05:30",
+ "updatedAt": "2026-12-27T07:22:15+05:30",
  "items": [
+  {
+   "id": "11022099",
+   "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-essentials/upsc-weekly-current-affairs-quiz-december-20-december-26-11022099/",
+   "title": "UPSC Weekly Current Affairs Quiz (December 20 – December 26): 10 key questions with detailed answers for Prelims 2027",
+   "series": "weekly-quiz",
+   "published": "2026-12-26",
+   "topicIds": []
+  },
+  {
+   "id": "11021912",
+   "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-key-mine-safety-reproductive-rights-twin-droughts-india-11021912/",
+   "title": "UPSC Key: Mine safety crisis, Reproductive Rights in focus and Twin Droughts threat in India",
+   "series": "key",
+   "published": "2026-12-26",
+   "topicIds": [
+    "economy-5-2",
+    "geography-8-1",
+    "society-social-justice-1-2",
+    "polity-2-1",
+    "geography-9-5"
+   ]
+  },
+  {
+   "id": "11021593",
+   "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-essentials/beyond-distant-galaxies-nasas-roman-telescope-new-eye-on-universe-11021593/",
+   "title": "Knowledge Nugget | What makes NASA’s Nancy Grace Roman Space Telescope a new window to the universe?",
+   "series": "nugget",
+   "published": "2026-12-26",
+   "topicIds": [
+    "science-technology-4-1"
+   ]
+  },
+  {
+   "id": "11021090",
+   "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-essentials/upsc-daily-subject-quiz-environment-and-geography-week-194-11021090/",
+   "title": "UPSC Essentials daily subject quiz : Environment and Geography MCQs on black sand beaches, rat-hole mining, and more (Week 194)",
+   "series": "quiz-envgeo",
+   "published": "2026-12-25",
+   "topicIds": []
+  },
+  {
+   "id": "11021035",
+   "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-key-sandwich-generation-hybrid-annuity-model-and-caretaker-secretary-general-11021035/",
+   "title": "UPSC Key: Sandwich Generation, Hybrid Annuity Model and Caretaker Secretary-General",
+   "series": "key",
+   "published": "2026-12-25",
+   "topicIds": [
+    "sociology-2-5-1",
+    "society-social-justice-2-1",
+    "economy-6-3",
+    "international-relations-5-1"
+   ]
+  },
+  {
+   "id": "11020823",
+   "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-essentials/type-1-diabetes-causes-diagnosis-and-care-in-india-11020823/",
+   "title": "Type 1 diabetes: Causes, diagnosis and care in India",
+   "series": "special",
+   "published": "2026-12-25",
+   "topicIds": [
+    "science-technology-1-2",
+    "society-social-justice-2-2"
+   ]
+  },
+  {
+   "id": "11020643",
+   "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-essentials/violet-blue-lakshadweep-scientists-zoological-india-discover-coral-11020643/",
+   "title": "Knowledge Nugget | Blastomussa Angularis: What India’s new coral discovery means amid growing threat to reefs",
+   "series": "nugget",
+   "published": "2026-12-25",
+   "topicIds": [
+    "geography-3-3",
+    "environment-4-2"
+   ]
+  },
+  {
+   "id": "11020095",
+   "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-essentials/upsc-essentials-daily-subject-wise-quiz-economy-week-194-11020095/",
+   "title": "UPSC Essentials | Daily subject-wise quiz : Economy MCQs on Additional Disclosure Framework, Hybrid Annuity Model and more (Week 194)",
+   "series": "quiz-economy",
+   "published": "2026-12-24",
+   "topicIds": []
+  },
+  {
+   "id": "11020032",
+   "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-key-lakshadweep-olive-ridley-turtles-and-shanti-act-11020032/",
+   "title": "UPSC Key: Lakshadweep, Olive Ridley Turtles and SHANTI Act",
+   "series": "key",
+   "published": "2026-12-24",
+   "topicIds": [
+    "geography-5-4",
+    "environment-3-2",
+    "science-technology-5-1"
+   ]
+  },
+  {
+   "id": "11019366",
+   "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-essentials/upsc-mains-answer-practice-gs-1-week-186-11019366/",
+   "title": "UPSC Mains Answer Practice — GS 1: socialisation in India and impact of El Niño (Week 186)",
+   "series": "mains-practice",
+   "published": "2026-12-24",
+   "topicIds": [
+    "society-social-justice-1-1",
+    "sociology-1-4-4",
+    "geography-2-3",
+    "geography-6-1"
+   ]
+  },
+  {
+   "id": "11019181",
+   "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-essentials/good-governance-day-2026-grievance-redressal-test-11019181/",
+   "title": "Good Governance Day 2026: Why is grievance redressal a test of good governance?",
+   "series": "special",
+   "published": "2026-12-24",
+   "topicIds": [
+    "polity-10-1",
+    "polity-10-3"
+   ]
+  },
+  {
+   "id": "11018090",
+   "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-essentials/knowledge-nugget-gharial-nesting-survey-national-action-plan-upsc-11018090/",
+   "title": "Knowledge Nugget | Can India save the gharial? Nesting survey and National Action Plan explained",
+   "series": "nugget",
+   "published": "2026-12-24",
+   "topicIds": [
+    "environment-3-2"
+   ]
+  },
+  {
+   "id": "11018586",
+   "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-essentials/upsc-daily-subject-wise-quiz-science-and-technology-week-194-11018586/",
+   "title": "UPSC Essentials | Daily subject-wise quiz : Science and Technology MCQs on pumped hydro storage plants, rare diseases, and more (Week 194)",
+   "series": "quiz-st",
+   "published": "2026-12-23",
+   "topicIds": []
+  },
+  {
+   "id": "11018522",
+   "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-key-cybersecurity-challenges-rhenium-and-national-action-plan-for-gharial-11018522/",
+   "title": "UPSC Key: Cybersecurity Challenges, Rhenium and National Action Plan for Gharial",
+   "series": "key",
+   "published": "2026-12-23",
+   "topicIds": [
+    "internal-security-1-4",
+    "geography-8-1",
+    "environment-3-2"
+   ]
+  },
+  {
+   "id": "11017774",
+   "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-essentials/upsc-mains-answer-practice-gs-2-week-186-11017774/",
+   "title": "UPSC Mains Answer Practice — GS 2: global governance and local governance institutions addressing adolescent health (Week 186)",
+   "series": "mains-practice",
+   "published": "2026-12-23",
+   "topicIds": [
+    "international-relations-5-1",
+    "polity-7-1",
+    "society-social-justice-2-2"
+   ]
+  },
+  {
+   "id": "11017676",
+   "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-essentials/beyond-trending-rapprochement-understanding-the-india-canada-reset-11017676/",
+   "title": "Beyond Trending | Rapprochement: Understanding the India–Canada reset",
+   "series": "beyond-trending",
+   "published": "2026-12-23",
+   "topicIds": [
+    "international-relations-5-3"
+   ]
+  },
+  {
+   "id": "11017452",
+   "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-essentials/anusandhan-research-anrf-funding-breakthroughs-tranforming-science-11017452/",
+   "title": "Knowledge Nugget | How is Anusandhan National Research Foundation (ANRF) transforming Indian research?",
+   "series": "nugget",
+   "published": "2026-12-23",
+   "topicIds": [
+    "science-technology-6-2"
+   ]
+  },
+  {
+   "id": "11016995",
+   "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-essentials/upsc-prelims-2027-polity-quiz-week-194-11016995/",
+   "title": "UPSC Prelims 2027 Polity Quiz (Week 194): MCQs on parliamentary sessions, recommendations of Finance Commission, and more",
+   "series": "quiz-polity",
+   "published": "2026-12-22",
+   "topicIds": []
+  },
+  {
+   "id": "11016799",
+   "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-key-karnataka-state-flag-gm-cotton-and-overseas-citizen-of-india-11016799/",
+   "title": "UPSC Key: Karnataka State Flag, GM Cotton and Overseas Citizen of India",
+   "series": "key",
+   "published": "2026-12-22",
+   "topicIds": [
+    "polity-6-2",
+    "environment-2-4",
+    "polity-1-5"
+   ]
+  },
+  {
+   "id": "11016494",
+   "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-essentials/indian-secularism-state-religion-part-iii-11016494/",
+   "title": "Indian secularism: Understanding the relationship between the State and religion",
+   "series": "special",
+   "published": "2026-12-22",
+   "topicIds": [
+    "society-social-justice-1-6",
+    "polity-1-2",
+    "sociology-2-6-2"
+   ]
+  },
+  {
+   "id": "11016279",
+   "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-essentials/upsc-mains-answer-practice-gs-3-week-186-11016279/",
+   "title": "UPSC Mains Answer Practice — GS 3: weaponisation of outer space and impact of air pollution (Week 186)",
+   "series": "mains-practice",
+   "published": "2026-12-22",
+   "topicIds": [
+    "science-technology-4-1",
+    "environment-5-1"
+   ]
+  },
+  {
+   "id": "11015913",
+   "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-essentials/ranjitsinh-california-condor-wildlife-conservation-upsc-11015913/",
+   "title": "Knowledge Nugget | ‘Order of California Condor’: How M K Ranjitsinh Jhala contributed to wildlife conservation",
+   "series": "nugget",
+   "published": "2026-12-22",
+   "topicIds": [
+    "environment-3-1",
+    "environment-3-2"
+   ]
+  },
+  {
+   "id": "11015356",
+   "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-key-chilika-lake-live-in-relationships-and-mahadev-desai-11015356/",
+   "title": "UPSC Key: Chilika Lake, Live-in Relationships and Mahadev Desai",
+   "series": "key",
+   "published": "2026-12-21",
+   "topicIds": [
+    "environment-4-2",
+    "sociology-2-5-1",
+    "modern-history-7-2"
+   ]
+  },
+  {
+   "id": "11014748",
+   "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-essentials/knowledge-nugget-india-first-rare-earth-permanent-magnets-repms-plant-upsc-11014748/",
+   "title": "Knowledge Nugget | India gets its first rare earth permanent magnets (REPMs) plant: Why does it matter?",
+   "series": "nugget",
+   "published": "2026-12-21",
+   "topicIds": [
+    "geography-8-1",
+    "science-technology-5-2",
+    "economy-5-4"
+   ]
+  },
+  {
+   "id": "11014630",
+   "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-essentials/how-temple-sculptures-reveal-the-social-history-of-medieval-india-11014630/",
+   "title": "How temple sculptures reveal the social history of medieval India",
+   "series": "special",
+   "published": "2026-12-21",
+   "topicIds": [
+    "ancient-medieval-culture-4-2",
+    "ancient-medieval-culture-2-5"
+   ]
+  },
+  {
+   "id": "11013394",
+   "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-essentials/upsc-ethics-case-study-iit-job-offers-withdrawn-accenture-11013394/",
+   "title": "Case Study: IIT job offers withdrawn over suspected malpractice. What does Ethics say?",
+   "series": "ethics",
+   "published": "2026-12-21",
+   "topicIds": [
+    "ethics-6-1",
+    "ethics-4-3"
+   ]
+  },
+  {
+   "id": "11006262",
+   "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-essentials/top-20-upsc-current-affairs-pointers-december-14-to-20-2026-11006262/",
+   "title": "Top 20 UPSC Current Affairs Pointers of the past week | December 14 to 20, 2026",
+   "series": "top20",
+   "published": "2026-12-21",
+   "topicIds": []
+  },
+  {
+   "id": "11014047",
+   "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-essentials/upsc-daily-subject-quiz-international-relations-week-193-11014047/",
+   "title": "UPSC Essentials daily subject quiz : International Relations MCQs (Week 193) — Check out answers with explanations",
+   "series": "quiz-ir",
+   "published": "2026-12-20",
+   "topicIds": []
+  },
+  {
+   "id": "11013721",
+   "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-key-cyber-attack-himalayan-ibex-rare-earth-magnets-11013721/",
+   "title": "UPSC Key: Cyber attack, Himalayan ibex, and Rare earth magnets",
+   "series": "key",
+   "published": "2026-12-20",
+   "topicIds": [
+    "internal-security-1-4",
+    "environment-3-2",
+    "geography-8-1"
+   ]
+  },
+  {
+   "id": "11013552",
+   "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-essentials/knowledge-nugget-himalayan-ibex-protection-status-upsc-11013552/",
+   "title": "Knowledge Nugget | Himalayan ibex: What makes it special and how is it protected?",
+   "series": "nugget",
+   "published": "2026-12-20",
+   "topicIds": [
+    "environment-3-2",
+    "environment-3-1"
+   ]
+  },
   {
    "id": "11013040",
    "url": "https://indianexpress.com/article/upsc-current-affairs/upsc-essentials/upsc-weekly-current-affairs-quiz-december-13-december-19-11013040/",
