@@ -1788,6 +1788,41 @@ def apply_content_updates(data, files=None):
     return changed
 
 
+DATE_UPDATE_FILES = (os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "start_dates_2027_01.json"),)
+
+
+def apply_date_updates(data, files=None):
+    """Apply each published change of plan dates once to an existing tracker. Returns True when something changed.
+
+    A date moves only while it still holds the value the update was written for ("from"), so a date the user has
+    changed since is kept. A start-date change whose "from" no longer matches skips the whole update. Progress is
+    never touched. Recorded in data["contentUpdates"], so later edits by the user stay.
+    """
+    changed = False
+    for path in DATE_UPDATE_FILES if files is None else files:
+        try:
+            with open(path, encoding="utf-8") as handle:
+                batch = json.load(handle)
+        except (OSError, ValueError):
+            continue
+        settings = data.get("settings") or {}
+        start = batch.get("settings", {}).get("startDate")
+        if (not data.get("subjects") or batch.get("batch") in data.get("contentUpdates", [])
+                or (start and settings.get("startDate") != start["from"])):
+            continue
+        for key, move in batch.get("settings", {}).items():
+            if settings.get(key) == move["from"]:
+                settings[key] = move["to"]
+        for subject in data["subjects"]:
+            move = batch.get("targets", {}).get(subject.get("id"))
+            if move and subject.get("targetDate") == move["from"]:
+                subject["targetDate"] = move["to"]
+        data["offDays"] = sorted(set(data.get("offDays", [])) | set(batch.get("offDays", [])))
+        data.setdefault("contentUpdates", []).append(batch["batch"])
+        changed = True
+    return changed
+
+
 TOPIC_LINK_FILES = (os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "topic_links_2026_12.json"),)
 LINK_REASONS = {"architecture": "Named in the topic architecture", "pyq": "Asked together in a UPSC question"}
 

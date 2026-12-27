@@ -1,0 +1,24 @@
+{
+  "batch": "2027-01-start-dates",
+  "settings": {
+    "startDate": {"from": "2026-12-14", "to": "2027-01-01"},
+    "splitSwitchDate": {"from": "2027-09-01", "to": "2028-01-01"}
+  },
+  "offDays": ["2026-12-27", "2026-12-28", "2026-12-29", "2026-12-30", "2026-12-31"],
+  "targets": {
+    "polity": {"from": "2027-02-20", "to": "2027-03-10"},
+    "economy": {"from": "2027-05-06", "to": "2027-05-18"},
+    "geography": {"from": "2027-07-18", "to": "2027-08-14"},
+    "environment": {"from": "2027-08-29", "to": "2027-09-27"},
+    "modern-history": {"from": "2027-10-25", "to": "2027-11-19"},
+    "international-relations": {"from": "2027-12-04", "to": "2027-12-24"},
+    "ancient-medieval-culture": {"from": "2028-02-24", "to": "2028-03-07"},
+    "science-technology": {"from": "2028-03-14", "to": "2028-03-19"},
+    "sociology-1": {"from": "2027-05-16", "to": "2027-05-30"},
+    "sociology-2": {"from": "2027-09-22", "to": "2027-09-30"},
+    "society-social-justice": {"from": "2027-10-23", "to": "2027-11-08"},
+    "ethics": {"from": "2027-12-19", "to": "2027-12-31"},
+    "internal-security": {"from": "2028-01-13", "to": "2028-01-29"},
+    "world-post-independence": {"from": "2028-02-20", "to": "2028-03-04"}
+  }
+}
