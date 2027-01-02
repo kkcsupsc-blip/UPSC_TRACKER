@@ -135,17 +135,19 @@ class DateUpdateTests(unittest.TestCase):
     def test_every_subject_moves_and_nothing_is_planned_before_the_start(self):
         data, targets = self.live(), load("start_dates_2027_01.json")["targets"]
         self.assertTrue(engine.apply_date_updates(data))
-        self.assertEqual(data["settings"]["startDate"], "2027-01-01")
+        for key in ("startDate", "extraGsFrom", "dailyPracticeFrom"):
+            self.assertEqual(data["settings"][key], "2027-01-03")
         final = {k: v["to"] for k, v in targets.items()}
-        for name in ("extra_hours_2027_01.json", "saturday_split_2027_09.json"):
+        for name in ("extra_hours_2027_01.json", "saturday_split_2027_09.json", "start_dates_2027_01_03.json"):
             later = load(name)["targets"]
             self.assertEqual({k: v["from"] for k, v in later.items()}, {k: final[k] for k in later})
             final.update({k: v["to"] for k, v in later.items()})
         self.assertEqual({s["id"]: s["targetDate"] for s in data["subjects"]}, final)
-        self.assertEqual(data["settings"]["splitSwitchDate"], "2027-09-01")
-        days = engine.build_plan(data, "2026-12-27", until="2027-01-02")["days"]
-        self.assertTrue(all(not plan["items"] for day, plan in days.items() if day < "2027-01-01"))
-        self.assertTrue(days["2027-01-01"]["items"])
+        self.assertEqual(data["settings"]["splitSwitchDate"], "2027-02-01")
+        self.assertEqual((data["settings"]["focusSubject"], data["settings"]["focusUntil"]), ("polity", "2027-01-31"))
+        days = engine.build_plan(data, "2026-12-27", until="2027-01-04")["days"]
+        self.assertTrue(all(not plan["items"] for day, plan in days.items() if day < "2027-01-03"))
+        self.assertTrue(days["2027-01-03"]["items"])
 
     def test_runs_once_and_keeps_the_users_dates(self):
         data = self.live()
@@ -161,6 +163,7 @@ class DateUpdateTests(unittest.TestCase):
         plain = engine.build_plan(copy.deepcopy(data), "2027-01-01", until="2027-01-20")["days"]
         engine.apply_date_updates(data)
         self.assertEqual((data["settings"]["extraGsHours"], data["settings"]["dailyPracticeMinutes"]), (3, 20))
+        data["settings"]["focusUntil"] = ""
         built = engine.build_plan(data, "2026-12-31", until="2028-05-10")
         days, dates = built["days"], built["keyDates"]
         wednesday = days["2027-01-06"]
@@ -181,12 +184,44 @@ class DateUpdateTests(unittest.TestCase):
     def test_gs_time_logged_on_an_extra_day_fills_the_extra_block_only(self):
         data = self.live()
         engine.apply_date_updates(data)
+        data["settings"]["focusUntil"] = ""
         topic(data, "polity-1-1")["status"] = "learning"
         data["studyLogs"] = [{"id": "l", "topicId": "polity-1-1", "date": "2027-01-06", "hours": 1, "kind": "learning"}]
         plan = engine.build_plan(data, "2027-01-06", until="2027-01-07")["days"]["2027-01-06"]
         minutes = lambda lane: sum(i["minutes"] for i in plan["items"] if i["lane"] == lane)
         self.assertEqual(minutes("learn"), 210)
         self.assertLessEqual(minutes("extra"), 120)
+
+    def test_one_subject_period_gives_every_learning_block_to_polity(self):
+        data = self.live()
+        engine.apply_date_updates(data)
+        days = engine.build_plan(data, "2027-01-02", until="2027-02-28")["days"]
+        learned = lambda day: {(i["subjectId"]) for i in days[day]["items"] if i["type"] == "learning"}
+        january = [day for day in days if "2027-01-03" <= day <= "2027-01-31"]
+        self.assertEqual(set().union(*map(learned, january)), {"polity"})
+        self.assertTrue(all(days[day]["stream"] == "gs" for day in january))
+        self.assertEqual(days["2027-02-03"]["stream"], "s2")
+        self.assertIn("sociology-1", learned("2027-02-03"))
+
+    def test_one_subject_period_ends_when_the_subject_is_finished(self):
+        data = self.live()
+        engine.apply_date_updates(data)
+        for item in by_id(data)["polity"]["topics"]:
+            item.update(status="learned", completionDate="2027-01-04")
+        self.assertIsNone(engine.focus_subject(data, "2027-01-06"))
+        self.assertEqual(engine.day_lanes(data, "2027-01-06")["stream"], "s2")
+
+    def test_time_logged_in_a_one_subject_period_fills_the_normal_block_then_the_extra_one(self):
+        data = self.live()
+        engine.apply_date_updates(data)
+        topic(data, "polity-1-1")["status"] = "learning"
+        for hours, learn, extra in ((1, 150, 180), (5, 0, 90)):
+            data["studyLogs"] = [{"id": "l", "topicId": "polity-1-1", "date": "2027-01-06", "hours": hours, "kind": "learning"}]
+            lanes = engine.build_plan(data, "2027-01-06", until="2027-01-07")["days"]["2027-01-06"]
+            used = engine._split_extra(data, {"learn": hours * 60}, lanes["lanesPlanned"], "2027-01-06",
+                                       {"polity": "gs"}, lanes["stream"])
+            left = {k: max(0, lanes["lanesPlanned"][k] - used[k]) for k in ("learn", "extra")}
+            self.assertEqual(left, {"learn": learn, "extra": extra})
 
     def test_another_start_date_skips_the_update(self):
         data = self.live()

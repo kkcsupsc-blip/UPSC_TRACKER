@@ -172,11 +172,12 @@ Keyboard: keys **1–9** switch to the first nine screens in the menu, **Esc** c
 | --- | --- | --- | --- |
 | Mon · Tue · Thu | 2 h 45 **GS Core** | 30 min | 45 min UPSC Key |
 | Wed · Fri | 2 h 45 **Stream 2** | 30 min | 45 min UPSC Key |
-| Sat | 4 h **GS Core** (alternates with Stream 2 from Sep 2027) | 3 h revision batch | 1 h consolidation — **2 h monthly-magazine catch-up** (3 h learning) until the skipped months are done |
+| Sat | 4 h **GS Core** (alternates with Stream 2 from Feb 2027) | 3 h revision batch | 1 h consolidation — **2 h monthly-magazine catch-up** (3 h learning) until the skipped months are done |
 | Sun | 2 h **Stream 2** | — | 3 h **review paper** · 1 h error log · 30 min spillover · **1 h 30 reserved block** |
 
-- **Extra GS Core block (Wednesday and Friday, 3 h, from 1 Jan 2027):** on top of the normal 4 hours, so those days are 7 hours. The Stream 2 plan for the day doesn't change. The block takes GS revisions that are waiting first, then GS learning. It stops at the learning cutoff and is skipped in reset weeks. Change the hours or start date in **Settings → Study hours** (0 = off).
-- **Daily practice (20 min, from 1 Jan 2027):** one 150-word Mains answer and a few MCQs on topics you have already learned, on top of the day's hours, every day until the Hard Lock. If a timed answer is already due that day, it counts. Record both with **+ Practice**.
+- **Extra GS Core block (Wednesday and Friday, 3 h, from 3 Jan 2027):** on top of the normal 4 hours, so those days are 7 hours. The Stream 2 plan for the day doesn't change. The block takes GS revisions that are waiting first, then GS learning. It stops at the learning cutoff and is skipped in reset weeks. Change the hours or start date in **Settings → Study hours** (0 = off).
+- **One-subject period (Polity, until 31 Jan 2027):** every learning block goes to Polity, Stream 2 days included, and Stream 2 waits. Both streams run again from 1 February. It ends early if the subject is finished. Change it in **Settings → Study hours → Study only this subject**.
+- **Daily practice (20 min, from 3 Jan 2027):** one 150-word Mains answer and a few MCQs on topics you have already learned, on top of the day's hours, every day until the Hard Lock. If a timed answer is already due that day, it counts. Record both with **+ Practice**.
 - **Revision first** every day — retrieval works best when you are fresh.
 - **GS Core** = Polity → Economy → Geography → Environment → Modern History → IR → Ancient/Medieval/Art & Culture → S&T.
 - **Stream 2** = Sociology I → Sociology II → Society/Social Justice → Ethics → Security/Disaster Management → World/Post-Independence History.
@@ -685,18 +686,18 @@ The seven remaining GS subjects were **added for you** in December 2026 from the
 | Stream | Order | Subject | Topics | Budget | Paper | Target | Mains-ready gate |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | GS Core | 1–5 | Polity, Economy, Geography, Environment, Modern History | (from the start) | | | | |
-| GS Core | 6 | International Relations | 15 | 40 h | GS 2 | 17 Oct 2027 | yes |
-| GS Core | 7 | Ancient, Medieval History and Art & Culture | 25 | 90 h | GS 1 | 21 Dec 2027 | no |
-| GS Core | 8 | Science & Technology | 14 | 40 h | GS 3 | 17 Jan 2028 | no |
+| GS Core | 6 | International Relations | 15 | 40 h | GS 2 | 25 Oct 2027 | yes |
+| GS Core | 7 | Ancient, Medieval History and Art & Culture | 25 | 90 h | GS 1 | 3 Jan 2028 | no |
+| GS Core | 8 | Science & Technology | 14 | 40 h | GS 3 | 31 Jan 2028 | no |
 | Stream 2 | 1–2 | Sociology I, Sociology II | (from the start) | | | | |
-| Stream 2 | 3 | Indian Society and Social Justice | 11 | 35 h | GS 1 | 8 Nov 2027 | yes |
+| Stream 2 | 3 | Indian Society and Social Justice | 11 | 35 h | GS 1 | 31 Oct 2027 | yes |
 | Stream 2 | 4 | Ethics, Integrity and Aptitude | 16 | 60 h | GS 4 | 31 Dec 2027 | yes |
 | Stream 2 | 5 | Internal Security and Disaster Management | 9 | 30 h | GS 3 | 29 Jan 2028 | no |
 | Stream 2 | 6 | World History and Post-Independence India | 10 | 35 h | GS 1 | 4 Mar 2028 | no |
 
 **CSAT** and **Essay** are not subjects: they are lanes in the plan (§11.3, §10.1).
 
-**What it did to the plan** (checked on your data when they were added): the learning budget grew from 735 h to about 1,065 h, against about 1,325 h available. With the 1 January 2027 start and the extra GS Core hours, learning is projected to finish around 7 Jan 2028 (cutoff 20 Mar 2028), and the Mains-ready gate around 28 Nov 2027 (gate 31 Dec 2027). Keep an eye on **Roadmap → Capacity**: *budgets fit* must stay green.
+**What it did to the plan** (checked on your data when they were added): the learning budget grew from 735 h to about 1,065 h, against about 1,325 h available. With the 3 January 2027 start and the extra GS Core hours, learning is projected to finish around 8 Jan 2028 (cutoff 20 Mar 2028), and the Mains-ready gate around 20 Nov 2027 (gate 31 Dec 2027). Keep an eye on **Roadmap → Capacity**: *budgets fit* must stay green.
 
 ---
 
@@ -729,7 +730,7 @@ Projections assume the work before each day is done on time. If you fall behind,
 | --- | --- | --- | --- |
 | **P0 Setup** | until 31 Dec 2026 | nothing planned from 27 Dec (off days) | setup checklist, CSAT diagnostic |
 | **P1 Foundation** | 1 Jan – 30 Jun 2027 | Sunday: MCQs + answers | Polity → Economy → Geography; Sociology I → II; timed answers from March |
-| **P2 Mains build** | 1 Jul – 31 Dec 2027 | 4-week Sunday cycle; 50:50 streams from September | Geography → Environment → Modern History → IR; Sociology II → Society → Ethics; full papers, essays |
+| **P2 Mains build** | 1 Jul – 31 Dec 2027 | 4-week Sunday cycle; 50:50 streams (since February) | Geography → Environment → Modern History → IR; Sociology II → Society → Ethics; full papers, essays |
 | **P3 Prelims conversion** | 1 Jan – learning cutoff | mocks become frequent; writing reduces after February | fact-heavy subjects (Ancient/Medieval/Art & Culture, S&T) learned closest to Prelims; Budget 2028 |
 | **P3 Static sweep** | cutoff – Hard Lock | learning time becomes **note sweeps** by subject | Prelims points of all your notes, sectionals, 12-month current affairs |
 | **P4 Lock month** | Hard Lock – Prelims | **no learning**; weekday sweeps; weekend GS mock 9:30 + CSAT 2:30 | sweep 1 all subjects, sweep 2 weak topics first, last days error log + CA; sleep and wake at exam times |
@@ -773,12 +774,13 @@ Do not wait for the Prelims result to start the Mains sprint.
 | Prelims / Mains | your dates | every derived date reflows |
 | Dates are provisional | on | shows a reminder on the Dashboard |
 | Paper A language | — | for your records |
-| Extra GS Core hours (Wed & Fri) | 3, from 1 Jan 2027 | on top of weekday hours; waiting GS revisions first, then GS learning; until the learning cutoff |
-| Daily practice minutes | 20, from 1 Jan 2027 | one Mains answer and a few MCQs, on top of the day's hours; until the Hard Lock |
-| Foundation starts | 1 Jan 2027 | start of P1 and of the reset-week count |
+| Extra GS Core hours (Wed & Fri) | 3, from 3 Jan 2027 | on top of weekday hours; waiting GS revisions first, then GS learning; until the learning cutoff |
+| Study only this subject | Polity, until 31 Jan 2027 | all learning blocks go to this subject until that day; the other stream waits |
+| Daily practice minutes | 20, from 3 Jan 2027 | one Mains answer and a few MCQs, on top of the day's hours; until the Hard Lock |
+| Foundation starts | 3 Jan 2027 | start of P1 and of the reset-week count |
 | Phase 1 ends | 30 Jun 2027 | P1 → P2 (Sunday rotation changes) |
 | Mains-ready gate | 31 Dec 2027 | P2 → P3; the gate date |
-| 50:50 split from | 1 Sep 2027 | Saturday alternates between streams |
+| 50:50 split from | 1 Feb 2027 | Saturday alternates between streams |
 | Free days before Prelims | 31 | Hard Lock = Prelims − this |
 | Cutoff before lock | 30 | learning cutoff = Hard Lock − this |
 | Backlog guard (days late) | 7 | recovery mode when an R-stage is this many days late |

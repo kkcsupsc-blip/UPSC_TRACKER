@@ -289,7 +289,8 @@ RENDER.dashboard = async () => {
     if (topic) return activeCard(topic);
     const next = startItems.find(i => i.stream === stream) || d.nextUp[stream];
     const isToday = plan.stream === stream;
-    return `<div class="card"><div class="spread"><span class="mode-tag stream-${stream}">${STREAM[stream]}</span><span class="muted small">${isToday ? "today's learning stream" : stream === 'gs' ? 'next GS day' : 'next Stream 2 day'}</span></div>
+    const paused = d.focus && d.focus.stream !== stream;
+    return `<div class="card"><div class="spread"><span class="mode-tag stream-${stream}">${STREAM[stream]}</span><span class="muted small">${paused ? `paused until ${fmtDate(d.focus.until)} · only ${esc(d.focus.name)}` : isToday ? "today's learning stream" : stream === 'gs' ? 'next GS day' : 'next Stream 2 day'}</span></div>
       ${next ? `<div class="item-title" style="margin:8px 0">Next: ${esc(next.topicName)}</div><div class="spread"><span class="muted small">${esc(next.subjectName)}</span><button class="btn btn-sm${isToday ? ' btn-primary' : ''}" data-action="start" data-id="${esc(next.topicId)}">Start</button></div>`
       : `<div class="muted small" style="margin-top:8px">Queue empty — add the next subject on the Subjects page.</div>`}</div>`;
   }).join('');
@@ -1465,6 +1466,8 @@ RENDER.settings = async () => {
           <div class="form-group"><label class="form-label">Extra GS Core hours start on</label><input class="form-input" name="extraGsFrom" type="date" value="${esc(s.extraGsFrom || '')}"></div>
           <div class="form-group"><label class="form-label">Daily practice minutes</label><input class="form-input" name="dailyPracticeMinutes" type="number" step="5" min="0" max="120" value="${s.dailyPracticeMinutes ?? 0}"></div>
           <div class="form-group"><label class="form-label">Daily practice starts on</label><input class="form-input" name="dailyPracticeFrom" type="date" value="${esc(s.dailyPracticeFrom || '')}"></div>
+          <div class="form-group"><label class="form-label">Study only this subject</label><select class="form-input" name="focusSubject"><option value="">Off, both streams run</option>${r.subjects.map(x => `<option value="${esc(x.id)}"${x.id === s.focusSubject ? ' selected' : ''}>${esc(x.name)}</option>`).join('')}</select></div>
+          <div class="form-group"><label class="form-label">…until (last day)</label><input class="form-input" name="focusUntil" type="date" value="${esc(s.focusUntil || '')}"></div>
           <div class="form-group"><label class="form-label">Monthly review (last Sat) hours</label><input class="form-input" name="monthlyReviewHours" type="number" step="0.25" min="0" max="16" value="${s.monthlyReviewHours ?? 3}"></div>
           <div class="form-group"><label class="form-label">Quarterly review (last Sat) hours</label><input class="form-input" name="quarterlyReviewHours" type="number" step="0.25" min="0" max="16" value="${s.quarterlyReviewHours ?? 4}"></div>
           <div class="form-group"><label class="form-label">Reviews folder link (Google Drive)</label><input class="form-input" name="reviewsFolderUrl" type="url" placeholder="https://drive.google.com/..." value="${esc(s.reviewsFolderUrl || '')}"></div>
@@ -2005,7 +2008,7 @@ const FORMS = {
   },
   settings: async (form, f) => {
     const payload = {};
-    for (const key of ['weekdayHours', 'weekendHours', 'sundayReservedHours', 'saturdayReservedHours', 'extraGsHours', 'extraGsFrom', 'dailyPracticeMinutes', 'dailyPracticeFrom', 'monthlyReviewHours', 'quarterlyReviewHours', 'reviewsFolderUrl', 'resetEvery', 'lockDays', 'cutoffDays', 'guardDays', 'startDate', 'phase1End', 'mainsGateDate', 'splitSwitchDate', 'paperALanguage']) if (key in f) payload[key] = f[key];
+    for (const key of ['weekdayHours', 'weekendHours', 'sundayReservedHours', 'saturdayReservedHours', 'extraGsHours', 'extraGsFrom', 'dailyPracticeMinutes', 'dailyPracticeFrom', 'focusSubject', 'focusUntil', 'monthlyReviewHours', 'quarterlyReviewHours', 'reviewsFolderUrl', 'resetEvery', 'lockDays', 'cutoffDays', 'guardDays', 'startDate', 'phase1End', 'mainsGateDate', 'splitSwitchDate', 'paperALanguage']) if (key in f) payload[key] = f[key];
     if ('prelims' in f) { payload.examDates = { prelims: f.prelims, mains: f.mains }; payload.examDatesProvisional = f.examDatesProvisional; }
     if (await act(api('/api/settings', 'PUT', payload), 'Saved — the plan reflowed')) refresh();
   },

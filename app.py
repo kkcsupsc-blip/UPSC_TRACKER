@@ -596,6 +596,7 @@ def api_dashboard():
     health = {key: sum(s["health"][key] for s in subjects) for key in ("green", "amber", "red", "none")}
     upcoming = [m for m in engine.admin_milestones(kd) if m["date"] >= day][:4]
     learned = {t["id"] for _, t in engine.all_topics(data) if t.get("status") == "learned"}
+    focus = engine.focus_subject(data, day, settings)
     next_up = {}
     for stream in engine.STREAMS:
         for subject in engine.ordered_subjects(data, stream):
@@ -611,6 +612,7 @@ def api_dashboard():
         "sync": sync_status(), "todayPlan": real_view(plan["days"][day]), "projection": plan["projection"], "answers": engine.answers_by_paper(data),
         "health": health, "subjects": [{k: s[k] for k in ("id", "name", "stream", "color", "health", "learned")} | {"topics": len(s["topics"])} for s in subjects],
         "active": active_topics(data), "milestones": upcoming, "nextUp": next_up,
+        "focus": {"name": focus["name"], "stream": focus.get("stream", "gs"), "until": settings["focusUntil"]} if focus else None,
         "openRepairs": sum(1 for r in data.get("repairs", []) if not r.get("done")),
         "recentTests": [t | {"label": engine.TEST_KINDS.get(t.get("kind"), {}).get("label", t.get("kind"))}
                         for t in sorted(data.get("tests", []), key=lambda t: t.get("date", ""), reverse=True)[:8]],
@@ -2389,9 +2391,15 @@ def api_save_settings():
         settings["saturdayReservedHours"] = number(payload["saturdayReservedHours"], "Saturday reserved hours", 0, 16)
     if "extraGsHours" in payload:
         settings["extraGsHours"] = number(payload["extraGsHours"] or 0, "Extra GS Core hours", 0, 8)
+    if "focusSubject" in payload:
+        focus = str(payload["focusSubject"] or "")
+        if focus and focus not in {s["id"] for s in data["subjects"]}:
+            raise ApiError("Choose the one-subject period from your subjects")
+        settings["focusSubject"] = focus
     if "dailyPracticeMinutes" in payload:
         settings["dailyPracticeMinutes"] = int(number(payload["dailyPracticeMinutes"] or 0, "Daily practice minutes", 0, 120))
-    for key, label in (("extraGsFrom", "Extra GS Core start date"), ("dailyPracticeFrom", "Daily practice start date")):
+    for key, label in (("extraGsFrom", "Extra GS Core start date"), ("dailyPracticeFrom", "Daily practice start date"),
+                       ("focusUntil", "One-subject period end date")):
         if key in payload:
             settings[key] = valid_date(payload[key], label, allow_future=True) if payload[key] else ""
     if "monthlyReviewHours" in payload:
