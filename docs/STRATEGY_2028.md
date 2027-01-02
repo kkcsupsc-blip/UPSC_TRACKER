@@ -46,7 +46,7 @@
 | Milestone | Expected | Action / rule |
 |---|---|---|
 | Go-live / setup | Dec 2026 | Tracker reset, CSAT diagnostic, newspaper routine, PYQ books |
-| Foundation starts | **Fri 1 Jan 2027** | First Polity + Sociology P1 topics |
+| Foundation starts | **Sun 3 Jan 2027** | Polity only in January; Sociology P1 from 1 Feb |
 | UPSC annual calendar for 2028 | ~mid-2027 | Tracker updates every derived date from it |
 | **Mains-ready gate** | **31 Dec 2027** | §2.3 exit criteria |
 | CSE 2028 notification | ~Jan–Feb 2028 | **Apply in the first days.** Centres fill on first-come basis. Do the one-time registration early |
@@ -68,7 +68,7 @@ Derived automatically: `hardLock = prelims − 31 days`, `learningCutoff = hardL
 ## 2. Capacity and the shape of the journey
 
 - **Weekdays 4 h, Saturday 8 h, Sunday 8 h → 36 h/week**.
-- Window 1 Jan 2027 → 18 Apr 2028 ≈ 67 weeks ≈ **2,430 h gross**.
+- Window 3 Jan 2027 → 18 Apr 2028 ≈ 67 weeks ≈ **2,420 h gross**.
 
 ### 2.1 Two streams, both integrated
 
@@ -77,7 +77,7 @@ The two streams exist for **interleaving** (switching subjects across days impro
 - **GS Core stream** (Mon / Tue / Thu / Sat): Polity, Economy, Geography, Environment, Modern History, IR, then Ancient/Medieval/Art & Culture and S&T. Every topic is studied for both exams.
 - **Stream 2** (Wed / Fri / Sun): Sociology P1 → P2, then the GS Mains specials (Society/Social Justice, Ethics, Security/Disaster Management, World/Post-Independence History).
 
-Learning hours split **12.25 h GS Core : 7.5 h Stream 2** until Aug 2027, then **50 : 50 from Sep 2027**, so the Mains specials are finished by December.
+From Feb 2027 the normal learning hours split **50 : 50** between the streams (January is Polity only), so the Mains specials are finished by December.
 
 ### 2.2 The normal week
 
@@ -92,7 +92,9 @@ Learning hours split **12.25 h GS Core : 7.5 h Stream 2** until Aug 2027, then *
 | Sun | 2 h **Stream 2** | — | 3 h test (rotation in §4.3) + 1 h error log | 2 h spillover |
 | **Total** | **19.75 h** | **5.5 h** | **8.75 h** | **2 h** |
 
-From Sep 2027, Saturday's 4 h block alternates weekly between GS Core and Stream 2 to reach the 50 : 50 split.
+**January 2027 is Polity only:** every learning block, Stream 2 days included, goes to Polity until 31 January. Both streams run from 1 February.
+
+From Feb 2027, Saturday's 4 h block alternates weekly between GS Core and Stream 2 to reach the 50 : 50 split.
 
 Rules:
 - **Revision first** each day.
@@ -105,7 +107,7 @@ Rules:
 | Phase | Window | Learning focus | Writing & testing | Exit gate |
 |---|---|---|---|---|
 | **P0 Setup** | Dec 2026 | — | CSAT diagnostic | Tracker live, routine set |
-| **P1 Foundation** | 1 Jan 2027 → 30 Jun 2027 | GS Core: Polity → Economy → Geography (start). Stream 2: Sociology P1 → P2 (start) | One answer per topic in R7 (structure first, then timed from Mar 2027); Sunday: 1.5 h MCQs + 1.5 h answers | Writing speed 150 words in ≤ 8 min |
+| **P1 Foundation** | 3 Jan 2027 → 30 Jun 2027 | GS Core: Polity → Economy → Geography (start). Stream 2: Sociology P1 → P2 (start) | One answer per topic in R7 (structure first, then timed from Mar 2027); Sunday: 1.5 h MCQs + 1.5 h answers | Writing speed 150 words in ≤ 8 min |
 | **P2 Mains build** | 1 Jul → 31 Dec 2027 | GS Core: Geography → Environment → Modern History → IR. Stream 2: Sociology P2 → Society/SJ → Ethics | Sunday 4-week rotation (§4.3): full GS papers, essays, Optional papers, sectionals. ≥ 1 answer/week externally reviewed | **Mains-ready (31 Dec 2027)**, see below |
 | **P3 Prelims conversion** | 1 Jan → 27 Apr 2028 | GS Core: Ancient/Medieval/Art & Culture → S&T (fact-heavy, learned closest to Prelims). Stream 2: Security/DM → World/Post-Independence. **28 Mar → 27 Apr: static sweep** | Prelims mocks monthly (Jan) → fortnightly (Feb–Mar) → weekly (Apr); CSAT; Mains writing kept to 1 h/week until end Feb, then paused | All learning done by 28 Mar |
 | **P4 Lock month** | 27 Apr → 27 May 2028 | **None** | §7 | Prelims |
@@ -143,22 +145,22 @@ When you add a subject, its budget has to come from the pool, so any over-commit
 
 | # | Subject | Topics | **Budget** | Guide/topic | Simulated first pass | Why here |
 |---|---|---|---|---|---|---|
-| 1 | **Polity & Governance** | 57 | **120 h** | ~2.1 h | → **22 Feb 2027** | Foundation for GS2 and Governance; mostly static |
-| 2 | **Economy** | 37 | **110 h** | ~3.0 h | → **22 Apr 2027** | GS3 core; overlaps Budget & Economic Survey (Feb 2027) |
-| 3 | **Geography** | 35 | **110 h** | ~3.1 h | → **28 Jun 2027** | GS1 core; base for Environment and agriculture |
-| 4 | **Environment & Ecology** | 21 | **60 h** | ~2.9 h | → **6 Aug 2027** | GS3 + very high Prelims weight |
-| 5 | **Modern History** | 22 | **65 h** | ~3.0 h | → **13 Sep 2027** | GS1 core |
-| 6* | International Relations | ~12 | **40 h** | ~3.3 h | → **17 Oct 2027** | GS2 core; static spine + CA |
-| 7* | Ancient + Medieval + Art & Culture | ~30 | **90 h** | ~3.0 h | → **21 Dec 2027** | Fact-heavy and Prelims-dominant, so learned closest to Prelims. Art & Culture also covers GS1 |
-| 8* | Science & Technology | ~15 | **40 h** | ~2.7 h | → **17 Jan 2028** | Mostly current; freshest is best for Prelims; GS3 |
+| 1 | **Polity & Governance** | 57 | **120 h** | ~2.1 h | → **15 Feb 2027** | Foundation for GS2 and Governance; mostly static |
+| 2 | **Economy** | 37 | **110 h** | ~3.0 h | → **19 Apr 2027** | GS3 core; overlaps Budget & Economic Survey (Feb 2027) |
+| 3 | **Geography** | 35 | **110 h** | ~3.1 h | → **3 Jul 2027** | GS1 core; base for Environment and agriculture |
+| 4 | **Environment & Ecology** | 21 | **60 h** | ~2.9 h | → **14 Aug 2027** | GS3 + very high Prelims weight |
+| 5 | **Modern History** | 22 | **65 h** | ~3.0 h | → **25 Sep 2027** | GS1 core |
+| 6* | International Relations | ~12 | **40 h** | ~3.3 h | → **25 Oct 2027** | GS2 core; static spine + CA |
+| 7* | Ancient + Medieval + Art & Culture | ~30 | **90 h** | ~3.0 h | → **3 Jan 2028** | Fact-heavy and Prelims-dominant, so learned closest to Prelims. Art & Culture also covers GS1 |
+| 8* | Science & Technology | ~15 | **40 h** | ~2.7 h | → **31 Jan 2028** | Mostly current; freshest is best for Prelims; GS3 |
 
 ### 3.3 Stream 2
 
 | # | Subject | Topics | **Budget** | Guide/topic | Simulated first pass | Why |
 |---|---|---|---|---|---|---|
-| 1 | **Sociology Paper I** | 18 | **150 h** | ~8.3 h | → **30 May 2027** | Thinkers, theory and methods are the vocabulary for Paper II |
-| 2 | **Sociology Paper II** | 21 | **120 h** | ~5.7 h | → **30 Sep 2027** | Applies P1 to India; each topic links to a P1 thinker in R15 |
-| 3* | Indian Society + Social Justice | ~12 | **35 h** | ~2.9 h | → **8 Nov 2027** | Rides on Sociology P2, so it goes fast |
+| 1 | **Sociology Paper I** | 18 | **150 h** | ~8.3 h | → **9 Jun 2027** | Thinkers, theory and methods are the vocabulary for Paper II |
+| 2 | **Sociology Paper II** | 21 | **120 h** | ~5.7 h | → **28 Sep 2027** | Applies P1 to India; each topic links to a P1 thinker in R15 |
+| 3* | Indian Society + Social Justice | ~12 | **35 h** | ~2.9 h | → **31 Oct 2027** | Rides on Sociology P2, so it goes fast |
 | 4* | Ethics (GS4) | ~16 | **60 h** | ~3.8 h | → **31 Dec 2027** | Inside the Mains-ready gate; case studies start right away |
 | 5* | Internal Security + Disaster Mgmt | ~10 | **30 h** | ~3.0 h | → **29 Jan 2028** | Small GS3 share |
 | 6* | World + Post-Independence History | ~10 | **35 h** | ~3.5 h | → **4 Mar 2028** | Small GS1 share |
@@ -379,7 +381,7 @@ Every topic's retrieval history, sheets and error log stay in the tracker. Whate
 
 ## 9. Capacity verdict
 
-> **1 January 2027 start:** the figures below were worked out for the original 7 December start (~2,590 gross hours). The later start leaves about 2,430. From 1 January, Wednesday and Friday also carry 3 extra GS Core hours each, and every day a 20-minute practice slot. Learning is now projected to finish around 7 Jan 2028 and the Mains-ready gate around 28 Nov 2027.
+> **3 January 2027 start:** the figures below were worked out for the original 7 December start (~2,590 gross hours). The later start leaves about 2,420. From the start, Wednesday and Friday also carry 3 extra GS Core hours each, and every day a 20-minute practice slot. Learning is now projected to finish around 8 Jan 2028 and the Mains-ready gate around 20 Nov 2027.
 
 Where the ~2,590 gross hours went before the lock:
 
@@ -408,7 +410,7 @@ So:
 | Phase | Deliverable | Done when |
 |---|---|---|
 | **0. Secure & clean** | Credentials out of source (env var + salted hash); remove ~3,750 commented legacy lines in `app.py`; reset the 2 test-click topics | No secret in repo; tests pass |
-| **1. Calendar, streams & lanes** | Hours 4/8/8; provisional exam dates and derived lock/cutoff; **GS Core / Stream 2** with day-of-week assignment and the Sep 2027 50 : 50 switch; lanes incl. buffer; **one active topic per stream enforced**; **backlog guard enforced**; reset weeks; Off days | Second same-stream start refused; guard pauses learning in tests |
+| **1. Calendar, streams & lanes** | Hours 4/8/8; provisional exam dates and derived lock/cutoff; **GS Core / Stream 2** with day-of-week assignment and the Feb 2027 50 : 50 switch; lanes incl. buffer; **one active topic per stream enforced**; **backlog guard enforced**; reset weeks; Off days | Second same-stream start refused; guard pauses learning in tests |
 | **2. Integrated lifecycle engine** | L0/R1/R3/R7/R15/R30 + alternating maintenance; sheet front/back checkboxes; durations from actual L; score capture (recall %, MCQ %, rubric); §5.1 gaps; §5.2 triage; repairs in Lane 2; migration from the 11-stage model | A simulated topic follows §4.2; rubric ≤ 3 resets |
 | **3. Budgets, roadmap & gates** | Per-topic estimates removed; subject budgets (sum checked against pool); guides; queues per §3.2–3.3; projection from real pace; **phase gates incl. Mains-ready**; dashboard slack | Pace changes move dates; gate risk flagged |
 | **4. Retention & writing visibility** | Health, staleness heatmap, Sunday rotation builder (§4.3), **answer counter per paper**, error log → repair → retest, CA tagged to topics | Every topic has a next-due date; answer counts per paper visible |
